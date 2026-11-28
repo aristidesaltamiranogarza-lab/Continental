@@ -38,6 +38,7 @@ Script nuevo: blender/colonos_gen.py (`-- vista|hornear|exportar [tipo=monte,...
 | G8 | Costa y mar en el mismo estilo: acantilado de la isla, bajos que aclaran, espuma; puertos, poblado, ciudad, camino, ladrón y fichas al nivel de las losetas. Menú de calidad (Medio/Alto/Ultra). | high | L+P | Isla completa en Alto aprobada; Medio sigue igual |
 
 G0 hecho (28 nov 2026): blender/colonos_gen.py (`-- vista tipo=monte [n=96]`, ~7 s en Eevee → colonos_vista/gen_juego_*.png y gen_cerca_*.png). Loseta central del tipo + 6 vecinas de pasto; las orillas encajan sin costura. G1 llena relieve(tipo,var,x,y); alto() ya fuerza la banda a ORILLA.
+G1 hecho (28 nov 2026): blender/colonos_relieve.py (numpy, sin bpy): ruido de gradiente, crestas en envolvente alargada (monte), lomas (pasto), erosión hidráulica con gotas en lotes de 2500 (lotes grandes cavan hoyos) + térmica; ~0.5 s por loseta a 256². Variantes con var=1..3. Color provisional por alto y pendiente (G2 lo reemplaza). Vista nueva `arriba`; sol más bajo (-9,-4,5). CO_ERO=0 apaga la erosión para comparar.
 
 Después siguen C–F de la tabla. Riesgos: la erosión en numpy puede ser lenta a resolución alta (empezar a 256², subir solo para hornear); si la alta→baja pierde mucho relieve, subir triángulos solo en monte.
 

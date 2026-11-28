@@ -1,4 +1,5 @@
 # blender/colonos_gen.py — Colonos 3D, generador de losetas (COLONOS_3D.md, pasos G0–G8).
+# G1: relieve por tipo en colonos_relieve.py (ruido + erosión); color provisional por alto y pendiente.
 # G0: rejilla hexagonal densa (radio 1, punta arriba como COLD.geo), banda de orilla común (pasto plano a ORILLA, último 15% del radio),
 #     acantilado de prueba, mar de prueba, cámara del juego + una de cerca. La loseta central lleva el tipo pedido; las 6 vecinas, pasto.
 #   blender -b --factory-startup --python blender/colonos_gen.py -- vista [tipo=monte] [var=1] [n=96] [cycles] [solo=juego,cerca]  -> blender/colonos_vista/gen_*.png
@@ -35,23 +36,34 @@ def dhex(x, y):   # distancia hexagonal: 0 en el centro, 1 en cada lado (punta a
 
 def suave(a, b, t): t = min(1, max(0, (t - a) / (b - a))); return t * t * (3 - 2 * t)
 
-def relieve(tipo, var, x, y):   # alto del interior sobre ORILLA; G0 = plano (G1 lo llena por tipo)
-    return 0.0
+sys.path.insert(0, os.path.join(DIR, 'blender'))
+import colonos_relieve as REL   # G1: relieve por código (numpy)
 
-def alto(tipo, var, x, y):   # mezcla: interior con relieve, banda de orilla forzada a ORILLA
-    w = 1 - suave(1 - BANDA - .1, 1 - BANDA, dhex(x, y))
-    return ORILLA + w * relieve(tipo, var, x, y)
+def colores(tipo, var, xs, ys, hs):   # color provisional para leer la forma (G2 pone materiales de verdad)
+    import numpy as np
+    c = REL.campo(tipo, var); pe = c.pendiente(xs, ys); d = REL.dhex(xs, ys)
+    verde, oscuro, roca, nieve, tierra = (np.array(lin(h)) for h in ('#7fb04a', '#4f7f35', '#857c72', '#f2f2ee', '#9a8463'))
+    t = np.clip((pe - .35) / .6, 0, 1)[:, None]
+    base = verde * (1 - t) + roca * t
+    if tipo == 'monte':
+        r = np.clip((hs - .14) / .1, 0, 1)[:, None]; base = base * (1 - r) + (roca * .7 + tierra * .3) * r * (1 - t) + base * r * t
+        nv = (np.clip((hs - .36) / .08, 0, 1) * np.clip((1.5 - pe) / .6, 0, 1))[:, None]; base = base * (1 - nv) + nieve * nv
+    else:
+        v = np.clip((hs - .01) / .07, 0, 1)[:, None]; base = base * (.75 + .25 * v) + oscuro * (1 - v) * .25
+    base[d > 1 - BANDA] = verde
+    return base
 
 def loseta(tipo, var, n, c, nom):
+    import numpy as np
     A, B = (SQ3 / 2 / n, .5 / n), (0, 1 / n)   # pasos hacia las esquinas de 30° y 90°
-    idx, vs, cols = {}, [], []
-    ct, cb = lin(PRUEBA[tipo]), lin('#7fb04a')
+    idx, xy = {}, []
     for i in range(-n, n + 1):
         for j in range(-n, n + 1):
             if abs(i + j) > n: continue
-            x, y = i * A[0] + j * B[0], i * A[1] + j * B[1]
-            idx[i, j] = len(vs); vs.append((c[0] + x, c[1] + y, alto(tipo, var, x, y)))
-            cols.append(cb if dhex(x, y) > 1 - BANDA else ct)
+            idx[i, j] = len(xy); xy.append((i * A[0] + j * B[0], i * A[1] + j * B[1]))
+    xs, ys = np.array(xy).T
+    hs = REL.campo(tipo, var)(xs, ys); cols = [tuple(v) for v in colores(tipo, var, xs, ys, hs)]
+    vs = [(c[0] + x, c[1] + y, ORILLA + h) for x, y, h in zip(xs.tolist(), ys.tolist(), hs.tolist())]
     fs = []
     for i in range(-n - 1, n + 1):
         for j in range(-n - 1, n + 1):
@@ -101,7 +113,7 @@ def luces(sc, col):
     try: w.use_nodes = True
     except Exception: pass
     bg = next(x for x in w.node_tree.nodes if x.type == 'BACKGROUND'); bg.inputs[0].default_value = lin('#cfe2ee'); bg.inputs[1].default_value = .55
-    for nm, pos, f, colr, sombra in (('gen_sol', (-7, -8, 11), 2.3, '#fff0d8', True), ('gen_relleno', (7, 5, 6), .7, '#cfe0ff', False)):
+    for nm, pos, f, colr, sombra in (('gen_sol', (-9, -4, 5), 2.6, '#fff0d8', True), ('gen_relleno', (7, 5, 6), .7, '#cfe0ff', False)):
         ld = bpy.data.lights.new(nm, 'SUN'); ld.energy = f; ld.color = lin(colr)[:3]; ld.angle = math.radians(3)
         try: ld.use_shadow = sombra
         except Exception: pass
@@ -117,6 +129,7 @@ def vistas():
     e, d = 1.02, 10.5     # cámara del juego: CO3 EL=1.02, fov 34, mira al centro desde +z (aquí -y)
     yaw, el, dist = math.radians(-90 + 22), math.radians(38), 2.6; m = (0, 0, ORILLA + .1)
     return [('juego', (0, -d * math.cos(e), d * math.sin(e)), (0, -.15, 0), (1344, 576)),
+            ('arriba', (0, -.01, 4.2), (0, 0, 0), (720, 720)),
             ('cerca', (dist * math.cos(el) * math.cos(yaw), dist * math.cos(el) * math.sin(yaw), m[2] + dist * math.sin(el)), m, (960, 540))]
 
 MAT = {}
@@ -126,14 +139,15 @@ def armar(tipo, var, n):
     MAT['tierra'] = mat_vc('tierra')
     vec = [(0, 0)] + [(SQ3 * math.cos(math.radians(60 * k)), SQ3 * math.sin(math.radians(60 * k))) for k in range(6)]
     for k, c in enumerate(vec):
-        col.objects.link(loseta(tipo if k == 0 else 'pasto', var, n if k == 0 else max(24, n // 3), c, 'gen_%s_%d' % (tipo if k == 0 else 'pasto', k)))
+        t, v = (tipo, var) if k == 0 else ('pasto', k)
+        col.objects.link(loseta(t, v, n if k == 0 else max(32, n // 2), c, 'gen_%s_%d' % (t, k)))
     mar(col); luces(sc, col)
     return sc
 
 def main():
     arg = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     opt = dict(a.split('=', 1) for a in arg if '=' in a)
-    tipo = opt.get('tipo', 'monte'); var = int(opt.get('var', 1)); n = int(opt.get('n', 96))
+    tipo = opt.get('tipo', 'monte'); var = int(opt.get('var', 1)); n = int(opt.get('n', 128))
     sc = armar(tipo, var, n)
     if not arg or arg[0] != 'vista':
         camara(sc, *vistas()[1][1:3]); return
@@ -142,7 +156,7 @@ def main():
     for nm, pos, mira, res in vistas():
         if solo and nm not in solo: continue
         co = camara(sc, pos, mira); sc.render.resolution_x, sc.render.resolution_y = res; sc.render.resolution_percentage = 100
-        sc.render.filepath = os.path.join(OUT, 'gen_%s_%s.png' % (nm, tipo)); bpy.ops.render.render(write_still=True); print('vista', nm)
+        sc.render.filepath = os.path.join(OUT, 'gen_%s_%s%d.png' % (nm, tipo, var)); bpy.ops.render.render(write_still=True); print('vista', nm)
         bpy.data.objects.remove(co, do_unlink=True)
 
 main()
