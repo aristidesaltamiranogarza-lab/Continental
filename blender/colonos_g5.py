@@ -3,7 +3,7 @@
 # Se hornea de la alta a la baja (seleccionado→activo, Cycles, GPU si hay): color (DIFFUSE solo COLOR) × AO (con las piezas encima) y normales (tangente).
 # Piezas (pinos, ovejas, rocas, mina, cerca…) NO se hornean al color: van al GLB como copias de la misma malla (el juego las hace InstancedMesh en G6).
 # Salida por terreno: modelos/colonos/alto/<tipo>.glb (baja con textura WebP + normal, piezas), extras alto=REL.ALTO; vista de la textura en colonos_vista/g5_<tipo>.png.
-#   blender -b --factory-startup --python blender/colonos_g5.py -- hornear [tipo=monte,pasto] [res=1024] [m=128]   (PC: GPU)
+#   blender -b --factory-startup --python blender/colonos_g5.py -- hornear [tipo=monte,pasto] [var=1,2,3] [res=1024] [m=128]   (PC: GPU)
 #   blender -b --factory-startup --python blender/colonos_g5.py -- prueba [tipo=desierto]                          (laptop: res 128, 2 muestras, sale a colonos_vista/)
 import bpy, os, sys, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -100,10 +100,11 @@ def una(tipo, var, res, m, salida, prueba):
     for a_ in ('visible_camera', 'visible_diffuse', 'visible_glossy', 'visible_transmission', 'visible_volume_scatter', 'visible_shadow'):
         try: setattr(baja, a_, True)
         except Exception: pass
-    vista = os.path.join(GEN.OUT, 'g5_%s%s.png' % (tipo, '_prueba' if prueba else '')); os.makedirs(GEN.OUT, exist_ok=True)
+    nom = tipo + ('_%d' % var if var > 1 else '')   # G7: la variante 1 conserva el nombre de antes
+    vista = os.path.join(GEN.OUT, 'g5_%s%s.png' % (nom, '_prueba' if prueba else '')); os.makedirs(GEN.OUT, exist_ok=True)
     ic.filepath_raw = vista; ic.file_format = 'PNG'; ic.save()
     baja['alto'] = alto; baja.location = (0, 0, 0)
-    os.makedirs(salida, exist_ok=True); f = os.path.join(salida, tipo + ('_prueba' if prueba else '') + '.glb')
+    os.makedirs(salida, exist_ok=True); f = os.path.join(salida, nom + ('_prueba' if prueba else '') + '.glb')
     bpy.ops.object.select_all(action='DESELECT')
     for o in [baja] + piezas: o.select_set(True)
     kw = dict(filepath=f, export_format='GLB', use_selection=True, export_extras=True, export_apply=True, export_materials='EXPORT')
@@ -115,10 +116,19 @@ def una(tipo, var, res, m, salida, prueba):
 def main():
     arg = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     opt = dict(a.split('=', 1) for a in arg if '=' in a); prueba = 'prueba' in arg
-    if not prueba and 'hornear' not in arg: print('uso: -- hornear|prueba [tipo=a,b] [res=1024] [m=128]'); return
+    if not prueba and 'hornear' not in arg: print('uso: -- hornear|prueba [tipo=a,b] [var=1,2] [res=1024] [m=128]'); return
     tipos = opt['tipo'].split(',') if 'tipo' in opt else [t for t, v, n in GEN.PALETA]
     var = {t: v for t, v, n in GEN.PALETA}
     res = int(opt.get('res', 128 if prueba else 1024)); m = int(opt.get('m', 2 if prueba else 128))
-    for t in tipos: una(t, var.get(t, 1), res, m, GEN.OUT if prueba else SAL, prueba)
+    vs = [int(v) for v in opt['var'].split(',')] if 'var' in opt else None   # G7: var=1,2,3
+    for t in tipos:
+        for v in (vs or [var.get(t, 1)]):
+            una(t, v, res, m, GEN.OUT if prueba else SAL, prueba)
+            if not prueba: anota_var(t, v)
+
+def anota_var(tipo, v):   # modelos/colonos/alto/var.json: cuántas variantes hay de cada tipo (CO3A la lee)
+    import json
+    f = os.path.join(SAL, 'var.json'); d = json.load(open(f)) if os.path.exists(f) else {}
+    d[tipo] = max(d.get(tipo, 1), v); json.dump(d, open(f, 'w'), sort_keys=True)
 
 if __name__ == '__main__': main()
