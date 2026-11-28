@@ -62,6 +62,7 @@ Estilo aprobado: madera pintada mate. Cada pieza es un pequeño grupo de constru
 - Ciudad: muralla baja de piedra con su puerta, torre o campanario y casa de dos pisos detrás; banderita en la torre. Más alta y llena que el poblado.
 - Camino: tablón del color del jugador con un poco de detalle (tablas, cantos, clavos o borde de piedra; proponer).
 - Camino más largo: empedrado (elegido en P1, opción A): adoquines de piedra con el tinte del jugador sobre losa y bordes de piedra gris. En el juego el dueño cambia: CO3 tendrá que cambiar la malla de los caminos de esa cadena.
+- Desde todos los ángulos: el 95% del tiempo se ven desde la cámara del juego (arriba y de frente), pero ninguna pieza puede tener huecos, caras faltantes ni formas raras atrás o a los lados. Al revisar cada vuelta: tomas de las 4 direcciones y desde arriba, no solo la de frente.
 - De acuerdo con lo que ya hay: piedra de la muralla con el tono y textura de las rocas del monte (aerial_rocks_02), madera como la de la mina y la vía, nivel de detalle de pinos, ovejas y cerca de piedra; nada brilla.
 | Paso | Qué | Esfuerzo |
 |---|---|---|
