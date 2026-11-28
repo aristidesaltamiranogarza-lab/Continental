@@ -10,6 +10,17 @@ Esfuerzo: el usuario trabaja en medium; la columna dice con qué esfuerzo correr
 - Al usuario le gustó la interfaz y el acomodo. No le gusta: la isla 3D (plana, poco detalle) y, en 2D, los íconos de recursos, poblado y camino.
 - Esta máquina (hostname PC) es la laptop: aquí se modela en Blender.
 
+## Fase A, primer intento y nuevo rumbo (28 nov 2026)
+- blender/colonos_kit.py (`-- vista cycles [solo=juego,...]`, ~10 s por vista en Cycles → blender/colonos_vista/): 7 terrenos como bloques con acantilado en capas, mar con espuma, puerto, piezas y fichas, todo con primitivas. Veredicto del usuario: eso es la calidad MEDIO, no lo que busca. Último ajuste (espuma más suave, mina con vía de lado) aplicado sin re-renderizar.
+- Lo que quiere: nivel diorama en miniatura que asombre (referencia: imagen IA de tablero con mucho relieve, luz cálida, tilt-shift; solo la sensación, no el look ni el nombre). Montañas como cordillera (no conos), tierra que pasa de monte a pasto/bosque/desierto.
+- Se habló de terreno continuo generado por partida (JS) vs. losetas prehechas; se decidió (pendiente el visto bueno final para empezar): **generador de losetas en Blender** con lo que Claude hace bien (reglas, no escultura a mano):
+  1. Relieve por código: ruido en capas + erosión simulada; el centro sube según el tipo, la orilla baja forzada a un borde común de pasto (caminos y poblados ahí), así cualquier par encaja. 2–3 variantes por tipo casi gratis.
+  2. Reglas de qué va dónde: nieve por altura, roca en pendiente, pasto en valles, árboles donde es plano y verde, ovejas en praderas. Texturas CC0 (Poly Haven).
+  3. Alta→baja: malla de millones de polígonos horneada (normales + AO) a una de pocos miles para celular.
+  4. Luz cálida baja, AO horneado, gradación de color; en el juego tilt-shift y agua animada.
+  5. Probar pronto en la mesa real del juego, no solo renders de Blender.
+- Primer hito: una loseta de monte "héroe" junto a una de pasto, vista de cámara del juego y de cerca, y cargadas en el juego. Esfuerzo xhigh; el usuario estaba cerca de su límite semanal (quizá empezar tras el reinicio). Esperar 3–5 rondas de ajuste.
+
 ## Dirección de arte (propia; referencias = nivel de calidad, no copiar)
 - Cada terreno es un bloque alto de tierra que sale del mar: acantilado de roca en capas, borde de pasto que sobresale. Altura propia por terreno (campo bajo, monte el más alto).
 - Escena por terreno: bosque (pinos y árboles redondos, aserradero), cerro (terrazas de barro, horno de ladrillo), pasto (ovejas, cerca de piedra), campo (surcos, molino, pacas),
