@@ -6,7 +6,7 @@
 # G0: rejilla hexagonal densa (radio 1, punta arriba como COLD.geo), banda de orilla común (pasto plano a ORILLA, último 15% del radio),
 #     acantilado de prueba, mar de prueba, cámara del juego + una de cerca. La loseta central lleva el tipo pedido; las 6 vecinas, pasto.
 #   blender -b --factory-startup --python blender/colonos_gen.py -- vista [tipo=monte] [var=1] [n=96] [cycles] [solo=juego,cerca]  -> blender/colonos_vista/gen_*.png
-#   blender -b --factory-startup --python blender/colonos_gen.py -- vista mesa   -> gen_juego_mesa.png (840x360) y gen_cerca_mesa.png (M2)
+#   blender -b --factory-startup --python blender/colonos_gen.py -- vista mesa [tam=S,M,L]   -> gen_piezas.png (fila por tamaño: juego 840x360, poblado, ciudad)
 #   blender --factory-startup --python blender/colonos_gen.py -- ver [tipo=monte]
 import bpy, math, os, sys
 
@@ -138,6 +138,30 @@ def armar(tipo, var, n, mesa=False):
     mar(col); luces(sc, col)
     return sc
 
+def vista_mesa(sc, juego, tams):   # por tamaño: juego 840x360 + poblado y ciudad de cerca; lámina gen_piezas.png (una fila por tamaño)
+    import colonos_piezas as PZ, numpy as np
+    col = bpy.data.collections['colonos_gen']; S = REL.SENDERO
+    P, C = (0, -1), PZ.esquina((0, 0), 0)
+    vv = [('juego', juego[1], juego[2], (840, 360)),
+          ('poblado', (P[0] + .16, P[1] - .4, S + .17), (P[0], P[1], S + .05), (480, 360)),
+          ('ciudad', (C[0] + .1, C[1] - .42, S + .18), (C[0] - .01, C[1], S + .07), (480, 360))]
+    filas = []
+    for t in tams:
+        PZ.limpiar(); PZ.poner(col, [(0, 0)] + [(SQ3 * math.cos(math.radians(60 * k)), SQ3 * math.sin(math.radians(60 * k))) for k in range(6)], t); fila = []
+        for nm, pos, mira, res in vv:
+            co = camara(sc, pos, mira); sc.render.resolution_x, sc.render.resolution_y = res; sc.render.resolution_percentage = 100
+            f = os.path.join(OUT, 'gen_%s_mesa%s.png' % (nm, t)); sc.render.filepath = f; bpy.ops.render.render(write_still=True); print('vista', nm, t)
+            bpy.data.objects.remove(co, do_unlink=True); fila.append(f)
+        filas.append(fila)
+    W, H = 1800, 360 * len(filas); A = np.zeros((H, W, 4), np.float32); A[..., 3] = 1
+    for i, fila in enumerate(filas):
+        x = 0
+        for f in fila:
+            im = bpy.data.images.load(f); w, h = im.size; px = np.array(im.pixels[:], np.float32).reshape(h, w, 4)
+            y0 = H - (i + 1) * 360; A[y0:y0 + h, x:x + w] = px; x += w; bpy.data.images.remove(im)
+    im = bpy.data.images.new('lamina', W, H); im.pixels.foreach_set(A.ravel()); im.filepath_raw = os.path.join(OUT, 'gen_piezas.png'); im.file_format = 'PNG'; im.save()
+    print('lamina', im.filepath_raw)
+
 def main():
     arg = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     opt = dict(a.split('=', 1) for a in arg if '=' in a)
@@ -148,9 +172,7 @@ def main():
     motor(sc, 'cycles' if 'cycles' in arg else 'eevee'); os.makedirs(OUT, exist_ok=True)
     solo = opt['solo'].split(',') if 'solo' in opt else None
     vv = vistas()
-    if mesa:   # juego en 840x360 (celular horizontal) y de cerca a la esquina del frente (poblado azul, caminos, fichas)
-        P = (0, -1, REL.SENDERO); vv = [('juego', vv[0][1], vv[0][2], (840, 360)), ('cerca', (P[0] + .45, P[1] - 1.35, P[2] + .8), (0, -.45, P[2]), (960, 540))]
-        tipo, var = 'mesa', ''
+    if mesa: return vista_mesa(sc, vv[0], opt.get('tam', 'S,M,L').split(','))
     ov = [o for o in bpy.data.objects if o.name.startswith('esp_pasto_oveja')] if not mesa else []
     if ov:   # detalle: de muy cerca al rebaño más cercano a la junta del frente (calidad de pinos, ovejas, matas y rocas)
         o = min(ov, key=lambda o: (o.location.x - .5) ** 2 + (o.location.y + 1.25) ** 2); L = o.location

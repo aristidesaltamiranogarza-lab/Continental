@@ -53,7 +53,21 @@ Referencia de calidad: tableros 3D comerciales con losetas separadas (nivel, no 
 | M1 | La banda de orilla deja de ser pasto compartido: borde de pasto redondeado que baja a una franja angosta de sendero (tierra apisonada y grava) más baja, compartida entre vecinas; plazuela redonda en cada esquina de 3 losetas (poblados y ciudades). Como ya no se tocan, altura propia por terreno (campo bajo, monte alto). Toca ORILLA/BANDA en colonos_gen.py, mascara en colonos_relieve.py y la banda en colonos_mat.py. | medium |
 | M2 | Ficha de número: disco grueso de madera clara sobre pie corto en el claro del centro, legible en 840x360; ladrón al lado. Prueba de mesa de ~7 losetas (monte y pasto reales + rápidas) con franjas, caminos, poblados, una ciudad (piezas de CO3K), fichas y ladrón; vistas juego y cerca. | medium |
 | M3 | Paleta de los 7 terrenos en versión rápida (relieve + color, pocas piezas), juntos desde la cámara del juego: campo dorado, cerro barro rojizo, bosque verde oscuro, pasto verde claro, monte gris con nieve, desierto arena. | medium–high |
-Luego revisión del usuario y G5. M1 hecho (REL.ALTO, SENDERO, LABIO, PLAZA en colonos_relieve.py; alfa de Msk = sendero, textura gravelly_sand). M2 hecho: colonos_mesa.py (ficha, ladrón, piezas de CO3K a escala .72 en plazuelas y franja), `colonos_gen.py -- vista mesa` → gen_juego_mesa.png (840x360) y gen_cerca_mesa.png. Siguiente: M3.
+Luego revisión del usuario y G5. M1 hecho (REL.ALTO, SENDERO, LABIO, PLAZA en colonos_relieve.py; alfa de Msk = sendero, textura gravelly_sand). M2 hecho: colonos_mesa.py (ficha, ladrón, piezas de CO3K a escala .72 en plazuelas y franja), `colonos_gen.py -- vista mesa` → gen_juego_mesa.png (840x360) y gen_cerca_mesa.png. Siguiente: piezas (P1–P3), después M3.
+
+### Piezas: poblado, ciudad y camino (decidido 28 nov 2026, antes de M3)
+Estilo aprobado: madera pintada mate. Cada pieza es un pequeño grupo de construcciones sobre una base redonda, no un bloque de un color.
+- Muros de madera natural clara (#d8bf96, igual para todos los jugadores). Color del jugador en techos, base redonda y banderita (el usuario pidió banderita: va, aunque la dirección de arte decía sin banderines).
+- Poblado: 2–3 casitas (chimenea, puerta y ventanas hundidas) con una cerca o empalizada de madera; pozo opcional; banderita.
+- Ciudad: muralla baja de piedra con su puerta, torre o campanario y casa de dos pisos detrás; banderita en la torre. Más alta y llena que el poblado.
+- Camino: tablón del color del jugador con un poco de detalle (tablas, cantos, clavos o borde de piedra; proponer).
+- Camino más largo: que se distinga (más detallado, de piedra/empedrado o con banderitas en los extremos; proponer opciones). En el juego el dueño cambia: CO3 tendrá que cambiar la malla de los caminos de esa cadena.
+- De acuerdo con lo que ya hay: piedra de la muralla con el tono y textura de las rocas del monte (aerial_rocks_02), madera como la de la mina y la vía, nivel de detalle de pinos, ovejas y cerca de piedra; nada brilla.
+| Paso | Qué | Esfuerzo |
+|---|---|---|
+| P1 | Boceto 2D (el usuario lo pidió primero en 2D; widget SVG en el chat): poblado con empalizada, ciudad con muralla de piedra, banderitas, camino con detalle y 2–3 opciones de camino más largo. Elegir. | low |
+| P2 | 3D en blender/colonos_piezas.py (ya existe la vuelta 1: una casita de un color, booleanos para puertas/ventanas, bisel con normales duras, veta de madera; TAM S/M/L = .85/1/1.2). `colonos_gen.py -- vista mesa` hace gen_piezas.png: una fila por tamaño (juego 840x360, poblado y ciudad de cerca). En la vuelta 1, M se veía chico desde el juego y L se leía mejor. | medium |
+| P3 | Elegir tamaño, 4 colores, AO, dejar listo para exportar (fase B). Ajustar PLAZA/sendero si hace falta. | medium |
 
 Después siguen C–F de la tabla. Riesgos: la erosión en numpy puede ser lenta a resolución alta (empezar a 256², subir solo para hornear); si la alta→baja pierde mucho relieve, subir triángulos solo en monte.
 
