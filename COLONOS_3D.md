@@ -37,6 +37,8 @@ Script nuevo: blender/colonos_gen.py (`-- vista|hornear|exportar [tipo=monte,...
 | G7 | Los demás tipos con el mismo generador: bosque, cerro, campo, desierto (+oro), 2–3 variantes cada uno; hornear todos de una vez. | high | L+P | 7 tipos en el juego, aprobados |
 | G8 | Costa y mar en el mismo estilo: acantilado de la isla, bajos que aclaran, espuma; puertos, poblado, ciudad, camino, ladrón y fichas al nivel de las losetas. Menú de calidad (Medio/Alto/Ultra). | high | L+P | Isla completa en Alto aprobada; Medio sigue igual |
 
+G0 hecho (28 nov 2026): blender/colonos_gen.py (`-- vista tipo=monte [n=96]`, ~7 s en Eevee → colonos_vista/gen_juego_*.png y gen_cerca_*.png). Loseta central del tipo + 6 vecinas de pasto; las orillas encajan sin costura. G1 llena relieve(tipo,var,x,y); alto() ya fuerza la banda a ORILLA.
+
 Después siguen C–F de la tabla. Riesgos: la erosión en numpy puede ser lenta a resolución alta (empezar a 256², subir solo para hornear); si la alta→baja pierde mucho relieve, subir triángulos solo en monte.
 
 ## Dirección de arte (propia; referencias = nivel de calidad, no copiar)
