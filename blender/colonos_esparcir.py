@@ -255,7 +255,7 @@ def f_oro(col, su, rng, puestos):   # agua que sigue el nivel del río (poza, ca
     f = su.f; G = 260; a = np.linspace(-1, 1, G); X, Y = np.meshgrid(a, a); D = f.rio(X, Y) < 1.2
     idx = -np.ones((G, G), int); idx[D] = np.arange(D.sum())
     x, y = X[D], Y[D]; dn = f.rio(x, y); z = su.o + f.wnivel(x, y); cae = f.cae(x, y); t = f.t(x, y)
-    z = np.where(dn < .95, np.maximum(z, su.h(x, y) + .004), z)   # en los saltos el agua cubre la roca (la malla del terreno es más gruesa)
+    z = np.where((dn < .7) & (cae > .2), np.maximum(z, su.h(x, y) + .004), z)   # en los saltos el agua cubre la roca (la malla del terreno es más gruesa)
     abajo = np.exp(-((t - .45) / .04) ** 2) + np.exp(-((t - .14) / .03) ** 2)                                  # espuma al pie de la cascada
     esp = np.clip(np.maximum(cae * (1.05 + .2 * np.sin(t * 260)), abajo * .75) + .35 * REL.suave(.7, 1.15, dn), 0, 1)
     hondo = 1 - REL.suave(0, 1, dn)

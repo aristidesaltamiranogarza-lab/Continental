@@ -137,7 +137,7 @@ def q_oro(c, rng, R, X, Y, fade):   # garganta de roca: poza arriba, cascada, r√
     L = _nivel(ti); H0 = c.H; H = H0.copy()
     cerca = suave(5, 1.4, dn); H = H + np.maximum(0, L + .04 - H) * cerca                          # orillas siempre arriba del agua
     H = np.minimum(H, L + .012 + .13 * suave(1, 4.8, dn))                                           # paredes de la garganta, abiertas
-    lecho = L - .024 * (1 - suave(0, 1, dn)); wl = 1 - suave(.85, 1.08, dn); H = H * (1 - wl) + lecho * wl
+    lecho = L - .024 * (1 - suave(0, 1, dn)); wl = 1 - suave(.7, 1.3, dn); H = H * (1 - wl) + lecho * wl
     c.H = H0 * (1 - fade) + H * fade
     c.rio = _G(c, dn); c.wnivel = _G(c, L - .007); c.cae = _G(c, np.maximum(1 - suave(.12, .15, ti), suave(.28, .3, ti) * suave(.45, .43, ti)))
     c.t = _G(c, ti); c.fin = (ru[-1], ru[-1] - ru[-8]); c.nz = _G(c, fbm(R, X + 9, Y - 4, 2.4, 3)); c.sitios = {}
