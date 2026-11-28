@@ -100,6 +100,8 @@ def _obj(nom, fn, mat):
     me = bpy.data.meshes.new(nom); bm = bmesh.new(); fn(bm)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); bm.to_mesh(me); bm.free()
     for p in me.polygons: p.use_smooth = True
+    try: me.set_sharp_from_angle(angle=math.radians(35))   # cajas planas, cilindros suaves (sin tejas abombadas)
+    except Exception: pass
     me.materials.append(mat); o = bpy.data.objects.new(nom, me); bpy.context.scene.collection.objects.link(o); return o
 
 def _hueco(o, cortes, osc):   # cortes: [(centro, tamaño)] → booleano que deja el fondo oscuro

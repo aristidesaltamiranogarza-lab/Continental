@@ -23,7 +23,7 @@ def mats(k):
     return {'cal': mate('pz_cal', '#e6dccb'), 'viga': PZ.madera('pz_viga', '#4f3a2c'), 'piedra': PZ.piedra('pz_piedra'),
             'osc': PZ.madera('pz_osc', PZ.OSCURO), 'puerta': PZ.madera('pz_puerta', '#7a5a3e'),
             'postigo': PZ.madera('pz_postigo%d' % k, PCOL[k], .78), 'techo': mate('pz_techo%d' % k, PCOL[k], .45),
-            'teja': [mate('pz_teja%d_%d' % (k, i), PCOL[k], m, .7, .4, 900) for i, m in enumerate((.74, .9, 1.04))]}
+            'teja': [mate('pz_teja%d_%d' % (k, i), PCOL[k], m, .8, .08, 900) for i, m in enumerate((.82, .91, 1.0))]}
 
 # ---------- cajas orientadas ----------
 def cajam(bm, M, t):   # caja de tamaño t con la matriz M (centro y giro)
@@ -43,19 +43,24 @@ class Cara:   # una cara de muro: f (-y), b (+y), l (-x), r (+x); u = a lo largo
     def caja(s, bm, u, z, t, su, sz, st, ang=0): cajam(bm, s.M(u, z, t, ang), (su, st, sz))
 
 # ---------- tejas ----------
-def tejas(bms, E, a, u, n, L, ancho, rng, paso=.0052, tw=.0064):
+def cil_entre(bm, p0, p1, r, seg=10):   # cilindro de p0 a p1
+    import bmesh; d = V(p1) - V(p0)
+    M = Matrix.Translation((V(p0) + V(p1)) / 2) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=r, radius2=r, depth=d.length, matrix=M)
+
+def tejas(bms, E, a, u, n, L, ancho, rng, paso=.0046, tw=.006):
     """Llena una cara de techo: E = centro del alero, a = a lo largo del alero, u = cuesta arriba, n = normal; ancho(s) en s."""
-    tl = paso * 1.35; tt = .0013; inc = -.11; i = 0; s = tl / 2 - .001
+    tl = paso * 1.55; tt = .0011; inc = -.13; i = 0; s = tl / 2 - .001   # hiladas parejas: poco azar, sin huecos
     while s < L - paso * .3:
         W = ancho(s); m = int(W / tw) + 1; off = (tw / 2 if i % 2 else 0)
         for j in range(-1, m + 1):
             x0 = -W / 2 + j * tw - off; x1 = x0 + tw; x0, x1 = max(x0, -W / 2), min(x1, W / 2)
             if x1 - x0 < tw * .3: continue
-            xc = (x0 + x1) / 2; lift = tt / 2 + tl / 2 * math.sin(-inc) * .6 + rng.uniform(0, .0003)
+            xc = (x0 + x1) / 2; lift = tt / 2 + tl / 2 * math.sin(-inc) * .6 + rng.uniform(0, .00012)
             p = E + a * xc + u * s + n * lift
-            R = base3(a, u, n) @ Matrix.Rotation(inc + rng.uniform(-.03, .03), 4, 'X') @ Matrix.Rotation(rng.uniform(-.05, .05), 4, 'Z')
+            R = base3(a, u, n) @ Matrix.Rotation(inc + rng.uniform(-.012, .012), 4, 'X') @ Matrix.Rotation(rng.uniform(-.015, .015), 4, 'Z')
             b = bms[rng.randrange(3)]
-            if b is not None: cajam(b, Matrix.Translation(p) @ R, (x1 - x0 - .0006, tl, tt))
+            if b is not None: cajam(b, Matrix.Translation(p) @ R, (x1 - x0 - .00035, tl, tt))
         s += paso; i += 1
 
 def techo_dos_aguas(n, w, d, h, th, mt, rng, alero=.0045, vuelo=.005):
@@ -83,11 +88,17 @@ def techo_dos_aguas(n, w, d, h, th, mt, rng, alero=.0045, vuelo=.005):
             for E, a, u, nn in caras: tejas([bm if q == i else None for q in range(3)], E, a, u, nn, L, lambda s: x1 - x0, r)
         return f
     for i in range(3): out.append(PZ._obj(n + '_teja%d' % i, capa(i), mt['teja'][i]))
-    def cumbre(bm):   # caballete de tejas
-        k = 0; x = x0
-        while x < x1 - .001:
-            cajam(bm, Matrix.Translation((x + .0035, 0, zr + .0016)) @ Matrix.Rotation(math.pi / 4, 4, 'X'), (.0066, .0046, .0046)); x += .0068; k += 1
-    out.append(PZ._bisel(PZ._obj(n + '_cumbre', cumbre, mt['teja'][0]), .0006, 1))
+    def cumbre(bm):   # caballete de tejas curvas que se enciman
+        x = x0 + .0002
+        while x < x1 - .002:
+            x2 = min(x + .0074, x1 - .0002); cil_entre(bm, (x, 0, zr + .0009), (x2, 0, zr + .0009), .0026, 12); x += .0066
+    out.append(PZ._obj(n + '_cumbre', cumbre, mt['teja'][1]))
+    def canto(bm):   # tablas de canto en los hastiales: rematan las puntas de las tejas
+        for E, a, u, nn in caras:
+            for sx in (-1, 1):
+                c = E + a * sx * ((x1 - x0) / 2 + .0011) + u * (L / 2) - nn * .0001
+                cajam(bm, Matrix.Translation(c) @ base3(a, u, nn), (.0022, L + .002, .0062))
+    out.append(PZ._bisel(PZ._obj(n + '_canto', canto, mt['viga']), .0005, 1))
     return out, zr
 
 def techo_piramide(n, cx, cy, lado, z0, h, mt, rng):
@@ -97,6 +108,9 @@ def techo_piramide(n, cx, cy, lado, z0, h, mt, rng):
         R = Matrix.Rotation(q * math.pi / 2, 3, 'Z')
         caras.append((V((cx, cy, z0)) + R @ V((0, -r, 0)), R @ V((1, 0, 0)), R @ V((0, math.cos(ang), math.sin(ang))), R @ V((0, -math.sin(ang), math.cos(ang)))))
     out = [PZ._bisel(PZ._obj(n + '_pir', lambda bm: PZ.piramide(bm, (cx, cy), lado - .002, z0 - .004, .004, h - .002), mt['techo']), .0008, 1)]
+    def limas(bm):   # limatesas: tejas curvas en las cuatro aristas
+        for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)): cil_entre(bm, (cx + sx * r, cy + sy * r, z0 + .0012), (cx, cy, z0 + h + .0012), .0024, 10)
+    out.append(PZ._obj(n + '_limas', limas, mt['teja'][1]))
     for i in range(3):
         def f(bm, i=i):
             r_ = random.Random(91)
