@@ -427,4 +427,4 @@ def main():
         sc.render.filepath = os.path.join(OUT, n + '.png'); bpy.ops.render.render(write_still=True); print('vista', n)
         bpy.data.objects.remove(co, do_unlink=True)
 
-main()
+if __name__ == '__main__': main()   # colonos_mesa.py lo importa como biblioteca

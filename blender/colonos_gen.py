@@ -6,6 +6,7 @@
 # G0: rejilla hexagonal densa (radio 1, punta arriba como COLD.geo), banda de orilla común (pasto plano a ORILLA, último 15% del radio),
 #     acantilado de prueba, mar de prueba, cámara del juego + una de cerca. La loseta central lleva el tipo pedido; las 6 vecinas, pasto.
 #   blender -b --factory-startup --python blender/colonos_gen.py -- vista [tipo=monte] [var=1] [n=96] [cycles] [solo=juego,cerca]  -> blender/colonos_vista/gen_*.png
+#   blender -b --factory-startup --python blender/colonos_gen.py -- vista mesa   -> gen_juego_mesa.png (840x360) y gen_cerca_mesa.png (M2)
 #   blender --factory-startup --python blender/colonos_gen.py -- ver [tipo=monte]
 import bpy, math, os, sys
 
@@ -115,15 +116,25 @@ def vistas():
             ('cerca', (dist * math.cos(el) * math.cos(yaw), dist * math.cos(el) * math.sin(yaw), m[2] + dist * math.sin(el)), m, (960, 540))]
 
 MAT = {}
-def armar(tipo, var, n):
+# M2: mesa de prueba. Monte y pasto reales (con esparcido); los demás rápidos (relieve suave, sin piezas) hasta M3.
+MESA = [('monte', 1, 5), ('cerro', 1, 6), ('bosque', 1, 11), ('desierto', 1, None), ('pasto', 4, 9), ('campo', 1, 8), ('pasto', 1, 4)]
+REALES = ('monte', 'pasto')
+
+def armar(tipo, var, n, mesa=False):
     for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
     sc = bpy.context.scene; col = bpy.data.collections.new('colonos_gen'); sc.collection.children.link(col)
     MAT['tierra'] = CMAT.material()
     vec = [(0, 0)] + [(SQ3 * math.cos(math.radians(60 * k)), SQ3 * math.sin(math.radians(60 * k))) for k in range(6)]
+    fichas, zc = {}, {}
     for k, c in enumerate(vec):
-        t, v = (tipo, var) if k == 0 else ('pasto', k)
-        col.objects.link(loseta(t, v, n if k in (0, 4, 5) else max(32, n // 2), c, 'gen_%s_%d' % (t, k)))   # 4 y 5: las del frente, a resolución completa
-        if os.environ.get('CO_ESP', '1') != '0': ESP.poblar(col, t, v, c, REL.ALTO.get(t, ORILLA))
+        if mesa: t, v, num = MESA[k]
+        else: (t, v), num = ((tipo, var) if k == 0 else ('pasto', k)), None
+        col.objects.link(loseta(t, v, n if k in (0, 5, 6) else max(32, n // 2), c, 'gen_%s_%d' % (t, k)))   # 5 y 6: las del frente, a resolución completa
+        if os.environ.get('CO_ESP', '1') != '0' and (not mesa or t in REALES): ESP.poblar(col, t, v, c, REL.ALTO.get(t, ORILLA))
+        zc[k] = REL.ALTO.get(t, ORILLA) + float(REL.campo(t, v)(0, 0))
+        if num: fichas[k] = num
+    if mesa:
+        import colonos_mesa as MESAP; MESAP.poner(col, vec, fichas, zc)
     mar(col); luces(sc, col)
     return sc
 
@@ -131,22 +142,25 @@ def main():
     arg = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     opt = dict(a.split('=', 1) for a in arg if '=' in a)
     tipo = opt.get('tipo', 'monte'); var = int(opt.get('var', 1)); n = int(opt.get('n', 128))
-    sc = armar(tipo, var, n)
+    mesa = 'mesa' in arg; sc = armar(tipo, var, n, mesa)
     if not arg or arg[0] != 'vista':
         camara(sc, *vistas()[1][1:3]); return
     motor(sc, 'cycles' if 'cycles' in arg else 'eevee'); os.makedirs(OUT, exist_ok=True)
     solo = opt['solo'].split(',') if 'solo' in opt else None
     vv = vistas()
-    ov = [o for o in bpy.data.objects if o.name.startswith('esp_pasto_oveja')]
+    if mesa:   # juego en 840x360 (celular horizontal) y de cerca a la esquina del frente (poblado azul, caminos, fichas)
+        P = (0, -1, REL.SENDERO); vv = [('juego', vv[0][1], vv[0][2], (840, 360)), ('cerca', (P[0] + .45, P[1] - 1.35, P[2] + .8), (0, -.45, P[2]), (960, 540))]
+        tipo, var = 'mesa', ''
+    ov = [o for o in bpy.data.objects if o.name.startswith('esp_pasto_oveja')] if not mesa else []
     if ov:   # detalle: de muy cerca al rebaño más cercano a la junta del frente (calidad de pinos, ovejas, matas y rocas)
         o = min(ov, key=lambda o: (o.location.x - .5) ** 2 + (o.location.y + 1.25) ** 2); L = o.location
         vv.append(('detalle', (L.x - .28, L.y - .36, L.z + .2), (L.x + .04, L.y + .05, L.z + .02), (960, 540)))
-    mi = bpy.data.objects.get('esp_mina')
+    mi = None if mesa else bpy.data.objects.get('esp_mina')
     if mi:   # mina: de cerca, desde el lado de la cámara del juego
         from mathutils import Vector as V
         bb = [mi.matrix_world @ V(c) for c in mi.bound_box]; C = sum(bb, V()) / 8
         vv.append(('mina', (C.x + .12, C.y - .34, C.z + .2), (C.x, C.y, C.z - .01), (960, 540)))
-    ce = [o for o in bpy.data.objects if o.name.startswith('esp_cerca') and len(o.data.vertices)]
+    ce = [] if mesa else [o for o in bpy.data.objects if o.name.startswith('esp_cerca') and len(o.data.vertices)]
     if ce:   # muro: de cerca a la cerca de piedra más cercana al frente
         from mathutils import Vector as V
         mid = [(o, o.matrix_world @ o.data.vertices[len(o.data.vertices) // 2].co) for o in ce]
@@ -155,7 +169,7 @@ def main():
     for nm, pos, mira, res in vv:
         if solo and nm not in solo: continue
         co = camara(sc, pos, mira); sc.render.resolution_x, sc.render.resolution_y = res; sc.render.resolution_percentage = 100
-        sc.render.filepath = os.path.join(OUT, 'gen_%s_%s%d.png' % (nm, tipo, var)); bpy.ops.render.render(write_still=True); print('vista', nm)
+        sc.render.filepath = os.path.join(OUT, 'gen_%s_%s%s.png' % (nm, tipo, var)); bpy.ops.render.render(write_still=True); print('vista', nm)
         bpy.data.objects.remove(co, do_unlink=True)
 
 main()
