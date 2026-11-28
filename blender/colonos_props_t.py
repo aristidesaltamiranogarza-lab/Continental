@@ -171,3 +171,49 @@ def pepitas(nom, seed, n=5):
         a, r = rng.uniform(0, 6.28), rng.uniform(0, .014); s = rng.uniform(.006, .011)
         piedra(P, T((r * math.cos(a), r * math.sin(a), s * .25)), (s, s * .8, s * .6), rng, '#d8ac34', ncortes=5, hondo=(.55, .8))
     return P.malla()
+
+# ---------- trigo en 3D: matas de 4 tallos con espiga, en hileras sobre los surcos (una malla por loseta, armada con numpy) ----------
+def _mata_trigo(rng, tallos=6):
+    V, W, F = [], [], []
+    for k in range(tallos):
+        b = np.array([rng.normal(0, .003), rng.normal(0, .003), 0.]); a = rng.uniform(0, 6.28); inc = rng.uniform(.1, .38)
+        dr = np.array([math.sin(inc) * math.cos(a), math.sin(inc) * math.sin(a), math.cos(inc)]); h = rng.uniform(.8, 1.05)
+        h *= .03; top = b + dr * h * .72   # medidas reales a un alto de referencia de .03 (trigo() escala por alto/.03)
+        n = len(V)
+        for j in range(3):   # tallo: prisma triangular delgado
+            aa = j * 2.094; o = np.array([math.cos(aa), math.sin(aa), 0])
+            V.append(b + o * .0013); W.append(0.); V.append(top + o * .0008); W.append(.55)
+        for j in range(3):
+            j1 = (j + 1) % 3; F += [(n + 2 * j, n + 2 * j1, n + 2 * j1 + 1), (n + 2 * j, n + 2 * j1 + 1, n + 2 * j + 1)]
+        m = len(V); mid = top + dr * h * .15; tip = top + dr * h * .36   # espiga: rombo alargado
+        V.append(top); W.append(.7)
+        for j in range(4):
+            aa = j * 1.571 + a; o = np.array([math.cos(aa), math.sin(aa), 0]) * .0033; V.append(mid + o); W.append(1.)
+        V.append(tip); W.append(.95)
+        for j in range(4):
+            j1 = (j + 1) % 4; F += [(m, m + 1 + j1, m + 1 + j), (m + 5, m + 1 + j, m + 1 + j1)]
+    return np.array(V), np.array(W), np.array(F)
+
+def trigo(nom, P, tono, alto, seed=1):   # P (N, 3) puntos en el mundo, tono (N, 3) multiplicador, alto (N,)
+    import bpy
+    rng = np.random.default_rng(seed); vari = [_mata_trigo(rng) for _ in range(5)]
+    oscS, claS = np.array(lin('#7a5a22')), np.array(lin('#f0cf6a'))
+    VV, CC, FF, n0 = [], [], [], 0
+    elige = rng.integers(0, len(vari), len(P)); giro = rng.uniform(0, 6.28, len(P)); jit = 1 + rng.normal(0, .06, len(P))
+    for vi, (V, W, F) in enumerate(vari):
+        sel = np.flatnonzero(elige == vi)
+        if not len(sel): continue
+        c, s = np.cos(giro[sel]), np.sin(giro[sel])
+        X = V[None, :, 0] * c[:, None] - V[None, :, 1] * s[:, None]; Y = V[None, :, 0] * s[:, None] + V[None, :, 1] * c[:, None]
+        A = alto[sel][:, None] / .03
+        pts = np.stack([X * A + P[sel, 0, None], Y * A + P[sel, 1, None], V[None, :, 2] * A + P[sel, 2, None]], -1).reshape(-1, 3)
+        col = (oscS[None, None] * (1 - W[None, :, None]) + claS[None, None] * W[None, :, None]) * (tono[sel] * jit[sel, None])[:, None, :]
+        VV.append(pts); CC.append(col.reshape(-1, 3))
+        FF.append((F[None] + (np.arange(len(sel)) * len(V))[:, None, None] + n0).reshape(-1, 3)); n0 += len(sel) * len(V)
+    V, C, F = np.concatenate(VV), np.concatenate(CC), np.concatenate(FF)
+    me = bpy.data.meshes.new(nom); me.vertices.add(len(V)); me.vertices.foreach_set('co', V.ravel())
+    me.loops.add(len(F) * 3); me.loops.foreach_set('vertex_index', F.ravel())
+    me.polygons.add(len(F)); me.polygons.foreach_set('loop_start', np.arange(0, len(F) * 3, 3)); me.polygons.foreach_set('loop_total', np.full(len(F), 3))
+    me.update(); me.validate()
+    ca = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT'); ca.data.foreach_set('color', np.c_[C, np.ones(len(C))].ravel())
+    me.materials.append(PROP.material()); return me

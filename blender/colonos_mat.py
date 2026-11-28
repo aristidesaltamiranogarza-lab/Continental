@@ -19,7 +19,7 @@ CAPAS = {
     # M3: capa propia de cada terreno (canal G de Msk; en monte es la nieve)
     'trigo':  ('withered_grass', 6.0, 'FLAT', (.515, 1.5, 1.3), .6),
     'barro':  ('red_laterite_soil_stones', 4.0, 'FLAT', (.49, 1.35, 1.0), .8),
-    'hojas':  ('forest_floor', 5.0, 'FLAT', (.52, .9, .8), .6),
+    'hojas':  ('forest_floor', 5.0, 'FLAT', (.585, 1.05, .7), .6),
     'arena':  ('aerial_sand', 1.6, 'FLAT', (.5, 1.3, 1.05), .4),
     'grava':  ('dry_river_pebbles', 7.0, 'FLAT', (.5, .8, 1.05), .9),
 }

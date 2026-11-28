@@ -114,11 +114,10 @@ def reglas(tipo):
         return [(('roca_d0', 'roca_d1', 'roca_d2'), 16, .06, .03, 2.4, .45, (.014, .034), lambda d: ((d['mes'] > .15) & (d['mes'] < .95)) | (d['pe'] > .55)),
                 (('cactus', 'cactus_b', 'cactus_c'), 11, .07, .015, .5, .004, (.85, 1.15), lambda d: (d['pe'] < .45) & (d['mes'] < .2)),
                 (('seco',), 11, .06, .02, .6, .005, (.8, 1.2), lambda d: (d['pe'] < .5) & (d['mes'] < .4))]
-    if tipo == 'oro':
-        return [(('roca0', 'roca1', 'roca2'), 12, .06, .03, 2.2, .45, (.014, .028), lambda d: (d['pe'] > .45) | ((d['dn'] > 1.15) & (d['dn'] < 1.6))),
-                (('arbol', 'arbol_b'), 8, .07, .03, .45, .01, (.8, 1.0), lambda d: (d['dn'] > 1.8) & (d['dn'] < 4.5) & (d['pe'] < .3)),
-                (pinos[0], 16, .07, .02, .5, .012, (.8, 1.1), lambda d: (d['pe'] < .5) & (d['dn'] > 3)),
-                (('mata', 'mata_s'), 10, .06, .02, .5, .006, (.8, 1.2), lambda d: (d['pe'] < .45) & (d['dn'] > 1.6))]
+    if tipo == 'oro':   # peñascos en las orillas y laderas, pocos pinos arriba, musgo
+        return [(('roca0', 'roca1', 'roca2'), 30, .045, .03, 2.6, .45, (.016, .036), lambda d: ((d['dn'] > 1.1) & (d['dn'] < 2.4)) | (d['pe'] > .6)),
+                (pinos[0], 9, .08, .02, .5, .012, (.75, 1.0), lambda d: (d['pe'] < .45) & (d['dn'] > 3)),
+                (('mata', 'mata_s'), 14, .05, .02, .6, .006, (.8, 1.2), lambda d: (d['pe'] < .55) & (d['dn'] > 1.8))]
     return [(('roca0', 'roca1', 'roca2'), 12, .09, .03, 1.8, .45, (.02, .04), lambda d: d['pe'] > .4),
             (('mata_s',), 10, .08, .02, .6, .006, (.8, 1.2), lambda d: d['pe'] < .5)]
 
@@ -200,7 +199,28 @@ def _pon(col, su, me, x, y, giro, nom, r=.03):
     z = su.huella(x, y, r)[0]; o = bpy.data.objects.new(nom, me); o.matrix_world = T((su.c[0] + x, su.c[1] + y, z)) @ RZ(giro); col.objects.link(o); return o
 
 def f_campo(col, su, rng, puestos):
-    x, y, g = su.f.sitios['molino']; o = _pon(col, su, PROPT.molino('esp_molino', 5), x, y, g, 'esp_molino', .04); o.scale = (1.35,) * 3; puestos.append((x, y, .09)); return 1
+    x, y, g = su.f.sitios['molino']; o = _pon(col, su, PROPT.molino('esp_molino', 5), x, y, g, 'esp_molino', .04); o.scale = (1.35,) * 3; puestos.append((x, y, .09))
+    return 1 + trigo(col, su, rng, x, y)
+
+def trigo(col, su, rng, mx, my):   # M3: matas de trigo en hileras sobre la cresta de cada surco (misma fase que el shader)
+    f = su.f; lam = .04; paso = .0095; P, PID = [], []
+    for pid, th in enumerate(f.ang):
+        if pid == TER.SEGADO: continue
+        d, e = np.array([math.cos(th), math.sin(th)]), np.array([-math.sin(th), math.cos(th)])
+        u = lam * (.25 + np.arange(-30, 31)); v = np.arange(-1.1, 1.1, paso)
+        U, Vv = np.meshgrid(u, v); U = U + rng.normal(0, .0045, U.shape); Vv = Vv + rng.normal(0, .003, Vv.shape)
+        X, Y = U * d[0] + Vv * e[0], U * d[1] + Vv * e[1]; X, Y = X.ravel(), Y.ravel()
+        ok = (np.abs(X) < 1) & (np.abs(Y) < 1); X, Y = X[ok], Y[ok]
+        ok = (np.rint(f.parc(X, Y)).astype(int) == pid) & (f.borde(X, Y) > .021) & (REL.dhex(X, Y) < .82) & (REL.desq(X, Y) > REL.PLAZA + .07)              & (np.hypot(X, Y) > .215) & (np.hypot(X - mx, Y - my) > .085)
+        P.append(np.stack([X[ok], Y[ok]], 1)); PID.append(np.full(ok.sum(), pid))
+    P, PID = np.concatenate(P), np.concatenate(PID)
+    z = su.h(P[:, 0], P[:, 1]) - .002
+    tono = TER.TONO_CAMPO[PID % len(TER.TONO_CAMPO)]; tono = tono / tono.max(1, keepdims=True) * np.clip(tono.mean(1, keepdims=True) * 1.15, .8, 1.1)
+    verde = tono[:, 1] > tono[:, 0]; tono[verde] = tono[verde] * np.array([.62, .95, .45])     # parcela tierna: más verde
+    alto = np.where(verde, .026, .034) * (1 + rng.normal(0, .07, len(P)))
+    W = np.stack([su.c[0] + P[:, 0], su.c[1] + P[:, 1], z], 1)
+    o = bpy.data.objects.new('esp_trigo', PROPT.trigo('esp_trigo', W, tono, alto)); col.objects.link(o)
+    print('trigo', len(P), 'matas'); return len(P)
 
 def f_cerro(col, su, rng, puestos):
     x, y, g = su.f.sitios['horno']; _pon(col, su, PROPT.horno('esp_horno', 7), x, y, g, 'esp_horno', .05); puestos.append((x, y, .09))
@@ -224,27 +244,42 @@ def f_bosque(col, su, rng, puestos):
         puestos.append((px, py, .012)); n += 1
     return 1 + n
 
-def f_oro(col, su, rng, puestos):
-    f = su.f; G = 220; a = np.linspace(-1, 1, G); X, Y = np.meshgrid(a, a); D = f.rio(X, Y) < 1.32
-    idx = -np.ones((G, G), int); idx[D] = np.arange(D.sum()); z = su.o + f.agua
-    vs = [(su.c[0] + x, su.c[1] + y, z) for x, y in zip(X[D].tolist(), Y[D].tolist())]
+def agua_mat():   # M3: agua con color por vértice (espuma blanca en la cascada y su poza)
+    if 'agua' in MATS: return MATS['agua']
+    m = bpy.data.materials.new('esp_agua'); m.use_nodes = True; N = m.node_tree.nodes
+    b = next(x for x in N if x.type == 'BSDF_PRINCIPLED'); vc = N.new('ShaderNodeVertexColor'); vc.layer_name = 'Col'
+    m.node_tree.links.new(vc.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .2
+    MATS['agua'] = m; return m
+
+def f_oro(col, su, rng, puestos):   # agua que sigue el nivel del río (poza, cascada, bajada) y pepitas en las orillas
+    f = su.f; G = 260; a = np.linspace(-1, 1, G); X, Y = np.meshgrid(a, a); D = f.rio(X, Y) < 1.2
+    idx = -np.ones((G, G), int); idx[D] = np.arange(D.sum())
+    x, y = X[D], Y[D]; z = su.o + f.wnivel(x, y); cae = f.cae(x, y); dn = f.rio(x, y); t = f.t(x, y)
+    abajo = np.exp(-((t - .37) / .04) ** 2)                                  # espuma al pie de la cascada
+    esp = np.clip(np.maximum(cae * (1.05 + .2 * np.sin(t * 260)), abajo * .75) + .35 * REL.suave(.7, 1.15, dn), 0, 1)
+    hondo = 1 - REL.suave(0, 1, dn)
+    base = np.array(PROP.lin('#3f9aa3'))[None] * (1 - .35 * hondo)[:, None]
+    colr = base * (1 - esp[:, None]) + np.array(PROP.lin('#e9f2f0'))[None] * esp[:, None]
+    vs = np.stack([su.c[0] + x, su.c[1] + y, z], 1)
     fs = [(idx[j, i], idx[j, i + 1], idx[j + 1, i + 1], idx[j + 1, i]) for j in range(G - 1) for i in range(G - 1)
           if D[j, i] and D[j, i + 1] and D[j + 1, i] and D[j + 1, i + 1]]
-    me = bpy.data.meshes.new('esp_agua'); me.from_pydata(vs, [], fs); me.materials.append(mat('agua', '#2c7a82', .22))
-    col.objects.link(bpy.data.objects.new('esp_agua', me))
-    x, y, _ = f.sitios['canaleta']; e = .02   # canaleta: de la orilla al agua, del lado de afuera del río
-    gx, gy = float(f.rio(x + e, y) - f.rio(x - e, y)), float(f.rio(x, y + e) - f.rio(x, y - e)); ln = math.hypot(gx, gy) or 1; ux, uy = gx / ln, gy / ln
-    if ux * x + uy * y < 0: ux, uy = -ux, -uy
-    b0 = (x + ux * .13, y + uy * .13); b1 = (x + ux * .02, y + uy * .02)
-    p0 = (su.c[0] + b0[0], su.c[1] + b0[1], float(su.h(*b0)) + .022); p1 = (su.c[0] + b1[0], su.c[1] + b1[1], z + .008)
-    zs = [max(float(su.h(b0[0] + (b1[0] - b0[0]) * t, b0[1] + (b1[1] - b0[1]) * t)), z) for t in (.15, .5, .85)]
-    o = bpy.data.objects.new('esp_canaleta', PROPT.canaleta('esp_canaleta', p0, p1, zs)); col.objects.link(o); puestos.append((x + ux * .07, y + uy * .07, .08))
-    me = PROPT.pepitas('esp_pepitas', 12); n = 0
+    me = bpy.data.meshes.new('esp_agua'); me.from_pydata(vs.tolist(), [], fs)
+    ca = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT'); ca.data.foreach_set('color', np.c_[colr, np.ones(len(colr))].ravel())
+    for p_ in me.polygons: p_.use_smooth = True
+    me.materials.append(agua_mat()); col.objects.link(bpy.data.objects.new('esp_agua', me))
+    n = 0   # peñascos dentro de los rápidos (el agua blanca se lee alrededor)
     for _ in range(300):
-        if n >= 4: break
-        px, py = rng.uniform(-.8, .8, 2); dn = float(f.rio(px, py))
-        if not (1.0 < dn < 1.25) or math.hypot(px, py) < LIBRE_C or any((px - p) ** 2 + (py - q) ** 2 < (w + .03) ** 2 for p, q, w in puestos): continue
-        _pon(col, su, me, px, py, rng.uniform(0, 6.28), 'esp_pepitas', .012); puestos.append((px, py, .02)); n += 1
-    return 2 + n
+        if n >= 9: break
+        px, py = rng.uniform(-.8, .8, 2)
+        if float(f.rio(px, py)) > .85 or not (.16 < float(f.t(px, py)) < .4): continue
+        k = 'roca%d' % rng.integers(3); e = float(rng.uniform(.014, .022))
+        inst(col, k, T((su.c[0] + px, su.c[1] + py, z_ := su.o + float(f.wnivel(px, py)) - e * .5)) @ RZ(rng.uniform(0, 6.28)) @ S(e, e, e), 'esp_oro_rapido'); n += 1
+    me = PROPT.pepitas('esp_pepitas', 12, 7); n = 0
+    for _ in range(400):
+        if n >= 5: break
+        px, py = rng.uniform(-.8, .8, 2); d = float(f.rio(px, py))
+        if not (1.05 < d < 1.35) or float(f.t(px, py)) < .38 or math.hypot(px, py) < LIBRE_C or any((px - p) ** 2 + (py - q) ** 2 < (w + .03) ** 2 for p, q, w in puestos): continue
+        o = _pon(col, su, me, px, py, rng.uniform(0, 6.28), 'esp_pepitas', .012); o.scale = (1.4,) * 3; puestos.append((px, py, .025)); n += 1
+    return 1 + n
 
 FIJAS = {'campo': f_campo, 'cerro': f_cerro, 'bosque': f_bosque, 'oro': f_oro}

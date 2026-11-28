@@ -180,6 +180,8 @@ def vista_paleta(sc, solo=None):
     for k, (t, _v, _n) in enumerate(PALETA):   # de cerca: desde el frente, un poco de lado, como 'cerca'
         c = vec[k]; z = REL.ALTO[t] + .05
         vv.append(('cerca_' + t, (c[0] + .55, c[1] - 1.75, z + 1.25), (c[0], c[1] + .05, z), (960, 540)))
+    co = vec[[t for t, _v, _n in PALETA].index('oro')]   # cascada del oro, de frente y de cerca
+    vv.append(('cascada', (co[0] + .55, co[1] - .5, .85), (co[0] + .3, co[1] + .3, .14), (960, 540)))
     for nm, pos, mira, res in vv:
         if solo and nm not in solo.split(','): continue
         co = camara(sc, pos, mira); sc.render.resolution_x, sc.render.resolution_y = res; sc.render.resolution_percentage = 100

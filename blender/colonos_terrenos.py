@@ -15,10 +15,10 @@ def p_campo(rng, R, X, Y):   # casi plano, sube apenas hacia atrás
 
 CERROS = ((-.3, .3, .25, .2), (.18, .46, .22, .21), (.5, .1, .17, .12), (-.52, -.12, .14, .08), (-.24, -.5, .16, .1), (.12, -.6, .1, .05))   # (x, y, ancho, alto)
 def p_cerro(rng, R, X, Y):   # cerros redondos atrás y a los lados; terrazas en POST
-    h = .015 + .02 * fbm(R, X, Y, 2.2, 4)
-    for x, y, s, a in CERROS:
+    h = .015 + .01 * fbm(R, X, Y, 1.6, 3)
+    for x, y, s, a in CERROS:   # cerros lisos y redondos; el detalle lo dan las terrazas
         x, y = x + rng.normal(0, .03), y + rng.normal(0, .03)
-        h = h + a * np.exp(-((X - x) ** 2 + (Y - y) ** 2) / s ** 2) * (1 + .25 * fbm(R, X + x, Y + y, 3, 2))
+        h = h + a * np.exp(-((X - x) ** 2 + (Y - y) ** 2) / s ** 2) * (1 + .08 * fbm(R, X + x, Y + y, 1.8, 2))
     return h * (1 - .85 * _claro(X, Y))
 
 def p_bosque(rng, R, X, Y):   # lomas suaves, más altas atrás
@@ -32,12 +32,16 @@ def p_desierto(rng, R, X, Y):   # dunas de cresta filosa (barlovento largo, sota
     amp = .04 * np.clip(.5 + .6 * fbm(R, X + 5, Y - 3, 1.3, 2), .15, 1)
     return (.012 + amp * s) * (1 - .85 * _claro(X, Y))
 
-def p_oro(rng, R, X, Y):   # lomas a los lados; el río se talla en POST
-    return .03 + .08 * fbm(R, X, Y, 1.6, 4) + .05 * suave(-.1, .8, Y)
+def p_oro(rng, R, X, Y):   # tierras altas de roca (crestas como el monte, más bajas); la garganta del río se talla en POST
+    w = .15 * fbm(R, X + 1.7, Y - .4, 1.3, 3); Xw, Yw = X + w, Y - w
+    cr = REL.crestas(R, Xw, Yw, 2.3, 5); cl = _claro(X, Y, .28)
+    mac = np.exp(-((X + .32) ** 2 + (Y - .3) ** 2) / .2) + .8 * np.exp(-((X - .2) ** 2 + (Y - .55) ** 2) / .03)   # macizo atrás a la izquierda y repisa de la poza alta
+    h = .05 + .03 * fbm(R, X, Y, 3, 3) + .05 * cr + mac * (.06 + .2 * cr)
+    return h * (1 - .6 * cl) + .03 * cl
 
 PERFIL = {'campo': p_campo, 'cerro': p_cerro, 'bosque': p_bosque, 'desierto': p_desierto, 'oro': p_oro}
-ERO = {'campo': (2500, .12), 'cerro': (16000, .45), 'bosque': (12000, .3), 'desierto': (0, 0), 'oro': (20000, .5)}
-INI = {'cerro': (.68, .74), 'desierto': (.7, .76), 'oro': (.66, .72), 'bosque': (.64, .7)}
+ERO = {'campo': (2500, .12), 'cerro': (6000, .25), 'bosque': (12000, .3), 'desierto': (0, 0), 'oro': (60000, 1.1)}
+INI = {'cerro': (.68, .74), 'desierto': (.7, .76), 'oro': (.7, .76), 'bosque': (.64, .7)}
 
 # ---------- después de la erosión ----------
 def aplanar(c, X, Y, x, y, r, sube=0.):   # explanada redonda (r) al alto del centro (+sube), borde suave
@@ -74,8 +78,8 @@ def q_campo(c, rng, R, X, Y, fade):   # parcelas (Voronoi: bordes rectos) con su
     c.sitios = {'molino': (x, y, rng.uniform(-.35, .1))}
 
 def q_cerro(c, rng, R, X, Y, fade):   # terrazas (escalones con contrahuella empinada), cantera al frente, explanada del horno atrás
-    paso = .027; H = c.H; k = H / paso; fl = np.floor(k); fr = k - fl
-    T = (fl + suave(.68, 1, fr)) * paso; w = suave(.012, .04, H)
+    paso = .036; H = c.H; k = H / paso; fl = np.floor(k); fr = k - fl   # pocas terrazas anchas, contrahuella suave, solo en parte de los cerros
+    T = (fl + suave(.55, 1, fr)) * paso; w = suave(.02, .055, H) * suave(-.35, .15, fbm(R, X - 3, Y + 5, 1.3, 2)) * .92
     c.H = H * (1 - w) + T * w; c.nivel = _G(c, fl * w)
     c.nz = _G(c, fbm(R, X + 7, Y - 2, 2.6, 3))
     # cantera: hoyo de paredes rectas (barro a la vista) al frente a la derecha
@@ -116,21 +120,27 @@ def _ruta(pts, n=260):   # Catmull-Rom por los puntos; devuelve (n, 2)
             out.append(.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3))
     out.append(P[-2]); return np.array(out)
 
-def q_oro(c, rng, R, X, Y, fade):   # río que nace atrás, rodea el claro por la izquierda y acaba en una poza al frente
-    pts = [(-.08, .56), (-.36, .36), (-.44, .02), (-.3, -.3), (.02, -.46), (.24, -.44)]
-    ru = _ruta([(x + rng.normal(0, .02), y + rng.normal(0, .02)) for x, y in pts])
-    t = np.linspace(0, 1, len(ru)); an = .034 + .012 * np.sin(t * 9) + .06 * suave(.86, 1, t) + .01 * suave(.1, 0, t)
-    dn = np.full(c.H.shape, 9.)
+OROP = [(.1, .58), (.27, .44), (.37, .24), (.37, .0), (.3, -.26), (.15, -.47), (.02, -.58)]   # de la poza de arriba (atrás) a la de abajo, por la derecha
+def _nivel(t):   # alto del agua a lo largo del río: poza alta, cascada, bajada suave
+    return .215 - .055 * suave(.17, .19, t) - .055 * suave(.23, .25, t) - .045 * suave(.29, .31, t) - .025 * suave(.34, .95, t)   # tres saltos   # la cascada: caída corta, casi vertical
+
+def q_oro(c, rng, R, X, Y, fade):   # garganta de roca: poza arriba, cascada, río que baja al frente rodeando el claro y otra poza
+    ru = _ruta([(x + rng.normal(0, .012), y + rng.normal(0, .012)) for x, y in OROP], 320)
+    t = np.linspace(0, 1, len(ru))
+    an = .042 + .008 * np.sin(t * 11 + 1) + .045 * suave(.14, 0, t) + .05 * suave(.84, 1, t) - .01 * suave(.15, .18, t) * suave(.34, .31, t)
+    dn = np.full(c.H.shape, 9.); ti = np.zeros(c.H.shape)
     for k in range(0, len(ru), 40):
-        q = ru[k:k + 40]; w = an[k:k + 40]
+        q, w = ru[k:k + 40], an[k:k + 40]
         D = np.hypot(X[None] - q[:, 0, None, None], Y[None] - q[:, 1, None, None]) / w[:, None, None]
-        dn = np.minimum(dn, D.min(0))
-    lb = .018; valle = 1 - suave(1.2, 6, dn)
-    c.H = c.H * (1 - valle * fade) + lb * valle * fade                                      # vega plana a lo largo del río
-    cauce = 1 - suave(.75, 1.15, dn)
-    c.H = c.H * (1 - cauce) + (lb - .03 - .006 * (1 - suave(0, .7, dn))) * cauce           # cauce
-    c.rio = _G(c, dn); c.agua = lb - .012
-    c.sitios = {'canaleta': tuple(ru[int(len(ru) * .58)]) + (0.,)}
+        a = D.argmin(0); m = np.take_along_axis(D, a[None], 0)[0]; b = m < dn
+        dn = np.where(b, m, dn); ti = np.where(b, t[k:k + 40][a], ti)
+    L = _nivel(ti); H0 = c.H; H = H0.copy()
+    cerca = suave(5, 1.4, dn); H = H + np.maximum(0, L + .04 - H) * cerca                          # orillas siempre arriba del agua
+    H = np.minimum(H, L + .012 + .13 * suave(1, 4.8, dn))                                           # paredes de la garganta, abiertas
+    lecho = L - .024 * (1 - suave(0, 1, dn)); wl = 1 - suave(.85, 1.08, dn); H = H * (1 - wl) + lecho * wl
+    c.H = H0 * (1 - fade) + H * fade
+    c.rio = _G(c, dn); c.wnivel = _G(c, L - .007); c.cae = _G(c, suave(.15, .17, ti) * suave(.35, .32, ti))
+    c.t = _G(c, ti); c.nz = _G(c, fbm(R, X + 9, Y - 4, 2.4, 3)); c.sitios = {}
 
 POST = {'campo': q_campo, 'cerro': q_cerro, 'bosque': q_bosque, 'desierto': q_desierto, 'oro': q_oro}
 
@@ -153,11 +163,12 @@ def mascaras(tipo, c, xs, ys, hs, pe, va, alt, f):
         pr = np.clip(1 - verde, 0, 1)
         roca = S(.75, 1.25, pe) * .95                                                       # contrahuellas y paredes de la cantera
         tierra = pit * .9
-        tin = tin * (1 + .07 * (2 * par - 1) + .1 * np.clip(nz, -1, 1))[:, None] * (1 - .18 * pit)[:, None]
+        tin = tin * (1 + .04 * (2 * par - 1) + .04 * np.clip(nz, -1, 1))[:, None] * (1 - .18 * pit)[:, None]
         return roca * f, pr * f, tierra * f, tin, None
     if tipo == 'bosque':
         cl = c.claro2(xs, ys); nz = c.nz(xs, ys)
-        pr = (.9 - .5 * S(.3, .6, nz)) * (1 - cl); tierra = cl * .75 * (1 - S(.6, .9, np.hypot(xs - c.sitios['aserradero'][0], ys - c.sitios['aserradero'][1]) / .16))
+        pr = (.62 - .5 * S(.2, .55, nz)) * (1 - cl);   # más pasto oscuro entre los árboles
+        tierra = cl * .75 * (1 - S(.6, .9, np.hypot(xs - c.sitios['aserradero'][0], ys - c.sitios['aserradero'][1]) / .16))
         roca = S(.7, 1.1, pe) * .8
         return roca * f, pr * f, tierra * f, tin, None
     if tipo == 'desierto':
@@ -168,8 +179,10 @@ def mascaras(tipo, c, xs, ys, hs, pe, va, alt, f):
         capa = .5 + .5 * np.sin(hs * 2 * math.pi / .03)
         tin = tin * (1 + mes * (.22 * capa - .06))[:, None] * np.array([1.04, .9, .78])[None] ** mes[:, None]
         return roca * f, pr, tierra * f, tin, None
-    if tipo == 'oro':
-        dn = c.rio(xs, ys)
-        pr = 1 - S(1.3, 2.4, dn); tierra = S(.3, .6, pe) * .6 * (1 - pr); roca = S(.7, 1.1, pe) * .9 * (1 - pr)
+    if tipo == 'oro':   # roca en lo empinado, piedra suelta en lo plano con manchas de musgo, grava en el lecho y las orillas
+        dn = c.rio(xs, ys); nz = c.nz(xs, ys)
+        pr = 1 - S(.95, 1.25, dn)   # grava solo en el lecho; las orillas son roca
+        roca = np.maximum(np.maximum(S(.45, .9, pe), .3 * S(.3, .6, alt)), .85 * (1 - S(1.3, 2.6, dn))) * (1 - pr)
+        tierra = (.75 - .6 * S(.1, .45, nz)) * (1 - pr)
         return roca * f, pr * f, tierra * f, tin, None
     return z, z, z, tin, None
