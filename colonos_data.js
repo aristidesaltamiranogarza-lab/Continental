@@ -84,5 +84,5 @@ function roadLen(G,k){const g=gG(G),mine=[];G.eo.forEach((o,e)=>{if(o===k)mine.p
 function vp(G,k,hid){let p=0;G.vt.forEach((t,v)=>{if(t&&G.vo[v]===k)p+=PZ[t].pts});G.et.forEach((t,e)=>{if(t&&G.eo[e]===k)p+=PZ[t].pts});
  if(G.lr===k)p+=2;if(G.ga===k)p+=2;if(hid)p+=G.dev[k].filter(c=>c.c=='v').length;return p+(G.xp?G.xp[k]||0:0)}
 // colores de jugador (sin verde ni amarillo, que son de los terrenos)
-const PCOL=['#2F6DB5','#C8382E','#EFE6D2','#E07B22','#7D52B8','#3B2F2A'];
+const PCOL=['#2F6DB5','#C8382E','#EFE6D2','#E07B22','#7D52B8','#E8C12E'];
 return {RES,TER,DES,MAR,DIR,COST,PZ,DEV,PIP,ESC,PCOL,mazo,shuf,geo,board,land,prod,left,okV,okE,spots,rate,roadLen,vp}});

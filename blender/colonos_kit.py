@@ -9,7 +9,7 @@ from mathutils import Matrix, Vector as V
 DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) if '__file__' in globals() else os.getcwd()
 OUT = os.path.join(DIR, 'blender', 'colonos_vista')
 SQ3 = math.sqrt(3)
-PCOL = ['#2F6DB5', '#C8382E', '#EFE6D2', '#E07B22', '#7D52B8', '#3B2F2A']   # colonos_data.js
+PCOL = ['#2F6DB5', '#C8382E', '#EFE6D2', '#E07B22', '#7D52B8', '#E8C12E']   # colonos_data.js
 
 # ---------- materiales ----------
 def lin(h):

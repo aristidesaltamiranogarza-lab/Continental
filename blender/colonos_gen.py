@@ -172,6 +172,7 @@ def main():
     motor(sc, 'cycles' if 'cycles' in arg else 'eevee'); os.makedirs(OUT, exist_ok=True)
     solo = opt['solo'].split(',') if 'solo' in opt else None
     vv = vistas()
+    if mesa and 'juego' in arg: import colonos_piezas as PZ; PZ.para_juego()   # P3: piezas del juego (pocos triángulos y AO)
     if mesa: return vista_mesa(sc, vv[0], opt.get('tam', 'S,M,L').split(','))
     ov = [o for o in bpy.data.objects if o.name.startswith('esp_pasto_oveja')] if not mesa else []
     if ov:   # detalle: de muy cerca al rebaño más cercano a la junta del frente (calidad de pinos, ovejas, matas y rocas)

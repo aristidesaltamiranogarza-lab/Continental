@@ -45,6 +45,7 @@ class Cara:   # una cara de muro: f (-y), b (+y), l (-x), r (+x); u = a lo largo
 # ---------- tejas ----------
 def cil_entre(bm, p0, p1, r, seg=10):   # cilindro de p0 a p1
     import bmesh; d = V(p1) - V(p0)
+    if PZ.JUEGO: seg = max(6, seg // 2)
     M = Matrix.Translation((V(p0) + V(p1)) / 2) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4()
     bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=r, radius2=r, depth=d.length, matrix=M)
 
@@ -53,6 +54,13 @@ def tejas(bms, E, a, u, n, L, ancho, rng, paso=.0046, tw=.006):
     tl = paso * 1.55; tt = .0011; inc = -.13; i = 0; s = tl / 2 - .001   # hiladas parejas: poco azar, sin huecos
     while s < L - paso * .3:
         W = ancho(s); m = int(W / tw) + 1; off = (tw / 2 if i % 2 else 0)
+        if PZ.JUEGO:   # juego: cada hilada en 3 tramos (pocos triángulos; de lejos se ven igual)
+            lift = tt / 2 + tl / 2 * math.sin(-inc) * .6; R = base3(a, u, n) @ Matrix.Rotation(inc, 4, 'X')
+            nq = 1 if W < .03 else 3
+            for q in range(nq):
+                x0 = -W / 2 + q * W / nq; b = bms[rng.randrange(3)]
+                if b is not None: cajam(b, Matrix.Translation(E + a * (x0 + W / nq / 2) + u * s + n * lift) @ R, (W / nq - .00035, tl, tt))
+            s += paso; i += 1; continue
         for j in range(-1, m + 1):
             x0 = -W / 2 + j * tw - off; x1 = x0 + tw; x0, x1 = max(x0, -W / 2), min(x1, W / 2)
             if x1 - x0 < tw * .3: continue
@@ -90,6 +98,7 @@ def techo_dos_aguas(n, w, d, h, th, mt, rng, alero=.0045, vuelo=.005):
     for i in range(3): out.append(PZ._obj(n + '_teja%d' % i, capa(i), mt['teja'][i]))
     def cumbre(bm):   # caballete de tejas curvas que se enciman
         x = x0 + .0002
+        if PZ.JUEGO: cil_entre(bm, (x, 0, zr + .0009), (x1 - .0002, 0, zr + .0009), .0026, 12); return
         while x < x1 - .002:
             x2 = min(x + .0074, x1 - .0002); cil_entre(bm, (x, 0, zr + .0009), (x2, 0, zr + .0009), .0026, 12); x += .0066
     out.append(PZ._obj(n + '_cumbre', cumbre, mt['teja'][1]))

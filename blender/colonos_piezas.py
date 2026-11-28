@@ -32,7 +32,12 @@ def madera(nom, hexa, mul=1.0):
     mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'
     sk = {s.identifier: s for s in mx.inputs}; sk['Factor_Float'].default_value = 1; sk['A_Color'].default_value = c
     L(mr.outputs['Result'], sk['B_Color'])
-    L(next(s for s in mx.outputs if s.identifier == 'Result_Color'), b.inputs['Base Color'])
+    out = next(s for s in mx.outputs if s.identifier == 'Result_Color')
+    if JUEGO:   # el AO horneado en el color de vértice oscurece rincones
+        ca = N.new('ShaderNodeVertexColor'); ca.layer_name = 'ao'; m2 = N.new('ShaderNodeMix'); m2.data_type = 'RGBA'; m2.blend_type = 'MULTIPLY'
+        s2 = {x.identifier: x for x in m2.inputs}; s2['Factor_Float'].default_value = 1; L(out, s2['A_Color']); L(ca.outputs['Color'], s2['B_Color'])
+        out = next(x for x in m2.outputs if x.identifier == 'Result_Color')
+    L(out, b.inputs['Base Color'])
     bu = N.new('ShaderNodeBump'); bu.inputs['Strength'].default_value = .12; bu.inputs['Distance'].default_value = .0015
     L(w.outputs['Fac'], bu.inputs['Height']); L(bu.outputs['Normal'], b.inputs['Normal'])
     _M[nom] = m; return m
@@ -74,7 +79,9 @@ def caja(bm, c, t):
 def caja_rz(bm, c, t, rz):   # caja girada en z
     bmesh.ops.create_cube(bm, size=1, matrix=Matrix.Translation(V(c)) @ Matrix.Rotation(rz, 4, 'Z') @ Matrix.Diagonal((t[0], t[1], t[2], 1)))
 
+JUEGO = False   # True: versión para el juego (P3): sin biseles diminutos, cilindros de menos lados, planos disueltos
 def cilindro(bm, c, r, h, seg=32):
+    if JUEGO: seg = max(6, seg // 3)
     bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=seg, radius1=r, radius2=r, depth=h, matrix=Matrix.Translation(V(c)))
 
 def estaca(bm, x, y, s, h, hp, z0=0):   # poste cuadrado con punta
@@ -113,6 +120,9 @@ def _hueco(o, cortes, osc):   # cortes: [(centro, tamaño)] → booleano que dej
     return o
 
 def _bisel(o, w, seg=3):
+    if JUEGO:
+        if w < .003: return o
+        seg = 1
     b = o.modifiers.new('bisel', 'BEVEL'); b.width = w; b.segments = seg; b.limit_method = 'ANGLE'; b.angle_limit = math.radians(40)
     try: b.harden_normals = True
     except Exception: pass
@@ -261,6 +271,7 @@ def malla(tipo, k, s='M', L=None):   # caminos: una malla por largo (pocas: depe
     key = (tipo, k, s, round(L, 3)) if L else (tipo, k)
     if key not in _CACHE:
         _CACHE[key] = m_camino(k, s, L) if tipo == 'camino' else m_largo(k, s, L) if tipo == 'largo' else (m_poblado if tipo == 'poblado' else m_ciudad)(k)
+        if JUEGO: hornear_ao(_CACHE[key])
     return _CACHE[key]
 
 # ---------- en la mesa ----------
@@ -288,9 +299,37 @@ def limpiar():
         if o.name.startswith('pz_'): bpy.data.objects.remove(o, do_unlink=True)
     OCUP.clear()
 
-def poner(col, centros, s='M'):   # 4 jugadores: azul (camino más largo), rojo (ciudad), naranja, blanco
-    C = centros[0]; I = centros[4]   # loseta de la izquierda (180°)
+def poner(col, centros, s='M'):   # 6 jugadores: azul (camino más largo), rojo (ciudad), blanco, naranja, morado (ciudad), amarillo
+    C = centros[0]; I = centros[4]; D = centros[1]   # loseta de la izquierda (180°) y de la derecha (0°)
     pieza(col, 'poblado', 0, esquina(C, 4), .12, s); camino(col, 0, esquina(C, 4), esquina(C, 5), s, True); camino(col, 0, esquina(C, 4), esquina(C, 3), s, True)
     pieza(col, 'ciudad', 1, esquina(C, 0), -.15, s); camino(col, 1, esquina(C, 0), esquina(C, 5), s)
     pieza(col, 'poblado', 3, esquina(C, 2), -.2, s); camino(col, 3, esquina(C, 2), esquina(C, 3), s)
     pieza(col, 'poblado', 2, esquina(I, 4), .25, s); camino(col, 2, esquina(I, 4), esquina(I, 5), s)
+    pieza(col, 'ciudad', 4, esquina(D, 4), .1, s); camino(col, 4, esquina(D, 4), esquina(D, 5), s)
+    pieza(col, 'poblado', 5, esquina(D, 0), -.3, s); camino(col, 5, esquina(D, 0), esquina(D, 1), s)
+
+# ---------- P3: listo para exportar (JUEGO = True antes de armar las mallas) ----------
+def hornear_ao(me, muestras=64, dist=.015, osc=.55):   # osc: lo más oscuro (vértices enterrados entre piezas quedan en 0)   # AO a color de vértice 'ao' (el juego lo multiplica); misma forma en los 6 colores
+    sc = bpy.context.scene; o = bpy.data.objects.new('ao_tmp', me); sc.collection.objects.link(o)
+    if 'ao' not in me.color_attributes: me.color_attributes.new('ao', 'BYTE_COLOR', 'POINT')
+    me.color_attributes.active_color = me.color_attributes['ao']
+    piso = bpy.data.meshes.new('ao_piso'); piso.from_pydata([(-1, -1, 0), (1, -1, 0), (1, 1, 0), (-1, 1, 0)], [], [(0, 1, 2, 3)])
+    po = bpy.data.objects.new('ao_piso', piso); sc.collection.objects.link(po)   # la mesa oscurece la base
+    ocultos = [x for x in sc.objects if x not in (o, po) and not x.hide_render]
+    for x in ocultos: x.hide_render = True
+    eng = sc.render.engine; sc.render.engine = 'CYCLES'; sc.cycles.samples = muestras; sc.world = sc.world or bpy.data.worlds.new('w')
+    sc.world.light_settings.distance = dist
+    for x in sc.objects: x.select_set(x is o)
+    bpy.context.view_layer.objects.active = o
+    sc.render.bake.target = 'VERTEX_COLORS'; bpy.ops.object.bake(type='AO')
+    for x in ocultos: x.hide_render = False
+    import numpy as np; ca = me.color_attributes['ao']; c = np.zeros(len(ca.data) * 4, np.float32); ca.data.foreach_get('color', c)
+    c = c.reshape(-1, 4); c[:, :3] = osc + (1 - osc) * c[:, :3]; c[:, 3] = 1; ca.data.foreach_set('color', c.ravel())
+    sc.render.engine = eng; bpy.data.objects.remove(o, do_unlink=True); bpy.data.objects.remove(po, do_unlink=True); bpy.data.meshes.remove(piso)
+    return me
+
+def para_juego(ks=range(6)):   # mallas del juego con AO: poblado y ciudad por color; caminos se arman por largo en la fase B
+    global JUEGO; JUEGO = True; out = {}
+    for k in ks:
+        for t in ('poblado', 'ciudad'): out[(t, k)] = malla(t, k)
+    return out
