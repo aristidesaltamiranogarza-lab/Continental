@@ -158,10 +158,14 @@ def _colocar(n, me, x, y, rz):
     o.location = (x, y, BASE_H); o.rotation_euler = (0, 0, rz); return o
 
 def m_poblado(k):
-    mu, jug, osc = mats(k); M4 = (mu, jug, osc, piedra('pz_piedra')); n = 'pzm_poblado%d' % k
+    import colonos_casa as CASA; n = 'pzm_poblado%d' % k
     ps = [_base(n, .088, madera('pz_base%d' % k, PCOL[k], .8))]
-    ps.append(_colocar(n + '_cA', casa(n + '_A', .056, .044, .042, M4, chim=(.016, .011)), -.018, -.01, .1))
-    ps.append(_colocar(n + '_cB', casa(n + '_B', .042, .034, .034, M4, techo_h=.025), .029, .029, -.45))
+    ps.append(_colocar(n + '_cA', CASA.casa(n + '_A', .056, .044, .052, k, chim=(.016, .011), seed=k), -.018, -.012, .1))
+    ps.append(_colocar(n + '_cB', CASA.casa(n + '_B', .042, .034, .043, k, th=.025, seed=k + 9), .03, .028, -.45))
+    rp = random.Random(3 + k); vm = madera('pz_puerta', '#7a5a3e'); vi = madera('pz_viga', '#4f3a2c')
+    ps.append(_obj(n + '_barril', lambda bm: (CASA.barril(bm, .022, -.036, BASE_H), CASA.barril(bm, .033, -.03, BASE_H, .0048, .01)), vm))
+    ps.append(_obj(n + '_aros', lambda bm: (CASA.aros(bm, .022, -.036, BASE_H), CASA.aros(bm, .033, -.03, BASE_H, .0048, .01)), vi))
+    ps.append(_bisel(_obj(n + '_lena', lambda bm: CASA.lena(bm, -.052, .03, BASE_H, .9, rp), vm), .0006, 1))
     rng = random.Random(7 + k); R = .077; NE = 36; est = madera('pz_estaca', MADERA, .82)
     def empalizada(bm):   # estacas con punta, entrada al frente
         for i in range(NE):
@@ -176,20 +180,21 @@ def m_poblado(k):
     return _juntar(n, ps)
 
 def m_ciudad(k):
-    mu, jug, osc = mats(k); pie = piedra('pz_piedra'); M4 = (mu, jug, osc, pie); n = 'pzm_ciudad%d' % k
+    import colonos_casa as CASA; jug = mats(k)[1]; osc = mats(k)[2]; pie = piedra('pz_piedra'); n = 'pzm_ciudad%d' % k
     ps = [_base(n, .106, madera('pz_base%d' % k, PCOL[k], .8))]
-    ps.append(_colocar(n + '_cA', casa(n + '_A', .062, .048, .07, M4, pisos=2, chim=(-.018, .012), techo_h=.032), .014, .022, -.08))
-    ps.append(_colocar(n + '_cB', casa(n + '_B', .04, .034, .04, M4, puerta=False, techo_h=.024), .04, -.024, .3))
+    ps.append(_colocar(n + '_cA', CASA.casa(n + '_A', .062, .048, .082, k, pisos=2, chim=(-.018, .012), th=.032, seed=k + 3), .014, .022, -.08))
+    ps.append(_colocar(n + '_cB', CASA.casa(n + '_B', .04, .034, .046, k, puerta=False, th=.024, seed=k + 5), .04, -.024, .3))
     tl, th, tx, ty = .036, .12, -.038, -.008   # torre de piedra con punta del jugador y banderita
     to = _bisel(_hueco(_obj(n + '_torre', lambda bm: caja(bm, (tx, ty, BASE_H + th / 2), (tl, tl, th)), pie),
                        [((tx, ty - tl / 2, BASE_H + .06), (.006, .01, .014)), ((tx, ty - tl / 2, BASE_H + .095), (.006, .01, .014)),
                         ((tx + tl / 2, ty, BASE_H + .08), (.01, .006, .014))], osc), .0018, 2)
     ztp = BASE_H + th - .002; hp = .048
-    pu = _bisel(_obj(n + '_punta', lambda bm: piramide(bm, (tx, ty), tl + .01, ztp, .005, hp), jug), .0015, 1)
-    za = ztp + .005 + hp
+    cor = _bisel(_obj(n + '_cornisa', lambda bm: caja(bm, (tx, ty, ztp - .002), (tl + .005, tl + .005, .005)), pie), .001, 1)
+    pu = CASA.techo_piramide(n + '_tp', tx, ty, tl + .012, ztp + .001, hp, CASA.mats(k), random.Random(k))
+    za = ztp + hp
     asta = _obj(n + '_asta', lambda bm: cilindro(bm, (tx, ty, za + .014), .0012, .032, 8), madera('pz_asta', OSCURO, 1.6))
     ban = _bisel(_obj(n + '_ban', lambda bm: caja(bm, (tx + .012, ty, za + .022), (.022, .0018, .014)), jug), .0006, 1)
-    ps += [to, pu, asta, ban]
+    ps += [to, cor] + pu + [asta, ban]
     rng = random.Random(11 + k); R = .093; NS = 44; G = .26   # muralla baja de dos hiladas, almenas y puerta al frente
     def muro(bm):
         lg = 2 * R * math.sin(math.pi / NS)
