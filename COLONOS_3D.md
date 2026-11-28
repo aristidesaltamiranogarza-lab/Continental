@@ -21,6 +21,24 @@ Esfuerzo: el usuario trabaja en medium; la columna dice con qué esfuerzo correr
   5. Probar pronto en la mesa real del juego, no solo renders de Blender.
 - Primer hito: una loseta de monte "héroe" junto a una de pasto, vista de cámara del juego y de cerca, y cargadas en el juego. Esfuerzo xhigh; el usuario estaba cerca de su límite semanal (quizá empezar tras el reinicio). Esperar 3–5 rondas de ajuste.
 
+## Plan del generador de losetas (reemplaza A y B de la tabla de Fases)
+Máquina: L = laptop (scripts, vistas Eevee/Cycles rápidas), P = PC (solo hornear con la GPU; llega por git, nunca .blend).
+Script nuevo: blender/colonos_gen.py (`-- vista|hornear|exportar [tipo=monte,...] [var=1]`); colonos_kit.py queda como Medio de referencia.
+
+| Paso | Qué | Esfuerzo | Máq. | Termina cuando |
+|---|---|---|---|---|
+| G0 | Base: rejilla hexagonal densa (radio 1), banda de orilla común (pasto plano a altura fija, ~15% del radio), mar de prueba, cámara igual a la del juego + una de cerca, render a colonos_vista/. | medium | L | Vista de una loseta plana con la cámara del juego |
+| G1 | Relieve por código (numpy): ruido en capas + erosión térmica e hidráulica sencilla; perfil por tipo (monte cordillera alta, pasto lomas suaves); orilla forzada a la banda común. Semilla = variante. | high | L | Monte con cordillera creíble (no cono) y pasto ondulado, en vista de cerca |
+| G2 | Materiales por regla: nieve por altura, roca por pendiente, pasto en valles, tierra en transición; texturas CC0 de Poly Haven mezcladas por máscaras. Luz cálida baja. | high | L | El monte "pasa" de nieve a roca a pasto sin costuras |
+| G3 | Esparcido por regla: pinos/arbustos donde es plano y verde, rocas en pendiente, ovejas y cerca de piedra en pasto, entrada de mina con vía. Instancias, pocos modelos base. | medium | L | Loseta poblada sin cosas flotando ni en pendientes imposibles |
+| G4 | **Hito héroe**: monte + pasto juntos (encajan por la orilla), vista de juego y de cerca. 3–5 rondas de ajuste con el usuario. | xhigh | L | El usuario aprueba el look |
+| G5 | Alta→baja: malla de ~3–5 mil triángulos por loseta; hornear color+AO (+normales) de la alta a un atlas por loseta; árboles y ovejas siguen como instancias. | high | P | Baja horneada casi igual a la alta en la vista del juego |
+| G6 | Al juego: exportar modelos/colonos/<tipo>_<var>.glb (KTX2 + glb_cuantizar.js); CO3 carga monte y pasto en Alto/Ultra y deja los demás con CO3K; medir FPS (840x360) y peso. | medium | L | Monte y pasto en la mesa real a 30 FPS parejos |
+| G7 | Los demás tipos con el mismo generador: bosque, cerro, campo, desierto (+oro), 2–3 variantes cada uno; hornear todos de una vez. | high | L+P | 7 tipos en el juego, aprobados |
+| G8 | Costa y mar en el mismo estilo: acantilado de la isla, bajos que aclaran, espuma; puertos, poblado, ciudad, camino, ladrón y fichas al nivel de las losetas. Menú de calidad (Medio/Alto/Ultra). | high | L+P | Isla completa en Alto aprobada; Medio sigue igual |
+
+Después siguen C–F de la tabla. Riesgos: la erosión en numpy puede ser lenta a resolución alta (empezar a 256², subir solo para hornear); si la alta→baja pierde mucho relieve, subir triángulos solo en monte.
+
 ## Dirección de arte (propia; referencias = nivel de calidad, no copiar)
 - Cada terreno es un bloque alto de tierra que sale del mar: acantilado de roca en capas, borde de pasto que sobresale. Altura propia por terreno (campo bajo, monte el más alto).
 - Escena por terreno: bosque (pinos y árboles redondos, aserradero), cerro (terrazas de barro, horno de ladrillo), pasto (ovejas, cerca de piedra), campo (surcos, molino, pacas),
