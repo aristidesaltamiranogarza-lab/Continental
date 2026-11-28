@@ -135,7 +135,9 @@ const edl=()=>`--edl:-${Math.min(9e4,Date.now()-t0)}ms`;
 // el hueco del tablero: lo que no tapan la barra de arriba, los rivales, tu mano y la bandeja
 function encaja(){const q=s=>document.querySelector('#app .co2d '+s),R=s=>{const e=q(s);return e?e.getBoundingClientRect():null};
  const top=R('.m2d-top'),riv=R('.co-riv'),man=R('.co-mano'),der=R('.co-der'),W=innerWidth,H=innerHeight,land=W>H*1.15;let i={t:top?top.bottom:0,r:8,b:8,l:8};
- if(land){if(riv)i.l=Math.max(i.l,riv.right+4);if(man)i.l=Math.max(i.l,man.right+4);if(der)i.r=Math.max(i.r,W-der.left+4)}
+ if(land){   // tres huecos posibles (mano y bandeja a todo lo alto, abajo, o solo los lados): el que deja la isla más grande
+  const lr=riv?riv.right+4:8,ml=man?man.right+4:8,dl=der?W-der.left+4:8,mt=man?H-man.top+4:8,dt=der?H-der.top+4:8,AR=1.3,t=i.t;
+  const op=[{t,l:Math.max(lr,ml),r:dl,b:8},{t,l:lr,r:8,b:Math.max(mt,dt)},{t,l:lr,r:dl,b:mt}],k=o=>Math.min((W-o.l-o.r)/AR,H-o.t-o.b);i=op.reduce((x,o)=>k(o)>k(x)?o:x)}
  else{if(riv&&riv.height)i.t=Math.max(i.t,riv.bottom);const b=[man,der].filter(Boolean).map(r=>r.top);if(b.length)i.b=Math.max(8,H-Math.min(...b))}
  if(G().phase==='final'&&!finX){const f=R('.co-fin');if(f){if(land)i.r=Math.max(i.r,W-f.left);else i.b=Math.max(i.b,H-f.top)}}
  BD().fit({t:Math.round(i.t),r:Math.round(i.r),b:Math.round(i.b),l:Math.round(i.l)})}

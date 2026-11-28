@@ -5,7 +5,7 @@
 // 2D/3D: co3Toggle() (se guarda en co_3d). Sin WebGL se queda el 2D. Extra: seat(k,cabeza) → dónde está un rival en pantalla; dados(a,b,k).
 (function(){
 if(typeof THREE==='undefined'||!window.COLD||!window.CO3K||!window.CO2){console.warn('Colonos 3D: falta Three.js, colonos_data.js, c_colonos3d_kit.js o c_colonos2d.js');return}
-const D=COLD,K=CO3K,v3=(x,y,z)=>new THREE.Vector3(x,y,z),HS=.62,YT=K.TOP*HS,EL=1.02,ELA=1.48,KMAX=3.2,PI=Math.PI,DS=.34;
+const D=COLD,K=CO3K,v3=(x,y,z)=>new THREE.Vector3(x,y,z),HS=.62,YT=K.TOP*HS,EL=.86,ELA=1.48,KMAX=3.2,PI=Math.PI,DS=.34;
 const RMo=()=>typeof RM!=='undefined'?!!RM:matchMedia('(prefers-reduced-motion:reduce)').matches;
 const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const pc=k=>D.PCOL[k%D.PCOL.length],CS=()=>(window.MESA&&MESA.CASA_S)||2.74;
@@ -17,14 +17,14 @@ const VW={x:0,z:0,k:1,e:EL},VT={x:0,z:0,k:1,e:EL},FC={k:'',d:16,ox:0,oy:0};
 const MS={peg:new THREE.MeshBasicMaterial({color:'#FDF6E9',transparent:true,opacity:.88,depthWrite:false}),on:new THREE.MeshBasicMaterial({color:'#C2512A'})},GH=new Map();
 const ghost=m=>{let g=GH.get(m);if(!g){g=m.clone();g.transparent=true;g.opacity=.6;g.depthWrite=false;GH.set(m,g)}return g};
 // grado cálido como colonos_gen.py: cielo tibio y menor, sol más cálido y fuerte, relleno frío débil (más contraste)
-const GR={cielo:0xf6e4cc,h:1.05,sol:0xffd9a8,s:2.75,f:.3};
+const GR={cielo:0xf6e4cc,h:.8,sol:0xffd9a8,s:3.2,f:.3};
 // ---------- escena ----------
 function init(){if(ready)return ok;ready=true;
  try{const r0=window.FONDO?FONDO.R('colonos'):null;shR=!!r0;R=r0||new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){console.warn('Colonos 3D:',e);return ok=false}
  if(!shR){R.setPixelRatio(Math.min(devicePixelRatio||1,1.5));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.autoClear=false}
  SC=new THREE.Scene();CA=new THREE.PerspectiveCamera(34,1,.5,400);SC.add(CA);
  const hl=new THREE.HemisphereLight(GR.cielo,0x2e2014,GR.h);SC.add(hl);
- sun=new THREE.DirectionalLight(GR.sol,GR.s);sun.position.set(-5,16,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;SC.add(sun);SC.add(sun.target);
+ sun=new THREE.DirectionalLight(GR.sol,GR.s);sun.position.set(-9,8,6);sun.castShadow=true;sun.shadow.mapSize.setScalar(window.CALIDAD==='completo'?2048:1024);sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;SC.add(sun);SC.add(sun.target);
  const fill=new THREE.DirectionalLight(0xc4d4ee,GR.f);fill.position.set(7,6,-5);SC.add(fill);[hl,sun,fill].forEach(l=>l.layers.enableAll());
  root=document.createElement('div');root.id='co3root';root.className='co3-capa';root.setAttribute('aria-hidden','true');document.body.appendChild(root);cv=R.domElement;if(!shR)root.appendChild(cv);
  root.addEventListener('pointerdown',down);addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up);root.addEventListener('contextmenu',e=>e.preventDefault());
@@ -39,7 +39,7 @@ function arma(G){const key=G.hx.map(h=>h.q+','+h.r+','+h.t+','+h.n).join(';')+'|
  const ax=Math.max(...IS.box.map(p=>Math.abs(p[0])))*HS,az=Math.max(...IS.box.map(p=>Math.abs(p[1])))*HS;hx=Math.max(4.2,ax+.75);hz=Math.max(hx+1,az+1.5);
  mesa=K.mesa(hx,hz,nSeats());tbl.add(mesa.g);
  BOXI=[];IS.box.forEach(p=>BOXI.push(v3(p[0]*HS,0,p[1]*HS),v3(p[0]*HS,YT+.25,p[1]*HS)));casaModo();
- const sc=sun.shadow.camera,m=Math.max(hx,hz)+2;Object.assign(sc,{left:-m,right:m,top:m,bottom:-m,near:1,far:60});sc.updateProjectionMatrix();
+ const sc=sun.shadow.camera,m=Math.max(hx,hz)+.8;Object.assign(sc,{left:-m,right:m,top:m,bottom:-m,near:1,far:60});sc.updateProjectionMatrix();
  piezas.forEach(p=>p.parent&&p.parent.remove(p));piezas.clear();rob=null;robAt=-1;spKey='';spG=null;dados.length=0;anim.length=0;pzN=0;FC.k='';dirty=6;
  VT.x=VT.z=0;VT.k=1;Object.assign(VW,VT)}
 // k: tamaño de las personas (el de la casa)

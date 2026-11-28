@@ -19,7 +19,7 @@ function lee(tipo,gl){gl.scene.updateMatrixWorld(true);let ter=null;const ms=[];
 function baja(tipo){return P[tipo]||(P[tipo]=CGLB.cargador().then(Ld=>Ld.loadAsync('modelos/colonos/alto/'+tipo+'.glb?v='+V)).then(gl=>{const r=lee(tipo,gl);if(r)T0[tipo]=r;return !!r})
  .catch(e=>{console.warn('Colonos alto '+tipo+':',e);return false}))}
 let D0=null;
-function disco(){const Y=window.CO3K?CO3K.TOP:.29,g=new THREE.CylinderGeometry(.36,.36,.04,28);g.translate(0,Y+.02,0);const n=g.attributes.position.count,c=new THREE.Color('#E8D9BB'),col=new Float32Array(n*3);
+function disco(){const Y=window.CO3K?CO3K.TOP:.29,g=new THREE.CylinderGeometry(.3,.3,.04,28);g.translate(0,Y+.02,0);const n=g.attributes.position.count,c=new THREE.Color('#E8D9BB'),col=new Float32Array(n*3);
  for(let i=0;i<n;i++){col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b}g.setAttribute('color',new THREE.BufferAttribute(col,3));return g}
 const M=new THREE.Matrix4(),C=new THREE.Color();
 function pon(IS,G,cb){if(!on()||!IS||!G||IS.alto)return false;const tipos=[...new Set(G.hx.map(h=>COLD.TER[h.t]).filter(Boolean))],falta=tipos.filter(t=>!T0[t]);
@@ -29,7 +29,7 @@ function pon(IS,G,cb){if(!on()||!IS||!G||IS.alto)return false;const tipos=[...ne
  const im=[];
  Object.keys(lista).forEach(k=>{const Ts=lista[k];T0[k].forEach(e=>{const n=Ts.length*e.L.length,m=new THREE.InstancedMesh(e.geo,e.mat,n);m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;
   m.userData.e=e;m.userData.Ts=Ts;for(let j=0;j<n;j++)m.setColorAt(j,C.setScalar(1));IS.g.add(m);im.push(m)})});
- IS.tierra.forEach(T=>{if(!T)return;const m=T.g.children[0],h=G.hx[IS.tierra.indexOf(T)];m.geometry.dispose();m.geometry=h&&h.n?disco():new THREE.BufferGeometry();
+ IS.tierra.forEach(T=>{if(!T)return;const m=T.g.children[0],h=G.hx[IS.tierra.indexOf(T)];m.geometry.dispose();m.geometry=h&&h.n?disco():new THREE.BufferGeometry();if(T.g.children[1])T.g.children[1].scale.setScalar(.82);
   const km=T.mat,ref=[];im.forEach(x=>{const j=x.userData.Ts.indexOf(T);if(j>=0)ref.push([x,j*x.userData.e.L.length,x.userData.e.L.length])});
   T.mat={k:km,color:{setScalar(v){km.color.setScalar(v);C.setScalar(v);ref.forEach(([x,a,n])=>{for(let j=a;j<a+n;j++)x.setColorAt(j,C);x.instanceColor.needsUpdate=true})}}}});
  IS.alto=im;sync(IS);return true}
