@@ -44,6 +44,7 @@ def loseta(tipo, var, n, c, nom):
             idx[i, j] = len(xy); xy.append((i * A[0] + j * B[0], i * A[1] + j * B[1]))
     xs, ys = np.array(xy).T
     hs = REL.campo(tipo, var)(xs, ys); cols = [tuple(v) for v in CMAT.mascaras(tipo, var, xs, ys, hs).tolist()]
+    tin, sur = CMAT.extra(tipo, var, xs, ys, hs); nt = len(xs)   # M3: tinte y surcos por vértice
     z0 = REL.ALTO.get(tipo, ORILLA); vs = [(c[0] + x, c[1] + y, z0 + h) for x, y, h in zip(xs.tolist(), ys.tolist(), hs.tolist())]
     fs = []
     for i in range(-n - 1, n + 1):
@@ -64,9 +65,17 @@ def loseta(tipo, var, n, c, nom):
     me = bpy.data.meshes.new(nom); me.from_pydata(vs, [], fs)
     ca = me.color_attributes.new('Msk', 'FLOAT_COLOR', 'POINT')
     for k, col in enumerate(cols): ca.data[k].color = col
+    nv = len(vs); T_ = np.ones((nv, 4)); T_[:nt, :3] = tin; U_ = np.zeros((nv, 4))
+    if sur is not None: U_[:nt, :3] = sur
+    me.color_attributes.new('Tin', 'FLOAT_COLOR', 'POINT').data.foreach_set('color', T_.ravel())
+    me.color_attributes.new('Sur', 'FLOAT_COLOR', 'POINT').data.foreach_set('color', U_.ravel())
     for p in me.polygons: p.use_smooth = len(p.vertices) == 3   # arriba suave, acantilado plano
-    me.materials.append(MAT['tierra']); me.validate()
+    me.materials.append(mat_tipo(tipo)); me.validate()
     o = bpy.data.objects.new(nom, me); return o
+
+def mat_tipo(tipo):   # M3: un material por terreno
+    if tipo not in MAT: MAT[tipo] = CMAT.material('gen_terreno_' + tipo, tipo)
+    return MAT[tipo]
 
 def mar(col):
     me = bpy.data.meshes.new('gen_mar'); R = 16
@@ -118,23 +127,26 @@ def vistas():
 MAT = {}
 # M2: mesa de prueba. Monte y pasto reales (con esparcido); los demás rápidos (relieve suave, sin piezas) hasta M3.
 MESA = [('monte', 1, 5), ('cerro', 1, 6), ('bosque', 1, 11), ('desierto', 1, None), ('pasto', 4, 9), ('campo', 1, 8), ('pasto', 1, 4)]
-REALES = ('monte', 'pasto')
+REALES = TIPOS   # M3: todos con su relieve, color y piezas
+# M3: paleta, los 7 terrenos juntos (el desierto al centro, con el ladrón)
+PALETA = [('desierto', 1, None), ('cerro', 1, 6), ('monte', 1, 5), ('bosque', 1, 11), ('oro', 1, 10), ('pasto', 1, 9), ('campo', 1, 8)]
 
-def armar(tipo, var, n, mesa=False):
+def armar(tipo, var, n, mesa=False, paleta=False):
     for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
     sc = bpy.context.scene; col = bpy.data.collections.new('colonos_gen'); sc.collection.children.link(col)
-    MAT['tierra'] = CMAT.material()
+    MAT.clear()
     vec = [(0, 0)] + [(SQ3 * math.cos(math.radians(60 * k)), SQ3 * math.sin(math.radians(60 * k))) for k in range(6)]
     fichas, zc = {}, {}
     for k, c in enumerate(vec):
-        if mesa: t, v, num = MESA[k]
+        if paleta: t, v, num = PALETA[k]
+        elif mesa: t, v, num = MESA[k]
         else: (t, v), num = ((tipo, var) if k == 0 else ('pasto', k)), None
-        col.objects.link(loseta(t, v, n if k in (0, 5, 6) else max(32, n // 2), c, 'gen_%s_%d' % (t, k)))   # 5 y 6: las del frente, a resolución completa
+        col.objects.link(loseta(t, v, n if paleta or k in (0, 5, 6) else max(32, n // 2), c, 'gen_%s_%d' % (t, k)))   # 5 y 6: las del frente, a resolución completa
         if os.environ.get('CO_ESP', '1') != '0' and (not mesa or t in REALES): ESP.poblar(col, t, v, c, REL.ALTO.get(t, ORILLA))
         zc[k] = REL.ALTO.get(t, ORILLA) + float(REL.campo(t, v)(0, 0))
         if num: fichas[k] = num
-    if mesa:
-        import colonos_mesa as MESAP; MESAP.poner(col, vec, fichas, zc)
+    if mesa or paleta:
+        import colonos_mesa as MESAP; MESAP.poner(col, vec, fichas, zc, 0 if paleta else 1)
     mar(col); luces(sc, col)
     return sc
 
@@ -162,11 +174,25 @@ def vista_mesa(sc, juego, tams):   # por tamaño: juego 840x360 + poblado y ciud
     im = bpy.data.images.new('lamina', W, H); im.pixels.foreach_set(A.ravel()); im.filepath_raw = os.path.join(OUT, 'gen_piezas.png'); im.file_format = 'PNG'; im.save()
     print('lamina', im.filepath_raw)
 
+def vista_paleta(sc, solo=None):
+    vec = [(0, 0)] + [(SQ3 * math.cos(math.radians(60 * k)), SQ3 * math.sin(math.radians(60 * k))) for k in range(6)]
+    j = vistas()[0]; vv = [('juego', j[1], j[2], (840, 360)), ('juegoG', j[1], j[2], (1344, 576))]
+    for k, (t, _v, _n) in enumerate(PALETA):   # de cerca: desde el frente, un poco de lado, como 'cerca'
+        c = vec[k]; z = REL.ALTO[t] + .05
+        vv.append(('cerca_' + t, (c[0] + .55, c[1] - 1.75, z + 1.25), (c[0], c[1] + .05, z), (960, 540)))
+    for nm, pos, mira, res in vv:
+        if solo and nm not in solo.split(','): continue
+        co = camara(sc, pos, mira); sc.render.resolution_x, sc.render.resolution_y = res; sc.render.resolution_percentage = 100
+        sc.render.filepath = os.path.join(OUT, 'pal_%s.png' % nm); bpy.ops.render.render(write_still=True); print('vista', nm)
+        bpy.data.objects.remove(co, do_unlink=True)
+
 def main():
     arg = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
     opt = dict(a.split('=', 1) for a in arg if '=' in a)
     tipo = opt.get('tipo', 'monte'); var = int(opt.get('var', 1)); n = int(opt.get('n', 128))
-    mesa = 'mesa' in arg; sc = armar(tipo, var, n, mesa)
+    mesa = 'mesa' in arg; paleta = 'paleta' in arg; sc = armar(tipo, var, n, mesa, paleta)
+    if paleta and arg[0] == 'vista':   # M3: juego (840x360 y 1344x576) y cerca de cada terreno
+        motor(sc, 'cycles' if 'cycles' in arg else 'eevee'); os.makedirs(OUT, exist_ok=True); return vista_paleta(sc, opt.get('solo'))
     if not arg or arg[0] != 'vista':
         camara(sc, *vistas()[1][1:3]); return
     motor(sc, 'cycles' if 'cycles' in arg else 'eevee'); os.makedirs(OUT, exist_ok=True)

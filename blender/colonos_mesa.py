@@ -20,6 +20,6 @@ def ladron(col, p, z):
     M.cil(m, (p[0], p[1], z - .01), .075, .075, .03, seg=24, suave=True); M.cil(m, (p[0], p[1], z + .02), .065, .04, .13, seg=24, suave=True)
     M.bola(m, (p[0], p[1], z + .18), .048, sub=3); M.obj(col)
 
-def poner(col, centros, fichas, zc):   # fichas y ladrón. centros: [(x, y)] (0 = centro), fichas: {índice: número}, zc: {índice: suelo en el centro}
+def poner(col, centros, fichas, zc, ladron_en=1):   # fichas y ladrón. centros: [(x, y)] (0 = centro), fichas: {índice: número}, zc: {índice: suelo en el centro}
     for i, n in fichas.items(): ficha(col, centros[i], zc[i], n)
-    r = centros[1]; ladron(col, (r[0] + .27, r[1] - .12), zc[1])
+    r = centros[ladron_en]; ladron(col, (r[0] + .27, r[1] - .12) if fichas.get(ladron_en) else (r[0] + .05, r[1] - .05), zc[ladron_en])

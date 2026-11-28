@@ -8,8 +8,10 @@ import numpy as np
 from mathutils import Matrix, Vector as V
 import colonos_relieve as REL
 import colonos_mat as CMAT
+import colonos_terrenos as TER
 import colonos_props as PROP   # G4: pinos, ovejas, matas, rocas y cerca con color por vértice
 import colonos_mina as MINA    # G4: entrada de mina
+import colonos_props_t as PROPT   # M3: piezas de campo, cerro, bosque, desierto y oro
 
 MATS, BASE = {}, {}
 def lin(h):
@@ -61,6 +63,13 @@ def base():
     for i in range(3): BASE['roca%d' % i] = PROP.roca('esp_roca%d' % i, 40 + i)   # tres rocas distintas; tamaño y giro por instancia
     BASE['piedra'] = PROP.roca('esp_piedra', 50, '#a29b8e', .5, (1.2, .9, .75), 14, (.5, .72))
     BASE['oveja'] = PROP.oveja('esp_oveja', 5); BASE['oveja_p'] = PROP.oveja('esp_oveja_p', 9, pastando=True)
+    # M3
+    for k, sd, v, al, an in (('arbol', 61, '#3f6b2e', .15, .06), ('arbol_b', 62, '#4f7a32', .13, .055), ('arbol_c', 63, '#355f2c', .17, .065), ('arbol_s', 64, '#5f7038', .1, .045)):
+        BASE[k] = PROPT.arbol('esp_' + k, sd, v, al, an)
+    for i in range(3):
+        BASE['roca_r%d' % i] = PROP.roca('esp_roca_r%d' % i, 70 + i, '#9a5a40'); BASE['roca_d%d' % i] = PROP.roca('esp_roca_d%d' % i, 80 + i, '#b98f63', hondo=(.5, .75))
+        BASE[('cactus', 'cactus_b', 'cactus_c')[i]] = PROPT.cactus('esp_cactus%d' % i, 90 + i)
+    BASE['seco'] = PROP.mata('esp_seco', 6, '#8a8048'); BASE['paca'] = PROPT.paca('esp_paca', 1); BASE['tocon'] = PROPT.tocon('esp_tocon', 2)
     return BASE
 
 # ---------- terreno bajo una huella ----------
@@ -89,9 +98,27 @@ def reglas(tipo):
                 (('mata', 'mata_s'), 9, .09, .02, .5, .006, (.9, 1.4), lambda d: (d['pe'] < .45) & (d['ve'] > .5)),
                 (pinos[0], 3, .2, .02, .4, .012, (.85, 1.1), lambda d: (d['pe'] < .3) & (d['ve'] > .6)),
                 (('roca0', 'roca1', 'roca2'), 6, .1, .03, 1.5, .5, (.018, .03), lambda d: (d['pe'] > .35))]
-    if tipo == 'bosque':
-        return [(pinos[0], 70, .06, .02, .6, .012, (.85, 1.25), lambda d: (d['pe'] < .55) & (d['ro'] < .4)),
-                (('mata',), 20, .05, .02, .7, .006, (.8, 1.2), lambda d: d['pe'] < .6)]
+    if tipo == 'campo':   # árboles y matas en los bordos entre parcelas, pacas en la segada
+        return [(('arbol', 'arbol_b'), 9, .08, .03, .5, .01, (.7, .95), lambda d: (d['bo'] < .011) & (d['pe'] < .4)),
+                (('paca',), 9, .035, .02, .3, .002, (.9, 1.1), lambda d: (d['pid'] == TER.SEGADO) & (d['bo'] > .03)),
+                (('mata', 'mata_s'), 7, .05, .02, .5, .006, (.8, 1.1), lambda d: d['bo'] < .011)]
+    if tipo == 'cerro':
+        return [(('roca_r0', 'roca_r1', 'roca_r2'), 10, .08, .03, 2.2, .45, (.016, .03), lambda d: (d['pe'] > .5) & (d['pit'] < .2)),
+                (('arbol_s',), 5, .12, .03, .35, .01, (.75, .95), lambda d: (d['pr'] < .5) & (d['pe'] < .3)),
+                (('seco', 'mata_s'), 9, .07, .02, .5, .006, (.8, 1.2), lambda d: (d['pe'] < .45) & (d['pit'] < .2))]
+    if tipo == 'bosque':   # hoja ancha abajo y al frente, pinos en todo; denso, que se lea como copa
+        return [(('arbol', 'arbol_b', 'arbol_c'), 34, .062, .03, .55, .01, (.95, 1.25), lambda d: (d['pe'] < .5) & (d['cl'] < .2) & (d['al'] < .55)),
+                (pinos[0], 110, .048, .02, .65, .012, (.85, 1.3), lambda d: (d['pe'] < .65) & (d['cl'] < .2)),
+                (('mata',), 22, .04, .02, .7, .006, (.8, 1.2), lambda d: d['pe'] < .6)]
+    if tipo == 'desierto':
+        return [(('roca_d0', 'roca_d1', 'roca_d2'), 16, .06, .03, 2.4, .45, (.014, .034), lambda d: ((d['mes'] > .15) & (d['mes'] < .95)) | (d['pe'] > .55)),
+                (('cactus', 'cactus_b', 'cactus_c'), 11, .07, .015, .5, .004, (.85, 1.15), lambda d: (d['pe'] < .45) & (d['mes'] < .2)),
+                (('seco',), 11, .06, .02, .6, .005, (.8, 1.2), lambda d: (d['pe'] < .5) & (d['mes'] < .4))]
+    if tipo == 'oro':
+        return [(('roca0', 'roca1', 'roca2'), 12, .06, .03, 2.2, .45, (.014, .028), lambda d: (d['pe'] > .45) | ((d['dn'] > 1.15) & (d['dn'] < 1.6))),
+                (('arbol', 'arbol_b'), 8, .07, .03, .45, .01, (.8, 1.0), lambda d: (d['dn'] > 1.8) & (d['dn'] < 4.5) & (d['pe'] < .3)),
+                (pinos[0], 16, .07, .02, .5, .012, (.8, 1.1), lambda d: (d['pe'] < .5) & (d['dn'] > 3)),
+                (('mata', 'mata_s'), 10, .06, .02, .5, .006, (.8, 1.2), lambda d: (d['pe'] < .45) & (d['dn'] > 1.6))]
     return [(('roca0', 'roca1', 'roca2'), 12, .09, .03, 1.8, .45, (.02, .04), lambda d: d['pe'] > .4),
             (('mata_s',), 10, .08, .02, .6, .006, (.8, 1.2), lambda d: d['pe'] < .5)]
 
@@ -102,7 +129,10 @@ def candidatos(tipo, var, rng, n=5000):
     dh = REL.dhex(x, y); ok = (dh < LIBRE_O) & (np.hypot(x, y) > LIBRE_C) & (REL.desq(x, y) > REL.PLAZA + .16); x, y, dh = x[ok], y[ok], dh[ok]
     f = REL.campo(tipo, var); hs = f(x, y); m = CMAT.mascaras(tipo, var, x, y, hs)
     hmax = max(float(f.H.max()), .05)
-    d = dict(x=x, y=y, dh=dh, pe=f.pendiente(x, y), ro=m[:, 0], ni=m[:, 1], ve=1 - np.max(m[:, :3], 1), al=hs / hmax)
+    d = dict(x=x, y=y, dh=dh, pe=f.pendiente(x, y), ro=m[:, 0], ni=m[:, 1], ve=1 - np.max(m[:, :3], 1), al=hs / hmax, pr=m[:, 1])
+    for k, g in (('bo', 'borde'), ('pit', 'pit'), ('cl', 'claro2'), ('mes', 'mes'), ('dn', 'rio')):   # M3: rejillas extra del terreno
+        if hasattr(f, g): d[k] = getattr(f, g)(x, y)
+    if hasattr(f, 'parc'): d['pid'] = np.rint(f.parc(x, y)).astype(int)
     return d
 
 def poblar(col, tipo, var, c, orilla, rng=None):
@@ -110,7 +140,7 @@ def poblar(col, tipo, var, c, orilla, rng=None):
     su = Suelo(tipo, var, c, orilla); d = candidatos(tipo, var, rng)
     puestos, cuenta = [], {}   # (x, y, radio) ya ocupados
     def libre(x, y, r, sep): return all((x - a) ** 2 + (y - b) ** 2 > max(sep, r + q) ** 2 for a, b, q in puestos)
-    extra = mina(col, su, rng, puestos) if tipo == 'monte' else cerca(col, su, rng, puestos) if tipo == 'pasto' else 0
+    extra = mina(col, su, rng, puestos) if tipo == 'monte' else cerca(col, su, rng, puestos) if tipo == 'pasto' else FIJAS[tipo](col, su, rng, puestos) if tipo in FIJAS else 0
     for ks, cuantos, sep, rh, pmax, hund, esc, cond in reglas(tipo):
         idx = np.flatnonzero(cond(d)); rng.shuffle(idx); n = 0
         for i in idx:
@@ -164,3 +194,57 @@ def mina(col, su, rng, puestos):   # sitio y tajo del terreno en REL.tallar_mina
     me, ps = r
     o = bpy.data.objects.new('esp_mina', me); col.objects.link(o); puestos += ps
     return 1
+
+# ---------- M3: piezas fijas de cada terreno, en los sitios ya aplanados por colonos_terrenos.py ----------
+def _pon(col, su, me, x, y, giro, nom, r=.03):
+    z = su.huella(x, y, r)[0]; o = bpy.data.objects.new(nom, me); o.matrix_world = T((su.c[0] + x, su.c[1] + y, z)) @ RZ(giro); col.objects.link(o); return o
+
+def f_campo(col, su, rng, puestos):
+    x, y, g = su.f.sitios['molino']; o = _pon(col, su, PROPT.molino('esp_molino', 5), x, y, g, 'esp_molino', .04); o.scale = (1.35,) * 3; puestos.append((x, y, .09)); return 1
+
+def f_cerro(col, su, rng, puestos):
+    x, y, g = su.f.sitios['horno']; _pon(col, su, PROPT.horno('esp_horno', 7), x, y, g, 'esp_horno', .05); puestos.append((x, y, .09))
+    me = PROPT.ladrillos('esp_ladrillos', 8)
+    for dx, dy in ((-.085, -.02), (.0, -.085)):
+        _pon(col, su, me, x + dx, y + dy, g + rng.normal(0, .3), 'esp_ladrillos', .03); puestos.append((x + dx, y + dy, .04))
+    px, py, _ = su.f.sitios['cantera']
+    _pon(col, su, PROPT.tendido('esp_tendido', 9), px + .01, py - .01, rng.uniform(-.3, .3), 'esp_tendido', .01)
+    for k in range(2):
+        a = rng.uniform(0, 6.28); _pon(col, su, PROPT.monton('esp_monton%d' % k, 10 + k), px + .075 * math.cos(a), py + .075 * math.sin(a), 0, 'esp_monton', .01)
+    puestos.append((px, py, .13)); return 4
+
+def f_bosque(col, su, rng, puestos):
+    x, y, g = su.f.sitios['aserradero']; _pon(col, su, PROPT.aserradero('esp_aserradero', 11), x, y, g, 'esp_aserradero', .05); puestos.append((x, y, .1))
+    n = 0
+    for _ in range(40):
+        if n >= 8: break
+        a, r = rng.uniform(0, 6.28), rng.uniform(.08, .14); px, py = x + r * math.cos(a), y + r * math.sin(a)
+        if REL.dhex(np.array(px), np.array(py)) > LIBRE_O or any((px - p) ** 2 + (py - q) ** 2 < (w + .012) ** 2 for p, q, w in puestos): continue
+        e = float(rng.uniform(.8, 1.2)); inst(col, 'tocon', T((su.c[0] + px, su.c[1] + py, su.huella(px, py, .01)[0])) @ RZ(rng.uniform(0, 6.28)) @ S(e, e, e), 'esp_bosque_tocon')
+        puestos.append((px, py, .012)); n += 1
+    return 1 + n
+
+def f_oro(col, su, rng, puestos):
+    f = su.f; G = 220; a = np.linspace(-1, 1, G); X, Y = np.meshgrid(a, a); D = f.rio(X, Y) < 1.32
+    idx = -np.ones((G, G), int); idx[D] = np.arange(D.sum()); z = su.o + f.agua
+    vs = [(su.c[0] + x, su.c[1] + y, z) for x, y in zip(X[D].tolist(), Y[D].tolist())]
+    fs = [(idx[j, i], idx[j, i + 1], idx[j + 1, i + 1], idx[j + 1, i]) for j in range(G - 1) for i in range(G - 1)
+          if D[j, i] and D[j, i + 1] and D[j + 1, i] and D[j + 1, i + 1]]
+    me = bpy.data.meshes.new('esp_agua'); me.from_pydata(vs, [], fs); me.materials.append(mat('agua', '#2c7a82', .22))
+    col.objects.link(bpy.data.objects.new('esp_agua', me))
+    x, y, _ = f.sitios['canaleta']; e = .02   # canaleta: de la orilla al agua, del lado de afuera del río
+    gx, gy = float(f.rio(x + e, y) - f.rio(x - e, y)), float(f.rio(x, y + e) - f.rio(x, y - e)); ln = math.hypot(gx, gy) or 1; ux, uy = gx / ln, gy / ln
+    if ux * x + uy * y < 0: ux, uy = -ux, -uy
+    b0 = (x + ux * .13, y + uy * .13); b1 = (x + ux * .02, y + uy * .02)
+    p0 = (su.c[0] + b0[0], su.c[1] + b0[1], float(su.h(*b0)) + .022); p1 = (su.c[0] + b1[0], su.c[1] + b1[1], z + .008)
+    zs = [max(float(su.h(b0[0] + (b1[0] - b0[0]) * t, b0[1] + (b1[1] - b0[1]) * t)), z) for t in (.15, .5, .85)]
+    o = bpy.data.objects.new('esp_canaleta', PROPT.canaleta('esp_canaleta', p0, p1, zs)); col.objects.link(o); puestos.append((x + ux * .07, y + uy * .07, .08))
+    me = PROPT.pepitas('esp_pepitas', 12); n = 0
+    for _ in range(300):
+        if n >= 4: break
+        px, py = rng.uniform(-.8, .8, 2); dn = float(f.rio(px, py))
+        if not (1.0 < dn < 1.25) or math.hypot(px, py) < LIBRE_C or any((px - p) ** 2 + (py - q) ** 2 < (w + .03) ** 2 for p, q, w in puestos): continue
+        _pon(col, su, me, px, py, rng.uniform(0, 6.28), 'esp_pepitas', .012); puestos.append((px, py, .02)); n += 1
+    return 2 + n
+
+FIJAS = {'campo': f_campo, 'cerro': f_cerro, 'bosque': f_bosque, 'oro': f_oro}

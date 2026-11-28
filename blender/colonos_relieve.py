@@ -85,6 +85,8 @@ def p_suave(rng, R, X, Y): return .04 + .05 * fbm(R, X, Y, 2, 4)
 
 PERFIL = {'monte': p_monte, 'pasto': p_pasto}
 ERO = {'monte': (120000, 1.6), 'pasto': (12000, .25)}   # gotas, fuerza
+_INI = {'monte': (.74, .8)}   # máscara del relieve (inicio, fin) por tipo
+POST = {}                     # M3: retoques después de la erosión (colonos_terrenos.py)
 
 # ---------- erosión ----------
 def bil(H, x, y):
@@ -156,10 +158,12 @@ _CACHE = {}
 def campo(tipo, var=1, G=256):
     k = (tipo, var, G)
     if k in _CACHE: return _CACHE[k]
+    if 'campo' not in PERFIL:   # M3: los demás terrenos (colonos_terrenos.py)
+        import colonos_terrenos as TER; PERFIL.update(TER.PERFIL); ERO.update(TER.ERO); _INI.update(TER.INI); POST.update(TER.POST)
     rng = np.random.default_rng(sum(map(ord, tipo)) * 7919 + var * 104729)
     R = Ruido(rng)
     a = np.linspace(-EXT, EXT, G); X, Y = np.meshgrid(a, a)
-    INI = {'monte': (.74, .8)}.get(tipo, (.6, .66))
+    INI = _INI.get(tipo, (.6, .66))
     M = mascara(X, Y, INI[0])
     H = PERFIL.get(tipo, p_suave)(rng, R, X, Y) * M
     K = (G - 1) / (2 * EXT)                       # alto en unidades de celda para erosionar
@@ -171,8 +175,9 @@ def campo(tipo, var=1, G=256):
     H = np.maximum(H, -.015); H = blur(H, .5 * np.clip(1 - H / .12, 0, 1))   # faldas sin picos de depósito
     H *= mascara(X, Y, INI[1])   # la banda queda exacta en 0
     _, _, e = borde(X, Y); H *= 1 - suave(-1.6, -.1, e)   # nada de relieve junto a las plazuelas
-    c = _CACHE[k] = Campo(H, G)
+    c = _CACHE[k] = Campo(H, G); c.sitios = {}
     if tipo == 'monte': tallar_mina(c, var)
+    if tipo in POST: POST[tipo](c, np.random.default_rng(rng.integers(1 << 30)), R, X, Y, mascara(X, Y, INI[1]) * (1 - suave(-1.6, -.1, e)))
     c.rel = c.H.copy()                                     # solo el relieve (máscaras de material)
     lab, _, _ = borde(X, Y); c.H = c.H - (1 - lab) * (ALTO.get(tipo, .16) - SENDERO)   # borde redondeado que baja al sendero
     return c
