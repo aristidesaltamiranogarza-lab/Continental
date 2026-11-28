@@ -110,6 +110,7 @@ def vistas():
     yaw, el, dist = math.radians(-90 + 22), math.radians(38), 2.6; m = (0, 0, ORILLA + .1)
     return [('juego', (0, -d * math.cos(e), d * math.sin(e)), (0, -.15, 0), (1344, 576)),
             ('arriba', (0, -.01, 4.2), (0, 0, 0), (720, 720)),
+            ('junta', (.3 + 2.0 * math.cos(math.radians(-150)), -.9 + 2.0 * math.sin(math.radians(-150)), .95), (.15, -.75, ORILLA), (960, 540)),
             ('cerca', (dist * math.cos(el) * math.cos(yaw), dist * math.cos(el) * math.sin(yaw), m[2] + dist * math.sin(el)), m, (960, 540))]
 
 MAT = {}
@@ -120,7 +121,7 @@ def armar(tipo, var, n):
     vec = [(0, 0)] + [(SQ3 * math.cos(math.radians(60 * k)), SQ3 * math.sin(math.radians(60 * k))) for k in range(6)]
     for k, c in enumerate(vec):
         t, v = (tipo, var) if k == 0 else ('pasto', k)
-        col.objects.link(loseta(t, v, n if k == 0 else max(32, n // 2), c, 'gen_%s_%d' % (t, k)))
+        col.objects.link(loseta(t, v, n if k in (0, 4, 5) else max(32, n // 2), c, 'gen_%s_%d' % (t, k)))   # 4 y 5: las del frente, a resolución completa
         if os.environ.get('CO_ESP', '1') != '0': ESP.poblar(col, t, v, c, ORILLA)
     mar(col); luces(sc, col)
     return sc

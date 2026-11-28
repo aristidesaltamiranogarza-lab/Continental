@@ -10,7 +10,7 @@ DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEX = os.path.join(DIR, 'blender', 'tex_colonos')
 # capa: (id de Poly Haven, escala por loseta, proyección, tono (hue, sat, val), contraste de la mezcla por alto)
 CAPAS = {
-    'pasto':  ('aerial_grass_rock', 4.5, 'FLAT', (.555, 1.25, 1.12), 0),
+    'pasto':  ('aerial_grass_rock', 4.5, 'FLAT', (.615, 1.35, 1.0), 0),
     'tierra': ('aerial_ground_rock', 3.2, 'FLAT', (.515, .75, 1.1), 1.2),
     'roca':   ('aerial_rocks_02', 2.6, 'BOX', (.5, .75, 1.15), 1.1),
     'nieve':  ('snow_field_aerial', 2.0, 'FLAT', (.5, .4, 1.25), .7),
@@ -47,15 +47,17 @@ def mascaras(tipo, var, xs, ys, hs):   # (N, 4): roca, nieve, tierra, 1
     valle = S(.0, .6, va); cresta = S(.0, .6, -va)
     if tipo == 'monte':
         roca = np.maximum(S(.8, 1.4, pe), S(.28, .45, alt) * (1 - .6 * valle)) + .35 * cresta * S(.15, .3, alt)
-        tierra = S(.03, .22, alt) * .85 * (1 - .9 * valle * (1 - S(.12, .3, alt))) + .5 * S(.45, .8, pe)
-        nieve = S(.48, .6, alt + .1 * valle - .05 * cresta) * (1 - S(1.8, 2.6, pe))
+        tierra = S(.12, .32, alt) * .7 * (1 - .9 * valle * (1 - S(.12, .3, alt))) + .5 * S(.5, .9, pe)
+        tierra = np.maximum(tierra, .44)   # suelo de monte: pasto ralo con tierra y piedra a manchas (por el alto de la textura)
+        nieve = S(.4, .52, alt + .1 * valle - .05 * cresta) * (1 - S(1.8, 2.6, pe))
     else:   # pasto y, por ahora, los demás: verde con tierra en lo empinado y alguna roca
         roca = S(.55, .95, pe) * .9
-        tierra = S(.22, .5, pe) * .8 + .4 * cresta * S(.3, .7, alt)
+        tierra = S(.4, .7, pe) * .6 + .15 * cresta * S(.4, .8, alt)
         nieve = np.zeros_like(hs)
     m = REL.suave(1 - REL.BANDA - .06, 1 - REL.BANDA, REL.dhex(xs, ys))   # la banda de orilla queda pasto
     f = 1 - m
-    return np.stack([np.clip(roca, 0, 1) * f, np.clip(nieve, 0, 1) * f, np.clip(tierra, 0, 1) * f, np.ones_like(hs)], 1)
+    borde = 1 - REL.suave(.965, 1, REL.dhex(xs, ys))   # alfa: 0 en el filo de la loseta (línea suave entre vecinas)
+    return np.stack([np.clip(roca, 0, 1) * f, np.clip(nieve, 0, 1) * f, np.clip(tierra, 0, 1) * f, borde], 1)
 
 # ---------- material ----------
 def _sock(socks, ident): return next(s for s in socks if s.identifier == ident)
@@ -80,9 +82,17 @@ def material(nom='gen_terreno'):
         Lk(f, _sock(x.inputs, 'Factor_Float')); Lk(a, _sock(x.inputs, 'A_' + suf)); Lk(bb, _sock(x.inputs, 'B_' + suf))
         return _sock(x.outputs, 'Result_' + suf)
 
+    # coordenadas del pasto deformadas por ruido: la repetición deja de formar rejilla
+    nw = N.new('ShaderNodeTexNoise'); nw.inputs['Scale'].default_value = 2.2; nw.inputs['Detail'].default_value = 2; Lk(tc.outputs['Object'], nw.inputs['Vector'])
+    vs_ = N.new('ShaderNodeVectorMath'); vs_.operation = 'SUBTRACT'; Lk(nw.outputs['Color'], vs_.inputs[0]); vs_.inputs[1].default_value = (.5, .5, .5)
+    vk = N.new('ShaderNodeVectorMath'); vk.operation = 'SCALE'; Lk(vs_.outputs[0], vk.inputs[0]); _sock(vk.inputs, 'Scale').default_value = .16
+    va_ = N.new('ShaderNodeVectorMath'); va_.operation = 'ADD'; Lk(tc.outputs['Object'], va_.inputs[0]); Lk(vk.outputs[0], va_.inputs[1])
+    warp = va_.outputs[0]
+
     def capa(nm):
         pid, esc, proy, (hu, sa, va), _c = CAPAS[nm]
-        mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (esc, esc, esc); Lk(tc.outputs['Object'], mp.inputs['Vector'])
+        co = warp if nm == 'pasto' else tc.outputs['Object']
+        mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (esc, esc, esc); Lk(co, mp.inputs['Vector'])
         o = {}
         for k in ('diff', 'nor', 'rough', 'disp'):
             t = N.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(rutas[nm][k], check_existing=True)
@@ -92,7 +102,7 @@ def material(nom='gen_terreno'):
             Lk(mp.outputs[0], t.inputs[0]); o[k] = t.outputs[0]
         if nm == 'pasto':   # contra la repetición: segunda muestra girada y a otra escala, mezclada por ruido
             m2 = N.new('ShaderNodeMapping'); m2.inputs['Scale'].default_value = (esc * .63,) * 3; m2.inputs['Rotation'].default_value = (0, 0, .7)
-            Lk(tc.outputs['Object'], m2.inputs['Vector'])
+            Lk(co, m2.inputs['Vector'])
             t2 = N.new('ShaderNodeTexImage'); t2.image = bpy.data.images.load(rutas[nm]['diff'], check_existing=True); Lk(m2.outputs[0], t2.inputs[0])
             nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 3.5; Lk(tc.outputs['Object'], nz.inputs['Vector'])
             fr = N.new('ShaderNodeMapRange'); fr.inputs['From Min'].default_value = .4; fr.inputs['From Max'].default_value = .6; Lk(nz.outputs['Fac'], fr.inputs['Value'])
@@ -115,11 +125,16 @@ def material(nom='gen_terreno'):
     # variación grande (manchas suaves) para que no se note la repetición
     nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 1.6; nz.inputs['Detail'].default_value = 3
     Lk(tc.outputs['Object'], nz.inputs['Vector'])
-    vr = N.new('ShaderNodeMapRange'); vr.inputs['From Min'].default_value = .3; vr.inputs['From Max'].default_value = .7
-    vr.inputs['To Min'].default_value = .86; vr.inputs['To Max'].default_value = 1.1; Lk(nz.outputs['Fac'], vr.inputs['Value'])
+    vr = N.new('ShaderNodeMapRange'); vr.interpolation_type = 'SMOOTHSTEP'; vr.inputs['From Min'].default_value = .36; vr.inputs['From Max'].default_value = .64
+    Lk(nz.outputs['Fac'], vr.inputs['Value'])
+    ti = N.new('ShaderNodeMix'); ti.data_type = 'RGBA'; Lk(vr.outputs['Result'], _sock(ti.inputs, 'Factor_Float'))
+    _sock(ti.inputs, 'A_Color').default_value = (.8, .92, .8, 1); _sock(ti.inputs, 'B_Color').default_value = (1.06, 1.05, .9, 1)
     mu = N.new('ShaderNodeMix'); mu.data_type = 'RGBA'; mu.blend_type = 'MULTIPLY'; _sock(mu.inputs, 'Factor_Float').default_value = 1
-    Lk(cur['diff'], _sock(mu.inputs, 'A_Color')); Lk(vr.outputs['Result'], _sock(mu.inputs, 'B_Color'))
-    Lk(_sock(mu.outputs, 'Result_Color'), b.inputs['Base Color'])
+    Lk(cur['diff'], _sock(mu.inputs, 'A_Color')); Lk(_sock(ti.outputs, 'Result_Color'), _sock(mu.inputs, 'B_Color'))
+    bl = N.new('ShaderNodeMapRange'); Lk(msk.outputs['Alpha'], bl.inputs['Value']); bl.inputs['To Min'].default_value = .68
+    mb = N.new('ShaderNodeMix'); mb.data_type = 'RGBA'; mb.blend_type = 'MULTIPLY'; _sock(mb.inputs, 'Factor_Float').default_value = 1
+    Lk(_sock(mu.outputs, 'Result_Color'), _sock(mb.inputs, 'A_Color')); Lk(bl.outputs['Result'], _sock(mb.inputs, 'B_Color'))
+    Lk(_sock(mb.outputs, 'Result_Color'), b.inputs['Base Color'])
     nm_ = N.new('ShaderNodeNormalMap'); nm_.inputs['Strength'].default_value = .8; Lk(cur['nor'], nm_.inputs['Color']); Lk(nm_.outputs[0], b.inputs['Normal'])
     Lk(cur['rough'], b.inputs['Roughness'])
     return m

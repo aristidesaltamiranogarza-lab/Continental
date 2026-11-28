@@ -43,24 +43,28 @@ def crestas(R, X, Y, f, oct=5):   # ruido de crestas (1 en la cresta), cada octa
     return t / n
 
 # ---------- perfiles por tipo (alto en unidades del mundo, radio = 1) ----------
-def p_monte(rng, R, X, Y):   # cordillera: crestas que se ramifican dentro de una envolvente alargada
-    th = rng.random() * math.pi; ph = rng.random() * 6.28
-    wx, wy = .22 * fbm(R, X + 3.1, Y, 1.4, 3), .22 * fbm(R, X, Y - 2.7, 1.4, 3)   # deformación del dominio
+def p_monte(rng, R, X, Y):   # media luna de crestas atrás (+y, lejos de la cámara) que llena la loseta; claro al centro para la ficha
+    ph = rng.random() * 6.28; ab = rng.uniform(-.25, .25)                        # giro leve de la media luna por variante
+    wx, wy = .2 * fbm(R, X + 3.1, Y, 1.4, 3), .2 * fbm(R, X, Y - 2.7, 1.4, 3)   # deformación del dominio
     Xw, Yw = X + wx, Y + wy
-    s = Xw * math.cos(th) + Yw * math.sin(th); t = -Xw * math.sin(th) + Yw * math.cos(th)
-    t0 = .12 * np.sin(2.2 * s + ph)                                          # eje curvo
-    env = np.exp(-((t - t0) / .34) ** 2 - (s / .92) ** 6)                    # envolvente larga y angosta
-    env *= suave(0, 1, (.86 - dhex(X, Y)) / .32)                              # baja suave hasta la banda
-    cr = crestas(R, Xw * 1.0, Yw * 1.0, 2.0, 6)                              # crestas grandes con ramas
-    sp = (rng.random() - .5) * .6
-    pico = np.exp(-((s - sp) ** 2 / .05 + (t - t0) ** 2 / .05))              # cumbre principal
-    base = .05 * (fbm(R, X, Y, 2.4, 4) * .5 + .5)
-    return base + env ** 1.3 * (.08 + .58 * cr) + .05 * pico * env
+    r = np.hypot(Xw, Yw); a = np.arctan2(Yw, Xw) - ab
+    atras = np.clip(.62 + .42 * np.sin(a), 0, 1)                                 # 1 atrás, ~.2 hacia la cámara
+    r0 = .5 + .07 * np.sin(3 * a + ph)
+    env = np.exp(-((r - r0) / (.2 + .12 * atras)) ** 2) * (.06 + .94 * atras ** 1.6)
+    env = np.maximum(env, .3 * np.exp(-((r - .76) / .14) ** 2) * (.12 + .88 * atras))   # estribaciones hasta la banda
+    env *= 1 - suave(.84, .9, dhex(X, Y))
+    cr = crestas(R, Xw, Yw, 2.0, 6)
+    pa = math.pi / 2 + ab + (rng.random() - .5) * .9                            # cumbre principal, atrás
+    px, py = r0.mean() * math.cos(pa), r0.mean() * math.sin(pa)
+    pico = np.exp(-((Xw - px) ** 2 + (Yw - py) ** 2) / .03)
+    claro = np.exp(-(np.hypot(X, Y) / .3) ** 4)                                  # claro alpino al centro
+    base = .05 + .03 * fbm(R, X, Y, 2.4, 4)
+    return (base + env ** 1.2 * (.12 + .74 * cr) + .24 * pico * env) * (1 - .8 * claro) + .04 * claro
 
 def p_pasto(rng, R, X, Y):
     wx = .25 * fbm(R, X - 1.3, Y + 4.2, 1.2, 2)
     lomas = fbm(R, X + wx, Y - wx, 1.7, 4, .45)
-    return .015 + .055 * lomas + .004 * fbm(R, X, Y, 7, 2)
+    return .02 + .085 * lomas + .006 * fbm(R, X, Y, 7, 2)
 
 def p_suave(rng, R, X, Y): return .04 + .05 * fbm(R, X, Y, 2, 4)
 
@@ -140,7 +144,8 @@ def campo(tipo, var=1, G=256):
     rng = np.random.default_rng(sum(map(ord, tipo)) * 7919 + var * 104729)
     R = Ruido(rng)
     a = np.linspace(-EXT, EXT, G); X, Y = np.meshgrid(a, a)
-    M = mascara(X, Y)
+    INI = {'monte': (.74, .8)}.get(tipo, (.6, .66))
+    M = mascara(X, Y, INI[0])
     H = PERFIL.get(tipo, p_suave)(rng, R, X, Y) * M
     K = (G - 1) / (2 * EXT)                       # alto en unidades de celda para erosionar
     H = H * K
@@ -149,7 +154,7 @@ def campo(tipo, var=1, G=256):
     H = termica(H, talud=1.1 if tipo == 'monte' else .6)
     H = blur(H, .35) / K
     H = np.maximum(H, -.015); H = blur(H, .5 * np.clip(1 - H / .12, 0, 1))   # faldas sin picos de depósito
-    H *= mascara(X, Y, .66)   # la banda queda exacta en 0
+    H *= mascara(X, Y, INI[1])   # la banda queda exacta en 0
     c = _CACHE[k] = Campo(H, G); return c
 
 if __name__ == '__main__':

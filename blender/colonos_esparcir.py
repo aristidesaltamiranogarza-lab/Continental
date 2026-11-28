@@ -92,10 +92,10 @@ def reglas(tipo):
     pinos = (('pino', 'pino_b'), 'pinos')
     if tipo == 'monte':
         return [(('roca0', 'roca1', 'roca2'), 34, .07, .035, 2.2, .45, (.025, .05), lambda d: (d['pe'] > .55) & (d['ro'] > .35) & (d['ni'] < .2)),
-                (pinos[0], 22, .065, .02, .55, .012, (.8, 1.15), lambda d: (d['pe'] < .45) & (d['ve'] > .45) & (d['al'] < .3)),
+                (pinos[0], 36, .055, .02, .55, .012, (.8, 1.15), lambda d: (d['pe'] < .5) & (d['ro'] < .4) & (d['al'] < .3)),
                 (('mata', 'mata_s'), 26, .05, .02, .7, .006, (.8, 1.3), lambda d: (d['pe'] < .6) & (d['ni'] < .05) & (d['al'] < .35) & (d['ro'] < .5))]
     if tipo == 'pasto':
-        return [(('oveja',), 6, .12, .035, .22, .0, (.62, .72), lambda d: (d['pe'] < .2) & (d['ve'] > .7)),
+        return [(('oveja',), 3, .3, .035, .22, .0, (.62, .72), lambda d: (d['pe'] < .2) & (d['ve'] > .7)),   # 3 rebaños (ver poblar)
                 (('mata', 'mata_s'), 9, .09, .02, .5, .006, (.9, 1.4), lambda d: (d['pe'] < .45) & (d['ve'] > .5)),
                 (pinos[0], 3, .2, .02, .4, .012, (.85, 1.1), lambda d: (d['pe'] < .3) & (d['ve'] > .6)),
                 (('roca0', 'roca1', 'roca2'), 6, .1, .03, 1.5, .5, (.018, .03), lambda d: (d['pe'] > .35))]
@@ -133,8 +133,23 @@ def poblar(col, tipo, var, c, orilla, rng=None):
             z = hmin - hund * (r if roca else 1)
             inst(col, k, T((c[0] + x, c[1] + y, z)) @ RZ(float(rng.uniform(0, 6.283))) @ S(e, e, e), 'esp_%s_%s' % (tipo, k))
             puestos.append((x, y, r)); n += 1; cuenta[k] = cuenta.get(k, 0) + 1
+            if k == 'oveja': cuenta[k] += rebano(col, su, rng, puestos, tipo, c, x, y, rh, pmax, esc)
     print('esparcido', tipo, var, cuenta, '+', extra)
     return cuenta
+
+def rebano(col, su, rng, puestos, tipo, c, x0, y0, rh, pmax, esc):   # 2–5 ovejas juntas alrededor de la primera, mirando parecido
+    n, rz = 0, float(rng.uniform(0, 6.283))
+    for _ in range(int(rng.integers(2, 6)) * 3):
+        if n >= 5: break
+        a, d = float(rng.uniform(0, 6.283)), float(rng.uniform(.05, .11)); x, y = x0 + d * math.cos(a), y0 + d * math.sin(a)
+        e = float(rng.uniform(*esc)); r = rh * e
+        if REL.dhex(np.array(x), np.array(y)) > LIBRE_O or math.hypot(x, y) < LIBRE_C: continue
+        if any((x - p) ** 2 + (y - q) ** 2 < (r + w + .006) ** 2 for p, q, w in puestos): continue
+        hmin, hmax, pe = su.huella(x, y, r)
+        if pe > pmax: continue
+        inst(col, 'oveja', T((c[0] + x, c[1] + y, hmin)) @ RZ(rz + float(rng.normal(0, .5))) @ S(e, e, e), 'esp_%s_oveja' % tipo)
+        puestos.append((x, y, r)); n += 1
+    return n
 
 # ---------- cerca de piedra (pasto): arco de piedras apiladas que sigue el suelo ----------
 def cerca(col, su, rng, puestos):
