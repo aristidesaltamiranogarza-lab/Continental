@@ -14,6 +14,12 @@ NA, NB = 128, 26               # rejilla alta / baja
 SAL = os.path.join(GEN.DIR, 'modelos', 'colonos', 'alto')
 AO_DIST, AO_OSC = .2, .45      # alcance del AO y lo más oscuro
 U_CIMA, U_ACA = (0, .866), (.885, .995)
+TRIGO_K = 5                    # campo: el trigo completo se hornea a la textura; al GLB va 1 de cada TRIGO_K matas, ligeras (solo espigas; el completo pesaba 10 MB)
+
+_trigo = GEN.ESP.PROPT.trigo
+def trigo_ligero(nom, P, tono, alto, seed=1):   # guarda los puntos para armar después la versión del GLB
+    trigo_ligero.args = (P, tono, alto, seed); return _trigo(nom, P, tono, alto, seed)
+GEN.ESP.PROPT.trigo = trigo_ligero
 
 def gpu(sc):
     try:
@@ -55,9 +61,9 @@ def material_baja(tipo, col, nor):
     blanco = N.new('ShaderNodeTexImage'); blanco.name = 'g5_destino'   # el horneado escribe en el nodo activo
     N.active = blanco; return m, blanco
 
-def hornear(alta, baja, destino, im, tipo_b, m, **kw):
+def hornear(alta, baja, destino, im, tipo_b, m, extra=(), **kw):
     sc = bpy.context.scene; sc.cycles.samples = m; destino.image = im
-    for o in sc.objects: o.select_set(o in (alta, baja))
+    for o in sc.objects: o.select_set(o in (alta, baja) or o in extra)
     bpy.context.view_layer.objects.active = baja
     bk = sc.render.bake; bk.use_selected_to_active = True; bk.cage_extrusion = .06; bk.max_ray_distance = .25; bk.margin = 6; bk.target = 'IMAGE_TEXTURES'
     bpy.ops.object.bake(type=tipo_b, use_selected_to_active=True, cage_extrusion=.06, max_ray_distance=.25, margin=6, **kw)
@@ -78,9 +84,14 @@ def una(tipo, var, res, m, salida, prueba):
     sc.render.engine = 'CYCLES'; gpu(sc); sc.world = sc.world or bpy.data.worlds.new('w'); sc.world.light_settings.distance = AO_DIST
     ic, ia, inn = imagen('g5c_' + tipo, res), imagen('g5a_' + tipo, res), imagen('g5n_' + tipo, res, True)
     mb, destino = material_baja(tipo, ic, inn); baja.data.materials.clear(); baja.data.materials.append(mb)
-    hornear(alta, baja, destino, ic, 'DIFFUSE', 1, pass_filter={'COLOR'})
+    tri = [o for o in piezas if o.name.startswith('esp_trigo')]   # el trigo también entra a color y normales (debajo de la versión rala)
+    hornear(alta, baja, destino, ic, 'DIFFUSE', 1, tri, pass_filter={'COLOR'})
     hornear(alta, baja, destino, ia, 'AO', m)
-    hornear(alta, baja, destino, inn, 'NORMAL', 1, normal_space='TANGENT')
+    hornear(alta, baja, destino, inn, 'NORMAL', 1, tri, normal_space='TANGENT')
+    for o in tri:   # al GLB, una de cada TRIGO_K matas
+        P, tono, alto, seed = trigo_ligero.args; k = slice(None, None, TRIGO_K); viejo = o.data
+        o.data = _trigo(o.name + '_l', P[k], tono[k], alto[k] * 1.15, seed, True); bpy.data.meshes.remove(viejo)
+        print('trigo al GLB', len(P[k]), 'matas de', len(P))
     import numpy as np
     c = np.array(ic.pixels[:], np.float32).reshape(-1, 4); a = np.array(ia.pixels[:], np.float32).reshape(-1, 4)
     c[:, :3] *= AO_OSC + (1 - AO_OSC) * a[:, :1]; ic.pixels[:] = c.ravel(); ic.update()

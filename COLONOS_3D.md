@@ -123,5 +123,6 @@ Script listo y probado en la laptop con res 128 y 2 muestras: blender/colonos_g5
 4. `git add modelos/colonos/alto/*.glb`, commit "Colonos G5: isla Alta horneada" y `git push`. Solo esos archivos.
 Qué hace: la baja es la misma loseta con rejilla n=26 (4,368 triángulos; la alta tiene 99 mil). Las UV son propias. Se hornea de la alta a la baja: color (DIFFUSE, solo COLOR) × AO (alcance .2, con las piezas encima; mínimo .45) y normales en tangente.
 Las piezas (pinos, ovejas, rocas, mina, cerca) no van en la textura: salen en el GLB como copias que comparten malla (bosque: 176 nodos, 10 mallas).
-Cada GLB pesa ~400 KB con texturas WebP. Extra 'alto' en la loseta = REL.ALTO.
+Cada GLB pesa ~500–800 KB con texturas WebP. Extra 'alto' en la loseta = REL.ALTO.
+- Hecho en la PC: 6 terrenos subidos (2f957fd). Campo pesaba 10 MB (trigo: ~3 mil matas de 72 vértices). Arreglado: el trigo completo se hornea a color y normales, y al GLB va 1 de cada 5 matas, solo espigas (TRIGO_K en colonos_g5.py); debe quedar en ~1.3 MB. En la PC: `git pull` y `-- hornear tipo=campo`, luego `git add modelos/colonos/alto/campo.glb`, commit y push.
 Sigue G6 (laptop): CO3 carga modelos/colonos/alto/<tipo>.glb en calidad 'completo', con las piezas como InstancedMesh y la cima a CO3K.TOP como el kit. Después, medir FPS en 840x360 y peso.
