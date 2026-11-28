@@ -254,8 +254,9 @@ def agua_mat():   # M3: agua con color por vértice (espuma blanca en la cascada
 def f_oro(col, su, rng, puestos):   # agua que sigue el nivel del río (poza, cascada, bajada) y pepitas en las orillas
     f = su.f; G = 260; a = np.linspace(-1, 1, G); X, Y = np.meshgrid(a, a); D = f.rio(X, Y) < 1.2
     idx = -np.ones((G, G), int); idx[D] = np.arange(D.sum())
-    x, y = X[D], Y[D]; z = su.o + f.wnivel(x, y); cae = f.cae(x, y); dn = f.rio(x, y); t = f.t(x, y)
-    abajo = np.exp(-((t - .37) / .04) ** 2)                                  # espuma al pie de la cascada
+    x, y = X[D], Y[D]; dn = f.rio(x, y); z = su.o + f.wnivel(x, y); cae = f.cae(x, y); t = f.t(x, y)
+    z = np.where(dn < .95, np.maximum(z, su.h(x, y) + .004), z)   # en los saltos el agua cubre la roca (la malla del terreno es más gruesa)
+    abajo = np.exp(-((t - .45) / .04) ** 2) + np.exp(-((t - .14) / .03) ** 2)                                  # espuma al pie de la cascada
     esp = np.clip(np.maximum(cae * (1.05 + .2 * np.sin(t * 260)), abajo * .75) + .35 * REL.suave(.7, 1.15, dn), 0, 1)
     hondo = 1 - REL.suave(0, 1, dn)
     base = np.array(PROP.lin('#3f9aa3'))[None] * (1 - .35 * hondo)[:, None]
@@ -271,14 +272,20 @@ def f_oro(col, su, rng, puestos):   # agua que sigue el nivel del río (poza, ca
     for _ in range(300):
         if n >= 9: break
         px, py = rng.uniform(-.8, .8, 2)
-        if float(f.rio(px, py)) > .85 or not (.16 < float(f.t(px, py)) < .4): continue
+        if float(f.rio(px, py)) > .85 or not (.27 < float(f.t(px, py)) < .5): continue
         k = 'roca%d' % rng.integers(3); e = float(rng.uniform(.014, .022))
         inst(col, k, T((su.c[0] + px, su.c[1] + py, z_ := su.o + float(f.wnivel(px, py)) - e * .5)) @ RZ(rng.uniform(0, 6.28)) @ S(e, e, e), 'esp_oro_rapido'); n += 1
+    (fx, fy), dv = f.fin; dv = dv / (np.hypot(*dv) or 1)   # el río se pierde entre peñascos grandes
+    for k in range(6):
+        a = rng.uniform(-1.3, 1.3); r = rng.uniform(.0, .045); px = fx + dv[0] * .015 + r * math.cos(a) * dv[0] - r * math.sin(a) * dv[1]
+        py = fy + dv[1] * .015 + r * math.sin(a) * dv[0] + r * math.cos(a) * dv[1]; e = float(rng.uniform(.04, .06)) * (1 - .3 * (r / .045))
+        inst(col, 'roca%d' % rng.integers(3), T((su.c[0] + px, su.c[1] + py, su.huella(px, py, e)[0] - e * .2)) @ RZ(rng.uniform(0, 6.28)) @ S(e, e, e), 'esp_oro_fin')
+        puestos.append((px, py, e))
     me = PROPT.pepitas('esp_pepitas', 12, 7); n = 0
     for _ in range(400):
         if n >= 5: break
         px, py = rng.uniform(-.8, .8, 2); d = float(f.rio(px, py))
-        if not (1.05 < d < 1.35) or float(f.t(px, py)) < .38 or math.hypot(px, py) < LIBRE_C or any((px - p) ** 2 + (py - q) ** 2 < (w + .03) ** 2 for p, q, w in puestos): continue
+        if not (1.05 < d < 1.35) or float(f.t(px, py)) < .48 or math.hypot(px, py) < LIBRE_C or any((px - p) ** 2 + (py - q) ** 2 < (w + .03) ** 2 for p, q, w in puestos): continue
         o = _pon(col, su, me, px, py, rng.uniform(0, 6.28), 'esp_pepitas', .012); o.scale = (1.4,) * 3; puestos.append((px, py, .025)); n += 1
     return 1 + n
 

@@ -35,7 +35,7 @@ def p_desierto(rng, R, X, Y):   # dunas de cresta filosa (barlovento largo, sota
 def p_oro(rng, R, X, Y):   # tierras altas de roca (crestas como el monte, más bajas); la garganta del río se talla en POST
     w = .15 * fbm(R, X + 1.7, Y - .4, 1.3, 3); Xw, Yw = X + w, Y - w
     cr = REL.crestas(R, Xw, Yw, 2.3, 5); cl = _claro(X, Y, .28)
-    mac = np.exp(-((X + .32) ** 2 + (Y - .3) ** 2) / .2) + .8 * np.exp(-((X - .2) ** 2 + (Y - .55) ** 2) / .03)   # macizo atrás a la izquierda y repisa de la poza alta
+    mac = np.exp(-((X + .32) ** 2 + (Y - .3) ** 2) / .2) + np.exp(-((X + .02) ** 2 + (Y - .58) ** 2) / .03)   # macizo atrás a la izquierda y repisa de la poza alta
     h = .05 + .03 * fbm(R, X, Y, 3, 3) + .05 * cr + mac * (.06 + .2 * cr)
     return h * (1 - .6 * cl) + .03 * cl
 
@@ -120,14 +120,14 @@ def _ruta(pts, n=260):   # Catmull-Rom por los puntos; devuelve (n, 2)
             out.append(.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3))
     out.append(P[-2]); return np.array(out)
 
-OROP = [(.1, .58), (.27, .44), (.37, .24), (.37, .0), (.3, -.26), (.15, -.47), (.02, -.58)]   # de la poza de arriba (atrás) a la de abajo, por la derecha
-def _nivel(t):   # alto del agua a lo largo del río: poza alta, cascada, bajada suave
-    return .215 - .055 * suave(.17, .19, t) - .055 * suave(.23, .25, t) - .045 * suave(.29, .31, t) - .025 * suave(.34, .95, t)   # tres saltos   # la cascada: caída corta, casi vertical
+OROP = [(-.06, .6), (.1, .55), (.27, .44), (.37, .24), (.37, .0), (.3, -.26), (.15, -.47), (.0, -.56)]   # nace en una grieta del macizo (atrás) y baja por la derecha
+def _nivel(t):   # alto del agua: manantial en la grieta, primera caída, tramo alto, cascada de tres saltos, bajada suave
+    return .29 - .075 * suave(.08, .12, t) - .055 * suave(.3, .32, t) - .055 * suave(.35, .37, t) - .045 * suave(.4, .42, t) - .025 * suave(.45, .97, t)
 
 def q_oro(c, rng, R, X, Y, fade):   # garganta de roca: poza arriba, cascada, río que baja al frente rodeando el claro y otra poza
     ru = _ruta([(x + rng.normal(0, .012), y + rng.normal(0, .012)) for x, y in OROP], 320)
     t = np.linspace(0, 1, len(ru))
-    an = .042 + .008 * np.sin(t * 11 + 1) + .045 * suave(.14, 0, t) + .05 * suave(.84, 1, t) - .01 * suave(.15, .18, t) * suave(.34, .31, t)
+    an = (.042 + .008 * np.sin(t * 11 + 1)) * (.3 + .7 * suave(0, .1, t)) * (1 - .6 * suave(.85, 1, t)) - .01 * suave(.27, .3, t) * suave(.45, .42, t)   # sin pozas: angosto al nacer y al perderse
     dn = np.full(c.H.shape, 9.); ti = np.zeros(c.H.shape)
     for k in range(0, len(ru), 40):
         q, w = ru[k:k + 40], an[k:k + 40]
@@ -139,8 +139,8 @@ def q_oro(c, rng, R, X, Y, fade):   # garganta de roca: poza arriba, cascada, r�
     H = np.minimum(H, L + .012 + .13 * suave(1, 4.8, dn))                                           # paredes de la garganta, abiertas
     lecho = L - .024 * (1 - suave(0, 1, dn)); wl = 1 - suave(.85, 1.08, dn); H = H * (1 - wl) + lecho * wl
     c.H = H0 * (1 - fade) + H * fade
-    c.rio = _G(c, dn); c.wnivel = _G(c, L - .007); c.cae = _G(c, suave(.15, .17, ti) * suave(.35, .32, ti))
-    c.t = _G(c, ti); c.nz = _G(c, fbm(R, X + 9, Y - 4, 2.4, 3)); c.sitios = {}
+    c.rio = _G(c, dn); c.wnivel = _G(c, L - .007); c.cae = _G(c, np.maximum(1 - suave(.12, .15, ti), suave(.28, .3, ti) * suave(.45, .43, ti)))
+    c.t = _G(c, ti); c.fin = (ru[-1], ru[-1] - ru[-8]); c.nz = _G(c, fbm(R, X + 9, Y - 4, 2.4, 3)); c.sitios = {}
 
 POST = {'campo': q_campo, 'cerro': q_cerro, 'bosque': q_bosque, 'desierto': q_desierto, 'oro': q_oro}
 
