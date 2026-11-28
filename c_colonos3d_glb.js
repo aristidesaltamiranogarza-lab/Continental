@@ -3,7 +3,7 @@
 // o null mientras no llega (CO3K usa entonces su diorama de código). ?co=codigo deja siempre las de código.
 (function(){
 if(typeof THREE==='undefined')return;
-const V='1',URL='modelos/colonos/kit.glb?v='+V,KX=.97,TOPE=/[?&]co=codigo\b/.test(location.search);
+const V='2',URL='modelos/colonos/kit.glb?v='+V,KX=.97,TOPE=/[?&]co=codigo\b/.test(location.search);
 let P=null;const G={};   // G[tipo] = {pos,nor,col} Float32 ya en unidades de CO3K
 function toma(m,alto){const g=m.geometry,M=m.matrixWorld,Y=window.CO3K?CO3K.TOP:.29,ix=g.index,n=ix?ix.count:g.attributes.position.count;
  const p=g.attributes.position,q=g.attributes.normal,c=g.attributes.color,pos=new Float32Array(n*3),nor=new Float32Array(n*3),col=new Float32Array(n*3);

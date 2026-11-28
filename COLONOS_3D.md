@@ -102,3 +102,13 @@ Después siguen C–F de la tabla. Riesgos: la erosión en numpy puede ser lenta
 - Unidades: un terreno = radio 1 (COLD.geo, x→x, y→z); CO3 escala la isla por HS=.62 y la centra en la mesa. Mesa: hx, hz (medio ancho/largo del fieltro) salen del contorno de la isla.
 - FONDO.pinta(R,CA,'colonos',{r,rt:r/MESA.CASA_S}): personajes y sillas a escala de la casa (k = CASA_S·FONDO.MII); patas al piso en -1.55·k.
 - Cuidado: no meter en el encuadre (BOX) puntos de los personajes; achica mucho la isla.
+
+## Para la PC: hornear el AO del kit (Medio) — 28 nov 2026
+Todo el código ya está en gamemash-casona; en la PC solo se corre esto (no tocar código; si algo falla, avisar y no arreglar ahí).
+1. `git switch gamemash-casona` y `git pull`.
+2. `"C:\Program Files\Blender Foundation\Blender 5.2lender.exe" -b --factory-startup --python blender/colonos_kit_exporta.py -- hornear`
+   (AO por rayos en CPU, 48 muestras, segundos; imprime "AO co_<tipo> medio ..." por loseta y "exportado ... kit.glb").
+3. `node glb_cuantizar.js modelos/colonos/kit.glb --normales` (debe quedar en ~400 KB).
+4. `git add modelos/colonos/kit.glb`, commit "Colonos Medio: kit.glb con AO horneado" y `git push` (solo ese archivo; la versión V='2' de c_colonos3d_glb.js ya está subida).
+Revisar en el juego: /prueba?g=colonos&n=4&fase=main (rincones de árboles, rocas y repisas más oscuros; cimas sin manchas). ?co=codigo compara con la isla de código.
+Contexto: el horneado de Cycles a vértices daba esquinas negras en estas caras planas, por eso el AO es propio (hornear_ao en colonos_kit_exporta.py: dist .25, osc .5, piso al ras del agua). Lo que falta después: puertos y piezas del kit, medir FPS en celular.
