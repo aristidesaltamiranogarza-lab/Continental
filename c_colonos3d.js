@@ -16,14 +16,16 @@ const piezas=new Map(),anim=[],dados=[],ptr=new Map(),ray=new THREE.Raycaster(),
 const VW={x:0,z:0,k:1,e:EL},VT={x:0,z:0,k:1,e:EL},FC={k:'',d:16,ox:0,oy:0};
 const MS={peg:new THREE.MeshBasicMaterial({color:'#FDF6E9',transparent:true,opacity:.88,depthWrite:false}),on:new THREE.MeshBasicMaterial({color:'#C2512A'})},GH=new Map();
 const ghost=m=>{let g=GH.get(m);if(!g){g=m.clone();g.transparent=true;g.opacity=.6;g.depthWrite=false;GH.set(m,g)}return g};
+// grado cálido como colonos_gen.py: cielo tibio y menor, sol más cálido y fuerte, relleno frío débil (más contraste)
+const GR={cielo:0xf6e4cc,h:1.05,sol:0xffd9a8,s:2.75,f:.3};
 // ---------- escena ----------
 function init(){if(ready)return ok;ready=true;
  try{const r0=window.FONDO?FONDO.R('colonos'):null;shR=!!r0;R=r0||new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){console.warn('Colonos 3D:',e);return ok=false}
  if(!shR){R.setPixelRatio(Math.min(devicePixelRatio||1,1.5));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.autoClear=false}
  SC=new THREE.Scene();CA=new THREE.PerspectiveCamera(34,1,.5,400);SC.add(CA);
- const hl=new THREE.HemisphereLight(0xfff4e6,0x3a2a1e,1.5);SC.add(hl);
- sun=new THREE.DirectionalLight(0xfff0d8,2.3);sun.position.set(-5,16,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;SC.add(sun);SC.add(sun.target);
- const fill=new THREE.DirectionalLight(0xcfe0ff,.5);fill.position.set(7,6,-5);SC.add(fill);[hl,sun,fill].forEach(l=>l.layers.enableAll());
+ const hl=new THREE.HemisphereLight(GR.cielo,0x2e2014,GR.h);SC.add(hl);
+ sun=new THREE.DirectionalLight(GR.sol,GR.s);sun.position.set(-5,16,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;SC.add(sun);SC.add(sun.target);
+ const fill=new THREE.DirectionalLight(0xc4d4ee,GR.f);fill.position.set(7,6,-5);SC.add(fill);[hl,sun,fill].forEach(l=>l.layers.enableAll());
  root=document.createElement('div');root.id='co3root';root.className='co3-capa';root.setAttribute('aria-hidden','true');document.body.appendChild(root);cv=R.domElement;if(!shR)root.appendChild(cv);
  root.addEventListener('pointerdown',down);addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up);root.addEventListener('contextmenu',e=>e.preventDefault());
  root.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,VT.k*Math.exp(-e.deltaY*.0016))},{passive:false});
