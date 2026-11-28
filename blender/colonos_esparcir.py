@@ -99,7 +99,7 @@ LIBRE_C, LIBRE_O = .3, .8   # centro (ficha de número) y banda de orilla (pobla
 
 def candidatos(tipo, var, rng, n=5000):
     x = rng.uniform(-1, 1, n); y = rng.uniform(-1, 1, n)
-    dh = REL.dhex(x, y); ok = (dh < LIBRE_O) & (np.hypot(x, y) > LIBRE_C); x, y, dh = x[ok], y[ok], dh[ok]
+    dh = REL.dhex(x, y); ok = (dh < LIBRE_O) & (np.hypot(x, y) > LIBRE_C) & (REL.desq(x, y) > REL.PLAZA + .16); x, y, dh = x[ok], y[ok], dh[ok]
     f = REL.campo(tipo, var); hs = f(x, y); m = CMAT.mascaras(tipo, var, x, y, hs)
     hmax = max(float(f.H.max()), .05)
     d = dict(x=x, y=y, dh=dh, pe=f.pendiente(x, y), ro=m[:, 0], ni=m[:, 1], ve=1 - np.max(m[:, :3], 1), al=hs / hmax)
@@ -133,7 +133,7 @@ def rebano(col, su, rng, puestos, tipo, c, x0, y0, rh, pmax, esc):   # 2–5 ove
         if n >= 5: break
         a, d = float(rng.uniform(0, 6.283)), float(rng.uniform(.05, .11)); x, y = x0 + d * math.cos(a), y0 + d * math.sin(a)
         e = float(rng.uniform(*esc)); r = rh * e
-        if REL.dhex(np.array(x), np.array(y)) > LIBRE_O or math.hypot(x, y) < LIBRE_C: continue
+        if REL.dhex(np.array(x), np.array(y)) > LIBRE_O or math.hypot(x, y) < LIBRE_C or REL.desq(np.array(x), np.array(y)) < REL.PLAZA + .16: continue
         if any((x - p) ** 2 + (y - q) ** 2 < (r + w + .006) ** 2 for p, q, w in puestos): continue
         hmin, hmax, pe = su.huella(x, y, r)
         if pe > pmax: continue
@@ -149,7 +149,7 @@ def cerca(col, su, rng, puestos):   # piedra seca (PROP.muro): se corta en lo em
         a = a0 + math.pi * .55 + k * .014
         x, y = cx + R * math.cos(a), cy + R * math.sin(a)
         _, _, pe = su.huella(x, y, .02, 6)
-        if REL.dhex(x, y) > LIBRE_O - .02 or math.hypot(x, y) < LIBRE_C or pe > .6:
+        if REL.dhex(x, y) > LIBRE_O - .02 or math.hypot(x, y) < LIBRE_C or REL.desq(np.array(x), np.array(y)) < REL.PLAZA + .16 or pe > .6:
             if cur: tramos.append(cur); cur = []
             continue
         cur.append((su.c[0] + x, su.c[1] + y, float(su.h(x, y)))); puestos.append((x, y, .03))

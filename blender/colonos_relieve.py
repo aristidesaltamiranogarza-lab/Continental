@@ -8,11 +8,26 @@ import numpy as np
 SQ3 = math.sqrt(3)
 EXT = 1.05          # la rejilla cubre [-EXT, EXT]² (la loseta tiene radio 1)
 BANDA = .15         # igual que colonos_gen.py
+# M1: cada loseta es una meseta a su alto (ALTO) con borde de pasto redondeado (LABIO, en dhex) que baja a una franja de
+# sendero común a SENDERO (de LABIO[1] al filo); plazuela redonda de radio PLAZA en cada esquina (comparten 3 losetas).
+ALTO = {'campo': .145, 'desierto': .15, 'oro': .155, 'pasto': .16, 'bosque': .165, 'cerro': .17, 'monte': .19}
+SENDERO = .125
+LABIO = (.865, .94)
+PLAZA = .15
+ESQ = [(math.cos(math.radians(30 + 60 * k)), math.sin(math.radians(30 + 60 * k))) for k in range(6)]   # punta arriba, radio 1
 
 def dhex(X, Y):
     return np.maximum(np.abs(X), np.maximum(np.abs(.5 * X + SQ3 / 2 * Y), np.abs(-.5 * X + SQ3 / 2 * Y))) / (SQ3 / 2)
 
 def suave(a, b, t): t = np.clip((t - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+
+def desq(X, Y):   # distancia a la esquina más cercana
+    return np.min([np.hypot(X - a, Y - b) for a, b in ESQ], 0)
+
+def borde(X, Y):   # (labio 1 adentro → 0 en el sendero, sendero 0/1, e) con e<0 adentro y e≥1 en el sendero/plazuela
+    w = LABIO[1] - LABIO[0]
+    e = np.maximum((dhex(X, Y) - LABIO[0]) / w, (PLAZA + w * .87 - desq(X, Y)) / (w * .87))
+    return 1 - suave(0, 1, e), suave(.92, 1.05, e), e
 
 def mascara(X, Y, ini=.6):   # 1 en el interior, 0 desde el borde interno de la banda
     return 1 - suave(ini, 1 - BANDA, dhex(X, Y))
@@ -155,8 +170,11 @@ def campo(tipo, var=1, G=256):
     H = blur(H, .35) / K
     H = np.maximum(H, -.015); H = blur(H, .5 * np.clip(1 - H / .12, 0, 1))   # faldas sin picos de depósito
     H *= mascara(X, Y, INI[1])   # la banda queda exacta en 0
+    _, _, e = borde(X, Y); H *= 1 - suave(-1.6, -.1, e)   # nada de relieve junto a las plazuelas
     c = _CACHE[k] = Campo(H, G)
     if tipo == 'monte': tallar_mina(c, var)
+    c.rel = c.H.copy()                                     # solo el relieve (máscaras de material)
+    lab, _, _ = borde(X, Y); c.H = c.H - (1 - lab) * (ALTO.get(tipo, .16) - SENDERO)   # borde redondeado que baja al sendero
     return c
 
 # ---------- mina: sitio en una ladera mirando a la cámara y tajo en el terreno (explanada al frente, pared de roca arriba de la boca) ----------

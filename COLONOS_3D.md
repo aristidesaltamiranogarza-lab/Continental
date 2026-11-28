@@ -53,7 +53,7 @@ Referencia de calidad: tableros 3D comerciales con losetas separadas (nivel, no 
 | M1 | La banda de orilla deja de ser pasto compartido: borde de pasto redondeado que baja a una franja angosta de sendero (tierra apisonada y grava) más baja, compartida entre vecinas; plazuela redonda en cada esquina de 3 losetas (poblados y ciudades). Como ya no se tocan, altura propia por terreno (campo bajo, monte alto). Toca ORILLA/BANDA en colonos_gen.py, mascara en colonos_relieve.py y la banda en colonos_mat.py. | medium |
 | M2 | Ficha de número: disco grueso de madera clara sobre pie corto en el claro del centro, legible en 840x360; ladrón al lado. Prueba de mesa de ~7 losetas (monte y pasto reales + rápidas) con franjas, caminos, poblados, una ciudad (piezas de CO3K), fichas y ladrón; vistas juego y cerca. | medium |
 | M3 | Paleta de los 7 terrenos en versión rápida (relieve + color, pocas piezas), juntos desde la cámara del juego: campo dorado, cerro barro rojizo, bosque verde oscuro, pasto verde claro, monte gris con nieve, desierto arena. | medium–high |
-Luego revisión del usuario y G5. Siguiente: M1.
+Luego revisión del usuario y G5. M1 hecho (REL.ALTO, SENDERO, LABIO, PLAZA en colonos_relieve.py; alfa de Msk = sendero, textura gravelly_sand). Siguiente: M2.
 
 Después siguen C–F de la tabla. Riesgos: la erosión en numpy puede ser lenta a resolución alta (empezar a 256², subir solo para hornear); si la alta→baja pierde mucho relieve, subir triángulos solo en monte.
 

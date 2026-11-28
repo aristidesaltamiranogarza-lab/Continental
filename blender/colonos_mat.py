@@ -1,5 +1,5 @@
 # blender/colonos_mat.py — Colonos 3D, G2: materiales por regla (COLONOS_3D.md).
-# Máscaras por vértice (numpy) en el atributo 'Msk' (R roca, G nieve, B tierra; pasto es la base) y un material que mezcla
+# Máscaras por vértice (numpy) en el atributo 'Msk' (R roca, G nieve, B tierra, A sendero; pasto es la base) y un material que mezcla
 # 4 texturas CC0 de Poly Haven por esas máscaras, con mezcla por alto (la textura con más relieve "gana" en la frontera).
 # Las texturas se bajan solas a blender/tex_colonos/ si faltan (fuera de git).
 import os, json, urllib.request
@@ -14,6 +14,7 @@ CAPAS = {
     'tierra': ('aerial_ground_rock', 3.2, 'FLAT', (.515, .75, 1.1), 1.2),
     'roca':   ('aerial_rocks_02', 2.6, 'BOX', (.5, .75, 1.15), 1.1),
     'nieve':  ('snow_field_aerial', 2.0, 'FLAT', (.5, .4, 1.25), .7),
+    'sendero': ('gravelly_sand', 5.0, 'FLAT', (.5, .8, 1.0), 1.0),   # M1: tierra apisonada y grava entre losetas
 }
 MAPAS = (('Diffuse', 'diff'), ('nor_gl', 'nor'), ('Rough', 'rough'), ('Displacement', 'disp'))
 
@@ -39,7 +40,7 @@ def _lap(H):   # curvatura: >0 en valles/hondonadas, <0 en crestas (alto por cel
 
 def mascaras(tipo, var, xs, ys, hs):   # (N, 4): roca, nieve, tierra, 1
     c = REL.campo(tipo, var); G = c.G; K = (G - 1) / (2 * REL.EXT)
-    L = _lap(c.H) * K                                  # en unidades de la loseta
+    L = _lap(c.rel) * K                                  # en unidades de la loseta
     for _ in range(6): L = REL.blur(L, .5)
     va = REL.Campo(L, G)(xs, ys)                       # valle (+) / cresta (-)
     pe = c.pendiente(xs, ys); S = REL.suave
@@ -54,10 +55,9 @@ def mascaras(tipo, var, xs, ys, hs):   # (N, 4): roca, nieve, tierra, 1
         roca = S(.55, .95, pe) * .9
         tierra = S(.4, .7, pe) * .6 + .15 * cresta * S(.4, .8, alt)
         nieve = np.zeros_like(hs)
-    m = REL.suave(1 - REL.BANDA - .06, 1 - REL.BANDA, REL.dhex(xs, ys))   # la banda de orilla queda pasto
-    f = 1 - m
-    borde = 1 - REL.suave(.965, 1, REL.dhex(xs, ys))   # alfa: 0 en el filo de la loseta (línea suave entre vecinas)
-    return np.stack([np.clip(roca, 0, 1) * f, np.clip(nieve, 0, 1) * f, np.clip(tierra, 0, 1) * f, borde], 1)
+    _, sen, e = REL.borde(xs, ys)
+    f = (1 - REL.suave(1 - REL.BANDA - .06, 1 - REL.BANDA, REL.dhex(xs, ys))) * (1 - REL.suave(-1.6, -.4, e))   # el borde redondeado queda pasto
+    return np.stack([np.clip(roca, 0, 1) * f, np.clip(nieve, 0, 1) * f, np.clip(tierra, 0, 1) * f, sen], 1)   # alfa: sendero
 
 # ---------- material ----------
 def _sock(socks, ident): return next(s for s in socks if s.identifier == ident)
@@ -75,7 +75,7 @@ def material(nom='gen_terreno'):
     tc = N.new('ShaderNodeTexCoord')   # 'Object' = mundo: las losetas tienen el origen en 0, así las texturas siguen entre vecinas
     msk = N.new('ShaderNodeVertexColor'); msk.layer_name = 'Msk'
     sep = N.new('ShaderNodeSeparateColor'); Lk(msk.outputs[0], sep.inputs[0])
-    canal = {'roca': sep.outputs[0], 'nieve': sep.outputs[1], 'tierra': sep.outputs[2]}
+    canal = {'roca': sep.outputs[0], 'nieve': sep.outputs[1], 'tierra': sep.outputs[2], 'sendero': msk.outputs['Alpha']}
 
     def mezcla(tipo, f, a, bb):
         x = N.new('ShaderNodeMix'); x.data_type = tipo; suf = {'RGBA': 'Color', 'FLOAT': 'Float'}[tipo]
@@ -112,7 +112,7 @@ def material(nom='gen_terreno'):
         return o
 
     cur = capa('pasto')
-    for nm in ('tierra', 'roca', 'nieve'):
+    for nm in ('tierra', 'roca', 'nieve', 'sendero'):
         o = capa(nm); con = CAPAS[nm][4]
         # factor = máscara + (alto de la textura - .5)·contraste, cortado suave alrededor de .5
         ad = N.new('ShaderNodeMath'); ad.operation = 'MULTIPLY_ADD'; Lk(o['disp'], ad.inputs[0]); ad.inputs[1].default_value = con
@@ -131,10 +131,7 @@ def material(nom='gen_terreno'):
     _sock(ti.inputs, 'A_Color').default_value = (.8, .92, .8, 1); _sock(ti.inputs, 'B_Color').default_value = (1.06, 1.05, .9, 1)
     mu = N.new('ShaderNodeMix'); mu.data_type = 'RGBA'; mu.blend_type = 'MULTIPLY'; _sock(mu.inputs, 'Factor_Float').default_value = 1
     Lk(cur['diff'], _sock(mu.inputs, 'A_Color')); Lk(_sock(ti.outputs, 'Result_Color'), _sock(mu.inputs, 'B_Color'))
-    bl = N.new('ShaderNodeMapRange'); Lk(msk.outputs['Alpha'], bl.inputs['Value']); bl.inputs['To Min'].default_value = .68
-    mb = N.new('ShaderNodeMix'); mb.data_type = 'RGBA'; mb.blend_type = 'MULTIPLY'; _sock(mb.inputs, 'Factor_Float').default_value = 1
-    Lk(_sock(mu.outputs, 'Result_Color'), _sock(mb.inputs, 'A_Color')); Lk(bl.outputs['Result'], _sock(mb.inputs, 'B_Color'))
-    Lk(_sock(mb.outputs, 'Result_Color'), b.inputs['Base Color'])
+    Lk(_sock(mu.outputs, 'Result_Color'), b.inputs['Base Color'])
     nm_ = N.new('ShaderNodeNormalMap'); nm_.inputs['Strength'].default_value = .8; Lk(cur['nor'], nm_.inputs['Color']); Lk(nm_.outputs[0], b.inputs['Normal'])
     Lk(cur['rough'], b.inputs['Roughness'])
     return m

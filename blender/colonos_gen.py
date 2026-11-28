@@ -1,4 +1,5 @@
 # blender/colonos_gen.py — Colonos 3D, generador de losetas (COLONOS_3D.md, pasos G0–G8).
+# M1: meseta a su alto por terreno, borde de pasto redondeado, franja de sendero común más baja y plazuela en cada esquina.
 # G3: esparcido por regla en colonos_esparcir.py (pinos, matas, rocas, ovejas, cerca de piedra, mina con vía); CO_ESP=0 lo apaga.
 # G2: materiales por regla en colonos_mat.py (máscaras roca/nieve/tierra sobre pasto, texturas CC0 de Poly Haven); luz cálida baja.
 # G1: relieve por tipo en colonos_relieve.py (ruido + erosión); color provisional por alto y pendiente.
@@ -11,7 +12,7 @@ import bpy, math, os, sys
 DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) if '__file__' in globals() else os.getcwd()
 OUT = os.path.join(DIR, 'blender', 'colonos_vista')
 SQ3 = math.sqrt(3)
-ORILLA = .16      # alto común de la banda de orilla (todas las losetas)
+ORILLA = .16      # alto de referencia (M1: cada terreno tiene el suyo en REL.ALTO; el sendero va a REL.SENDERO)
 BANDA = .15       # ancho de la banda, en fracción del radio (distancia hexagonal 0.85–1)
 FONDO = -.55      # pie del acantilado (bajo el mar)
 TIPOS = ('monte', 'pasto', 'bosque', 'cerro', 'campo', 'desierto', 'oro')
@@ -42,7 +43,7 @@ def loseta(tipo, var, n, c, nom):
             idx[i, j] = len(xy); xy.append((i * A[0] + j * B[0], i * A[1] + j * B[1]))
     xs, ys = np.array(xy).T
     hs = REL.campo(tipo, var)(xs, ys); cols = [tuple(v) for v in CMAT.mascaras(tipo, var, xs, ys, hs).tolist()]
-    vs = [(c[0] + x, c[1] + y, ORILLA + h) for x, y, h in zip(xs.tolist(), ys.tolist(), hs.tolist())]
+    z0 = REL.ALTO.get(tipo, ORILLA); vs = [(c[0] + x, c[1] + y, z0 + h) for x, y, h in zip(xs.tolist(), ys.tolist(), hs.tolist())]
     fs = []
     for i in range(-n - 1, n + 1):
         for j in range(-n - 1, n + 1):
@@ -52,7 +53,7 @@ def loseta(tipo, var, n, c, nom):
             if d is not None: fs.append((a, d, b))
     borde = [(i, j) for (i, j) in idx if max(abs(i), abs(j), abs(i + j)) == n]   # anillo exterior → acantilado
     borde.sort(key=lambda p: math.atan2(vs[idx[p]][1] - c[1], vs[idx[p]][0] - c[0]))
-    roca = (1, 0, 0, 1); base = len(vs)
+    roca = (1, 0, 0, 0); base = len(vs)
     m = len(borde)
     for p in borde: vs.append(vs[idx[p]]); cols.append(roca)   # anillo de arriba propio: el acantilado es todo roca
     for p in borde: x, y, _ = vs[idx[p]]; vs.append((x, y, FONDO)); cols.append(roca)
@@ -122,7 +123,7 @@ def armar(tipo, var, n):
     for k, c in enumerate(vec):
         t, v = (tipo, var) if k == 0 else ('pasto', k)
         col.objects.link(loseta(t, v, n if k in (0, 4, 5) else max(32, n // 2), c, 'gen_%s_%d' % (t, k)))   # 4 y 5: las del frente, a resolución completa
-        if os.environ.get('CO_ESP', '1') != '0': ESP.poblar(col, t, v, c, ORILLA)
+        if os.environ.get('CO_ESP', '1') != '0': ESP.poblar(col, t, v, c, REL.ALTO.get(t, ORILLA))
     mar(col); luces(sc, col)
     return sc
 
