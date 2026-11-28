@@ -12,20 +12,26 @@ const nv=()=>NV||(NV=fetch('modelos/colonos/alto/var.json?v='+V).then(r=>r.ok?r.
 function reparte(G,ns){const H=COLD.geo(G.hx).H,v=[],r=[];G.hx.forEach((h,i)=>{const t=COLD.TER[h.t];if(!t)return;const n=Math.max(1,ns[t]|0),q=(h.q*73856093^h.r*19349663)>>>0,usa={};
   H[i].nb.forEach(b=>{if(b>=0&&b<i&&COLD.TER[G.hx[b].t]===t)usa[v[b]]=1});let el=1+q%n;for(let k=0;k<n;k++){const c=1+(q+k)%n;if(!usa[c]){el=c;break}}v[i]=el;r[i]=GIRA[t]?(q>>>4)%6:0});return {v,r}}
 const on=()=>!OFF&&window.CALIDAD==='completo'&&!!window.CGLB;
+// La orilla de todas las losetas está a la misma altura en Blender (.125): se alinean todas igual (REF), no por su centro (el monte quedaba .1 más abajo).
+// La ficha del número se apoya en lo más alto del terreno bajo ella (r<RF) y baja con un pie hasta lo más hondo, para no quedar enterrada.
+const REF=.165,RF=.3,CLARO={bosque:.52};
 function lee(tipo,gl){gl.scene.updateMatrixWorld(true);let ter=null;const ms=[];gl.scene.traverse(o=>{if(o.isMesh){if(o.name===tipo||(o.parent&&o.parent.name===tipo&&!ter))ter=o;ms.push(o)}});
  if(!ter)return null;
- // altura de la cima: el vértice más cercano al centro (ahí va el número); si no, extras.alto
- const p=ter.geometry.attributes.position,v=new THREE.Vector3();let best=1e9,alto=null;
- for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(ter.matrixWorld);const d=v.x*v.x+v.z*v.z;if(d<best){best=d;alto=v.y}}
- const ex=ter.userData&&ter.userData.alto;if(alto==null||best>.04)alto=typeof ex==='number'?ex:.16;
- const Y=window.CO3K?CO3K.TOP:.29,B=new THREE.Matrix4().makeTranslation(0,Y-alto,0).multiply(new THREE.Matrix4().makeScale(KX,1,KX));
- const por=new Map();ms.forEach(o=>{const k=o.geometry.uuid+'|'+o.material.uuid;let e=por.get(k);if(!e)por.set(k,e={geo:o.geometry,mat:o.material,L:[]});e.L.push(B.clone().multiply(o.matrixWorld))});
- return [...por.values()]}
+ const p=ter.geometry.attributes.position,v=new THREE.Vector3();let hi=-1e9,lo=1e9;
+ for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(ter.matrixWorld);if(v.x*v.x+v.z*v.z<RF*RF/(KX*KX)){hi=Math.max(hi,v.y);lo=Math.min(lo,v.y)}}
+ const Y=window.CO3K?CO3K.TOP:.29,dy=Y-REF,B=new THREE.Matrix4().makeTranslation(0,dy,0).multiply(new THREE.Matrix4().makeScale(KX,1,KX));
+ const por=new Map(),w=new THREE.Vector3();ms.forEach(o=>{if(o!==ter&&CLARO[tipo]){w.setFromMatrixPosition(o.matrixWorld);if(w.x*w.x+w.z*w.z<CLARO[tipo]**2)return}   // árboles que taparían la ficha
+ const k=o.geometry.uuid+'|'+o.material.uuid;let e=por.get(k);if(!e)por.set(k,e={geo:o.geometry,mat:o.material,L:[]});e.L.push(B.clone().multiply(o.matrixWorld))});
+ const r=[...por.values()];r.top=(hi>-1e9?hi:REF)+dy;r.bot=(lo<1e9?lo:REF)+dy;return r}
 function baja(key){const [tipo,v]=key.split(':');return P[key]||(P[key]=CGLB.cargador().then(Ld=>Ld.loadAsync('modelos/colonos/alto/'+tipo+(v>1?'_'+v:'')+'.glb?v='+V)).then(gl=>{const r=lee(tipo,gl);if(r)T0[key]=r;return !!r})
  .catch(e=>{console.warn('Colonos alto '+key+':',e);return false}))}
 let D0=null;
-function disco(){const Y=window.CO3K?CO3K.TOP:.29,g=new THREE.CylinderGeometry(.3,.3,.04,28);g.translate(0,Y+.02,0);const n=g.attributes.position.count,c=new THREE.Color('#E8D9BB'),col=new Float32Array(n*3);
- for(let i=0;i<n;i++){col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b}g.setAttribute('color',new THREE.BufferAttribute(col,3));return g}
+function disco(top,bot){   // tapa gruesa de r .3 cuya cara queda .02 sobre top, y pie de r .22 hasta bot
+ const ps=[],c=new THREE.Color('#E8D9BB'),cap=new THREE.CylinderGeometry(RF,RF,.04,28).toNonIndexed();cap.translate(0,top,0);ps.push(cap);
+ const h=top-.02-(bot-.01);if(h>.005){const pie=new THREE.CylinderGeometry(.22,.24,h,24,1,true).toNonIndexed();pie.translate(0,bot-.01+h/2,0);ps.push(pie)}
+ const g=new THREE.BufferGeometry(),A=k=>{const a=[];ps.forEach(q=>a.push(...q.attributes[k].array));return new THREE.Float32BufferAttribute(a,q0(k))},q0=k=>ps[0].attributes[k].itemSize;
+ g.setAttribute('position',A('position'));g.setAttribute('normal',A('normal'));g.setAttribute('uv',A('uv'));
+ const n=g.attributes.position.count,col=new Float32Array(n*3);for(let i=0;i<n;i++){col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b}g.setAttribute('color',new THREE.BufferAttribute(col,3));ps.forEach(q=>q.dispose());return g}
 const M=new THREE.Matrix4(),M2=new THREE.Matrix4(),C=new THREE.Color();
 function pon(IS,G,cb){if(!on()||!IS||!G||IS.alto)return false;const claves=()=>{const {v,r}=reparte(G,NV.j),key=i=>COLD.TER[G.hx[i].t]+':'+v[i];return {v,r,key,falta:[...new Set(G.hx.map((h,i)=>COLD.TER[h.t]&&key(i)).filter(Boolean))].filter(t=>!T0[t])}};
  if(!(NV&&NV.ok)){nv().then(j=>{NV={ok:1,j};return Promise.all(claves().falta.map(baja))}).then(r=>{if(r.every(Boolean)&&cb)cb()});return false}
@@ -36,7 +42,8 @@ function pon(IS,G,cb){if(!on()||!IS||!G||IS.alto)return false;const claves=()=>{
  const im=[];
  Object.keys(lista).forEach(k=>{const Ts=lista[k];T0[k].forEach(e=>{const n=Ts.length*e.L.length,m=new THREE.InstancedMesh(e.geo,e.mat,n);m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;
   m.userData.e=e;m.userData.Ts=Ts;m.userData.R=Ts.map(T=>giro.get(T));for(let j=0;j<n;j++)m.setColorAt(j,C.setScalar(1));IS.g.add(m);im.push(m)})});
- IS.tierra.forEach(T=>{if(!T)return;const m=T.g.children[0],h=G.hx[IS.tierra.indexOf(T)];m.geometry.dispose();m.geometry=h&&h.n?disco():new THREE.BufferGeometry();if(T.g.children[1])T.g.children[1].scale.setScalar(.82);
+ IS.tierra.forEach(T=>{if(!T)return;const m=T.g.children[0],h=G.hx[IS.tierra.indexOf(T)];m.geometry.dispose();const e0=T0[key(IS.tierra.indexOf(T))];m.geometry=h&&h.n?disco(e0.top,e0.bot):new THREE.BufferGeometry();T.top=e0.top+.02;
+  if(T.g.children[1]){T.g.children[1].scale.setScalar(.82);T.g.children[1].position.y=T.top+.001}
   const km=T.mat,ref=[];im.forEach(x=>{const j=x.userData.Ts.indexOf(T);if(j>=0)ref.push([x,j*x.userData.e.L.length,x.userData.e.L.length])});
   T.mat={k:km,color:{setScalar(v){km.color.setScalar(v);C.setScalar(v);ref.forEach(([x,a,n])=>{for(let j=a;j<a+n;j++)x.setColorAt(j,C);x.instanceColor.needsUpdate=true})}}}});
  IS.alto=im;sync(IS);return true}

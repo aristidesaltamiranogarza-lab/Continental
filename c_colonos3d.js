@@ -75,12 +75,13 @@ function tap(x,y){if(!spots||!G0||!IS)return;let best=-1,bd=1e9;spots.L.forEach(
  const lim=Math.max(30,pxHex()*(spots.w=='h'?.95:.55));if(best>=0&&bd<=lim&&CO2.onTap)CO2.onTap(spots.w,best)}
 // ---------- piezas: caminos, poblados, ciudades y ladrón; lo nuevo cae ----------
 function cae(p,dl){if(RMo())return;const y1=p.position.y;p.position.y=y1+1.3;anim.push({ty:'cae',o:p,t0:performance.now()+(dl||0),dur:460,y0:y1+1.3,y1})}
+const nP=()=>window.CO3P&&CO3P.ok&&CO3P.on()?1:0,pzN0=(w,c)=>(nP()&&CO3P.pieza(w,c))||K.pieza(w,c);   // piezas nuevas (CO3P) o las del kit
 function pzSync(G,me){const g=D.geo(G.hx),vivo=new Set(),nuevas=pzN++>0;
- G.eo.forEach((k,e)=>{if(k<0)return;const key='e'+e;vivo.add(key);let p=piezas.get(key);if(p&&p.userData.k===k)return;if(p)tbl.remove(p);
-  const E=g.E[e],A=g.V[E.v[0]],B=g.V[E.v[1]];p=K.pieza('c',pc(k));p.scale.setScalar(HS);p.position.set(wx(E),YT,wz(E));p.rotation.y=-Math.atan2(B.y-A.y,B.x-A.x);
-  p.userData={k,e};tbl.add(p);piezas.set(key,p);if(nuevas)cae(p)});
- G.vo.forEach((k,v)=>{if(k<0)return;const key='v'+v,t=G.vt[v]=='u'?'u':'p';vivo.add(key);let p=piezas.get(key);if(p&&p.userData.k===k&&p.userData.t===t)return;if(p)tbl.remove(p);
-  p=K.pieza(t,pc(k));p.scale.setScalar(HS*(t=='u'?1.05:1));p.position.set(wx(g.V[v]),YT,wz(g.V[v]));p.rotation.y=((v*37)%11-5)*.035;p.userData={k,t,v};tbl.add(p);piezas.set(key,p);if(nuevas)cae(p)});
+ G.eo.forEach((k,e)=>{if(k<0)return;const key='e'+e;vivo.add(key);let p=piezas.get(key);if(p&&p.userData.k===k&&p.userData.n===nP())return;if(p)tbl.remove(p);
+  const E=g.E[e],A=g.V[E.v[0]],B=g.V[E.v[1]];p=pzN0('c',pc(k));p.scale.setScalar(HS);p.position.set(wx(E),YT,wz(E));p.rotation.y=-Math.atan2(B.y-A.y,B.x-A.x);
+  p.userData={k,e,n:nP()};tbl.add(p);piezas.set(key,p);if(nuevas)cae(p)});
+ G.vo.forEach((k,v)=>{if(k<0)return;const key='v'+v,t=G.vt[v]=='u'?'u':'p';vivo.add(key);let p=piezas.get(key);if(p&&p.userData.k===k&&p.userData.t===t&&p.userData.n===nP())return;if(p)tbl.remove(p);
+  p=pzN0(t,pc(k));p.scale.setScalar(HS*(t=='u'&&!nP()?1.05:1));p.position.set(wx(g.V[v]),YT,wz(g.V[v]));p.rotation.y=((v*37)%11-5)*.035;p.userData={k,t,v,n:nP()};tbl.add(p);piezas.set(key,p);if(nuevas)cae(p)});
  piezas.forEach((p,key)=>{if(!vivo.has(key)){tbl.remove(p);piezas.delete(key)}});
  if(G.rob>=0&&G.hx[G.rob]){const h=g.H[G.rob],x=wx(h)+(G.hx[G.rob].n?-.5*HS:0),z=wz(h);if(!rob){rob=K.ladron();rob.scale.setScalar(HS);tbl.add(rob);robAt=-1}
   if(robAt!==G.rob){if(robAt>=0&&!RMo())anim.push({ty:'salta',o:rob,t0:performance.now(),dur:620,a:rob.position.clone(),b:v3(x,YT,z)});else rob.position.set(x,YT,z);robAt=G.rob}rob.visible=true}
@@ -89,7 +90,7 @@ function pzSync(G,me){const g=D.geo(G.hx),vivo=new Set(),nuevas=pzN++>0;
  // tus números: anillo de tu color en las fichas que tocan tus piezas (doble con ciudad)
  const ring=G.hx.map(()=>0),col=pc(Math.max(0,me));if(me>=0)G.vo.forEach((k,v)=>{if(k===me)g.V[v].h.forEach(h=>ring[h]=Math.max(ring[h],G.vt[v]=='u'?2:1))});
  IS.tierra.forEach((T,i)=>{if(!T||!G.hx[i].n)return;let a=T.aro;const n=ring[i];if(!n){if(a)a.visible=false;return}
-  if(!a){a=T.aro=new THREE.Group();[[.385,.44],[.47,.51]].forEach(([r0,r1])=>{const m=new THREE.Mesh(new THREE.RingGeometry(r0,r1,40),new THREE.MeshBasicMaterial({color:col}));m.rotation.x=-PI/2;a.add(m)});a.position.y=K.TOP+.006;T.g.add(a)}
+  if(!a){a=T.aro=new THREE.Group();[[.385,.44],[.47,.51]].forEach(([r0,r1])=>{const m=new THREE.Mesh(new THREE.RingGeometry(r0,r1,40),new THREE.MeshBasicMaterial({color:col}));m.rotation.x=-PI/2;a.add(m)});a.position.y=(T.top||K.TOP)+.006;T.g.add(a)}
   a.visible=true;a.children.forEach((m,j)=>{m.material.color.set(col);m.visible=j<n})})}
 // ---------- lugares válidos: pegs que se levantan (esquinas con sus puntitos) y la pieza fantasma ----------
 function spSync(G,me,o){const sp=o.spots&&o.spots.L&&o.spots.L.length?o.spots:null,gh=o.ghost&&o.ghost.at!=null?o.ghost:null;spots=sp;
