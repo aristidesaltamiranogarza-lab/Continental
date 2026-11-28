@@ -13,7 +13,7 @@ let quiere=lsG('co_3d')!=='0',ok=true,ready=false,shown=false,R,SC,CA,root,cv,sh
 let IS=null,mesa=null,tbl=null,bkey='',G0=null,me0=-1,ins={t:0,r:0,b:0,l:0},spots=null,spKey='',spG=null,dirty=4,rollT=-1e9,rollS=0,arr=false;
 let rob=null,robAt=-1,hx=5,hz=6,BOX=[],BOXI=[],drag=null,pinch=null,pzN=0,szOk=false;
 const piezas=new Map(),anim=[],dados=[],ptr=new Map(),ray=new THREE.Raycaster(),P2=new THREE.Vector2(),PL=new THREE.Plane(v3(0,1,0),-YT),TMP=v3(0,0,0),QT=new THREE.Quaternion();
-const VW={x:0,z:0,k:1,e:EL},VT={x:0,z:0,k:1,e:EL},FC={k:'',d:16,ox:0,oy:0};
+const VW={x:0,z:0,k:1,e:EL,a:0},VT={x:0,z:0,k:1,e:EL,a:0},FC={k:'',d:16,ox:0,oy:0};
 const MS={peg:new THREE.MeshBasicMaterial({color:'#FDF6E9',transparent:true,opacity:.88,depthWrite:false}),on:new THREE.MeshBasicMaterial({color:'#C2512A'})},GH=new Map();
 const ghost=m=>{let g=GH.get(m);if(!g){g=m.clone();g.transparent=true;g.opacity=.6;g.depthWrite=false;GH.set(m,g)}return g};
 // grado cálido como colonos_gen.py: cielo tibio y menor, sol más cálido y fuerte, relleno frío débil (más contraste)
@@ -41,19 +41,19 @@ function arma(G){const key=G.hx.map(h=>h.q+','+h.r+','+h.t+','+h.n).join(';')+'|
  BOXI=[];IS.box.forEach(p=>BOXI.push(v3(p[0]*HS,0,p[1]*HS),v3(p[0]*HS,YT+.25,p[1]*HS)));casaModo();
  const sc=sun.shadow.camera,m=Math.max(hx,hz)+.8;Object.assign(sc,{left:-m,right:m,top:m,bottom:-m,near:1,far:60});sc.updateProjectionMatrix();
  piezas.forEach(p=>p.parent&&p.parent.remove(p));piezas.clear();rob=null;robAt=-1;spKey='';spG=null;dados.length=0;anim.length=0;pzN=0;FC.k='';dirty=6;
- VT.x=VT.z=0;VT.k=1;Object.assign(VW,VT)}
+ VT.x=VT.z=VT.a=0;VT.k=1;Object.assign(VW,VT)}
 // k: tamaño de las personas (el de la casa)
 function casaModo(){if(!mesa)return;mesa.escala((fz||CS())*((window.FONDO&&FONDO.MII)||1));
  BOX=BOXI;FC.k='';dirty=4}
 // ---------- cámara: encaja la isla en el hueco que deja la interfaz ----------
-function fit(e){const key=W+'x'+H+'|'+ins.t+','+ins.r+','+ins.b+','+ins.l+'|'+e.toFixed(3)+'|'+bkey.length;if(FC.k===key)return FC;
+function fit(e,ya){ya=ya||0;const key=W+'x'+H+'|'+ins.t+','+ins.r+','+ins.b+','+ins.l+'|'+e.toFixed(3)+'|'+ya.toFixed(3)+'|'+bkey.length;if(FC.k===key)return FC;
  const aw=Math.max(80,W-ins.l-ins.r),ah=Math.max(80,H-ins.t-ins.b),fx=ins.l+aw/2,fy=ins.t+ah/2;CA.aspect=W/Math.max(1,H);CA.clearViewOffset();
- let d=FC.d||16,cx=0,cy=0;for(let it=0;it<5;it++){CA.position.set(0,Math.sin(e)*d,Math.cos(e)*d);CA.lookAt(0,0,0);CA.updateMatrixWorld();
+ let d=FC.d||16,cx=0,cy=0;for(let it=0;it<5;it++){CA.position.set(Math.sin(ya)*Math.cos(e)*d,Math.sin(e)*d,Math.cos(ya)*Math.cos(e)*d);CA.lookAt(0,0,0);CA.updateMatrixWorld();
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;BOX.forEach(p=>{TMP.copy(p).project(CA);x0=Math.min(x0,TMP.x);x1=Math.max(x1,TMP.x);y0=Math.min(y0,TMP.y);y1=Math.max(y1,TMP.y)});
   cx=(x0+x1)/2;cy=(y0+y1)/2;d*=Math.max((x1-x0)*W/2/aw,(y1-y0)*H/2/ah)*1.02}
  return Object.assign(FC,{k:key,d,ox:fx-(W/2+cx*W/2),oy:fy-(H/2-cy*H/2)})}
-function place(v){const f=fit(v.e),d=f.d/v.k;CA.position.set(v.x,Math.sin(v.e)*d,v.z+Math.cos(v.e)*d);CA.lookAt(v.x,0,v.z);CA.setViewOffset(W,H,-f.ox,-f.oy,W,H);CA.updateMatrixWorld()}
-function camStep(dt){const a=drag||pinch?1:1-Math.exp(-dt/110);['x','z','k','e'].forEach(c=>{VW[c]+=(VT[c]-VW[c])*a});place(VW)}
+function place(v){const ya=v.a||0,f=fit(v.e,ya),d=f.d/v.k;CA.position.set(v.x+Math.sin(ya)*Math.cos(v.e)*d,Math.sin(v.e)*d,v.z+Math.cos(ya)*Math.cos(v.e)*d);CA.lookAt(v.x,0,v.z);CA.setViewOffset(W,H,-f.ox,-f.oy,W,H);CA.updateMatrixWorld()}
+function camStep(dt){const a=drag||pinch?1:1-Math.exp(-dt/110);['x','z','k','e','a'].forEach(c=>{VW[c]+=(VT[c]-VW[c])*a});place(VW)}
 function suelo(x,y,v){place(v);P2.set(x/W*2-1,-(y/H)*2+1);ray.setFromCamera(P2,CA);const p=ray.ray.intersectPlane(PL,v3(0,0,0));place(VW);return p}
 function scr(p){TMP.copy(p).project(CA);return {x:(TMP.x+1)/2*W,y:(1-TMP.y)/2*H}}
 function clampT(){const m=1-1/VT.k,mx=hx*m,mz=hz*.85*m;VT.x=Math.max(-mx,Math.min(mx,VT.x));VT.z=Math.max(-mz,Math.min(mz,VT.z))}
@@ -61,11 +61,12 @@ function zoomAt(x,y,k1){if(!shown||!IS)return;k1=Math.max(1,Math.min(KMAX,k1));i
  if(a&&b){VT.x+=a.x-b.x;VT.z+=a.z-b.z}clampT();if(k1===1){VT.x=VT.z=0}}
 function down(e){if(!shown||!IS)return;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});try{root.setPointerCapture(e.pointerId)}catch(_){}
  if(ptr.size==1){Object.assign(VW,VT);drag={x:e.clientX,y:e.clientY,v:Object.assign({},VT),p:suelo(e.clientX,e.clientY,VT),mv:false}}
- if(ptr.size==2){const[a,b]=[...ptr.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,k:VT.k};drag=null}}
+ if(ptr.size==2){const[a,b]=[...ptr.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,k:VT.k,g:Math.atan2(b.y-a.y,b.x-a.x),a:VT.a};drag=null}}
 function move(e){if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(pinch&&ptr.size>=2){const[a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt((a.x+b.x)/2,(a.y+b.y)/2,pinch.k*d/pinch.d);return}
+ if(pinch&&ptr.size>=2){const[a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt((a.x+b.x)/2,(a.y+b.y)/2,pinch.k*d/pinch.d);VT.a=pinch.a-(Math.atan2(b.y-a.y,b.x-a.x)-pinch.g);return}
  if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.mv&&Math.hypot(dx,dy)>8)drag.mv=true;
-  if(drag.mv&&VT.k>1.001&&drag.p){const q=suelo(e.clientX,e.clientY,drag.v);if(q){VT.x=drag.v.x-(q.x-drag.p.x);VT.z=drag.v.z-(q.z-drag.p.z);clampT()}}}}
+  if(drag.mv&&VT.k<=1.001){VT.a=drag.v.a-dx*.009;VT.e=Math.max(.6,Math.min(ELA,drag.v.e+dy*.004))}   // sin zoom: girar e inclinar
+  else if(drag.mv&&drag.p){const q=suelo(e.clientX,e.clientY,drag.v);if(q){VT.x=drag.v.x-(q.x-drag.p.x);VT.z=drag.v.z-(q.z-drag.p.z);clampT()}}}}
 function up(e){if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(!ptr.size&&drag){const d=drag;drag=null;if(!d.mv)tap(e.clientX,e.clientY)}}
 // tocar cerca de un lugar válido lo elige: el más cercano en pantalla (los puntitos flotan sobre la esquina)
 function spotW(w,id){const g=D.geo(G0.hx),p=w=='h'?g.H[id]:w=='c'?g.E[id]:g.V[id];return p&&v3(wx(p),w=='h'||w=='c'?YT:YT+.22,wz(p))}
@@ -158,7 +159,7 @@ const CO3=window.CO3={
  dados:tira,
  // dónde está un rival en pantalla: sus manos (cartas) o sobre su cabeza (globito); null si no se ve
  seat(k,cab){if(!G0||!window.MPJ||!MPJ.on)return null;const i=seatDe(k);if(!i)return null;const p=cab?MPJ.arriba(i):MPJ.mano(i);if(!p)return null;const s=scr(p);return s.x>8&&s.x<W-8&&s.y>8&&s.y<H-8?s:null},
- reset(){VT.k=1;VT.x=VT.z=0},
+ reset(){VT.k=1;VT.x=VT.z=VT.a=0;VT.e=arr?ELA:EL},
  arriba(){arr=!arr;VT.e=arr?ELA:EL;document.querySelectorAll('.co2d .gj-arr').forEach(b=>{b.classList.toggle('on',arr);b.setAttribute('aria-pressed',arr)})},
  get top(){return arr},
  get zoom(){return VT.k}};
