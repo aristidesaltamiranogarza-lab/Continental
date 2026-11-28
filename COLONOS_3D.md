@@ -136,4 +136,4 @@ Cada GLB pesa ~500–800 KB con texturas WebP. Extra 'alto' en la loseta = REL.A
 ## Piezas nuevas en el juego (B parcial) — 28 nov 2026
 - blender/colonos_piezas_exporta.py (`blender -b --factory-startup --python blender/colonos_piezas_exporta.py`, segundos) → modelos/colonos/piezas.glb; después `node glb_cuantizar.js modelos/colonos/piezas.glb --normales` (~190 KB).
 - Cada pieza (poblado, ciudad, camino) son dos mallas con color de vértice = color del material x AO: `_f` fija y `_j` del jugador en gris (AO x tono); CO3P (c_colonos3d_piezas.js) pinta `_j` con el color del jugador. La piedra va de un tono (#8f8679).
-- Camino de largo fijo (entre dos poblados). Poblado y ciudad x1.5 sobre TAM M en el juego (CO3P.ES; de lejos se perdían; probar otra con localStorage co_pzes). Falta: camino más largo con barandal, puertos, ladrón y que los fantasmas/lugares usen las piezas nuevas.
+- Camino de largo fijo (entre dos poblados). Poblado y ciudad x1.7 sobre TAM M en el juego (CO3P.ES; de lejos se perdían; probar otra con localStorage co_pzes). Falta: camino más largo con barandal, puertos, ladrón y que los fantasmas/lugares usen las piezas nuevas.

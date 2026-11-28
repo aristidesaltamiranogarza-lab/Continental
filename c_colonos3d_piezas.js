@@ -15,6 +15,6 @@ function pieza(w,col){if(!on())return null;if(!G){baja();return null}const n=NOM
  [['_f',MF],['_j',MJ[col]||(MJ[col]=std(col))]].forEach(([s,m])=>{const e=G[n+s];if(!e)return;const x=new THREE.Mesh(e.geo,m);x.applyMatrix4(e.M);if(w!=='c'){x.scale.multiplyScalar(CO3P.ES);x.position.multiplyScalar(CO3P.ES)}   // el GLB cuantizado trae su escala en el nodo
  x.castShadow=x.receiveShadow=true;g.add(x)});
  return g.children.length?g:null}
-window.CO3P={on,pieza,baja,ok:false,ES:+(localStorage.getItem('co_pzes')||1.5)};   // ES: escala de poblado y ciudad sobre TAM M (de lejos se perdían); para probar: localStorage co_pzes
+window.CO3P={on,pieza,baja,ok:false,ES:+(localStorage.getItem('co_pzes')||1.7)};   // ES: escala de poblado y ciudad sobre TAM M (de lejos se perdían); para probar: localStorage co_pzes
 if(on())baja();
 })();
