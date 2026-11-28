@@ -100,15 +100,15 @@ def motor(sc, cual):
 def grado(sc):
     # tono cálido y con contraste: AgX (o Filmic) con look de contraste medio-alto, exposición un poco abajo, blancos tibios
     vs = sc.view_settings
-    for vt, looks in (('AgX', ('AgX - Medium High Contrast', 'Medium High Contrast')), ('Filmic', ('Filmic - Medium High Contrast', 'Medium High Contrast'))):
+    for vt, looks in (('AgX', ('AgX - Base Contrast', 'Base Contrast', 'AgX - Medium High Contrast')), ('Filmic', ('Filmic - Base Contrast', 'Base Contrast', 'Filmic - Medium High Contrast'))):
         try: vs.view_transform = vt
         except TypeError: continue
         for lk in looks:
             try: vs.look = lk; break
             except TypeError: pass
         break
-    vs.exposure = -.1
-    try: vs.use_curve_mapping = True; c = vs.curve_mapping; c.white_level = (.94, .98, 1.06); c.update()
+    vs.exposure = 0
+    try: vs.use_curve_mapping = True; c = vs.curve_mapping; c.white_level = (.97, .99, 1.03); c.update()
     except Exception as e: print('curva', e)
 
 def luces(sc, col):
@@ -116,8 +116,8 @@ def luces(sc, col):
     w = bpy.data.worlds.new('gen_cielo'); sc.world = w
     try: w.use_nodes = True
     except Exception: pass
-    bg = next(x for x in w.node_tree.nodes if x.type == 'BACKGROUND'); bg.inputs[0].default_value = lin('#e3d2bd'); bg.inputs[1].default_value = .32
-    for nm, pos, f, colr, sombra in (('gen_sol', (-9, -4, 3.4), 3.2, '#ffd8a6', True), ('gen_relleno', (7, 5, 6), .3, '#c4d4ee', False)):
+    bg = next(x for x in w.node_tree.nodes if x.type == 'BACKGROUND'); bg.inputs[0].default_value = lin('#dcd6cc'); bg.inputs[1].default_value = .42
+    for nm, pos, f, colr, sombra in (('gen_sol', (-9, -4, 3.4), 3.2, '#ffd8a6', True), ('gen_relleno', (7, 5, 6), .45, '#c4d4ee', False)):
         ld = bpy.data.lights.new(nm, 'SUN'); ld.energy = f; ld.color = lin(colr)[:3]; ld.angle = math.radians(3)
         try: ld.use_shadow = sombra
         except Exception: pass
