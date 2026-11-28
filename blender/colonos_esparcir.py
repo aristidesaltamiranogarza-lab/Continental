@@ -8,7 +8,8 @@ import numpy as np
 from mathutils import Matrix, Vector as V
 import colonos_relieve as REL
 import colonos_mat as CMAT
-import colonos_props as PROP   # G4: pinos y ovejas con color por vértice
+import colonos_props as PROP   # G4: pinos, ovejas, matas, rocas y cerca con color por vértice
+import colonos_mina as MINA    # G4: entrada de mina
 
 MATS, BASE = {}, {}
 def lin(h):
@@ -56,7 +57,7 @@ def base():
     for k, sd, al, an, pi in (('pino', 11, .25, .098, 8), ('pino_b', 23, .2, .085, 7), ('pino_c', 37, .29, .092, 10)):
         BASE[k] = PROP.pino('esp_' + k, sd, al, an, pi)
     rng = np.random.default_rng(7)
-    BASE['mata'] = PROP.mata('esp_mata', 3, '#3f6e34'); BASE['mata_s'] = PROP.mata('esp_mata_s', 4, '#6b7440')
+    BASE['mata'] = PROP.mata('esp_mata', 3, '#3f6e34'); BASE['mata_s'] = PROP.mata('esp_mata_s', 4, '#56683a', '#e0c44a')
     for i in range(3): BASE['roca%d' % i] = PROP.roca('esp_roca%d' % i, 40 + i)   # tres rocas distintas; tamaño y giro por instancia
     BASE['piedra'] = PROP.roca('esp_piedra', 50, '#a29b8e', .5, (1.2, .9, .75), 14, (.5, .72))
     BASE['oveja'] = PROP.oveja('esp_oveja', 5); BASE['oveja_p'] = PROP.oveja('esp_oveja_p', 9, pastando=True)
@@ -141,65 +142,25 @@ def rebano(col, su, rng, puestos, tipo, c, x0, y0, rh, pmax, esc):   # 2–5 ove
     return n
 
 # ---------- cerca de piedra (pasto): arco de piedras apiladas que sigue el suelo ----------
-def cerca(col, su, rng, puestos):
+def cerca(col, su, rng, puestos):   # piedra seca (PROP.muro): se corta en lo empinado, como una cerca vieja
     a0 = float(rng.uniform(0, 6.283)); cx, cy = .2 * math.cos(a0), .2 * math.sin(a0); R = .42
-    n = 0; tramo = 0
-    for k in range(80):
-        a = a0 + math.pi * .55 + k * .028
+    tramos, cur = [], []
+    for k in range(160):
+        a = a0 + math.pi * .55 + k * .014
         x, y = cx + R * math.cos(a), cy + R * math.sin(a)
-        if REL.dhex(x, y) > LIBRE_O - .02 or math.hypot(x, y) < LIBRE_C: continue
-        hmin, hmax, pe = su.huella(x, y, .02, 6)
-        if pe > .6: tramo = 0; continue   # se corta en lo empinado, como una cerca vieja
-        tramo += 1
-        for capa, (r, dz) in enumerate(((.026, -.01), (.02, .02))):
-            if capa and rng.random() < .3: continue
-            e = r * float(rng.uniform(.85, 1.15))
-            inst(col, 'piedra', T((su.c[0] + x, su.c[1] + y, hmin + dz)) @ RZ(a + float(rng.uniform(-.4, .4))) @ S(e, e, e), 'esp_cerca')
-            n += 1
-        puestos.append((x, y, .03))
-    return n
+        _, _, pe = su.huella(x, y, .02, 6)
+        if REL.dhex(x, y) > LIBRE_O - .02 or math.hypot(x, y) < LIBRE_C or pe > .6:
+            if cur: tramos.append(cur); cur = []
+            continue
+        cur.append((su.c[0] + x, su.c[1] + y, float(su.h(x, y)))); puestos.append((x, y, .03))
+    if cur: tramos.append(cur)
+    o = bpy.data.objects.new('esp_cerca', PROP.muro('esp_cerca', tramos, rng)); col.objects.link(o)
+    return sum(len(t) for t in tramos)
 
 # ---------- mina (monte): boca en una ladera mirando cuesta abajo, vía que baja siguiendo el suelo, carrito ----------
-def mina(col, su, rng, puestos):
-    f = su.f; best = None
-    for _ in range(2500):
-        x, y = rng.uniform(-.75, .75, 2)
-        dh = REL.dhex(x, y)
-        if not (.4 < dh < .7): continue
-        e = .015; gx = (f(x + e, y) - f(x - e, y)) / (2 * e); gy = (f(x, y + e) - f(x, y - e)) / (2 * e); pe = math.hypot(gx, gy)
-        if not (.55 < pe < 1.3): continue
-        ux, uy = -gx / pe, -gy / pe                      # cuesta abajo
-        fx, fy = x + ux * .2, y + uy * .2
-        if REL.dhex(fx, fy) > LIBRE_O - .03: continue
-        _, _, pv = su.huella(fx, fy, .06)
-        if pv > .45: continue
-        sc = pv + .3 * abs(pe - .9) - .3 * max(0, -uy)     # prefiere vía tendida y boca hacia la cámara (-y)
-        if best is None or sc < best[0]: best = (sc, x, y, ux, uy)
-    if not best: print('mina: sin ladera'); return 0
-    _, x, y, ux, uy = best; rz = math.atan2(uy, ux); cx, cy = su.c
-    M = Malla('esp_mina'); osc, mad, ri, fe = mat('boca', '#15120f'), mat('madera', '#6e4b2e'), mat('riel', '#4b4a4a', .5), mat('mineral', '#59606b')
-    hb = float(su.h(x + ux * .03, y + uy * .03))          # pie de la boca, un poco fuera de la ladera
-    B = T((cx + x, cy + y, hb)) @ RZ(rz)                  # x local = cuesta abajo
-    M.caja(osc, B @ T((-.01, 0, .035)), (.06, .05, .075))
-    for s in (-1, 1): M.caja(mad, B @ T((.02, s * .03, .03)), (.012, .012, .085))
-    M.caja(mad, B @ T((.02, 0, .074)), (.016, .085, .014))
-    pts = []; px, py = x + ux * .03, y + uy * .03
-    for i in range(7):                                    # la vía sigue el suelo y se dobla un poco
-        pts.append((px, py, float(su.h(px, py))))
-        a = rz + .12 * math.sin(i * .9); px += math.cos(a) * .035; py += math.sin(a) * .035
-    for i, (px, py, pz) in enumerate(pts):
-        a = math.atan2(pts[min(i + 1, 6)][1] - pts[max(i - 1, 0)][1], pts[min(i + 1, 6)][0] - pts[max(i - 1, 0)][0])
-        M.caja(mad, T((cx + px, cy + py, pz + .003)) @ RZ(a) @ T((0, 0, 0)), (.01, .05, .006))
-    for i in range(6):
-        (x0, y0, z0), (x1, y1, z1) = pts[i], pts[i + 1]
-        L = math.hypot(x1 - x0, y1 - y0); a = math.atan2(y1 - y0, x1 - x0); p = math.atan2(z1 - z0, L)
-        for s in (-1, 1):
-            M.caja(ri, T((cx + (x0 + x1) / 2, cy + (y0 + y1) / 2, (z0 + z1) / 2 + .009)) @ RZ(a) @ RY(-p) @ T((0, s * .016, 0)), (math.hypot(L, z1 - z0) + .004, .005, .005))
-    (x4, y4, z4), (x5, y5, z5) = pts[4], pts[5]; a = math.atan2(y5 - y4, x5 - x4); p = math.atan2(z5 - z4, math.hypot(x5 - x4, y5 - y4))
-    C = T((cx + (x4 + x5) / 2, cy + (y4 + y5) / 2, (z4 + z5) / 2 + .012)) @ RZ(a) @ RY(-p)
-    M.caja(mad, C @ T((0, 0, .02)), (.05, .036, .03))
-    M.bola(fe, (C @ V((0, 0, .037)))[:], .017, (1.3, 1, .6), sub=1, suave=False, ruido=.2, rng=rng)
-    M.obj(col)
-    for px, py, _ in pts: puestos.append((px, py, .04))
-    puestos.append((x, y, .06))
+def mina(col, su, rng, puestos):   # sitio y tajo del terreno en REL.tallar_mina; la pieza en colonos_mina.py
+    r = MINA.armar(su, rng)
+    if not r: print('mina: sin ladera'); return 0
+    me, ps = r
+    o = bpy.data.objects.new('esp_mina', me); col.objects.link(o); puestos += ps
     return 1

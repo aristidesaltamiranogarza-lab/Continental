@@ -140,6 +140,17 @@ def main():
     if ov:   # detalle: de muy cerca al rebaño más cercano a la junta del frente (calidad de pinos, ovejas, matas y rocas)
         o = min(ov, key=lambda o: (o.location.x - .5) ** 2 + (o.location.y + 1.25) ** 2); L = o.location
         vv.append(('detalle', (L.x - .28, L.y - .36, L.z + .2), (L.x + .04, L.y + .05, L.z + .02), (960, 540)))
+    mi = bpy.data.objects.get('esp_mina')
+    if mi:   # mina: de cerca, desde el lado de la cámara del juego
+        from mathutils import Vector as V
+        bb = [mi.matrix_world @ V(c) for c in mi.bound_box]; C = sum(bb, V()) / 8
+        vv.append(('mina', (C.x + .12, C.y - .34, C.z + .2), (C.x, C.y, C.z - .01), (960, 540)))
+    ce = [o for o in bpy.data.objects if o.name.startswith('esp_cerca') and len(o.data.vertices)]
+    if ce:   # muro: de cerca a la cerca de piedra más cercana al frente
+        from mathutils import Vector as V
+        mid = [(o, o.matrix_world @ o.data.vertices[len(o.data.vertices) // 2].co) for o in ce]
+        o, Cm = min(mid, key=lambda t: (t[1].x - .5) ** 2 + (t[1].y + 1.25) ** 2)
+        vv.append(('muro', (Cm.x + .05, Cm.y - .26, Cm.z + .13), (Cm.x, Cm.y, Cm.z + .02), (960, 540)))
     for nm, pos, mira, res in vv:
         if solo and nm not in solo: continue
         co = camara(sc, pos, mira); sc.render.resolution_x, sc.render.resolution_y = res; sc.render.resolution_percentage = 100

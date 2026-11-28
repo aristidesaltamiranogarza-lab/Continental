@@ -155,7 +155,44 @@ def campo(tipo, var=1, G=256):
     H = blur(H, .35) / K
     H = np.maximum(H, -.015); H = blur(H, .5 * np.clip(1 - H / .12, 0, 1))   # faldas sin picos de depósito
     H *= mascara(X, Y, INI[1])   # la banda queda exacta en 0
-    c = _CACHE[k] = Campo(H, G); return c
+    c = _CACHE[k] = Campo(H, G)
+    if tipo == 'monte': tallar_mina(c, var)
+    return c
+
+# ---------- mina: sitio en una ladera mirando a la cámara y tajo en el terreno (explanada al frente, pared de roca arriba de la boca) ----------
+def _huella(f, x, y, r, n=8):
+    a = np.linspace(0, 2 * math.pi, n, endpoint=False); hs = f(np.r_[x, x + r * np.cos(a)], np.r_[y, y + r * np.sin(a)])
+    return float(hs.max() - hs.min()) / (2 * r)
+
+def sitio_mina(c, var):
+    rng = np.random.default_rng(4242 + var); best = None
+    for _ in range(2500):
+        x, y = rng.uniform(-.75, .75, 2); dh = float(dhex(np.array(x), np.array(y)))
+        if not (.4 < dh < .7): continue
+        e = .015; gx = float(c(x + e, y) - c(x - e, y)) / (2 * e); gy = float(c(x, y + e) - c(x, y - e)) / (2 * e); pe = math.hypot(gx, gy)
+        if not (.55 < pe < 1.3): continue
+        ux, uy = -gx / pe, -gy / pe; fx, fy = x + ux * .2, y + uy * .2
+        if float(dhex(np.array(fx), np.array(fy))) > .77: continue
+        pv = _huella(c, fx, fy, .06)
+        if pv > .45: continue
+        sc = pv + .3 * abs(pe - .9) - .3 * max(0, -uy)     # vía tendida y boca hacia la cámara (-y)
+        if best is None or sc < best[0]: best = (sc, x, y, ux, uy)
+    return best and best[1:]
+
+def tallar_mina(c, var, alto=.09, zanja=.04, largo=.15):
+    """Pared de roca arriba de la boca, zanja bajo el túnel (la malla del túnel la tapa: así el terreno no cruza la boca) y explanada al frente."""
+    s = sitio_mina(c, var); c.mina = None
+    if not s: return
+    x, y, ux, uy = s; h0 = float(c(x + ux * .02, y + uy * .02))
+    a = np.linspace(-EXT, EXT, c.G); X, Y = np.meshgrid(a, a)
+    lx = (X - x) * ux + (Y - y) * uy; ay = np.abs(-(X - x) * uy + (Y - y) * ux)
+    fr = (1 - suave(.05, .085, ay)) * (1 - suave(.07, .12, lx)) * suave(-.006, 0, lx)          # explanada
+    c.H = c.H - fr * np.maximum(c.H - h0, 0)
+    pa = (1 - suave(.065, .105, ay)) * suave(0, -.006, lx) * (1 - suave(-.08, -.17, lx))       # pared
+    c.H = c.H + pa * np.maximum(h0 + alto - c.H, 0)
+    z = (ay < zanja) & (lx < .002) & (lx > -largo)                                             # zanja (bajo el piso del túnel)
+    c.H = np.where(z, np.minimum(c.H, h0 - .014), c.H)
+    c.mina = (x, y, ux, uy, h0)
 
 if __name__ == '__main__':
     import sys
