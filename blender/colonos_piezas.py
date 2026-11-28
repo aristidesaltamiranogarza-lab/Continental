@@ -1,17 +1,20 @@
-# blender/colonos_piezas.py — Colonos 3D: poblado, ciudad y camino de madera pintada mate (vuelta 1: tamaños).
-# Cada pieza se arma con cajas y prismas, puertas y ventanas hundidas (booleano que pasa el color oscuro), bisel redondo
-# y veta de madera en relieve. Muros del color del jugador, techo del mismo color más oscuro. Frente hacia -y.
+# blender/colonos_piezas.py — Colonos 3D: poblado, ciudad, camino y camino más largo (P2, boceto P1 aprobado).
+# Madera pintada mate: muros de madera clara (MADERA, igual para todos), techos y base redonda del color del jugador.
+# Poblado: dos casitas y empalizada. Ciudad: casa de dos pisos, casita, torre de piedra con banderita y muralla con puerta.
+# Camino: tres tablas con juntas y clavos. Camino más largo: empedrado con el tinte del jugador. Piedra = rocas del monte.
+# Puertas y ventanas hundidas (booleano que pasa el color oscuro), bisel con normales duras, veta en relieve. Frente hacia -y.
 # Tamaños: TAM (S, M, L) escalan la pieza; el camino conserva su largo (de plazuela a plazuela).
 # Lo usa colonos_gen.py con `-- vista mesa [tam=S,M,L]`.
-import bpy, bmesh, math
+import bpy, bmesh, math, os, random
 from mathutils import Matrix, Vector as V
 import colonos_relieve as REL
 from colonos_kit import lin, PCOL
 
 TAM = {'S': .85, 'M': 1.0, 'L': 1.2}
 OSCURO = '#2b211b'
+MADERA = '#d8bf96'   # muros: madera natural clara, igual para todos
 
-# ---------- material: pintura mate sobre madera (veta en relieve y en el tono) ----------
+# ---------- materiales: pintura mate sobre madera (veta en relieve y en el tono) y piedra ----------
 _M = {}
 def madera(nom, hexa, mul=1.0):
     if nom in _M: return _M[nom]
@@ -34,11 +37,51 @@ def madera(nom, hexa, mul=1.0):
     L(w.outputs['Fac'], bu.inputs['Height']); L(bu.outputs['Normal'], b.inputs['Normal'])
     _M[nom] = m; return m
 
-def mats(k): return madera('pz_muro%d' % k, PCOL[k]), madera('pz_techo%d' % k, PCOL[k], .62), madera('pz_osc', OSCURO)
+def mats(k): return madera('pz_muro', MADERA), madera('pz_jug%d' % k, PCOL[k]), madera('pz_osc', OSCURO)
+
+_TEXROCA = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tex_colonos', 'aerial_rocks_02_%s_1k.jpg')
+def piedra(nom, tinte=None, esc=14.0):   # piedra de las rocas del monte (aerial_rocks_02), mate; tinte = color del jugador
+    if nom in _M: return _M[nom]
+    m = bpy.data.materials.new(nom); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links.new
+    b = next(n for n in N if n.type == 'BSDF_PRINCIPLED'); b.inputs['Roughness'].default_value = .88
+    for k in ('Specular IOR Level', 'Specular'):
+        if k in b.inputs: b.inputs[k].default_value = .15; break
+    tc = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (esc, esc, esc)
+    L(tc.outputs['Object'], mp.inputs['Vector'])
+    def img(nm, dato):
+        t = N.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(_TEXROCA % nm, check_existing=True)
+        if dato: t.image.colorspace_settings.name = 'Non-Color'
+        t.projection = 'BOX'; t.projection_blend = .25; L(mp.outputs['Vector'], t.inputs['Vector']); return t
+    d = img('diff', False); hs = N.new('ShaderNodeHueSaturation')   # textura calmada: poco color y mezclada con gris liso
+    hs.inputs['Saturation'].default_value = .2; hs.inputs['Value'].default_value = 1.25
+    L(d.outputs['Color'], hs.inputs['Color'])
+    gx = N.new('ShaderNodeMix'); gx.data_type = 'RGBA'; gk = {x.identifier: x for x in gx.inputs}
+    gk['Factor_Float'].default_value = .45; gk['A_Color'].default_value = lin('#a8a297'); L(hs.outputs['Color'], gk['B_Color'])
+    out = next(x for x in gx.outputs if x.identifier == 'Result_Color')
+    if tinte:
+        mx = N.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; sk = {x.identifier: x for x in mx.inputs}
+        sk['Factor_Float'].default_value = 1; c = lin(tinte); sk['B_Color'].default_value = tuple(min(1, .22 + .78 * x * 1.8) for x in c[:3]) + (1,)
+        L(out, sk['A_Color']); out = next(x for x in mx.outputs if x.identifier == 'Result_Color')
+    L(out, b.inputs['Base Color'])
+    nm_ = N.new('ShaderNodeNormalMap'); nm_.inputs['Strength'].default_value = .45
+    L(img('nor', True).outputs['Color'], nm_.inputs['Color']); L(nm_.outputs['Normal'], b.inputs['Normal'])
+    _M[nom] = m; return m
 
 # ---------- primitivas (bmesh) ----------
 def caja(bm, c, t):
     bmesh.ops.create_cube(bm, size=1, matrix=Matrix.Translation(V(c)) @ Matrix.Diagonal((t[0], t[1], t[2], 1)))
+
+def caja_rz(bm, c, t, rz):   # caja girada en z
+    bmesh.ops.create_cube(bm, size=1, matrix=Matrix.Translation(V(c)) @ Matrix.Rotation(rz, 4, 'Z') @ Matrix.Diagonal((t[0], t[1], t[2], 1)))
+
+def cilindro(bm, c, r, h, seg=32):
+    bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=seg, radius1=r, radius2=r, depth=h, matrix=Matrix.Translation(V(c)))
+
+def estaca(bm, x, y, s, h, hp, z0=0):   # poste cuadrado con punta
+    r = s / 2; q = [(x - r, y - r), (x + r, y - r), (x + r, y + r), (x - r, y + r)]
+    a = [bm.verts.new((p, t, z0)) for p, t in q]; b = [bm.verts.new((p, t, z0 + h)) for p, t in q]; c = bm.verts.new((x, y, z0 + h + hp))
+    bm.faces.new(a[::-1])
+    for i in range(4): j = (i + 1) % 4; bm.faces.new((a[i], a[j], b[j], b[i])); bm.faces.new((b[i], b[j], c))
 
 def dos_aguas(bm, x0, x1, y0, y1, z0, alero, h):   # techo con canto de alero y cumbrera a lo largo de x
     ym = (y0 + y1) / 2; perfil = [(y0, z0), (y1, z0), (y1, z0 + alero), (ym, z0 + alero + h), (y0, z0 + alero)]
@@ -73,10 +116,11 @@ def _bisel(o, w, seg=3):
     except Exception: pass
     return o
 
-def _juntar(nom, objs):   # aplica modificadores (conserva las normales endurecidas del bisel) y junta todo en una malla
+def _juntar(nom, objs):   # aplica modificadores (conserva las normales endurecidas del bisel) y junta todo en una malla; objs[0] sin giro
     dg = bpy.context.evaluated_depsgraph_get(); sc = bpy.context.scene.collection; tmp = []
     for o in objs:
-        me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); t = bpy.data.objects.new(nom + '_j', me); sc.objects.link(t); tmp.append(t)
+        me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); t = bpy.data.objects.new(nom + '_j', me); sc.objects.link(t)
+        t.matrix_world = o.matrix_world.copy(); tmp.append(t)
     with bpy.context.temp_override(active_object=tmp[0], object=tmp[0], selected_objects=tmp, selected_editable_objects=tmp):
         bpy.ops.object.join()
     out = tmp[0].data; out.name = nom
@@ -84,36 +128,121 @@ def _juntar(nom, objs):   # aplica modificadores (conserva las normales endureci
         if o.name.startswith(nom + '_'): bpy.data.objects.remove(o, do_unlink=True)
     return out
 
-# ---------- piezas (escala 1 = tamaño M; base en z 0) ----------
+# ---------- piezas (escala 1 = tamaño M; base en z 0; frente hacia -y) ----------
+BASE_H = .012
+
+def _base(n, r, mat):   # base redonda del color del jugador
+    return _bisel(_obj(n + '_base', lambda bm: cilindro(bm, (0, 0, BASE_H / 2), r, BASE_H, 48), mat), .004, 3)
+
+def _al_frente(a, g): return abs(math.atan2(math.sin(a + math.pi / 2), math.cos(a + math.pi / 2))) < g
+
+def casa(n, w, d, h, M4, puerta=True, pisos=1, chim=None, techo_h=.03):   # casita de madera con techo de dos aguas del jugador
+    mu, jug, osc, pie = M4; D = d / 2; cortes = []
+    if puerta: cortes.append(((-w * .18, -D, .011), (.011, .01, .022)))
+    for p in range(pisos):
+        zv = .025 + p * .03 if pisos > 1 else .026
+        if pisos > 1 or not puerta: cortes.append(((-w * .18, -D, zv), (.009, .01, .009)))
+        cortes.append(((w * .22, -D, zv), (.009, .01, .009)))
+    cortes.append(((w / 2, d * .1, .024 + (pisos - 1) * .015), (.01, .009, .009)))
+    ps = [_bisel(_hueco(_obj(n + '_m', lambda bm: caja(bm, (0, 0, h / 2), (w, d, h)), mu), cortes, osc), .0025, 2)]
+    if pisos > 1:   # faja entre pisos
+        ps.append(_bisel(_obj(n + '_f', lambda bm: caja(bm, (0, 0, h * .52), (w + .003, d + .003, .004)), mu), .001, 1))
+    ps.append(_bisel(_obj(n + '_t', lambda bm: dos_aguas(bm, -w / 2 - .007, w / 2 + .007, -D - .008, D + .008, h - .002, .006, techo_h), jug), .0025, 2))
+    if chim:
+        cx, cy = chim
+        ps.append(_bisel(_obj(n + '_c', lambda bm: caja(bm, (cx, cy, h + techo_h * .8), (.011, .011, techo_h * 1.7)), pie), .0015, 1))
+    return _juntar(n, ps)
+
+def _colocar(n, me, x, y, rz):
+    o = bpy.data.objects.new(n, me); bpy.context.scene.collection.objects.link(o)
+    o.location = (x, y, BASE_H); o.rotation_euler = (0, 0, rz); return o
+
 def m_poblado(k):
-    mu, te, osc = mats(k); n = 'pzm_poblado%d' % k; w, d, h = .13, .105, .075; D = d / 2
-    muro = _bisel(_hueco(_obj(n + '_muro', lambda bm: caja(bm, (0, 0, h / 2), (w, d, h)), mu),
-                         [((-.027, -D, .026), (.026, .014, .052)), ((.03, -D, .046), (.022, .014, .022))], osc), .006)
-    techo = _bisel(_obj(n + '_techo', lambda bm: dos_aguas(bm, -w / 2 - .012, w / 2 + .012, -D - .014, D + .014, h - .004, .011, .058), te), .004)
-    chim = _bisel(_obj(n + '_chim', lambda bm: caja(bm, (.035, .022, h + .05), (.022, .022, .05)), mu), .003, 2)
-    return _juntar(n, [muro, techo, chim])
+    mu, jug, osc = mats(k); M4 = (mu, jug, osc, piedra('pz_piedra')); n = 'pzm_poblado%d' % k
+    ps = [_base(n, .088, madera('pz_base%d' % k, PCOL[k], .8))]
+    ps.append(_colocar(n + '_cA', casa(n + '_A', .056, .044, .042, M4, chim=(.016, .011)), -.018, -.01, .1))
+    ps.append(_colocar(n + '_cB', casa(n + '_B', .042, .034, .034, M4, techo_h=.025), .029, .029, -.45))
+    rng = random.Random(7 + k); R = .077; NE = 36; est = madera('pz_estaca', MADERA, .82)
+    def empalizada(bm):   # estacas con punta, entrada al frente
+        for i in range(NE):
+            a = 2 * math.pi * i / NE
+            if not _al_frente(a, .3): estaca(bm, R * math.cos(a), R * math.sin(a), .0058, .016 + rng.uniform(-.002, .002), .006, BASE_H)
+    def travesano(bm):
+        for i in range(NE):
+            am = 2 * math.pi * (i + .5) / NE
+            if not _al_frente(am, .36):
+                caja_rz(bm, (R * .99 * math.cos(am), R * .99 * math.sin(am), BASE_H + .011), (2 * R * math.sin(math.pi / NE) + .001, .003, .003), am + math.pi / 2)
+    ps.append(_bisel(_obj(n + '_emp', empalizada, est), .0012, 1)); ps.append(_obj(n + '_trav', travesano, est))
+    return _juntar(n, ps)
 
 def m_ciudad(k):
-    mu, te, osc = mats(k); n = 'pzm_ciudad%d' % k
-    w, d, h = .15, .11, .082; cx = .035; D = d / 2                       # cuerpo de dos aguas
-    tl, th, tx = .086, .165, -.068                                       # torre
-    cuerpo = _bisel(_hueco(_obj(n + '_cuerpo', lambda bm: caja(bm, (cx, 0, h / 2), (w, d, h)), mu),
-                           [((cx + .012, -D, .028), (.028, .014, .056)), ((cx + .052, -D, .05), (.022, .014, .022))], osc), .006)
-    techo = _bisel(_obj(n + '_techo', lambda bm: dos_aguas(bm, cx - w / 2 + .01, cx + w / 2 + .012, -D - .014, D + .014, h - .004, .011, .056), te), .004)
-    torre = _bisel(_hueco(_obj(n + '_torre', lambda bm: caja(bm, (tx, 0, th / 2), (tl, tl, th)), mu),
-                          [((tx, -tl / 2, .06), (.022, .014, .03)), ((tx, -tl / 2, .118), (.022, .014, .03))], osc), .006)
-    punta = _bisel(_obj(n + '_punta', lambda bm: piramide(bm, (tx, 0), tl + .022, th - .004, .011, .075), te), .004)
-    return _juntar(n, [cuerpo, techo, torre, punta])
+    mu, jug, osc = mats(k); pie = piedra('pz_piedra'); M4 = (mu, jug, osc, pie); n = 'pzm_ciudad%d' % k
+    ps = [_base(n, .106, madera('pz_base%d' % k, PCOL[k], .8))]
+    ps.append(_colocar(n + '_cA', casa(n + '_A', .062, .048, .07, M4, pisos=2, chim=(-.018, .012), techo_h=.032), .014, .022, -.08))
+    ps.append(_colocar(n + '_cB', casa(n + '_B', .04, .034, .04, M4, puerta=False, techo_h=.024), .04, -.024, .3))
+    tl, th, tx, ty = .036, .12, -.038, -.008   # torre de piedra con punta del jugador y banderita
+    to = _bisel(_hueco(_obj(n + '_torre', lambda bm: caja(bm, (tx, ty, BASE_H + th / 2), (tl, tl, th)), pie),
+                       [((tx, ty - tl / 2, BASE_H + .06), (.006, .01, .014)), ((tx, ty - tl / 2, BASE_H + .095), (.006, .01, .014)),
+                        ((tx + tl / 2, ty, BASE_H + .08), (.01, .006, .014))], osc), .0018, 2)
+    ztp = BASE_H + th - .002; hp = .048
+    pu = _bisel(_obj(n + '_punta', lambda bm: piramide(bm, (tx, ty), tl + .01, ztp, .005, hp), jug), .0015, 1)
+    za = ztp + .005 + hp
+    asta = _obj(n + '_asta', lambda bm: cilindro(bm, (tx, ty, za + .014), .0012, .032, 8), madera('pz_asta', OSCURO, 1.6))
+    ban = _bisel(_obj(n + '_ban', lambda bm: caja(bm, (tx + .012, ty, za + .022), (.022, .0018, .014)), jug), .0006, 1)
+    ps += [to, pu, asta, ban]
+    rng = random.Random(11 + k); R = .093; NS = 44; G = .26   # muralla baja de dos hiladas, almenas y puerta al frente
+    def muro(bm):
+        lg = 2 * R * math.sin(math.pi / NS)
+        for f in range(2):
+            for i in range(NS):
+                a = 2 * math.pi * (i + .5 * f) / NS
+                if _al_frente(a, G): continue
+                caja_rz(bm, (R * math.cos(a), R * math.sin(a), BASE_H + .0055 + f * .011),
+                        (lg * rng.uniform(.96, 1.04), .012 * rng.uniform(.94, 1.06), .011 * rng.uniform(.96, 1.0)), a + math.pi / 2)
+        for i in range(0, NS, 2):   # almenas
+            a = 2 * math.pi * (i + .5) / NS
+            if not _al_frente(a, G): caja_rz(bm, (R * math.cos(a), R * math.sin(a), BASE_H + .025), (lg * .8, .01, .007), a + math.pi / 2)
+        for s in (-1, 1):   # jambas y dintel de la puerta
+            a = -math.pi / 2 + s * G; caja_rz(bm, (R * math.cos(a), R * math.sin(a), BASE_H + .014), (.009, .015, .028), a + math.pi / 2)
+        caja(bm, (0, -R * math.cos(G), BASE_H + .024), (2 * R * math.sin(G) + .009, .014, .008))
+    ps.append(_bisel(_obj(n + '_muro', muro, pie), .0016, 2))
+    return _juntar(n, ps)
 
-def m_camino(k, s):   # largo fijo entre plazuelas; ancho y alto con el tamaño
-    mu = mats(k)[0]; n = 'pzm_camino%d_%s' % (k, s); L = 1 - 2 * (REL.PLAZA - .025); e = TAM[s]
-    o = _bisel(_obj(n + '_b', lambda bm: caja(bm, (0, 0, .016 * e), (L, .05 * e, .032 * e)), mu), .011 * e, 4)
-    return _juntar(n, [o])
+def _largo(): return 1 - 2 * (REL.PLAZA - .025)
+
+def m_camino(k, s):   # tres tablas a lo largo con juntas cruzadas y clavos; largo fijo entre plazuelas
+    _, jug, osc = mats(k); n = 'pzm_camino%d_%s' % (k, s); L = _largo(); e = TAM[s]
+    W, H = .05 * e, .022 * e; tw = W / 3; cortes = (-.12, .09, -.02)
+    def tablas(bm):
+        for i in range(3):
+            y = -W / 2 + tw * (i + .5); xs = [-L / 2, cortes[i], L / 2]
+            for a, b in zip(xs, xs[1:]): caja(bm, ((a + b) / 2, y, H / 2), (b - a - .0025, tw - .0022, H))
+    def clavos(bm):
+        for i in range(3):
+            y = -W / 2 + tw * (i + .5)
+            for x in (-L / 2 + .012, cortes[i] - .008, cortes[i] + .008, L / 2 - .012): caja(bm, (x, y, H + .0002), (.0032, .0032, .001))
+    return _juntar(n, [_bisel(_obj(n + '_t', tablas, jug), .0028 * e, 2), _obj(n + '_c', clavos, osc)])
+
+def m_largo(k, s):   # camino más largo: adoquines con el tinte del jugador sobre losa con bordes de piedra gris
+    n = 'pzm_largo%d_%s' % (k, s); L = _largo(); e = TAM[s]; W = .056 * e; Hl = .011 * e; Ha = .008 * e
+    rng = random.Random(23 + k); ado = piedra('pz_ado%d' % k, PCOL[k], 22.0)
+    losa = _bisel(_obj(n + '_l', lambda bm: caja(bm, (0, 0, Hl / 2), (L, W, Hl)), piedra('pz_piedra')), .003 * e, 2)
+    def adoquines(bm):
+        fil = 3; aw = (W - .008 * e) / fil; al = .015 * e
+        for f in range(fil):
+            y = -W / 2 + .004 * e + aw * (f + .5); x = -L / 2 + .003 - (al / 2 if f % 2 else 0)
+            while x < L / 2 - .003:
+                a, b = max(x, -L / 2 + .003), min(x + al, L / 2 - .003)
+                if b - a > .004:
+                    hz = Ha * rng.uniform(.8, 1.0); caja(bm, ((a + b) / 2, y, Hl + hz / 2), ((b - a) - .0022, aw - .0022, hz))
+                x += al
+    return _juntar(n, [losa, _bisel(_obj(n + '_a', adoquines, ado), .003 * e, 3)])
 
 _CACHE = {}
 def malla(tipo, k, s='M'):
-    key = (tipo, k, s if tipo == 'camino' else '')
-    if key not in _CACHE: _CACHE[key] = m_camino(k, s) if tipo == 'camino' else (m_poblado if tipo == 'poblado' else m_ciudad)(k)
+    key = (tipo, k, s if tipo in ('camino', 'largo') else '')
+    if key not in _CACHE:
+        _CACHE[key] = m_camino(k, s) if tipo == 'camino' else m_largo(k, s) if tipo == 'largo' else (m_poblado if tipo == 'poblado' else m_ciudad)(k)
     return _CACHE[key]
 
 # ---------- en la mesa ----------
@@ -122,20 +251,20 @@ def esquina(c, k): a, b = REL.ESQ[k % 6]; return (c[0] + a, c[1] + b)
 def pieza(col, tipo, k, p, rz, s):
     e = TAM[s]; o = bpy.data.objects.new('pz_%s%d' % (tipo, k), malla(tipo, k, s)); col.objects.link(o)
     o.location = (p[0], p[1], REL.SENDERO - .002); o.rotation_euler = (0, 0, rz)
-    if tipo != 'camino': o.scale = (e, e, e)
+    if tipo not in ('camino', 'largo'): o.scale = (e, e, e)
     return o
 
-def camino(col, k, p0, p1, s):
+def camino(col, k, p0, p1, s, largo=False):
     c = ((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2)
-    return pieza(col, 'camino', k, c, math.atan2(p1[1] - p0[1], p1[0] - p0[0]), s)
+    return pieza(col, 'largo' if largo else 'camino', k, c, math.atan2(p1[1] - p0[1], p1[0] - p0[0]), s)
 
 def limpiar():
     for o in list(bpy.data.objects):
         if o.name.startswith('pz_'): bpy.data.objects.remove(o, do_unlink=True)
 
-def poner(col, centros, s='M'):   # 4 jugadores: azul, rojo (ciudad), naranja, blanco
+def poner(col, centros, s='M'):   # 4 jugadores: azul (camino más largo), rojo (ciudad), naranja, blanco
     C = centros[0]; I = centros[4]   # loseta de la izquierda (180°)
-    pieza(col, 'poblado', 0, esquina(C, 4), .12, s); camino(col, 0, esquina(C, 4), esquina(C, 5), s); camino(col, 0, esquina(C, 4), esquina(C, 3), s)
+    pieza(col, 'poblado', 0, esquina(C, 4), .12, s); camino(col, 0, esquina(C, 4), esquina(C, 5), s, True); camino(col, 0, esquina(C, 4), esquina(C, 3), s, True)
     pieza(col, 'ciudad', 1, esquina(C, 0), -.15, s); camino(col, 1, esquina(C, 0), esquina(C, 5), s)
     pieza(col, 'poblado', 3, esquina(C, 2), -.2, s); camino(col, 3, esquina(C, 2), esquina(C, 3), s)
     pieza(col, 'poblado', 2, esquina(I, 4), .25, s); camino(col, 2, esquina(I, 4), esquina(I, 5), s)
