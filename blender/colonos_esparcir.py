@@ -8,6 +8,7 @@ import numpy as np
 from mathutils import Matrix, Vector as V
 import colonos_relieve as REL
 import colonos_mat as CMAT
+import colonos_props as PROP   # G4: pinos y ovejas con color por vértice
 
 MATS, BASE = {}, {}
 def lin(h):
@@ -52,25 +53,13 @@ class Malla:   # varias primitivas en una malla (mismo trato que colonos_kit.py)
 # ---------- modelos base (origen en el pie, alto real en unidades de loseta) ----------
 def base():
     if BASE: return BASE
-    tr, p1, p2 = mat('tronco', '#5e4330'), mat('pino', '#2c5733'), mat('pino2', '#376a3c')
-    for k, cap in (('pino', ((.075, .1), (.058, .09), (.04, .08))), ('pino_b', ((.06, .085), (.044, .075)))):
-        M = Malla('esp_' + k); M.cil(tr, (0, 0, -.03), .014, .012, .08, seg=6)
-        for i, (r, hh) in enumerate(cap): M.cil(p1 if i % 2 == 0 else p2, (0, 0, .035 + .05 * i), r, .004, hh, seg=8)
-        BASE[k] = M.malla()
+    for k, sd, al, an, pi in (('pino', 11, .25, .098, 8), ('pino_b', 23, .2, .085, 7), ('pino_c', 37, .29, .092, 10)):
+        BASE[k] = PROP.pino('esp_' + k, sd, al, an, pi)
     rng = np.random.default_rng(7)
-    for k, col in (('mata', '#4c7f3a'), ('mata_s', '#6b7a3e')):
-        M = Malla('esp_' + k); M.bola(mat(k, col), (0, 0, .01), .03, (1.25, 1, .75), sub=1, ruido=.25, rng=rng)
-        M.bola(mat(k, col), (.022, .012, .006), .02, (1.1, 1, .8), sub=1, ruido=.25, rng=rng); BASE[k] = M.malla()
-    for i in range(3):   # tres rocas distintas; tamaño y giro por instancia
-        M = Malla('esp_roca%d' % i)
-        M.bola(mat('roca', '#857f76'), (0, 0, .25), 1, (rng.uniform(1, 1.4), rng.uniform(.8, 1.1), rng.uniform(.55, .8)), sub=1, suave=False, ruido=.18, rng=rng)
-        BASE['roca%d' % i] = M.malla()
-    M = Malla('esp_piedra'); M.bola(mat('piedra', '#a29b8e'), (0, 0, .5), 1, (1.3, .9, .7), sub=1, suave=False, ruido=.15, rng=rng); BASE['piedra'] = M.malla()
-    la, ne = mat('lana', '#eeeae0'), mat('cara_oveja', '#352f2c')
-    M = Malla('esp_oveja'); M.bola(la, (0, 0, .05), .038, (1.35, 1, .92), sub=2)
-    M.bola(ne, (.052, 0, .06), .018, (1.2, .85, 1), sub=1)
-    for dx, dy in ((.024, .016), (.024, -.016), (-.024, .016), (-.024, -.016)): M.cil(ne, (dx, dy, -.01), .006, .006, .04, seg=5)
-    BASE['oveja'] = M.malla()
+    BASE['mata'] = PROP.mata('esp_mata', 3, '#3f6e34'); BASE['mata_s'] = PROP.mata('esp_mata_s', 4, '#6b7440')
+    for i in range(3): BASE['roca%d' % i] = PROP.roca('esp_roca%d' % i, 40 + i)   # tres rocas distintas; tamaño y giro por instancia
+    BASE['piedra'] = PROP.roca('esp_piedra', 50, '#a29b8e', .5, (1.2, .9, .75), 14, (.5, .72))
+    BASE['oveja'] = PROP.oveja('esp_oveja', 5); BASE['oveja_p'] = PROP.oveja('esp_oveja_p', 9, pastando=True)
     return BASE
 
 # ---------- terreno bajo una huella ----------
@@ -89,13 +78,13 @@ def inst(col, k, M, nom):
 # Reglas por tipo: (modelo(s), cuántos, sep mínima, radio de huella, pendiente máx. de la huella, hundido, escala, condición)
 #  la condición recibe arrays de los candidatos: pe pendiente, ve verde, ro roca, ni nieve, al alto relativo, dh distancia hexagonal
 def reglas(tipo):
-    pinos = (('pino', 'pino_b'), 'pinos')
+    pinos = (('pino', 'pino_b', 'pino_c'), 'pinos')
     if tipo == 'monte':
         return [(('roca0', 'roca1', 'roca2'), 34, .07, .035, 2.2, .45, (.025, .05), lambda d: (d['pe'] > .55) & (d['ro'] > .35) & (d['ni'] < .2)),
-                (pinos[0], 36, .055, .02, .55, .012, (.8, 1.15), lambda d: (d['pe'] < .5) & (d['ro'] < .4) & (d['al'] < .3)),
-                (('mata', 'mata_s'), 26, .05, .02, .7, .006, (.8, 1.3), lambda d: (d['pe'] < .6) & (d['ni'] < .05) & (d['al'] < .35) & (d['ro'] < .5))]
+                (pinos[0], 8, .09, .02, .5, .012, (.6, .9), lambda d: (d['pe'] < .45) & (d['ro'] < .3) & (d['al'] < .25)),   # pocos: el bosque es otra loseta
+                (('mata', 'mata_s'), 12, .07, .02, .7, .006, (.8, 1.3), lambda d: (d['pe'] < .6) & (d['ni'] < .05) & (d['al'] < .35) & (d['ro'] < .5))]
     if tipo == 'pasto':
-        return [(('oveja',), 3, .3, .035, .22, .0, (.62, .72), lambda d: (d['pe'] < .2) & (d['ve'] > .7)),   # 3 rebaños (ver poblar)
+        return [(('oveja', 'oveja_p'), 3, .3, .035, .22, .0, (.62, .72), lambda d: (d['pe'] < .2) & (d['ve'] > .7)),   # 3 rebaños (ver poblar)
                 (('mata', 'mata_s'), 9, .09, .02, .5, .006, (.9, 1.4), lambda d: (d['pe'] < .45) & (d['ve'] > .5)),
                 (pinos[0], 3, .2, .02, .4, .012, (.85, 1.1), lambda d: (d['pe'] < .3) & (d['ve'] > .6)),
                 (('roca0', 'roca1', 'roca2'), 6, .1, .03, 1.5, .5, (.018, .03), lambda d: (d['pe'] > .35))]
@@ -133,7 +122,7 @@ def poblar(col, tipo, var, c, orilla, rng=None):
             z = hmin - hund * (r if roca else 1)
             inst(col, k, T((c[0] + x, c[1] + y, z)) @ RZ(float(rng.uniform(0, 6.283))) @ S(e, e, e), 'esp_%s_%s' % (tipo, k))
             puestos.append((x, y, r)); n += 1; cuenta[k] = cuenta.get(k, 0) + 1
-            if k == 'oveja': cuenta[k] += rebano(col, su, rng, puestos, tipo, c, x, y, rh, pmax, esc)
+            if k.startswith('oveja'): cuenta[k] += rebano(col, su, rng, puestos, tipo, c, x, y, rh, pmax, esc)
     print('esparcido', tipo, var, cuenta, '+', extra)
     return cuenta
 
@@ -147,7 +136,7 @@ def rebano(col, su, rng, puestos, tipo, c, x0, y0, rh, pmax, esc):   # 2–5 ove
         if any((x - p) ** 2 + (y - q) ** 2 < (r + w + .006) ** 2 for p, q, w in puestos): continue
         hmin, hmax, pe = su.huella(x, y, r)
         if pe > pmax: continue
-        inst(col, 'oveja', T((c[0] + x, c[1] + y, hmin)) @ RZ(rz + float(rng.normal(0, .5))) @ S(e, e, e), 'esp_%s_oveja' % tipo)
+        inst(col, ('oveja', 'oveja_p')[int(rng.integers(2))], T((c[0] + x, c[1] + y, hmin)) @ RZ(rz + float(rng.normal(0, .5))) @ S(e, e, e), 'esp_%s_oveja' % tipo)
         puestos.append((x, y, r)); n += 1
     return n
 

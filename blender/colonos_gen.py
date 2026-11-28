@@ -135,7 +135,12 @@ def main():
         camara(sc, *vistas()[1][1:3]); return
     motor(sc, 'cycles' if 'cycles' in arg else 'eevee'); os.makedirs(OUT, exist_ok=True)
     solo = opt['solo'].split(',') if 'solo' in opt else None
-    for nm, pos, mira, res in vistas():
+    vv = vistas()
+    ov = [o for o in bpy.data.objects if o.name.startswith('esp_pasto_oveja')]
+    if ov:   # detalle: de muy cerca al rebaño más cercano a la junta del frente (calidad de pinos, ovejas, matas y rocas)
+        o = min(ov, key=lambda o: (o.location.x - .5) ** 2 + (o.location.y + 1.25) ** 2); L = o.location
+        vv.append(('detalle', (L.x - .28, L.y - .36, L.z + .2), (L.x + .04, L.y + .05, L.z + .02), (960, 540)))
+    for nm, pos, mira, res in vv:
         if solo and nm not in solo: continue
         co = camara(sc, pos, mira); sc.render.resolution_x, sc.render.resolution_y = res; sc.render.resolution_percentage = 100
         sc.render.filepath = os.path.join(OUT, 'gen_%s_%s%d.png' % (nm, tipo, var)); bpy.ops.render.render(write_still=True); print('vista', nm)
