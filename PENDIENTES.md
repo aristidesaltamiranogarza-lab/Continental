@@ -306,7 +306,6 @@ Hecho: tope de cuadros y medidor (`c_fps.js`, F4 o `?fps`), piezas quietas junta
 ## Mano con muchas cartas (Uno y Continental, 26 nov 2026)
 Hecho: 4 colores de palo; mano siempre en UNA fila (el usuario no quiere filas), tamaño fijo y se enciman más (como Balatro); Continental en celular vertical pide girar (c_girar.js); soltar cerca del pozo ya no descarta; Uno táctil: primer toque levanta, segundo juega. Continental 3D y 2D (c_mano2d.js): tomar la carta cuya esquina asoma (en reposo), arrastre con resorte e inclinación, hueco que sigue al dedo. Cartas nuevas iguales en 2D y 3D (c_cont_cartas.js, CCART; comodín con antifaz).
 - [ ] Probar en celular real: aviso de girar, arrastre 2D/3D con el dedo, cartas nuevas.
-- [ ] Botones fijos bajo la mano como Balatro: Bajar / Descartar <carta> y ordenar por número o palo; tocar una carta solo la levanta (nada se descarta por accidente).
 - [ ] Botón "Acomodar" en Continental (tercias y corridas con espacio entre grupos).
 - [ ] Animaciones: carta marcada con rebote, comprar y descartar volando (nivel portada).
 - [ ] Uno: mismo tomar/arrastrar de Balatro (el usuario dijo que Uno está bien por ahora).

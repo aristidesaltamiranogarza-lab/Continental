@@ -197,3 +197,5 @@
  .co-fin.min{top:auto;bottom:10px;transform:none;display:flex}
 }
 .co-dch em{position:static;order:-1}
+
+.co-pile,.co-mat .co-ch,.co-dis .co-ch{touch-action:none}.co-arr-o{opacity:.35}.co-arr{box-shadow:0 10px 22px rgba(58,36,22,.35);transition:none}
