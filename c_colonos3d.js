@@ -35,7 +35,7 @@ const seatDe=k=>{const n=G0.players.length;return me0>=0?((k-me0)%n+n)%n:k+1};  
 const wx=p=>(p.x-IS.c[0])*HS,wz=p=>(p.y-IS.c[1])*HS;
 function arma(G){const key=G.hx.map(h=>h.q+','+h.r+','+h.t+','+h.n).join(';')+'|'+G.ports.map(p=>p.e+':'+p.r).join(',')+'|'+nSeats();if(key===bkey)return;bkey=key;
  if(window.MPJ)MPJ.suelta();if(tbl){SC.remove(tbl);if(IS)IS.tierra.forEach(T=>T&&T.g.children[0].geometry.dispose())}
- tbl=new THREE.Group();SC.add(tbl);IS=K.isla(G);IS.g.scale.setScalar(HS);tbl.add(IS.g);IS.tierra.forEach(T=>{if(T){T.x0=T.g.position.x;T.base=1}});
+ tbl=new THREE.Group();SC.add(tbl);IS=K.isla(G);IS.g.scale.setScalar(HS);tbl.add(IS.g);IS.tierra.forEach(T=>{if(T){T.x0=T.g.position.x;T.base=1}});if(window.CO3A)CO3A.pon(IS,G,()=>{if(IS&&G0&&CO3A.pon(IS,G0))dirty=4});
  const ax=Math.max(...IS.box.map(p=>Math.abs(p[0])))*HS,az=Math.max(...IS.box.map(p=>Math.abs(p[1])))*HS;hx=Math.max(4.2,ax+.75);hz=Math.max(hx+1,az+1.5);
  mesa=K.mesa(hx,hz,nSeats());tbl.add(mesa.g);
  BOXI=[];IS.box.forEach(p=>BOXI.push(v3(p[0]*HS,0,p[1]*HS),v3(p[0]*HS,YT+.25,p[1]*HS)));casaModo();
@@ -131,9 +131,9 @@ function step(now){for(let i=anim.length-1;i>=0;i--){const a=anim[i],u=Math.min(
   if(u>=1)anim.splice(i,1)}
  if(!rollS||!G0)return;const tr=now-rollT,env=tr<0?0:tr<260?tr/260:tr<1900?1:tr<2300?1-(tr-1900)/400:0,lift=.12*Math.sin(env*PI/2),g=D.geo(G0.hx),up=new Set();
  IS.tierra.forEach((T,i)=>{if(!T)return;const h=G0.hx[i],hit=h.n===rollS&&D.prod(h.t),rb=i===G0.rob;T.g.position.y=hit&&!rb?lift:0;
-  T.g.position.x=T.x0+(hit&&rb&&tr<800?Math.sin(tr*.06)*.05*(1-tr/800):0);T.mat.color.setScalar(T.base*(hit?1:1-.42*env));if(hit&&!rb){g.H[i].v.forEach(v=>up.add('v'+v));g.H[i].e.forEach(e=>up.add('e'+e))}});
+  T.g.position.x=T.x0+(hit&&rb&&tr<800?Math.sin(tr*.06)*.05*(1-tr/800):0);T.mat.color.setScalar(T.base*(hit?1:1-.42*env));if(hit&&!rb){g.H[i].v.forEach(v=>up.add('v'+v));g.H[i].e.forEach(e=>up.add('e'+e))}});if(window.CO3A)CO3A.sync(IS);
  piezas.forEach((p,key)=>{if(!anim.some(a=>a.o===p))p.position.y=YT+(up.has(key)?lift*HS:0)});if(rob&&!anim.some(a=>a.o===rob))rob.position.y=YT;
- if(tr>2400){rollS=0;IS.tierra.forEach(T=>{if(T){T.mat.color.setScalar(T.base);T.g.position.y=0;T.g.position.x=T.x0}});piezas.forEach(p=>p.position.y=YT)}}
+ if(tr>2400){rollS=0;IS.tierra.forEach(T=>{if(T){T.mat.color.setScalar(T.base);T.g.position.y=0;T.g.position.x=T.x0}});if(window.CO3A)CO3A.sync(IS);piezas.forEach(p=>p.position.y=YT)}}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(100,now-(lastNow||now));lastNow=now;if(!shown||!IS)return;
  const hc=document.documentElement.classList;if(shR&&cv.parentNode!==root){if(hc.contains('h3on')||hc.contains('sala3d'))return;root.prepend(cv);szOk=false}
  if(innerWidth!==W||innerHeight!==H||!szOk){W=innerWidth;H=innerHeight;R.setSize(W,H,false);szOk=true;FC.k=''}
@@ -144,7 +144,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(100,now-(lastNo
  R.render(SC,CA);R.shadowMap.autoUpdate=au}
 // ---------- API (la de CO2) ----------
 // el kit de Blender (CO3G) llega después: cambia la geometría de cada loseta en su lugar
-function kit(){if(!IS||!G0||!window.CO3G)return;IS.tierra.forEach((T,i)=>{const h=G0.hx[i],g=T&&h&&CO3G.geo(h.t,h.n);if(!g)return;const m=T.g.children[0];m.geometry.dispose();m.geometry=g});dirty=4}
+function kit(){if(!IS||IS.alto||!G0||!window.CO3G)return;IS.tierra.forEach((T,i)=>{const h=G0.hx[i],g=T&&h&&CO3G.geo(h.t,h.n);if(!g)return;const m=T.g.children[0];m.geometry.dispose();m.geometry=g});dirty=4}
 const CO3=window.CO3={
  usa:()=>quiere&&ok,
  show(on){if(on&&!init()){CO2.show(true);return}if(!root||on===shown)return;shown=on;
