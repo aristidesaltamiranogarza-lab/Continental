@@ -95,12 +95,12 @@ function tap(h){if(!J)return;
  if(sel!=null){const m=g.mv.find(x=>x[0]===sel&&x[2]===p),m2=!m&&(g.mv2||[]).find(x=>x[0]===sel&&x[2]===p);if(m2){send('bg',{op:'moves',id:g.id,from:m2[0],dice:m2[2]});sel=null;sfx('place');return}if(m){send('bg',{op:'move',id:g.id,from:m[0],die:m[1]});sel=null;sfx('place');return}}
  if(g.mv.some(x=>x[0]===p)){sel=sel===p?null:p;sfx('card')}else if(g.bar[g.p.indexOf(J.me)]&&g.mv.length){sel=25;sfx('card')}else sel=null;bgMark()}
 // ---------- ventana ----------
-function hud(busy){if(!open||busy||!J)return '';const t=open,N=t=='c4'?'Conecta 4':'Backgammon',g=mine(t),mi=g?g.p.indexOf(J.me):-1,op=g?g.p[1-mi]:-1;
+function hud(busy){if(!open||busy||!J)return '';if(window.JGM&&JGM.on(open))return JGM.hud(open);const t=open,N=t=='c4'?'Conecta 4':'Backgammon',g=mine(t),mi=g?g.p.indexOf(J.me):-1,op=g?g.p[1-mi]:-1;
  const chip=k=>t=='c4'?`<i class="c4m ${k?'y':'r'}"></i>`:`<i class="c4m" style="background:${k?'radial-gradient(circle at 35% 30%,#666,#26262b 60%)':'radial-gradient(circle at 35% 30%,#fff,#e8dcc0 60%)'}"></i>`;
  const a=(op2,x)=>`JG3.a('${t}','${op2}'${x!=null?','+x:''})`;let b='';
  if(!g){const L=J[t+'s'],ks=J.pl.filter(p=>p.k!==J.me&&!p.bot),bz=k=>L.some(x=>x.st!='end'&&x.p.includes(k));
   b=`<div class="h3d">${t=='c4'?'Junta 4 fichas de tu color en línea.':'Saca tus 15 fichas antes que tu rival. Los dados se tiran solos.'} ¿A quién retas?</div>
-   <div class="h3b">${ks.map(p=>`<button class="ui-btn sec" onclick="${a('inv',p.k)}"${bz(p.k)?' disabled':''}>${esc(p.n)}${bz(p.k)?' · jugando':''}</button>`).join('')}${t=='bg'?`<button class="ui-btn" onclick="${a('inv',-2)}">Contra un bot</button>`:''}${!ks.length&&t=='c4'?'<span class="h3n">No hay nadie más en la casa.</span>':''}</div>`}
+   <div class="h3b">${ks.map(p=>`<button class="ui-btn sec" onclick="${a('inv',p.k)}"${bz(p.k)?' disabled':''}>${esc(p.n)}${bz(p.k)?' · jugando':''}</button>`).join('')}<button class="ui-btn" onclick="${a('inv',-2)}">Contra un bot</button></div>`}
  else if(g.st=='inv')b=mi==0?`<div class="h3d">Esperando a que <b>${nmk(op)}</b> acepte…</div><div class="h3b"><button class="ui-btn sec" onclick="${a('end')}">Cancelar</button></div>`
   :`<div class="h3d"><b>${nmk(op)}</b> te reta a ${N}</div><div class="h3b"><button class="ui-btn" onclick="${a('acc')}">Jugar</button><button class="ui-btn sec" onclick="${a('end')}">Ahora no</button></div>`;
  else{const my=g.st=='play'&&g.turn==mi;let st;
@@ -120,8 +120,8 @@ function step(now,toPx,W,fl){const here=t=>(t=='c4'?C4:BG)&&FLG[t]===(fl||'pb');
  BG.dice.forEach(d=>{const t=d.userData.to;if(!t)return;const k=d.userData.t0?Math.min(1,(now-d.userData.t0)/650):1;d.position.copy(t);d.position.y+=Math.sin(k*Math.PI)*.35;d.rotation.set((1-k)*9,(1-k)*7,(1-k)*5);if(k>=1)d.userData.t0=0})}
  [['c4',C4P,3.1],['bg',BGP,2.6]].forEach(([t,p,y])=>{const s=signs[t];if(!s)return;if(!here(t)){s.style.display='none';return}if(!s.isConnected){const app=document.getElementById('app');if(!app)return;app.appendChild(s)}
   const [x,yy,vis]=toPx(v3(p.x,y,p.z));s.style.display=vis?'':'none';s.style.transform=`translate(${Math.max(70,Math.min(W-70,x))}px,${yy}px) translate(-50%,-100%)`;
-  const g=J&&shown(t),sub=g&&g.st=='play'?nmk(g.p[0])+' vs '+nmk(g.p[1]):'sin partidas',sm=s.querySelector('small');if(sm.textContent!==sub)sm.textContent=sub})}
-window.JG3={P:{c4:C4P,bg:BGP},build,sync,tap,hud,step,out:()=>{const o=q;q=null;return o},
+  const g=J&&shown(t),sub=g&&g.st=='play'?nmk(g.p[0])+' vs '+nmk(g.p[1]):'sin partidas',sm=s.querySelector('small');if(sm.textContent!==sub)sm.textContent=sub});if(window.JGM)JGM.paso(now,fl)}
+window.JG3={P:{c4:C4P,bg:BGP},FLG,J:()=>J,mine,err:()=>err,abierto:()=>open,build,sync,tap,hud,step,out:()=>{const o=q;q=null;return o},
  a:(t,op,k)=>{const g=mine(t);send(t,op=='inv'?{op,k}:{op,id:g&&g.id});sfx('tick')},
  open:t=>{open=t;err='';if(window.CUB3&&CUB3.isOpen())CUB3.close();if(typeof casaClose=='function')casaClose();else render()},
  close:silent=>{if(!open)return;open=null;if(!silent){sfx('tick');render()}}};
