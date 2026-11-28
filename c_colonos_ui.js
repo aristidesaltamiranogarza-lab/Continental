@@ -46,9 +46,11 @@ function tag(k){const g=G(),P=(V.players||[])[k]||{},n=g.nres[k],hl=g.o.hl,o=myO
  <span class="co-pt">${M2D.retrato(k)}<em style="background:${pc(k)}" class="${k%D.PCOL.length==2?'cl':''}">${g.vp[k]}</em></span>
  <span class="co-tx"><b>${nm(k)}</b><span class="co-ns"><i class="co-nc${n>hl?' al':''}">${n}</i><i class="co-nd">${g.ndev[k]}</i>${g.kn[k]?`<i class="co-nk">${g.kn[k]}</i>`:''}${g.lr===k?medal('lr'):''}${g.ga===k?medal('ga'):''}</span></span>
  ${st=='si'?`<span class="co-ok">${CHK}</span>`:''}</div>`}
+// cartas ilustradas (Blender) solo en 3D con calidad Completo
+const CIMG=['madera','ladrillo','lana','trigo','mineral'],ilu=()=>window.CALIDAD==='completo'&&!!window.CO3&&CO3.usa();
 function mano(){const g=G(),k=me(),r=g.res[k]||[0,0,0,0,0],dv=g.dev[k]||[],m=mat,d=dis;
  const piles=r.map((n,i)=>{const used=(m?m.give[i]:0)+(d?d[i]:0),left=n-used;
-  return `<button class="co-pile${left?'':' z'}" data-pile="${i}" style="--bg:${CBG[i]};--bd:${CBD[i]};--i:${i}" onclick="COU.pile(${i})" aria-label="${RN[i]}: ${left}">${rico(i)}<b>${left}</b></button>`}).join('');
+  return `<button class="co-pile${left?'':' z'}${ilu()?' ilu':''}" data-pile="${i}" style="--bg:${CBG[i]};--bd:${CBD[i]};--i:${i}${ilu()?`;--img:url(modelos/colonos/cartas/${CIMG[i]}.webp)`:''}" onclick="COU.pile(${i})" aria-label="${RN[i]}: ${left}">${rico(i)}<b>${left}</b></button>`}).join('');
  const grp={};dv.forEach(x=>{const nw=x.t===g.tc&&x.c!='v';const key=x.c+(nw?'n':'');grp[key]=(grp[key]||0)+1});
  const devs=Object.keys(grp).sort().map(key=>devCard(key[0],grp[key],key[1]?'nuevo':'',true)).join('');
  return `<div class="co-mano"><span class="co-yo" style="--c:${pc(k)}"><em class="${k%D.PCOL.length==2?'cl':''}" style="background:${pc(k)}">${g.vp[k]}</em>${g.lr===k?medal('lr'):''}${g.ga===k?medal('ga'):''}${g.kn[k]?`<i class="co-nk">${g.kn[k]}</i>`:''}</span><div class="co-piles">${piles}</div>${devs?`<div class="co-devs">${devs}</div>`:''}</div>`}
