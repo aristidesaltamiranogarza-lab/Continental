@@ -112,3 +112,16 @@ Todo el código ya está en gamemash-casona; en la PC solo se corre esto (no toc
 4. `git add modelos/colonos/kit.glb`, commit "Colonos Medio: kit.glb con AO horneado" y `git push` (solo ese archivo; la versión V='2' de c_colonos3d_glb.js ya está subida).
 Revisar en el juego: /prueba?g=colonos&n=4&fase=main (rincones de árboles, rocas y repisas más oscuros; cimas sin manchas). ?co=codigo compara con la isla de código.
 Contexto: el horneado de Cycles a vértices daba esquinas negras en estas caras planas, por eso el AO es propio (hornear_ao en colonos_kit_exporta.py: dist .25, osc .5, piso al ras del agua). Lo que falta después: puertos y piezas del kit, medir FPS en celular.
+
+## Para la PC: G5, hornear la isla Alta — 28 nov 2026
+Script listo y probado en la laptop con res 128 y 2 muestras: blender/colonos_g5.py. Usa colonos_gen.py como biblioteca (su main() ya va protegido con `__name__`). En la PC solo se corre esto; no cambiar código ahí, y si algo falla, avisar.
+1. `git switch gamemash-casona` y `git pull`.
+2. En PowerShell: `& "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b --factory-startup --python blender/colonos_g5.py -- hornear`
+   Hace los 7 terrenos de la PALETA, a 1024 px y 128 muestras de AO, con la GPU (imprime "dispositivo GPU ..."). Si faltan las texturas de Poly Haven (blender/tex_colonos, no está en git), las baja solo.
+   Para uno solo: `-- hornear tipo=monte`. Para más calidad: `res=2048`.
+3. Revisar las texturas en blender/colonos_vista/g5_<tipo>.png: la cima del hexágono a la izquierda y la franja del acantilado a la derecha. Ver que no haya manchas negras ni huecos.
+4. `git add modelos/colonos/alto/*.glb`, commit "Colonos G5: isla Alta horneada" y `git push`. Solo esos archivos.
+Qué hace: la baja es la misma loseta con rejilla n=26 (4,368 triángulos; la alta tiene 99 mil). Las UV son propias. Se hornea de la alta a la baja: color (DIFFUSE, solo COLOR) × AO (alcance .2, con las piezas encima; mínimo .45) y normales en tangente.
+Las piezas (pinos, ovejas, rocas, mina, cerca) no van en la textura: salen en el GLB como copias que comparten malla (bosque: 176 nodos, 10 mallas).
+Cada GLB pesa ~400 KB con texturas WebP. Extra 'alto' en la loseta = REL.ALTO.
+Sigue G6 (laptop): CO3 carga modelos/colonos/alto/<tipo>.glb en calidad 'completo', con las piezas como InstancedMesh y la cima a CO3K.TOP como el kit. Después, medir FPS en 840x360 y peso.

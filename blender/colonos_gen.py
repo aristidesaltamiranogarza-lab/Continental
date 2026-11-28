@@ -236,4 +236,4 @@ def main():
         sc.render.filepath = os.path.join(OUT, 'gen_%s_%s%s.png' % (nm, tipo, var)); bpy.ops.render.render(write_still=True); print('vista', nm)
         bpy.data.objects.remove(co, do_unlink=True)
 
-main()
+if __name__ == '__main__': main()   # colonos_g5.py lo importa como biblioteca
