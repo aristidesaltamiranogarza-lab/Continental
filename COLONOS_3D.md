@@ -60,8 +60,9 @@ Estilo aprobado: madera pintada mate. Cada pieza es un pequeño grupo de constru
 - Muros de madera natural clara (#d8bf96, igual para todos los jugadores). Color del jugador en techos, base redonda y banderita. Banderita solo en la ciudad (en la torre); el poblado va sin ella (P1).
 - Poblado: 2–3 casitas (chimenea, puerta y ventanas hundidas) con una cerca o empalizada de madera; pozo opcional; sin banderita.
 - Ciudad: muralla baja de piedra con su puerta, torre o campanario y casa de dos pisos detrás; banderita en la torre. Más alta y llena que el poblado.
-- Camino: tablón del color del jugador con un poco de detalle (tablas, cantos, clavos o borde de piedra; proponer).
-- Camino más largo: empedrado (elegido en P1, opción A): adoquines de piedra con el tinte del jugador sobre losa y bordes de piedra gris. En el juego el dueño cambia: CO3 tendrá que cambiar la malla de los caminos de esa cadena.
+- Tamaño (28 nov): piezas 1.5 veces más grandes (TAM M = 1.5 en colonos_piezas.py) para distinguirse de lejos.
+- Camino (28 nov, vuelta 2): color lleno para leerse de lejos. Tablas cruzadas pintadas del color del jugador (3 tonos), vigas del mismo color más oscuro, postes en las puntas; ancho .062×tamaño. Llega a la base de la pieza de cada punta y se sube un poco (BORDE/MONTA); sin pieza se queda cerca de la esquina, así que CO3 necesita una malla por largo (o estirar en x).
+- Camino más largo: el mismo camino con barandal del color oscuro a los dos lados (silueta distinta de lejos). Se descartaron el empedrado teñido, la grava con cerca y las losas. En el juego el dueño cambia: CO3 tendrá que cambiar la malla de los caminos de esa cadena.
 - Desde todos los ángulos: el 95% del tiempo se ven desde la cámara del juego (arriba y de frente), pero ninguna pieza puede tener huecos, caras faltantes ni formas raras atrás o a los lados. Al revisar cada vuelta: tomas de las 4 direcciones y desde arriba, no solo la de frente.
 - De acuerdo con lo que ya hay: piedra de la muralla con el tono y textura de las rocas del monte (aerial_rocks_02), madera como la de la mina y la vía, nivel de detalle de pinos, ovejas y cerca de piedra; nada brilla.
 | Paso | Qué | Esfuerzo |

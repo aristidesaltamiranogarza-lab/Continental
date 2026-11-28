@@ -1,16 +1,16 @@
 # blender/colonos_piezas.py — Colonos 3D: poblado, ciudad, camino y camino más largo (P2, boceto P1 aprobado).
 # Madera pintada mate: muros de madera clara (MADERA, igual para todos), techos y base redonda del color del jugador.
 # Poblado: dos casitas y empalizada. Ciudad: casa de dos pisos, casita, torre de piedra con banderita y muralla con puerta.
-# Camino: tres tablas con juntas y clavos. Camino más largo: empedrado con el tinte del jugador. Piedra = rocas del monte.
+# Camino: tablas cruzadas pintadas del color del jugador, ancho, de base a base. Más largo: el mismo con barandal.
 # Puertas y ventanas hundidas (booleano que pasa el color oscuro), bisel con normales duras, veta en relieve. Frente hacia -y.
-# Tamaños: TAM (S, M, L) escalan la pieza; el camino conserva su largo (de plazuela a plazuela).
+# Tamaños: TAM (S, M, L) escalan la pieza; el camino se ensancha con ella y llega a la base de cada pieza (BORDE).
 # Lo usa colonos_gen.py con `-- vista mesa [tam=S,M,L]`.
 import bpy, bmesh, math, os, random
 from mathutils import Matrix, Vector as V
 import colonos_relieve as REL
 from colonos_kit import lin, PCOL
 
-TAM = {'S': .85, 'M': 1.0, 'L': 1.2}
+TAM = {'S': 1.3, 'M': 1.5, 'L': 1.7}   # M = 1.5 (elegido 28 nov: más grandes para distinguirse de lejos)
 OSCURO = '#2b211b'
 MADERA = '#d8bf96'   # muros: madera natural clara, igual para todos
 
@@ -215,59 +215,78 @@ def m_ciudad(k):
     ps.append(_bisel(_obj(n + '_muro', muro, pie), .0016, 2))
     return _juntar(n, ps)
 
-def _largo(): return 1 - 2 * (REL.PLAZA - .025)
+# El camino llega a la pieza de cada punta y se sube un poco a su base (MONTA); sin pieza se queda cerca de la esquina.
+BORDE = {'poblado': .088, 'ciudad': .106, None: .05}; MONTA = .006
+def borde(tipo, e): return (BORDE[tipo] - (MONTA if tipo else 0)) * e
 
-def m_camino(k, s):   # tres tablas a lo largo con juntas cruzadas y clavos; largo fijo entre plazuelas
-    _, jug, osc = mats(k); n = 'pzm_camino%d_%s' % (k, s); L = _largo(); e = TAM[s]
-    W, H = .05 * e, .022 * e; tw = W / 3; cortes = (-.12, .09, -.02)
-    def tablas(bm):
-        for i in range(3):
-            y = -W / 2 + tw * (i + .5); xs = [-L / 2, cortes[i], L / 2]
-            for a, b in zip(xs, xs[1:]): caja(bm, ((a + b) / 2, y, H / 2), (b - a - .0025, tw - .0022, H))
+def _vigas(bm, L, W, h, w):   # dos vigas a lo largo, en los bordes
+    for sy in (-1, 1): caja(bm, (0, sy * (W / 2 - w / 2), h / 2), (L, w, h))
+
+def _postes(bm, L, W, h, s):   # poste en cada punta de cada borde
+    for sx in (-1, 1):
+        for sy in (-1, 1): estaca(bm, sx * (L / 2 - s / 2), sy * (W / 2 - s / 2), s, h, s * .5)
+
+def _pintado(k, s, n, barandal, L):   # tablas cruzadas pintadas del color del jugador (3 tonos) entre vigas del mismo color más oscuro
+    e = TAM[s]; osc = madera('pz_osc', OSCURO); c = PCOL[k]
+    W, vw, vh, th, pw = .062 * e, .009 * e, .016 * e, .013 * e, .011 * e
+    rng = random.Random(7 + k); tonos = [madera('pz_jugT%d_%d' % (k, i), c, m) for i, m in enumerate((.86, .97, 1.06))]
+    viga = madera('pz_jugV%d' % k, c, .66)
+    grupos = [[], [], []]; x = -L / 2 + .004
+    while x + pw < L / 2 - .004:
+        grupos[rng.randrange(3)].append((x + pw / 2, rng.uniform(-.05, .05), th * rng.uniform(.9, 1.05))); x += pw + .0022 * e
+    def vigas(bm):
+        _vigas(bm, L, W, vh, vw); _postes(bm, L, W, .026 * e, .011 * e)
+        if barandal:
+            m = 4
+            for sy in (-1, 1):
+                for i in range(m + 1): caja(bm, (-L / 2 + .008 + i * (L - .016) / m, sy * (W / 2 - vw / 2), vh + .009 * e), (.007 * e, .007 * e, .018 * e))
+                caja(bm, (0, sy * (W / 2 - vw / 2), vh + .017 * e), (L - .01, .0075 * e, .0055 * e))
+    objs = [_bisel(_obj(n + '_v', vigas, viga), .0025 * e, 2)]
+    for i, g in enumerate(grupos):
+        def tablas(bm, g=g):
+            for cx, rz, h in g: caja_rz(bm, (cx, 0, h / 2), (pw, W - 2 * vw + .002, h), rz * .3)
+        if g: objs.append(_bisel(_obj(n + '_t%d' % i, tablas, tonos[i]), .0018 * e, 2))
     def clavos(bm):
-        for i in range(3):
-            y = -W / 2 + tw * (i + .5)
-            for x in (-L / 2 + .012, cortes[i] - .008, cortes[i] + .008, L / 2 - .012): caja(bm, (x, y, H + .0002), (.0032, .0032, .001))
-    return _juntar(n, [_bisel(_obj(n + '_t', tablas, jug), .0028 * e, 2), _obj(n + '_c', clavos, osc)])
+        for sy in (-1, 1):
+            xx = -L / 2 + .03
+            while xx < L / 2 - .02: caja(bm, (xx, sy * (W / 2 - vw / 2), vh + .0003), (.0035 * e, .0035 * e, .001)); xx += .07
+    objs.append(_obj(n + '_c', clavos, osc))
+    return _juntar(n, objs)
 
-def m_largo(k, s):   # camino más largo: adoquines con el tinte del jugador sobre losa con bordes de piedra gris
-    n = 'pzm_largo%d_%s' % (k, s); L = _largo(); e = TAM[s]; W = .056 * e; Hl = .011 * e; Ha = .008 * e
-    rng = random.Random(23 + k); ado = piedra('pz_ado%d' % k, PCOL[k], 22.0)
-    losa = _bisel(_obj(n + '_l', lambda bm: caja(bm, (0, 0, Hl / 2), (L, W, Hl)), piedra('pz_piedra')), .003 * e, 2)
-    def adoquines(bm):
-        fil = 3; aw = (W - .008 * e) / fil; al = .015 * e
-        for f in range(fil):
-            y = -W / 2 + .004 * e + aw * (f + .5); x = -L / 2 + .003 - (al / 2 if f % 2 else 0)
-            while x < L / 2 - .003:
-                a, b = max(x, -L / 2 + .003), min(x + al, L / 2 - .003)
-                if b - a > .004:
-                    hz = Ha * rng.uniform(.8, 1.0); caja(bm, ((a + b) / 2, y, Hl + hz / 2), ((b - a) - .0022, aw - .0022, hz))
-                x += al
-    return _juntar(n, [losa, _bisel(_obj(n + '_a', adoquines, ado), .003 * e, 3)])
+def m_camino(k, s, L): return _pintado(k, s, 'pzm_camino%d_%s_%d' % (k, s, round(L * 1000)), False, L)
+def m_largo(k, s, L): return _pintado(k, s, 'pzm_largo%d_%s_%d' % (k, s, round(L * 1000)), True, L)   # camino más largo: el mismo con barandal
 
 _CACHE = {}
-def malla(tipo, k, s='M'):
-    key = (tipo, k, s if tipo in ('camino', 'largo') else '')
+def malla(tipo, k, s='M', L=None):   # caminos: una malla por largo (pocas: depende de qué hay en cada punta)
+    key = (tipo, k, s, round(L, 3)) if L else (tipo, k)
     if key not in _CACHE:
-        _CACHE[key] = m_camino(k, s) if tipo == 'camino' else m_largo(k, s) if tipo == 'largo' else (m_poblado if tipo == 'poblado' else m_ciudad)(k)
+        _CACHE[key] = m_camino(k, s, L) if tipo == 'camino' else m_largo(k, s, L) if tipo == 'largo' else (m_poblado if tipo == 'poblado' else m_ciudad)(k)
     return _CACHE[key]
 
 # ---------- en la mesa ----------
 def esquina(c, k): a, b = REL.ESQ[k % 6]; return (c[0] + a, c[1] + b)
 
+OCUP = {}   # esquina → 'poblado' | 'ciudad' (lo llena pieza; poner las piezas antes que sus caminos)
+def _ek(p): return (round(p[0], 3), round(p[1], 3))
+
+def _objeto(col, nom, me, p, rz):
+    o = bpy.data.objects.new(nom, me); col.objects.link(o)
+    o.location = (p[0], p[1], REL.SENDERO - .002); o.rotation_euler = (0, 0, rz); return o
+
 def pieza(col, tipo, k, p, rz, s):
-    e = TAM[s]; o = bpy.data.objects.new('pz_%s%d' % (tipo, k), malla(tipo, k, s)); col.objects.link(o)
-    o.location = (p[0], p[1], REL.SENDERO - .002); o.rotation_euler = (0, 0, rz)
-    if tipo not in ('camino', 'largo'): o.scale = (e, e, e)
+    e = TAM[s]; OCUP[_ek(p)] = tipo; o = _objeto(col, 'pz_%s%d' % (tipo, k), malla(tipo, k), p, rz); o.scale = (e, e, e)
     return o
 
-def camino(col, k, p0, p1, s, largo=False):
-    c = ((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2)
-    return pieza(col, 'largo' if largo else 'camino', k, c, math.atan2(p1[1] - p0[1], p1[0] - p0[0]), s)
+def camino(col, k, p0, p1, s, largo=False):   # de orilla a orilla de lo que haya en cada punta
+    e = TAM[s]; dx, dy = p1[0] - p0[0], p1[1] - p0[1]; d = math.hypot(dx, dy); ux, uy = dx / d, dy / d
+    a, b = borde(OCUP.get(_ek(p0)), e), borde(OCUP.get(_ek(p1)), e); L = d - a - b; m = a + L / 2
+    tipo = 'largo' if largo else 'camino'
+    return _objeto(col, 'pz_%s%d' % (tipo, k), malla(tipo, k, s, L), (p0[0] + ux * m, p0[1] + uy * m), math.atan2(dy, dx))
 
 def limpiar():
     for o in list(bpy.data.objects):
         if o.name.startswith('pz_'): bpy.data.objects.remove(o, do_unlink=True)
+    OCUP.clear()
 
 def poner(col, centros, s='M'):   # 4 jugadores: azul (camino más largo), rojo (ciudad), naranja, blanco
     C = centros[0]; I = centros[4]   # loseta de la izquierda (180°)
