@@ -4,3 +4,5 @@ modelos/originales/
 blender/emotes/
 blender/anim_src/
 .push_llaves.json
+# texturas CC0 de Poly Haven para el generador de Colonos (colonos_mat.py las baja si faltan)
+blender/tex_colonos/

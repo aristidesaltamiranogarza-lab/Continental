@@ -1,4 +1,5 @@
 # blender/colonos_gen.py — Colonos 3D, generador de losetas (COLONOS_3D.md, pasos G0–G8).
+# G2: materiales por regla en colonos_mat.py (máscaras roca/nieve/tierra sobre pasto, texturas CC0 de Poly Haven); luz cálida baja.
 # G1: relieve por tipo en colonos_relieve.py (ruido + erosión); color provisional por alto y pendiente.
 # G0: rejilla hexagonal densa (radio 1, punta arriba como COLD.geo), banda de orilla común (pasto plano a ORILLA, último 15% del radio),
 #     acantilado de prueba, mar de prueba, cámara del juego + una de cerca. La loseta central lleva el tipo pedido; las 6 vecinas, pasto.
@@ -19,17 +20,6 @@ def lin(h):
     h = h.lstrip('#'); c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
     return tuple((x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4) for x in c) + (1,)
 
-def mat_vc(n, rough=.95):   # material que pinta con el atributo de color 'Col'
-    m = bpy.data.materials.new('gen_' + n)
-    try: m.use_nodes = True
-    except Exception: pass
-    nt = m.node_tree; b = next(x for x in nt.nodes if x.type == 'BSDF_PRINCIPLED')
-    a = nt.nodes.new('ShaderNodeVertexColor'); a.layer_name = 'Col'; nt.links.new(a.outputs[0], b.inputs['Base Color'])
-    b.inputs['Roughness'].default_value = rough
-    for k in ('Specular IOR Level', 'Specular'):
-        if k in b.inputs: b.inputs[k].default_value = .1; break
-    return m
-
 # ---------- geometría de la loseta ----------
 def dhex(x, y):   # distancia hexagonal: 0 en el centro, 1 en cada lado (punta arriba: normales de lado a 0°, 60°, 120°)
     return max(abs(x), abs(.5 * x + SQ3 / 2 * y), abs(-.5 * x + SQ3 / 2 * y)) / (SQ3 / 2)
@@ -38,20 +28,7 @@ def suave(a, b, t): t = min(1, max(0, (t - a) / (b - a))); return t * t * (3 - 2
 
 sys.path.insert(0, os.path.join(DIR, 'blender'))
 import colonos_relieve as REL   # G1: relieve por código (numpy)
-
-def colores(tipo, var, xs, ys, hs):   # color provisional para leer la forma (G2 pone materiales de verdad)
-    import numpy as np
-    c = REL.campo(tipo, var); pe = c.pendiente(xs, ys); d = REL.dhex(xs, ys)
-    verde, oscuro, roca, nieve, tierra = (np.array(lin(h)) for h in ('#7fb04a', '#4f7f35', '#857c72', '#f2f2ee', '#9a8463'))
-    t = np.clip((pe - .35) / .6, 0, 1)[:, None]
-    base = verde * (1 - t) + roca * t
-    if tipo == 'monte':
-        r = np.clip((hs - .14) / .1, 0, 1)[:, None]; base = base * (1 - r) + (roca * .7 + tierra * .3) * r * (1 - t) + base * r * t
-        nv = (np.clip((hs - .36) / .08, 0, 1) * np.clip((1.5 - pe) / .6, 0, 1))[:, None]; base = base * (1 - nv) + nieve * nv
-    else:
-        v = np.clip((hs - .01) / .07, 0, 1)[:, None]; base = base * (.75 + .25 * v) + oscuro * (1 - v) * .25
-    base[d > 1 - BANDA] = verde
-    return base
+import colonos_mat as CMAT      # G2: máscaras y material
 
 def loseta(tipo, var, n, c, nom):
     import numpy as np
@@ -62,7 +39,7 @@ def loseta(tipo, var, n, c, nom):
             if abs(i + j) > n: continue
             idx[i, j] = len(xy); xy.append((i * A[0] + j * B[0], i * A[1] + j * B[1]))
     xs, ys = np.array(xy).T
-    hs = REL.campo(tipo, var)(xs, ys); cols = [tuple(v) for v in colores(tipo, var, xs, ys, hs)]
+    hs = REL.campo(tipo, var)(xs, ys); cols = [tuple(v) for v in CMAT.mascaras(tipo, var, xs, ys, hs).tolist()]
     vs = [(c[0] + x, c[1] + y, ORILLA + h) for x, y, h in zip(xs.tolist(), ys.tolist(), hs.tolist())]
     fs = []
     for i in range(-n - 1, n + 1):
@@ -73,14 +50,15 @@ def loseta(tipo, var, n, c, nom):
             if d is not None: fs.append((a, d, b))
     borde = [(i, j) for (i, j) in idx if max(abs(i), abs(j), abs(i + j)) == n]   # anillo exterior → acantilado
     borde.sort(key=lambda p: math.atan2(vs[idx[p]][1] - c[1], vs[idx[p]][0] - c[0]))
-    roca = lin('#7a6a58'); base = len(vs)
-    for p in borde: x, y, _ = vs[idx[p]]; vs.append((x, y, FONDO)); cols.append(roca)
+    roca = (1, 0, 0, 1); base = len(vs)
     m = len(borde)
+    for p in borde: vs.append(vs[idx[p]]); cols.append(roca)   # anillo de arriba propio: el acantilado es todo roca
+    for p in borde: x, y, _ = vs[idx[p]]; vs.append((x, y, FONDO)); cols.append(roca)
     for k in range(m):
-        a0, a1 = idx[borde[k]], idx[borde[(k + 1) % m]]
-        fs.append((a0, base + k, base + (k + 1) % m, a1))
+        k1 = (k + 1) % m
+        fs.append((base + k, base + m + k, base + m + k1, base + k1))
     me = bpy.data.meshes.new(nom); me.from_pydata(vs, [], fs)
-    ca = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT')
+    ca = me.color_attributes.new('Msk', 'FLOAT_COLOR', 'POINT')
     for k, col in enumerate(cols): ca.data[k].color = col
     for p in me.polygons: p.use_smooth = len(p.vertices) == 3   # arriba suave, acantilado plano
     me.materials.append(MAT['tierra']); me.validate()
@@ -112,8 +90,8 @@ def luces(sc, col):
     w = bpy.data.worlds.new('gen_cielo'); sc.world = w
     try: w.use_nodes = True
     except Exception: pass
-    bg = next(x for x in w.node_tree.nodes if x.type == 'BACKGROUND'); bg.inputs[0].default_value = lin('#cfe2ee'); bg.inputs[1].default_value = .55
-    for nm, pos, f, colr, sombra in (('gen_sol', (-9, -4, 5), 2.6, '#fff0d8', True), ('gen_relleno', (7, 5, 6), .7, '#cfe0ff', False)):
+    bg = next(x for x in w.node_tree.nodes if x.type == 'BACKGROUND'); bg.inputs[0].default_value = lin('#cfdcea'); bg.inputs[1].default_value = .5
+    for nm, pos, f, colr, sombra in (('gen_sol', (-9, -4, 3.4), 3.2, '#ffd8a6', True), ('gen_relleno', (7, 5, 6), .6, '#bcd2ff', False)):
         ld = bpy.data.lights.new(nm, 'SUN'); ld.energy = f; ld.color = lin(colr)[:3]; ld.angle = math.radians(3)
         try: ld.use_shadow = sombra
         except Exception: pass
@@ -136,7 +114,7 @@ MAT = {}
 def armar(tipo, var, n):
     for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
     sc = bpy.context.scene; col = bpy.data.collections.new('colonos_gen'); sc.collection.children.link(col)
-    MAT['tierra'] = mat_vc('tierra')
+    MAT['tierra'] = CMAT.material()
     vec = [(0, 0)] + [(SQ3 * math.cos(math.radians(60 * k)), SQ3 * math.sin(math.radians(60 * k))) for k in range(6)]
     for k, c in enumerate(vec):
         t, v = (tipo, var) if k == 0 else ('pasto', k)
