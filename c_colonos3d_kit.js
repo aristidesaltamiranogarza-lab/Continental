@@ -40,7 +40,7 @@ function diorama(f,t,r){const B=gb(),y=Y0;
 function terreno(h,i){const t=h.t,c=TC[t];if(!c)return null;const f=pila(),B=gb(),r=rng(i*977+t*31+7);
  f(B.cil6,c[1],0,TH/2,0,.95,TH,.95);f(B.cil6,c[0],0,TH+.015,0,.9,.03,.9);diorama(f,t,r);
  if(h.n)f(B.cil,'#E8D9BB',0,Y0+.02,0,.36,.04,.36);
- const mat=std(0xffffff,.85,{vertexColors:true}),m=new THREE.Mesh(junta(f.L),mat);m.castShadow=m.receiveShadow=true;
+ const kg=window.CO3G&&CO3G.geo(t,h.n),mat=std(0xffffff,.85,{vertexColors:true}),m=new THREE.Mesh(kg||junta(f.L),mat);if(kg)f.L.length=0;m.castShadow=m.receiveShadow=true;
  const g=new THREE.Group();g.add(m);if(h.n){const n=new THREE.Mesh(GT.disco||(GT.disco=new THREE.CircleGeometry(.34,28)),numMat(h.n));n.rotation.x=-PI/2;n.position.y=Y0+.041;n.receiveShadow=true;g.add(n)}
  return {g,mat,i}}
 // ---------- texturas pequeñas (número, tasa, puntitos de un lugar, dados, dorso) ----------

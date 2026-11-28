@@ -29,7 +29,7 @@ function init(){if(ready)return ok;ready=true;
  root=document.createElement('div');root.id='co3root';root.className='co3-capa';root.setAttribute('aria-hidden','true');document.body.appendChild(root);cv=R.domElement;if(!shR)root.appendChild(cv);
  root.addEventListener('pointerdown',down);addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up);root.addEventListener('contextmenu',e=>e.preventDefault());
  root.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,VT.k*Math.exp(-e.deltaY*.0016))},{passive:false});
- requestAnimationFrame(loop);return true}
+ if(window.CO3G)CO3G.carga().then(ok=>{if(ok)kit()});requestAnimationFrame(loop);return true}
 const nSeats=()=>{const n=G0?G0.players.length:4;return me0>=0?n-1:n};
 const seatDe=k=>{const n=G0.players.length;return me0>=0?((k-me0)%n+n)%n:k+1};   // 0 = tú (sin personaje)
 const wx=p=>(p.x-IS.c[0])*HS,wz=p=>(p.y-IS.c[1])*HS;
@@ -143,6 +143,8 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(100,now-(lastNo
  const au=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;if(dirty>0||anim.length||rollS){R.shadowMap.needsUpdate=true;if(dirty>0)dirty--}
  R.render(SC,CA);R.shadowMap.autoUpdate=au}
 // ---------- API (la de CO2) ----------
+// el kit de Blender (CO3G) llega después: cambia la geometría de cada loseta en su lugar
+function kit(){if(!IS||!G0||!window.CO3G)return;IS.tierra.forEach((T,i)=>{const h=G0.hx[i],g=T&&h&&CO3G.geo(h.t,h.n);if(!g)return;const m=T.g.children[0];m.geometry.dispose();m.geometry=g});dirty=4}
 const CO3=window.CO3={
  usa:()=>quiere&&ok,
  show(on){if(on&&!init()){CO2.show(true);return}if(!root||on===shown)return;shown=on;
