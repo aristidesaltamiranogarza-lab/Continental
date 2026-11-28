@@ -1,4 +1,5 @@
 # blender/colonos_gen.py — Colonos 3D, generador de losetas (COLONOS_3D.md, pasos G0–G8).
+# G3: esparcido por regla en colonos_esparcir.py (pinos, matas, rocas, ovejas, cerca de piedra, mina con vía); CO_ESP=0 lo apaga.
 # G2: materiales por regla en colonos_mat.py (máscaras roca/nieve/tierra sobre pasto, texturas CC0 de Poly Haven); luz cálida baja.
 # G1: relieve por tipo en colonos_relieve.py (ruido + erosión); color provisional por alto y pendiente.
 # G0: rejilla hexagonal densa (radio 1, punta arriba como COLD.geo), banda de orilla común (pasto plano a ORILLA, último 15% del radio),
@@ -29,6 +30,7 @@ def suave(a, b, t): t = min(1, max(0, (t - a) / (b - a))); return t * t * (3 - 2
 sys.path.insert(0, os.path.join(DIR, 'blender'))
 import colonos_relieve as REL   # G1: relieve por código (numpy)
 import colonos_mat as CMAT      # G2: máscaras y material
+import colonos_esparcir as ESP  # G3: esparcido por regla
 
 def loseta(tipo, var, n, c, nom):
     import numpy as np
@@ -119,6 +121,7 @@ def armar(tipo, var, n):
     for k, c in enumerate(vec):
         t, v = (tipo, var) if k == 0 else ('pasto', k)
         col.objects.link(loseta(t, v, n if k == 0 else max(32, n // 2), c, 'gen_%s_%d' % (t, k)))
+        if os.environ.get('CO_ESP', '1') != '0': ESP.poblar(col, t, v, c, ORILLA)
     mar(col); luces(sc, col)
     return sc
 
