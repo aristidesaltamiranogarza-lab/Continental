@@ -83,7 +83,7 @@ Después siguen C–F de la tabla. Riesgos: la erosión en numpy puede ser lenta
 - Fichas de número: discos de madera clara legibles desde la vista de la mesa. Piezas gruesas y redondeadas del color del jugador. Nada brilla.
 
 ## Calidades
-- Medio: la isla actual de código (Android débil). Alto: kit modelado en Blender con sombra horneada (AO) + sombras en vivo (laptop sin GPU dedicada, iPhone de los últimos años).
+- Decidido (28 nov 2026): Medio = el kit sencillo de Blender (blender/colonos_kit.py, fase B; Android débil/medio). Alto = la isla nueva detallada (colonos_gen.py, M3 + G5/G6; laptop sin GPU dedicada, iPhone recientes). La isla de código (CO3K) queda solo de respaldo mientras carga o si falla el GLB.
 - Ultra: Alto + agua animada con espuma, trigo y árboles que se mecen, ovejas que caminan, humo, barcos que flotan, sombras más finas.
 - Exigencia del usuario (28 nov 2026): el juego tiene que quedar MUY bien hecho, sobre todo en Alto y Ultra. Que se sienta vivo y "chingón": animaciones 3D con rebote y peso (dados que ruedan y chocan, piezas que caen y asientan con rebote, cartas que vuelan a la mano, ladrón que salta de loseta), efectos visuales (polvo al asentar, destello al producir, la loseta que produce se levanta y suelta sus recursos), sonido en cada acción (dados, madera al poner, monedas/cartas al cobrar, fanfarria al ganar) y transiciones suaves entre turnos y fases, al nivel de la portada (c_portada.js). Medio conserva lo esencial (rebote y sonido) sin efectos caros. Cada fase se cierra revisando esto, no solo que funcione.
 - Se elige sola con la calidad de la casa (CALIDAD / c_movil.js MAX); se puede cambiar en el menú del juego. Topes solo en c_movil.js y c_fps.js.
