@@ -25,7 +25,7 @@ function init(){if(ready)return ok;ready=true;
  if(!shR){R.setPixelRatio(Math.min(devicePixelRatio||1,1.5));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.autoClear=false}
  SC=new THREE.Scene();CA=new THREE.PerspectiveCamera(34,1,.12,160);SC.add(CA);
  const hl=new THREE.HemisphereLight(GR.cielo,0x2e2014,GR.h);SC.add(hl);
- sun=new THREE.DirectionalLight(GR.sol,GR.s);sun.position.set(-9,8,6);sun.castShadow=true;sun.shadow.mapSize.setScalar(window.CALIDAD==='completo'?2048:1024);sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;SC.add(sun);SC.add(sun.target);
+ sun=new THREE.DirectionalLight(GR.sol,GR.s);sun.position.set(-9,8,6);sun.castShadow=true;shSz();sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;SC.add(sun);SC.add(sun.target);
  const fill=new THREE.DirectionalLight(0xc4d4ee,GR.f);fill.position.set(7,6,-5);SC.add(fill);[hl,sun,fill].forEach(l=>l.layers.enableAll());
  root=document.createElement('div');root.id='co3root';root.className='co3-capa';root.setAttribute('aria-hidden','true');document.body.appendChild(root);cv=R.domElement;if(!shR)root.appendChild(cv);
  root.addEventListener('pointerdown',down);addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up);root.addEventListener('contextmenu',e=>e.preventDefault());
@@ -221,6 +221,9 @@ function step(now){if(window.CO3J)CO3J.step(now);for(let i=anim.length-1;i>=0;i-
   T.g.position.x=T.x0+(hit&&rb&&tr<800?Math.sin(tr*.06)*.05*(1-tr/800):0);T.mat.color.setScalar(T.base*(hit?1:rollS==7?1-.15*Math.sin(PI*Math.min(1,Math.max(0,tr)/600)):1-.42*env));if(hit&&!rb){g.H[i].v.forEach(v=>up.add('v'+v));g.H[i].e.forEach(e=>up.add('e'+e))}});if(window.CO3A)CO3A.sync(IS);
  piezas.forEach((p,key)=>{if(!anim.some(a=>a.o===p))p.position.y=YT+(up.has(key)?lift*HS:0)});if(rob&&!anim.some(a=>a.o===rob))rob.position.y=YT;
  if(tr>2400){rollS=0;IS.tierra.forEach(T=>{if(T){T.mat.color.setScalar(T.base);T.g.position.y=0;T.g.position.x=T.x0}});if(window.CO3A)CO3A.sync(IS);piezas.forEach(p=>p.position.y=YT)}}
+// U4.1: sombra 2048 solo en Ultra de escritorio (c_movil.js topa el celular en 1024); Alto 1024 con el encuadre de A8
+function shSz(){if(!sun)return;const n=window.coUltra&&coUltra()&&!matchMedia('(pointer:coarse)').matches?2048:1024;if(sun.shadow.mapSize.x===n)return;sun.shadow.mapSize.setScalar(n);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}dirty=Math.max(dirty,2)}
+addEventListener('co-cal',shSz);
 // Ultra que no aguanta: 4 s seguidos con menos de 50 FPS activos → Alto en esta partida (no se guarda)
 let gT=0,gN=0;function guarda(now){if(now-gT<1000)return;gT=now;if(!window.FPS||!FPS.lento||coCal()!=='ultra'){gN=0;return}gN=FPS.lento()?gN+1:0;if(gN<4)return;gN=0;window.coBaja=true;dispatchEvent(new Event('co-cal'));if(window.h3toast)h3toast('Calidad: Alto');if(typeof render=='function')render()}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(100,now-(lastNow||now));lastNow=now;if(!shown||!IS)return;guarda(now);
@@ -228,9 +231,9 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(100,now-(lastNo
  if(innerWidth!==W||innerHeight!==H||!szOk){W=innerWidth;H=innerHeight;R.setSize(W,H,false);szOk=true;FC.k=''}
  camStep(dt,now);step(now);if(window.CO3T&&CO3T.paso)CO3T.paso(now);ola(now);if(window.CO3PU)CO3PU.paso(CA,H,VW.k);if(window.MPJ&&MPJ.on&&G0){MPJ.paso(now,G0.phase=='play'&&G0.actor>=0?seatDe(G0.actor):-1);MPJ.fin(G0.phase=='final'&&G0.win>=0?seatDe(G0.win):-1)}
  const RT=Math.max(hx,hz)+.6,fs=shR&&window.FONDO?FONDO.pinta(R,CA,'colonos',{r:RT,rt:RT/CS()}):0;if(fs!==fz){fz=fs;casaModo()}
- if(!fs){R.setRenderTarget(null);R.autoClear=false;R.clear()}
+ if(!fs){R.setRenderTarget(null);R.autoClear=false;R.clear()}else if(window.CO3X&&CO3X.on()){const c=scr(v3(0,YT,0)),e=scr(v3(hx,YT,0));CO3X.fondo(R,c.x/W,1-c.y/H,Math.hypot(e.x-c.x,e.y-c.y)/H)}
  const au=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;if(dirty>0||anim.length||rollS){R.shadowMap.needsUpdate=true;if(dirty>0)dirty--}
- R.render(SC,CA);R.shadowMap.autoUpdate=au}
+ if(window.CO3O)CO3O.paso(tbl,piezas,rob,YT,ALTO());const tmA=window.CO3X?CO3X.tono(R):R.toneMapping;R.render(SC,CA);R.toneMapping=tmA;R.shadowMap.autoUpdate=au}
 // ---------- API (la de CO2) ----------
 // el kit de Blender (CO3G) llega después: cambia la geometría de cada loseta en su lugar
 function kit(){if(!IS||IS.alto||!G0||!window.CO3G)return;IS.tierra.forEach((T,i)=>{const h=G0.hx[i],g=T&&h&&CO3G.geo(h.t,h.n);if(!g)return;const m=T.g.children[0];m.geometry.dispose();m.geometry=g});dirty=4}
