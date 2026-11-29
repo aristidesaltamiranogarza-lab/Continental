@@ -172,7 +172,7 @@ http.createServer(async(req,res)=>{const u=new URL(req.url,'http://x'),p=u.pathn
  if(p=='/act'){const tok=b.t,m=b.m||{},sp=specOf(R,tok);if(R.host!=tok&&!sp&&!R.players.some(x=>x.tok==tok&&!x.out))return out(res,{err:'No estás en la sala.'});
   if(sp&&m.t!='chat'&&m.t!='tomato')return out(res,{err:'Estás mirando: no puedes jugar en esta partida.'});
   {const pl=R.players.find(x=>x.tok==tok);if(pl)pl.seen=Date.now()}   // quien juega está aquí: el bot nunca le gana el turno a alguien activo
-  if(m.t=='close'){if(R.host!=tok)return out(res,{err:'Solo el host puede cerrar la sala.'});delete rooms[R.code];R.w.forEach(w=>{clearTimeout(w.t);out(w.res,{gone:1})});return out(res,{ok:1})}
+  if(m.t=='close'&&m.id==null){if(R.host!=tok)return out(res,{err:'Solo el host puede cerrar la sala.'});delete rooms[R.code];R.w.forEach(w=>{clearTimeout(w.t);out(w.res,{gone:1})});return out(res,{ok:1})}
   const e=act(R,tok,m);if(e)return out(res,{err:e});bump(R);return out(res,{ok:1})}
  res.writeHead(404);res.end()}).listen(PORT,()=>console.log('Juegos de cartas listo en http://localhost:'+PORT));
 setInterval(()=>{for(const c in rooms){const R=rooms[c],M=GAMES[R.gt],s=R.players.map(p=>(p.bot||Date.now()-p.seen<35000?1:0)+''+cx(p,Date.now())).join('');const ph=R.G&&R.G.round+':'+R.G.phase;if(M.tick)M.tick(R);R.players.forEach(p=>{if(p.away&&Date.now()-p.away>120000&&!p.out){p.away=0;soltar(R,p);bump(R)}});fuera(R);if(R.spec)R.spec=R.spec.filter(x=>Date.now()-x.seen<120000);if(s!==R.sig||(R.G&&R.G.round+':'+R.G.phase)!==ph){R.sig=s;bump(R)}if(Date.now()-R.ts>432e5||(R.G&&!R.players.some(p=>!p.bot&&!p.out&&Date.now()-p.seen<ESPERA_MS))){clearTimeout(R.bt);delete rooms[c];R.w.forEach(w=>{clearTimeout(w.t);out(w.res,{gone:1})});R.w=[]}}},10000);
