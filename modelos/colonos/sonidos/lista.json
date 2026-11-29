@@ -35,15 +35,8 @@
   "siete_1.mp3",
   "siete_2.mp3"
  ],
- "suma": [
-  "suma_1.mp3",
-  "suma_2.mp3"
- ],
  "trato": "trato.mp3",
- "turno": [
-  "turno_1.mp3",
-  "turno_2.mp3"
- ],
+ "turno": "turno.mp3",
  "voltea": [
   "voltea_1.mp3",
   "voltea_2.mp3"

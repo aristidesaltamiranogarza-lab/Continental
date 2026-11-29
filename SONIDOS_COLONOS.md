@@ -23,7 +23,6 @@ Generarlas con un generador de efectos de sonido (por ejemplo ElevenLabs Sound E
 | cobra | Te llega una carta de la cosecha (sube de tono sola) | 0.4 s | 1 | Soft wooden marimba single note with a faint card swish, gentle and rewarding |
 | paga | Pagas al banco | 0.5 s | 2 | Small stack of cards tossed onto a wooden table, quick shuffle swish |
 | turno | Empieza tu turno | 0.8 s | 1 | Two gentle ascending wooden marimba notes, warm, friendly cue |
-| suma | Aparece la suma de los dados | 0.4 s | 1 | Short bright two-note wooden chime, soft attack |
 | siete | Sale 7 (ladrón) | 0.8 s | 1 | Low ominous wooden thump followed by a short descending minor two-note cello pluck |
 | ladron | Se mueve el ladrón | 0.7 s | 2 | Heavy hooded figure piece hopping and landing with a deep thud on a wooden board, slight dust |
 | roba | Te roban o robas una carta | 0.4 s | 1 | Quick sneaky card snatch, fast swish pulling away |

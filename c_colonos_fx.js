@@ -27,11 +27,11 @@ function vuela(r,a,b,c,dl,dur){if(!a||!c)return;const e=cardEl(r);capa().appendC
   {transform:T(a,.4),opacity:0},{transform:T(a,1.1),opacity:1,offset:.15},{transform:T(c,.75),opacity:.95,offset:.9},{transform:T(c,.5),opacity:0}];
  const an=e.animate(K,{duration:dur,delay:dl||0,easing:EZF,fill:'both'});an.onfinish=()=>e.remove();setTimeout(()=>e.remove(),(dl||0)+dur+400)}
 // los dados ruedan al centro del tablero, la suma salta encima
-function dados(a,b,s,k){const B=BD(),p3=B.dados?B.dados(a,b,k):null;if(p3){const e=document.createElement("div");e.className="co-dados co-d3";e.innerHTML=`<b class="${s==7?"s7":""}">${s}</b>`;e.style.left=p3.x+"px";e.style.top=p3.y+"px";SND("dados");setTimeout(()=>{capa().appendChild(e);SND(s==7?"siete":"suma")},620);setTimeout(()=>{e.classList.add("sale");setTimeout(()=>e.remove(),400)},1700);return}
+function dados(a,b,s,k){const B=BD(),p3=B.dados?B.dados(a,b,k):null;if(p3){const e=document.createElement("div");e.className="co-dados co-d3";e.innerHTML=`<b class="${s==7?"s7":""}">${s}</b>`;e.style.left=p3.x+"px";e.style.top=p3.y+"px";SND("dados");setTimeout(()=>{capa().appendChild(e);if(s==7)SND("siete")},620);setTimeout(()=>{e.classList.add("sale");setTimeout(()=>e.remove(),400)},1700);return}
  const c=B.mid(),e=document.createElement("div");e.className="co-dados";
  const die=v=>`<i class="co-die" data-v="${v}">${'<u></u>'.repeat(v)}</i>`;e.innerHTML=`${die(a)}${die(b)}<b class="${s==7?'s7':''}">${s}</b>`;capa().appendChild(e);
  e.style.left=c.x+'px';e.style.top=c.y+'px';if(!RM){[...e.querySelectorAll('.co-die')].forEach((d,i)=>d.animate([{transform:`translate(${140+i*30}px,${90-i*40}px) rotate(${-320+i*90}deg)`,opacity:0},{opacity:1,offset:.2},{transform:'none',opacity:1}],{duration:620+i*90,easing:EZ,fill:'both'}))}
- SND('dados');setTimeout(()=>SND(s==7?'siete':'suma'),560);setTimeout(()=>{e.classList.add('sale');setTimeout(()=>e.remove(),400)},1500)}
+ SND('dados');if(s==7)setTimeout(()=>SND('siete'),560);setTimeout(()=>{e.classList.add('sale');setTimeout(()=>e.remove(),400)},1500)}
 // globito con ícono sobre quien jugó
 function globo(k,html){if(k===ME&&k>=0)return;const p=seat(k,1);if(!p)return;const e=document.createElement('div');e.className='co-bub';e.style.setProperty('--c',pc(k));e.innerHTML=html;
  capa().appendChild(e);e.style.left=p.x+'px';e.style.top=(p.y-26)+'px';setTimeout(()=>e.remove(),1500)}

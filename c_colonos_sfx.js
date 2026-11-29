@@ -29,7 +29,7 @@ const PENTA=[523.25,587.33,659.25,783.99,880,1046.5,1174.7,1318.5,1568,1760];
 const SINT={
  dados(t){for(let i=0;i<7;i++){const ti=t+i*.045+Math.random()*.03;sopla(ti,.03,2600+Math.random()*1800,4,'bandpass',.35);tono(ti,900+Math.random()*700,.03,.05,'triangle')}},
  dado_cae(t,o){madera(t,240+Math.random()*60,.55*(o.v||1));sopla(t,.04,3200,3,'bandpass',.2)},
- suma(t){marimba(t,659.25,.22,.35);marimba(t+.07,987.8,.18,.4)},
+
  siete(t){tono(t,[220,150],.5,.25,'triangle');tono(t+.09,[207,140],.5,.18,'triangle')},
  camino(t){madera(t,330,.5);madera(t+.07,300,.3)},
  poblado(t){madera(t,220,.65);sopla(t+.02,.12,[900,500],1,'lowpass',.25)},
@@ -38,7 +38,7 @@ const SINT={
  voltea(t){sopla(t,.06,[2500,6000],1.2,'bandpass',.4);sopla(t+.05,.04,4000,3,'highpass',.2)},
  paga(t){for(let i=0;i<3;i++)sopla(t+i*.07,.1,[1500,4200],1.3,'bandpass',.25)},
  cobra(t,o){const i=o.i||0;sopla(t,.08,[2000,5000],1.4,'bandpass',.18);marimba(t+.02,PENTA[Math.min(PENTA.length-1,i)],.16,.45)},
- turno(t){marimba(t,783.99,.22,.5);marimba(t+.12,1046.5,.24,.7)},
+ turno(t){marimba(t,293.66,.22,.5);marimba(t+.13,392,.2,.6)},
  ladron(t){tono(t,[130,70],.35,.5,'sine');sopla(t,.25,[600,200],1,'lowpass',.35);tono(t+.15,[311,293],.6,.1,'triangle');tono(t+.15,[466,440],.6,.07,'triangle')},
  roba(t){sopla(t,.18,[5000,1200],1.2,'bandpass',.35);tono(t+.08,[700,420],.18,.08,'triangle')},
  trato(t){sopla(t,.12,[1800,4500],1.3,'bandpass',.25);marimba(t+.1,659.25,.2,.4);marimba(t+.2,830.6,.2,.5)},
