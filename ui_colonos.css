@@ -344,3 +344,5 @@ html.co-bus .co-tag.on{border-color:color-mix(in srgb,var(--c) 55%,#3a2a1e)}
 .co-mat .co-ch:disabled .co-tfl,.co-mat .co-ch:disabled::before{animation:none}
 .co-mat .co-das small{left:50%;translate:-50% 0;bottom:-13px}
 .co-mat.bk .co-das{margin-bottom:12px}
+/* sin flotar: cartas quietas */
+.co-mat .co-tfl{animation:none}.co-mat .co-ch::before{display:none}
