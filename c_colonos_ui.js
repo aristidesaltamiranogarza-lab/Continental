@@ -50,11 +50,13 @@ function mano(){const g=G(),k=me(),r=g.res[k]||[0,0,0,0,0],dv=g.dev[k]||[],m=mat
   return `<button class="co-pile${left?'':' z'}${ilu()?' ilu':''}" data-pile="${i}" style="--bg:${CBG[i]};--bd:${CBD[i]};--i:${i}${ilu()?`;--img:url(modelos/colonos/cartas/chica/${CIMG[i]}.webp)`:''}" onclick="COU.pile(${i})" aria-label="${RN[i]}: ${left}">${rico(i)}<b>${left}</b></button>`}).join('');
  const grp={};dv.forEach(x=>{const nw=x.t===g.tc&&x.c!='v';const key=x.c+(nw?'n':'');grp[key]=(grp[key]||0)+1});
  const devs=Object.keys(grp).sort().map(key=>devCard(key[0],grp[key],key[1]?'nuevo':'',true)).join('');
- return `<div class="co-mano"><span class="co-yo" style="--c:${pc(k)}"><em class="${k%D.PCOL.length==2?'cl':''}" style="background:${pc(k)}">${g.vp[k]}</em>${g.lr===k?medal('lr'):''}${g.ga===k?medal('ga'):''}${g.kn[k]?`<i class="co-nk">${g.kn[k]}</i>`:''}</span><div class="co-piles">${piles}</div>${devs?`<div class="co-devs">${devs}</div>`:''}</div>`}
+ return `<div class="co-mano"><span class="co-yo" style="--c:${pc(k)}"><span class="co-pt co-meta" style="--c:${pc(k)};--p:${Math.min(1,g.vp[k]/((g.o&&g.o.pts)||10))}" aria-label="Tus puntos: ${g.vp[k]} de ${(g.o&&g.o.pts)||10}">${M2D.retrato(k)}<em style="background:${pc(k)}" class="${k%D.PCOL.length==2?'cl':''}">${g.vp[k]}</em></span>${g.lr===k?medal('lr'):''}${g.ga===k?medal('ga'):''}${g.kn[k]?`<i class="co-nk">${g.kn[k]}</i>`:''}</span><div class="co-piles">${piles}</div>${devs?`<div class="co-devs">${devs}</div>`:''}</div>`}
+let ve=null,veT=0;   // ve: botón que no alcanza y se tocó: muestra su costo un momento
+function veCosto(w){ve=w;clearTimeout(veT);veT=setTimeout(()=>{ve=null;rr()},1800);rr()}
 function tray(){const g=G(),k=me(),r=g.res[k]||[0,0,0,0,0],lf=D.left(g,k);
  return `<div class="co-tray">`+['c','p','u','d'].map((w,j)=>{const cost=D.COST[w],h=r.slice();const dots=cost.map((x,i)=>Array(x).fill(i)).flat().map(i=>{const ok=h[i]-->0;return rico(i,0,ok?null:.3)}).join('');
   const ok=canB(w),n=w=='d'?g.deck:lf[w];
-  return `<button class="co-tb${sel===w?' on':''}${ok?'':' no'}" style="--d:${80+j*50}ms" onclick="COU.tray('${w}')" aria-label="${{c:'Camino',p:'Poblado',u:'Ciudad',d:'Carta'}[w]}" ${ok||sel===w?'':'aria-disabled="true"'}>${pzs(w,k)}<span class="co-cost">${dots}</span><small>${n}</small></button>`}).join('')+'</div>'}
+  return `<button class="co-tb${sel===w?' on':''}${ok?' si':' no'}${ve===w?' ve':''}" style="--d:${80+j*50}ms" onclick="COU.tray('${w}')" aria-label="${{c:'Camino',p:'Poblado',u:'Ciudad',d:'Carta'}[w]}" ${ok||sel===w?'':'aria-disabled="true"'}>${pzs(w,k)}<span class="co-cost">${dots}</span><small>${n}</small></button>`}).join('')+'</div>'}
 function myOffer(){const g=G();return (g.offers||[]).find(o=>o.from===me()&&o.from===g.turn)}
 // el botón principal y lo que va junto (comerciar, deshacer, cancelar)
 function acciones(){const g=G(),k=me(),st=g.st,sp=spots();let main='',sec='';
@@ -151,8 +153,8 @@ const COU=window.COU={rico,pzs,ilu,CIMG,
  async a(m){tick();const ok=await send(m);if(m.t=='discard'&&ok)dis=null;return ok},
  ok(){if(!gh)return;const x=gh;gh=null;if(x.w=='h')COU.a({t:'robber',h:x.at});else{COU.a({t:'build',w:x.w,at:x.at});if(G().st!='roads'&&G().st!='setup')sel=null}},
  cancel(){sel=null;gh=null;tick();rr()},
- tray(w){if(w=='d'){if(canB('d'))COU.a({t:'buy'});else (window.COSND?COSND.p('error'):typeof sfx=='function'&&sfx('bad'));return}
-  if(sel===w){sel=null;gh=null}else if(canB(w)){sel=w;gh=null;mat=null}else{(window.COSND?COSND.p('error'):typeof sfx=='function'&&sfx('bad'));return}tick();rr()},
+ tray(w){if(w=='d'){if(canB('d'))COU.a({t:'buy'});else{(window.COSND?COSND.p('error'):typeof sfx=='function'&&sfx('bad'));veCosto(w)}return}
+  if(sel===w){sel=null;gh=null}else if(canB(w)){sel=w;gh=null;mat=null}else{(window.COSND?COSND.p('error'):typeof sfx=='function'&&sfx('bad'));veCosto(w);return}tick();rr()},
  fin(){sel=null;gh=null;mat=null;COU.a({t:'end'})},
  seat(k){const g=G();if(mine()&&g.st=='steal'&&(g.cand||[]).includes(k)){COU.a({t:'steal',v:k});return}
   const o=myOffer();if(o&&o.si.includes(k)){COU.a({t:'close',id:o.id,k});mat=null;return}},

@@ -49,12 +49,15 @@ function casaModo(){if(!mesa)return;mesa.escala((fz||CS())*((window.FONDO&&FONDO
 // ---------- cámara: encaja la isla en el hueco que deja la interfaz ----------
 function fit(e,ya){ya=ya||0;const key=W+'x'+H+'|'+ins.t+','+ins.r+','+ins.b+','+ins.l+'|'+e.toFixed(3)+'|'+ya.toFixed(3)+'|'+bkey.length+'|'+(ins.ok||'');if(FC.k===key)return FC;
  const aw=Math.max(80,W-ins.l-ins.r),ah=Math.max(80,H-ins.t-ins.b),fx=ins.l+aw/2,fy=ins.t+ah/2;CA.aspect=W/Math.max(1,H);CA.clearViewOffset();
- let d=FC.d||16,cx=0,cy=0;for(let it=0;it<5;it++){CA.position.set(Math.sin(ya)*Math.cos(e)*d,Math.sin(e)*d,Math.cos(ya)*Math.cos(e)*d);CA.lookAt(0,0,0);CA.updateMatrixWorld();
+ let d=16,cx=0,cy=0;for(let it=0;it<7;it++){CA.position.set(Math.sin(ya)*Math.cos(e)*d,Math.sin(e)*d,Math.cos(ya)*Math.cos(e)*d);CA.lookAt(0,0,0);CA.updateMatrixWorld();
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;BOX.forEach(p=>{TMP.copy(p).project(CA);x0=Math.min(x0,TMP.x);x1=Math.max(x1,TMP.x);y0=Math.min(y0,TMP.y);y1=Math.max(y1,TMP.y)});
   cx=(x0+x1)/2;cy=(y0+y1)/2;d*=Math.max((x1-x0)*W/2/aw,(y1-y0)*H/2/ah)*1.02}
- let ox=fx-(W/2+cx*W/2),oy=fy-(H/2-cy*H/2);if(ins.ob&&ins.ob.length){const r=libra(e,ya,d,fx,fy);if(r){d=r.d;ox=r.ox;oy=r.oy}}
+ let ox=fx-(W/2+cx*W/2),oy=fy-(H/2-cy*H/2);if(ins.ob&&ins.ob.length){const r=libraRef(key.split('|').filter((_,i)=>i!=2&&i!=3).join('|'));if(r){d/=r.s;const c=caja(proy(e,ya,d));ox=r.X-c.mx;oy=r.Y-c.my}}
  return Object.assign(FC,{k:key,d,ox,oy})}
 // con paneles: la isla tan grande como quepa sin que su tierra quede bajo un panel (el agua de la orilla sí puede)
+const LR={k:'',r:null};
+function libraRef(k){if(LR.k===k)return LR.r;LR.k=k;let d=16;for(let it=0;it<7;it++){const b=caja(proy(EL,0,d));d*=Math.max(b.w/Math.max(80,W-ins.l-ins.r),b.h/Math.max(80,H-ins.t-ins.b))*1.02}
+ const fx=ins.l+(W-ins.l-ins.r)/2,fy=ins.t+(H-ins.t-ins.b)/2;LR.r=libra(EL,0,d,fx,fy);return LR.r}
 function proy(e,ya,d){CA.position.set(Math.sin(ya)*Math.cos(e)*d,Math.sin(e)*d,Math.cos(ya)*Math.cos(e)*d);CA.lookAt(0,0,0);CA.updateMatrixWorld();return BOX.map(p=>{TMP.copy(p).project(CA);return [(TMP.x+1)/2*W,(1-TMP.y)/2*H]})}
 function caja(P){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;P.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});return {mx:(x0+x1)/2,my:(y0+y1)/2,w:x1-x0,h:y1-y0}}
 function casco(P){P=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];
@@ -65,7 +68,7 @@ function libra(e,ya,d,fx,fy){const P=proy(e,ya,d),b=caja(P),Q=casco(P).map(p=>[p
  const choca=(s,X,Y)=>{const h=Q.map(p=>[X+p[0]*s*.9,Y+p[1]*s*.9]);return OB.some(r=>h.some((a,i)=>{const c=h[(i+1)%h.length];for(let k=0;k<8;k++){const x=a[0]+(c[0]-a[0])*k/8,y=a[1]+(c[1]-a[1])*k/8;if(x>r[0]&&x<r[2]&&y>r[1]&&y<r[3])return true}return false})||[[r[0],r[1]],[r[2],r[1]],[r[0],r[3]],[r[2],r[3]]].some(c=>den(h,c[0],c[1])))};
  for(let s=1.08;s>=.55;s-=.02){const hw=b.w*s*.47,hh=b.h*s*.47,xa=A[0]+hw,xb=A[2]-hw,ya0=A[1]+hh,yb=A[3]-hh;if(xa>xb+1||ya0>yb+1)continue;let mejor=null,dm=1e9;
   for(let i=0;i<=10;i++)for(let j=0;j<=8;j++){const X=xa+(xb-xa)*i/10,Y=ya0+(yb-ya0)*j/8,dd=(X-fx)**2+(Y-fy)**2;if(dd<dm&&!choca(s,X,Y)){dm=dd;mejor=[X,Y]}}
-  if(mejor){const d2=d/s,c=caja(proy(e,ya,d2));return {d:d2,ox:mejor[0]-c.mx,oy:mejor[1]-c.my}}}
+  if(mejor){const d2=d/s,c=caja(proy(e,ya,d2));return {d:d2,ox:mejor[0]-c.mx,oy:mejor[1]-c.my,s,X:mejor[0],Y:mejor[1]}}}
  return null}
 function place(v){const ya=v.a||0,f=fit(v.e,ya),d=f.d/v.k;CA.position.set(v.x+Math.sin(ya)*Math.cos(v.e)*d,Math.sin(v.e)*d,v.z+Math.cos(ya)*Math.cos(v.e)*d);CA.lookAt(v.x,0,v.z);CA.setViewOffset(W,H,-f.ox,-f.oy,W,H);CA.updateMatrixWorld()}
 function camStep(dt,now){const CH=['x','z','k','e','a'],al=ALTO(),ag=drag||pinch;
@@ -120,10 +123,11 @@ function pzSync(G,me){const g=D.geo(G.hx),vivo=new Set(),nuevas=pzN++>0;
   if(robAt!==G.rob){if(robAt>=0&&!RMo()){for(let q=anim.length-1;q>=0;q--)if(anim[q].o===rob)anim.splice(q,1);anim.push({ty:'salta',o:rob,t0:performance.now(),dur:980,a:rob.position.clone(),b:v3(x,YT,z),s:v3(HS,HS,HS),r0:rob.rotation.y,pol:1,h:G.rob})}else rob.position.set(x,YT,z);robAt=G.rob}rob.visible=true}
  else if(rob)rob.visible=false;
  IS.tierra.forEach((T,i)=>{if(T){T.base=i===G.rob?.58:1;if(!rollS)T.mat.color.setScalar(T.base)}});
- // tus números: anillo de tu color en las fichas que tocan tus piezas (doble con ciudad)
+ // tus números: borde de tu color sobre la cara de la ficha (dos con ciudad); va encima, el terreno no lo tapa
  const ring=G.hx.map(()=>0),col=pc(Math.max(0,me));if(me>=0)G.vo.forEach((k,v)=>{if(k===me)g.V[v].h.forEach(h=>ring[h]=Math.max(ring[h],G.vt[v]=='u'?2:1))});
  IS.tierra.forEach((T,i)=>{if(!T||!G.hx[i].n)return;let a=T.aro;const n=ring[i];if(!n){if(a)a.visible=false;return}
-  if(!a){a=T.aro=new THREE.Group();[[.385,.44],[.47,.51]].forEach(([r0,r1])=>{const m=new THREE.Mesh(new THREE.RingGeometry(r0,r1,40),new THREE.MeshBasicMaterial({color:col}));m.rotation.x=-PI/2;a.add(m)});a.position.y=(T.top||K.TOP)+.006;T.g.add(a)}
+  if(!a){a=T.aro=new THREE.Group();const R=IS.alto?.3:.34;[[R*.86,R*.985],[R*.73,R*.8]].forEach(([r0,r1])=>{const m=new THREE.Mesh(new THREE.RingGeometry(r0,r1,48),new THREE.MeshBasicMaterial({color:col}));m.rotation.x=-PI/2;a.add(m)});T.g.add(a)}
+  a.position.y=(T.top||K.TOP)+.003;
   a.visible=true;a.children.forEach((m,j)=>{m.material.color.set(col);m.visible=j<n})})}
 // ---------- lugares válidos: pegs que se levantan (esquinas con sus puntitos) y la pieza fantasma ----------
 function spSync(G,me,o){const sp=o.spots&&o.spots.L&&o.spots.L.length?o.spots:null,gh=o.ghost&&o.ghost.at!=null?o.ghost:null;spots=sp;

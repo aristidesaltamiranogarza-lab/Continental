@@ -26,9 +26,9 @@ function lee(tipo,gl){gl.scene.updateMatrixWorld(true);let ter=null;const ms=[];
 function baja(key){const [tipo,v]=key.split(':');return P[key]||(P[key]=CGLB.cargador().then(Ld=>Ld.loadAsync('modelos/colonos/alto/'+tipo+(v>1?'_'+v:'')+'.glb?v='+V)).then(gl=>{const r=lee(tipo,gl);if(r)T0[key]=r;return !!r})
  .catch(e=>{console.warn('Colonos alto '+key+':',e);return false}))}
 let D0=null;
-function disco(top,bot){   // tapa gruesa de r .3 cuya cara queda .02 sobre top, y pie de r .22 hasta bot
- const ps=[],c=new THREE.Color('#E8D9BB'),cap=new THREE.CylinderGeometry(RF,RF,.04,28).toNonIndexed();cap.translate(0,top,0);ps.push(cap);
- const h=top-.02-(bot-.01);if(h>.005){const pie=new THREE.CylinderGeometry(.22,.24,h,24,1,true).toNonIndexed();pie.translate(0,bot-.01+h/2,0);ps.push(pie)}
+const FLOTA=.08;   // la ficha flota sobre lo más alto del terreno (sin pie); su sombra la despega
+function disco(top){   // tapa gruesa de r .3 cuya cara queda .02+FLOTA sobre top
+ const ps=[],c=new THREE.Color('#E8D9BB'),cap=new THREE.CylinderGeometry(RF,RF,.04,28).toNonIndexed();cap.translate(0,top+FLOTA,0);ps.push(cap);
  const g=new THREE.BufferGeometry(),A=k=>{const a=[];ps.forEach(q=>a.push(...q.attributes[k].array));return new THREE.Float32BufferAttribute(a,q0(k))},q0=k=>ps[0].attributes[k].itemSize;
  g.setAttribute('position',A('position'));g.setAttribute('normal',A('normal'));g.setAttribute('uv',A('uv'));
  const n=g.attributes.position.count,col=new Float32Array(n*3);for(let i=0;i<n;i++){col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b}g.setAttribute('color',new THREE.BufferAttribute(col,3));ps.forEach(q=>q.dispose());return g}
@@ -42,7 +42,7 @@ function pon(IS,G,cb){if(!on()||!IS||!G||IS.alto)return false;const claves=()=>{
  const im=[];
  Object.keys(lista).forEach(k=>{const Ts=lista[k];T0[k].forEach(e=>{const n=Ts.length*e.L.length,m=new THREE.InstancedMesh(e.geo,e.mat,n);m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;
   m.userData.e=e;m.userData.Ts=Ts;m.userData.R=Ts.map(T=>giro.get(T));for(let j=0;j<n;j++)m.setColorAt(j,C.setScalar(1));IS.g.add(m);im.push(m)})});
- IS.tierra.forEach(T=>{if(!T)return;const m=T.g.children[0],h=G.hx[IS.tierra.indexOf(T)];m.geometry.dispose();const e0=T0[key(IS.tierra.indexOf(T))];m.geometry=h&&h.n?disco(e0.top,e0.bot):new THREE.BufferGeometry();T.top=e0.top+.02;
+ IS.tierra.forEach(T=>{if(!T)return;const m=T.g.children[0],h=G.hx[IS.tierra.indexOf(T)];m.geometry.dispose();const e0=T0[key(IS.tierra.indexOf(T))];m.geometry=h&&h.n?disco(e0.top):new THREE.BufferGeometry();T.top=e0.top+.02+FLOTA;m.castShadow=true;
   if(T.g.children[1]){T.g.children[1].scale.setScalar(.82);T.g.children[1].position.y=T.top+.001}
   const km=T.mat,ref=[];im.forEach(x=>{const j=x.userData.Ts.indexOf(T);if(j>=0)ref.push([x,j*x.userData.e.L.length,x.userData.e.L.length])});
   T.mat={k:km,color:{setScalar(v){km.color.setScalar(v);C.setScalar(v);ref.forEach(([x,a,n])=>{for(let j=a;j<a+n;j++)x.setColorAt(j,C);x.instanceColor.needsUpdate=true})}}}});
