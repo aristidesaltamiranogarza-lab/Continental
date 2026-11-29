@@ -83,7 +83,7 @@ function paso(x,Gn,fast){const k=x.k,g=D.geo(Gn.hx),sp=fast?.55:1;
  if(x.t=='banco'){const m=BD().mid();let dl=0;for(let q=0;q<x.k;q++){vuela(x.give,quien(k,x.give),null,bco(x.give)||m,dl,560);dl+=60}aro(bco(x.give)||m,'co-swap',dl+480);vuela(x.get,bco(x.get)||m,null,quien(k,x.get),dl+520,700);SND('paga');setTimeout(()=>SND('trato'),dl+480);
   globo(k,`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h13l-3-3M18 8l-3 3M19 16H6l3 3M6 16l3-3"/></svg>`);return (800+dl)*sp}
  if(x.t=='descarta'){const m=BD().mid();for(let q=0;q<x.n;q++)vuela(-1,quien(k),null,m,q*60,560);SND('paga');return 400*sp}
- if(x.t=='ruta'||x.t=='ejercito'){globo(k,`<i class="co-md big"></i>`);SND('medalla');if(k!==ME)REAC(k,'feliz');return 900*sp}
+ if(x.t=='ruta'||x.t=='ejercito'){if(!es2d()&&BD().destello)BD().destello(k,x.t);globo(k,`<i class="co-md big"></i>`);SND('medalla');if(k!==ME)REAC(k,'feliz');return 900*sp}
  if(x.t=='gana'){SND('gana');REAC(k,'feliz',5000);return 400}
  return 0}
 const lastTira=Gn=>{const L=(Gn.log||[]).filter(x=>x.t=='tira');return L.length?L[L.length-1].n:-1};
