@@ -12,19 +12,15 @@ const active=()=>typeof S!='undefined'&&!!S&&!!V&&V.game==='colonos'&&!!V.G&&(V.
 const nm=k=>k===V.me?'Tú':esc(((V.G.players[k])||{}).name||'?'),pc=k=>D.PCOL[k%D.PCOL.length],tot=a=>a?a.reduce((s,x)=>s+x,0):0;
 const has=(r,c)=>!!r&&c.every((x,i)=>r[i]>=x);
 // ---------- dibujos chicos ----------
-function rico(r,s,op){const b=[
- '<circle cx="-5" cy="4" r="5.5" fill="#8A5A30"/><circle cx="-5" cy="4" r="3.2" fill="#D7A66A"/><circle cx="6" cy="4" r="5.5" fill="#8A5A30"/><circle cx="6" cy="4" r="3.2" fill="#D7A66A"/><circle cx=".5" cy="-5" r="5.5" fill="#7A4E28"/><circle cx=".5" cy="-5" r="3.2" fill="#CF9B5E"/>',
- '<g fill="#A8482A" stroke="#F3D3BF" stroke-width="1"><rect x="-10" y="3" width="9.5" height="5.5" rx="1"/><rect x=".5" y="3" width="9.5" height="5.5" rx="1"/><rect x="-5" y="-3" width="9.5" height="5.5" rx="1"/><rect x="-9" y="-9" width="8.5" height="5.5" rx="1"/><rect x=".5" y="-9" width="8.5" height="5.5" rx="1"/></g>',
- '<ellipse cx="1" cy="1" rx="9" ry="6.5" fill="#FFFFFF" stroke="#CFC6B4" stroke-width="1.2"/><ellipse cx="-8" cy="-1" rx="3.2" ry="3.8" fill="#3B3330"/><path d="M-3 7v3M5 7v3" stroke="#3B3330" stroke-width="1.8" stroke-linecap="round"/>',
- '<path d="M0 11V-9" stroke="#B7862A" stroke-width="1.6"/>'+[-6,-1,4].map(y=>`<ellipse cx="-3" cy="${y}" rx="2.4" ry="4" transform="rotate(-30 -3 ${y})" fill="#D9A43A"/><ellipse cx="3" cy="${y}" rx="2.4" ry="4" transform="rotate(30 3 ${y})" fill="#D9A43A"/>`).join('')+'<ellipse cx="0" cy="-11" rx="2.2" ry="3.6" fill="#D9A43A"/>',
- '<path d="M-10 8L-6-4L1-9L9-3L10 8Z" fill="#6E7684"/><path d="M-6-4L1-9L3 0L-2 3Z" fill="#B4C0CE"/><path d="M3 0L9-3L10 8L4 8Z" fill="#59606C"/>'][r];
- return `<svg class="co-ri" viewBox="-13 -13 26 26" style="${s?`width:${s}px;height:${s}px;`:''}${op!=null?`opacity:${op}`:''}" aria-hidden="true">${b}</svg>`}
+// íconos ilustrados (modelos/colonos/iconos, de la hoja del usuario): recursos, piezas, ladrón y carta
+const ICO=n=>`modelos/colonos/iconos/${n}.webp`,RIMG=['madera','ladrillo','lana','trigo','mineral'];
+function rico(r,s,op){return `<img class="co-ri" src="${ICO(RIMG[r])}" alt="" draggable="false" style="${s?`width:${s}px;height:${s}px;`:''}${op!=null?`opacity:${op}`:''}">`}
 const carta=(r,n,cls)=>`<span class="co-cd ${cls||''}" style="--bg:${CBG[r]};--bd:${CBD[r]}">${rico(r)}${n!=null?`<b>${n}</b>`:''}</span>`;
 const PZS={c:'<line x1="-8" y1="6" x2="8" y2="-6" stroke="var(--pd)" stroke-width="7" stroke-linecap="round"/><line x1="-8" y1="6" x2="8" y2="-6" stroke="var(--pc)" stroke-width="4.4" stroke-linecap="round"/>',
  p:'<path d="M-8 7V-2l8-7 8 7V7Z" fill="var(--pc)" stroke="var(--pd)" stroke-width="1.6" stroke-linejoin="round"/>',
  u:'<path d="M-11 8V-2l5.5-5.5 5.5 5.5v-1h2v-7l4.5-3.5 4.5 3.5V8Z" fill="var(--pc)" stroke="var(--pd)" stroke-width="1.6" stroke-linejoin="round"/>',
  d:'<rect x="-6.5" y="-9" width="13" height="18" rx="2.4" fill="#8C3B2E" stroke="#F1E4CC" stroke-width="1.3"/><circle r="3.4" fill="none" stroke="#F1E4CC" stroke-width="1.1" opacity=".75"/>'};
-const pzs=(w,k)=>`<svg class="co-pz" viewBox="-13 -13 26 26" style="--pc:${pc(k)};--pd:${k%D.PCOL.length==2?'#7A6646':'rgba(0,0,0,.45)'}" aria-hidden="true">${PZS[w]}</svg>`;
+const pzs=(w,k)=>`<img class="co-pz" src="${ICO({c:'camino',p:'poblado',u:'ciudad',d:'carta'}[w])}" alt="" draggable="false">`;
 const medal=t=>`<i class="co-md" title="${t=='lr'?'Ruta más larga':'Ejército más grande'}">${t=='lr'?'<svg viewBox="0 0 24 24"><path d="M5 19L19 5" stroke="#5A3A0E" stroke-width="3" stroke-linecap="round"/></svg>':'<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z" fill="none" stroke="#5A3A0E" stroke-width="2.4"/></svg>'}</i>`;
 const devCard=(c,n,cls,on)=>`<button class="co-dv ${cls||''}" style="--dc:${DEVC[c]}" ${on?`onclick="COU.dev('${c}')"`:'tabindex="-1"'} aria-label="${DEVN[c]}"><span>${DEVN[c]}</span>${n>1?`<b>${n}</b>`:''}</button>`;
 const die=v=>`<i class="co-die" data-v="${v}">${'<u></u>'.repeat(v)}</i>`;

@@ -213,3 +213,6 @@
 /* tarjetas de recurso en cero: chicas, para que la mano no ocupe de más */
 .co-piles .co-pile.z{width:clamp(22px,2.8vw,30px);transition:width .25s cubic-bezier(.3,1.4,.5,1)}.co-piles .co-pile.z .co-ri{width:80%}
 .co-strip{border:2px solid var(--c,transparent)}
+/* íconos ilustrados (paso 3): la carta de desarrollo en la barra de rivales */
+.co-nd::before{width:10px;height:13px;border-radius:0;background:url(modelos/colonos/iconos/carta.webp) center/contain no-repeat}
+img.co-ri,img.co-pz{display:inline-block;vertical-align:middle;object-fit:contain;-webkit-user-drag:none;user-select:none}

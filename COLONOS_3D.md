@@ -150,6 +150,6 @@ Tres pasos. Esfuerzo: bajo / medio / alto (alto = Blender u arte nuevo; avisar a
    - Agua con profundidad (clara en la orilla, espuma, oscura al centro).
    - Puertos: muelle con barco y tablilla con la tasa e ícono del recurso.
    - Paño y canto de la mesa que combinen con las losetas.
-3. Íconos 2D (poblado, ciudad, camino, ladrón, 5 recursos, carta) — alto
+3. [x] Íconos 2D (poblado, ciudad, camino, ladrón, 5 recursos, carta) — alto (hecho: modelos/colonos/iconos/*.webp 128 px; rico/pzs en c_colonos_ui.js, ladrón 2D en c_colonos2d.js)
    - Los genera el usuario con ChatGPT (hoja de íconos con fondo transparente); aquí se recortan a webp y se ponen en 2D, bandeja y barra. Vista previa antes de subir.
 - Pospuesto: camino más largo con barandal.
