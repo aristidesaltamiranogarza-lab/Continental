@@ -96,7 +96,7 @@ Después siguen C–F de la tabla. Riesgos: la erosión en numpy puede ser lenta
 | C | Vida (Ultra): agua con espuma que se mueve y bajos, trigo y árboles con viento (vertex shader), ovejas, humo de ciudades, barcos. | high | Vista previa en video/capturas aprobada |
 | D | Movimiento: la isla sale del mar al empezar (terreno por terreno), cartas de la cosecha que vuelan en 3D del terreno a la pieza y a las manos del personaje, cámara que voltea al bot en su turno y regresa, momento del ganador, entrada/salida al nivel de c_portada.js. | medium | Todas las jugadas de COFX se ven en 3D sin cortes |
 | E | 2D: íconos nuevos de recursos, poblado, ciudad y camino (vista previa antes de tocar el juego). | medium | Aprobados y puestos en 2D y en la interfaz |
-| F | Pendientes de la base 3D: tocar en celular (taps vs arrastre), 360x840, la cabecera queda fuera de cuadro en horizontal (decidir si se ve), reacciones de MPJ (roba, festeja). | medium | Revisado en 840x360 y 360x840 |
+| F | Pendientes de la base 3D: tocar en celular (taps vs arrastre), 360x840, la cabecera queda fuera de cuadro en horizontal (decidido 29 nov: se queda oculta, la isla no se achica), reacciones de MPJ (roba, festeja) (hechas 29 nov: CO3.reac; toque con dedo más tolerante). Falta: medir en celular real. | medium | Revisado en 840x360 y 360x840 |
 
 ## Notas técnicas
 - Unidades: un terreno = radio 1 (COLD.geo, x→x, y→z); CO3 escala la isla por HS=.62 y la centra en la mesa. Mesa: hx, hz (medio ancho/largo del fieltro) salen del contorno de la isla.
