@@ -32,6 +32,6 @@ function paso(CA,H,k){if(!S.length||!CA)return;const P=CA.projectionMatrix.eleme
  const now=performance.now(),bk=u=>u<=0?0:u>=1?1:1+2.7*Math.pow(u-1,3)+1.7*Math.pow(u-1,2);
  S.forEach((s,i)=>{const hs=(s.parent&&s.parent.scale.x)||1,e=E0?bk((now-E0-i*ED)/360):1,y=px*(s.userData.mio?1.12:1)*2/(P*H)/hs*Math.max(.001,e);s.visible=e>0;s.scale.set(y*W/HH,y,1)});if(E0&&now>E0+S.length*ED+400)E0=0}
 // A5: los letreros brotan uno tras otro desde t0 (ms entre cada uno)
-function entra(t0,d){E0=t0;ED=d}
+function entra(t0,d){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;E0=t0;ED=d}
 window.CO3PU={pon,paso,entra,get on(){return S.length>0}};
 })();

@@ -86,10 +86,10 @@ Módulo c_colonos3d_vida.js (CO3L), solo Ultra:
 - Termina cuando: aprobado en captura; ≤ 2 ms extra en la laptop; con el guardián de U0 funcionando si baja.
 
 ## U5. Repaso final — medium
-1. [ ] Medir Medio / Alto / Ultra en la laptop y en el Android medio (en reposo, cosecha, construir, 7). Anotar en este archivo.
-2. [ ] Revisar `RMo()` en todo lo nuevo.
-3. [ ] 840x360, 360x840 y vertical: nada de lo nuevo tapa la interfaz.
-4. [ ] Actualizar COLONOS_3D.md ("Calidades") y la memoria `pobladores-rediseno`.
+1. [ ] Medir Medio / Alto / Ultra en la laptop y en el Android medio (en reposo, cosecha, construir, 7). Anotar en este archivo. (Laptop en reposo hecho; faltan Android y cosecha/construir/7.)
+2. [x] Revisar `RMo()` en todo lo nuevo.
+3. [x] 840x360, 360x840 y vertical: nada de lo nuevo tapa la interfaz.
+4. [x] Actualizar COLONOS_3D.md ("Calidades") y la memoria `pobladores-rediseno`.
 
 ## Orden recomendado
 U0 → A1 → A2 → A3 → A4 → A5 → A6 → A7 → A8 → A9 → U1 → U2 → U3 → U4 → U5 (de arriba abajo, como está el archivo).
@@ -100,3 +100,4 @@ Primero todas las mejoras de Alto, luego lo exclusivo de Ultra. El apagado del v
 - 29 nov 2026 — U1 empezado (sin código aún). Hallazgos: el `tb_agua` exportado no trae color por vértice (solo textura horneada `tb_agua_f`, rugosidad .3); malla polar 26 anillos × 240 (≈0.07×0.12 en la banda visible). Distancia a la costa sin reexportar: armar la costa en JS como forma.js (COLD.geo(G.hx): orillas `g.coast` encadenadas, menos el centro c del hull) — en el marco local del tablero (x,z) = forma (x,y); marco en d≈0.85. Plan: textura de distancia 256² (DataTexture) leída por (xz−min)/W en fragment y vertex; ondas en view space con ejes de modelViewMatrix; barcos: uniform `uOla[12]` (altura, inclinación) calculado en JS con las mismas ondas, en el shader de `meces` (c_colonos3d_tablero.js:22); anillos hijos del tablero en los centros C de los barcos; subdividir el agua solo al entrar a Ultra (evento `co-cal`). El bucle llama `CO3T.paso(now)` en c_colonos3d.js:229.
 - 29 nov 2026 — U1 hecho, falta aprobar el look y medir en la laptop (el panel del navegador estaba oculto y no dio FPS): c_colonos3d_agua.js (CO3W, `?u=noagua`). Distancia a la costa en DataTexture 256² desde COLD.geo; Alto = ondas finas (uR) y rugosidad ≥ .5; Ultra = + espuma (uE), oleaje Gerstner de 3 ondas (uW) en la malla partida en 4 al entrar, barcos con `uOla` y anillos. `CO3W.U` para ajustar en vivo. Arreglado A7: los materiales llegan como `co_tb_*` y los barcos nunca se mecían.
 - 29 nov 2026 — U4 hecho, falta aprobar la captura y medir los ms en la laptop: sombra 2048 solo Ultra de escritorio (`shSz()` en c_colonos3d.js, cambia con `co-cal`; Alto 1024). c_colonos3d_contacto.js (CO3O, Alto y Ultra, `?u=nocontacto`): una InstancedMesh de calcomanías radiales bajo piezas y ladrón (las fichas no: en Alto flotan con su sombra). c_colonos3d_post.js (CO3X, solo Ultra, `?u=nopost`): copia la casa de fondo, la desenfoca a 1/2 y 1/4 y la mezcla por distancia al centro de la isla; la mesa se dibuja encima nítida (personajes y cartas nunca se desenfocan); curva cálida en el mismo pase y como CustomToneMapping de la escena del juego. Sin casa de fondo solo aplica el color.
+- 29 nov 2026 — U5 (parcial): laptop (PC), panel 366x438 a densidad 1.25, en reposo, tope 30 FPS; tiempo de dibujo por cuadro con gl.finish (incluye la casa de fondo): Medio ≈ 4.4 ms, Alto ≈ 6.4 ms, Ultra ≈ 6.7 ms (Ultra hace ~10 llamadas a render por cuadro por CO3X); los tres sostienen 30 FPS (p95 de intervalo 37–58 ms en Alto por la carga al cambiar). `RMo()`: agua, viento y vida ya lo respetan; contacto y post son quietos; letreros de puerto ya no brincan al entrar con movimiento reducido. Lo nuevo es todo WebGL bajo la interfaz DOM: no puede taparla en 840x360, 360x840 ni vertical. Falta: Android medio, medir cosecha/construir/7 y aprobar capturas de U1–U4.
