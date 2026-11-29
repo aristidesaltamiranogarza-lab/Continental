@@ -19,12 +19,17 @@
 @keyframes co-peg{from{transform:translateY(8px) scale(0);opacity:0}}
 .co-peg.on{animation:co-late 1s ease-in-out infinite}@keyframes co-late{50%{transform:scale(1.18)}}
 .co-drop{transform-box:fill-box;transform-origin:50% 100%;animation:co-drop .55s cubic-bezier(.3,1.4,.5,1) backwards}
-@keyframes co-drop{from{transform:translateY(-34px) scale(1.25);opacity:0}}
+@keyframes co-drop{0%{transform:translateY(-40px) scale(.9,1.15);opacity:0}25%{opacity:1}55%{transform:translateY(0) scale(1.18,.8)}72%{transform:scale(.94,1.07)}86%{transform:scale(1.03,.97)}100%{transform:none}}
+.co-puff{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid color-mix(in srgb,var(--c,#E8D6B4) 45%,#F4E6CC);pointer-events:none;animation:co-puff .6s cubic-bezier(.2,.7,.3,1) both}
+.co-puff.big{width:70px;height:70px;margin:-35px 0 0 -35px}
+@keyframes co-puff{from{transform:scale(.2);opacity:.9}to{transform:scale(1.5);opacity:0;border-width:1px}}
+.co-swap{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,246,222,.95) 0,rgba(255,226,170,.55) 35%,rgba(255,220,160,0) 70%);animation:co-swap .55s ease-out both}
+@keyframes co-swap{from{transform:scale(.3);opacity:0}30%{opacity:1}to{transform:scale(1.8);opacity:0}}
 .co-gh{opacity:.7;animation:co-gh 1.1s ease-in-out infinite}@keyframes co-gh{50%{opacity:.4}}
 .co-bote{animation:co-bob 2.8s ease-in-out infinite alternate;animation-delay:calc(var(--d,0s)*-1)}@keyframes co-bob{to{transform:translateY(-1.6px) rotate(-2deg)}}
 .co-ola{animation:co-ola 4s ease-in-out infinite;animation-delay:calc(var(--d,0s)*-1)}@keyframes co-ola{50%{opacity:.25;transform:translateX(3px)}}
 .co-sh{animation:co-pasta 7s ease-in-out infinite alternate}.co-sh.b{animation-duration:9s}@keyframes co-pasta{to{transform:translate(4px,1px)}}
-@media (prefers-reduced-motion:reduce){.co-t,.co-peg,.co-drop,.co-bote,.co-ola,.co-sh,.co-gh,.co-peg.on{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.co-puff,.co-swap{display:none}.co-t,.co-peg,.co-drop,.co-bote,.co-ola,.co-sh,.co-gh,.co-peg.on{animation:none!important}}
 
 /* el marco M2D sobre el tablero: transparente; solo sus piezas reciben toques */
 .m2d.co2d{background:none;pointer-events:none}
@@ -216,3 +221,8 @@
 /* íconos ilustrados (paso 3): la carta de desarrollo en la barra de rivales */
 .co-nd::before{width:10px;height:13px;border-radius:0;background:url(modelos/colonos/iconos/carta.webp) center/contain no-repeat}
 img.co-ri,img.co-pz{display:inline-block;vertical-align:middle;object-fit:contain;-webkit-user-drag:none;user-select:none}
+/* celular vertical angosto: que quepan el menú y Terminar (antes se salían por la derecha) */
+@media (max-width:420px){.co2d .m2d-top{gap:5px;padding-left:8px;padding-right:8px}.co2d .m2d-top .ui-rb{width:40px;height:40px;min-height:40px}.co2d .m2d-top .ui-pill{min-height:40px;height:40px}
+ .co-cal button{min-width:0;padding:0 6px;font-size:12.5px}}
+@media (max-width:350px){.co2d .m2d-top .gj-arr{display:none}}
+@media (orientation:portrait) and (max-width:420px){.co-der{left:6px;right:6px;gap:6px}.co-tray{gap:4px}.co-tb{width:37px}.co-acc{gap:4px}.co-acc .ui-rb{width:38px;height:38px}.co-main{min-width:0;padding:0 12px;font-size:14px}}
