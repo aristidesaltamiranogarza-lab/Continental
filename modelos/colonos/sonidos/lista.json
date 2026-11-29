@@ -1,1 +1,43 @@
-{}
+{
+ "camino": "camino.mp3",
+ "carta": "carta.mp3",
+ "ciudad": "ciudad.mp3",
+ "cobra": [
+  "cobra_1.mp3",
+  "cobra_2.mp3"
+ ],
+ "dado_cae": "dado_cae.mp3",
+ "dados": "dados.mp3",
+ "error": "error.mp3",
+ "gana": "gana.mp3",
+ "juega_a": "juega_a.mp3",
+ "juega_c": "juega_c.mp3",
+ "juega_k": "juega_k.mp3",
+ "juega_m": "juega_m.mp3",
+ "juega_v": "juega_v.mp3",
+ "ladron": "ladron.mp3",
+ "medalla": "medalla.mp3",
+ "paga": [
+  "paga_1.mp3",
+  "paga_2.mp3"
+ ],
+ "poblado": "poblado.mp3",
+ "roba": "roba.mp3",
+ "siete": [
+  "siete_1.mp3",
+  "siete_2.mp3"
+ ],
+ "suma": [
+  "suma_1.mp3",
+  "suma_2.mp3"
+ ],
+ "trato": "trato.mp3",
+ "turno": [
+  "turno_1.mp3",
+  "turno_2.mp3"
+ ],
+ "voltea": [
+  "voltea_1.mp3",
+  "voltea_2.mp3"
+ ]
+}

@@ -10,7 +10,7 @@ const calla=()=>typeof mute!=='undefined'&&mute;
 // ---------- grabaciones (si las hay) ----------
 function carga(){if(lista)return;lista={};fetch(DIRS+'lista.json').then(r=>r.ok?r.json():{}).then(j=>{lista=j||{}}).catch(()=>{})}
 function graba(n,o){const v=lista&&lista[n];if(!v)return false;const L=Array.isArray(v)?v:[v],f=L[(Math.random()*L.length)|0];
- if(buf[f]){const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buf[f];s.playbackRate.value=(o.r||1)*(1+(Math.random()-.5)*.06);g.gain.value=o.v==null?1:o.v;s.connect(g);g.connect(out);s.start();return true}
+ if(buf[f]){const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buf[f];s.playbackRate.value=(o.r||1)*(o.r?1:1+(Math.random()-.5)*.06);g.gain.value=o.v==null?1:o.v;s.connect(g);g.connect(out);s.start();return true}
  if(!pide[f]){pide[f]=1;fetch(DIRS+f).then(r=>r.arrayBuffer()).then(a=>ctx.decodeAudioData(a)).then(b=>{buf[f]=b}).catch(()=>{})}return false}
 // ---------- síntesis ----------
 function nb(){if(ruido)return ruido;const n=ctx.sampleRate,b=ctx.createBuffer(1,n,n),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return ruido=b}
@@ -50,7 +50,8 @@ const SINT={
  error(t){madera(t,150,.35);madera(t+.09,130,.3)},
  gana(t){[523.25,659.25,783.99,1046.5].forEach((f,i)=>marimba(t+i*.12,f,.24,.6));[523.25,659.25,783.99].forEach(f=>tono(t+.55,f,1.6,.1,'triangle'))}};
 const COSND=window.COSND={
- p(n,o){o=o||{};if(calla()||!ac())return;carga();if(graba(n,o))return;const f=SINT[n];if(f)try{f.call(SINT,ctx.currentTime+.005,o)}catch(e){}},
+ p(n,o){o=o||{};if(calla()||!ac())return;carga();if(n==='cobra'&&o.i)o.r=Math.pow(2,[0,2,4,7,9,12,14,16,19,21][Math.min(9,o.i)]/12);   // la grabación también sube de tono carta por carta
+ if(graba(n,o))return;const f=SINT[n];if(f)try{f.call(SINT,ctx.currentTime+.005,o)}catch(e){}},
  nombres:Object.keys(SINT)};
 addEventListener('pointerdown',()=>{if(!lista)carga()},{once:true,passive:true});
 })();
