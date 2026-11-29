@@ -3,6 +3,8 @@
 // Zoom con pellizco o rueda y arrastrar para mover (arrastrar no gira). Tocar cerca de un lugar válido lo elige (CO2.onTap(tipo,id)).
 // API: show(on) · sync(G,me,o) con o={spots:{w,L},ghost:{w,at},col} · fit(ins) · pos(tipo,id) → {x,y} en pantalla · roll(s) · reset()
 (function(){
+// losetas ilustradas (modelos/colonos/losetas, puntas arriba); el mar sigue en vector
+const LOS=["bosque","cerro","pasto","campo","monte","desierto",null,"oro"];
 const D=window.COLD;if(!D){console.warn('Colonos 2D: falta colonos_data.js');return}
 const U=60,S3=Math.sqrt(3),NS='http://www.w3.org/2000/svg',RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const f1=v=>Math.round(v*10)/10,FONT='font-family="Nunito,system-ui,sans-serif"';
@@ -70,7 +72,7 @@ function tiles(G){const g=D.geo(G.hx),pts=[];g.V.forEach(v=>pts.push([v.x*U,v.y*
  // terrenos de arriba hacia abajo; entran cayendo desde el centro hacia fuera
  const ord=G.hx.map((x,i)=>i).sort((a,b)=>g.H[a].y-g.H[b].y||g.H[a].x-g.H[b].x);
  ord.forEach(i=>{const h=g.H[i],[x,y]=hc(h),dl=Math.round(Math.hypot(h.x,h.y)*70+120);
-  s+=`<g transform="translate(${f1(x)} ${f1(y)})"><g class="co-t" data-h="${i}" style="--d:${dl}ms"><use href="#coT${G.hx[i].t}" x="${-U}" y="${-U}" width="${2*U}" height="${2*U}"/><g class="co-tk"></g></g></g>`});
+  s+=`<g transform="translate(${f1(x)} ${f1(y)})"><g class="co-t" data-h="${i}" style="--d:${dl}ms"><use href="#coT${G.hx[i].t}" x="${-U}" y="${-U}" width="${2*U}" height="${2*U}"/>${LOS[G.hx[i].t]?`<image href="modelos/colonos/losetas/${LOS[G.hx[i].t]}.webp" x="${f1(-U*.96)}" y="${f1(-U*.96)}" width="${f1(U*1.92)}" height="${f1(U*1.92)}"/>`:""}<g class="co-tk"></g></g></g>`});
  gT.innerHTML=s}
 // ---------- lo que cambia: fichas con anillo, caminos, poblados, ciudades, ladrón, lugares válidos ----------
 function pieces(G,me,o){const g=D.geo(G.hx),u=U*.034,col=o.col||pc(Math.max(0,me));
