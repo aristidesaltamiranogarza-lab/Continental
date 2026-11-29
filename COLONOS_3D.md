@@ -145,7 +145,7 @@ Tres pasos. Esfuerzo: bajo / medio / alto (alto = Blender u arte nuevo; avisar a
    - Bandeja de construir: costo con íconos de recurso, no puntos.
    - Mano: cartas en cero más chicas o escondidas.
    - Lugares de camino y ladrón con la misma ola que los de poblado.
-2. Mesa completa en Blender, un solo horneado — alto
+2. [x] Mesa completa en Blender, un solo horneado — alto (hecho: blender/colonos_tablero.py `-- hornear` ~70 s en la laptop → modelos/colonos/tablero_base.glb y tablero_grande.glb; CO3T en c_colonos3d_tablero.js; la tasa va en una placa sobre la tablilla lisa; ?co=codigo vuelve al de código)
    - Marco de madera tallada que siga la forma de la isla.
    - Agua con profundidad (clara en la orilla, espuma, oscura al centro).
    - Puertos: muelle con barco y tablilla con la tasa e ícono del recurso.

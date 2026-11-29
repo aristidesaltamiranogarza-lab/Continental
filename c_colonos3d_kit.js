@@ -87,7 +87,7 @@ function isla(G){const g=D.geo(G.hx),B=gb(),root=new THREE.Group(),P=hull(g.V.ma
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tasa(pt.r),depthWrite:false}));s.scale.set(.8,.33,1);s.position.set(bx,.7,bz);s.renderOrder=3;root.add(s);tasas.push(s)});
  const det=new THREE.Mesh(junta(f.L),std(0xffffff,.7,{vertexColors:true}));det.castShadow=true;root.add(det);
  const tierra=[];G.hx.forEach((h,i)=>{const T=terreno(h,i);if(!T)return;T.g.position.set(g.H[i].x-c[0],0,g.H[i].y-c[1]);root.add(T.g);tierra[i]=T});
- return {g:root,tierra,c,box:rodea(Pc,1.27,2),tasas}}
+ return {g:root,tierra,c,box:rodea(Pc,1.27,2),tasas,agua,marco,det}}
 // ---------- piezas (redondeadas, del color del jugador) ----------
 const MJ={},mat=col=>MJ[col]||(MJ[col]=std(col,.5));
 function rrect(w,h,r){const s=new THREE.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
@@ -119,7 +119,7 @@ function mesa(hx,hz,m){const g=new THREE.Group(),ORL=.55,wood=std('#6E3B1B',.42)
  const pos=lugares(m),sillas=[null],seats=[null];
  const k0=window.MESA&&MESA.sillaSola?juntaG(MESA.sillaSola()):null;
  pos.forEach(()=>{const s=k0?k0.clone():new THREE.Group();g.add(s);sillas.push(s)});
- const M={g,hx,hz,ORL,sillas,felt,pies,k:1,pos,
+ const M={g,hx,hz,ORL,sillas,felt,canto,tab,pies,k:1,pos,
   asiento(i){const L=pos[i-1];if(!L)return null;const d=ORL+.55*M.k,zz=L[1]=='n'?hz*.3:L[1]=='f'?-hz*.55:-hz*.12;
    if(L=='H')return {pos:v3(0,0,-hz-d),ry:0,mira:v3(0,0,1),mano:v3(0,0,-hz+.3)};
    const sx=L[0]=='L'?-1:1;return {pos:v3(sx*(hx+d),0,zz),ry:-sx*PI/2,mira:v3(-sx,0,0),mano:v3(sx*(hx-.3),0,zz)}},
@@ -127,5 +127,5 @@ function mesa(hx,hz,m){const g=new THREE.Group(),ORL=.55,wood=std('#6E3B1B',.42)
   escala(k){M.k=k;sillas.forEach((s,i)=>{if(!s)return;const A=M.asiento(i);s.position.copy(A.pos);s.rotation.y=A.ry;s.scale.setScalar(k)});
    const fl=1.55*k,h=fl-.5;pies.forEach(p=>{p.scale.set(.2,h,.2);p.position.y=-.5-h/2})}};
  M.escala(1);return M}
-window.CO3K={isla,pieza,ladron,dado,arriba,mesa,dorso,lugar,TOP:Y0,mat};
+window.CO3K={isla,pieza,ladron,dado,arriba,mesa,dorso,lugar,tasa,TOP:Y0,mat};
 })();
