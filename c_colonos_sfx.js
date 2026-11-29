@@ -51,16 +51,17 @@ const SINT={
  toque(t){sopla(t,.025,3800,3,'bandpass',.16)},
  error(t){madera(t,150,.35);madera(t+.09,130,.3)},
  gana(t){[523.25,659.25,783.99,1046.5].forEach((f,i)=>marimba(t+i*.12,f,.24,.6));[523.25,659.25,783.99].forEach(f=>tono(t+.55,f,1.6,.1,'triangle'))}};
+const MAR=.09;   // volumen del mar de fondo
 const COSND=window.COSND={
  p(n,o){o=o||{};if(calla()||!ac())return;carga();if(n==='cobra'&&o.i)o.r=Math.pow(2,[0,2,4,7,9,12,14,16,19,21][Math.min(9,o.i)]/12);   // la grabación también sube de tono carta por carta
  if(graba(n,o))return;const f=SINT[n];if(f)try{f.call(SINT,ctx.currentTime+.005,o)}catch(e){}},
  // el mar de fondo (sonidos/mar.mp3) en bucle y bajito mientras estás en Colonos; se apaga con mute o al salir
  amb(on){A.q=on;if(on&&!calla()&&ac()){carga();if(A.s||!lista||!lista.mar)return;const f=lista.mar;if(!buf[f]){graba('mar',{v:0});return}
-   const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buf[f];s.loop=true;s.loopStart=.05;s.loopEnd=buf[f].duration-.05;g.gain.setValueAtTime(0,ctx.currentTime);g.gain.linearRampToValueAtTime(.22,ctx.currentTime+2.5);
+   const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buf[f];s.loop=true;s.loopStart=.05;s.loopEnd=buf[f].duration-.05;g.gain.setValueAtTime(0,ctx.currentTime);g.gain.linearRampToValueAtTime(MAR,ctx.currentTime+2.5);
    s.connect(g);g.connect(out);s.start(0,.05);A.s=s;A.g=g;return}
   if(A.s){const s=A.s,g=A.g,t=ctx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.6);s.stop(t+.7);A.s=null}},
  // Ultra: cada ola grande sube un poco el mar y vuelve (f 0..1)
- ola(f){if(!A.s||!ctx)return;const g=A.g.gain,t=ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(.22+.1*(f==null?1:f),t+.7);g.linearRampToValueAtTime(.22,t+2.6)},
+ ola(f){if(!A.s||!ctx)return;const g=A.g.gain,t=ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(MAR*(1+.4*(f==null?1:f)),t+.7);g.linearRampToValueAtTime(MAR,t+2.6)},
  nombres:Object.keys(SINT)};
 addEventListener('pointerdown',()=>{if(!lista)carga()},{once:true,passive:true});
 })();

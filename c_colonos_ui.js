@@ -156,7 +156,7 @@ const calSeg=()=>{const q=CO3.usa()?coCal():'2d';return `<div class="ui-dim co-c
 const edl=()=>`--edl:-${Math.min(9e4,Date.now()-t0)}ms`;
 // el hueco del tablero: lo que no tapan la barra de arriba, los rivales, tu mano y la bandeja
 function encaja(){const q=s=>document.querySelector('#app .co2d '+s),R=s=>{const e=q(s);return e?e.getBoundingClientRect():null};
- const top=R('.m2d-top'),riv=R('.co-riv'),man=R('.co-mano'),der=R('.co-der'),W=innerWidth,H=innerHeight,land=W>H*1.15;let i={t:top?top.bottom:0,r:8,b:8,l:8};
+ const top=R('.m2d-top'),riv=R('.co-riv'),man=R('.co-mano'),der=R('.co-der'),W=innerWidth,H=Math.max(innerHeight,(q('')||{}).clientHeight||0),land=W>H*1.15;let i={t:top?top.bottom:0,r:8,b:8,l:8};
  if(land){   // tres huecos posibles (mano y bandeja a todo lo alto, abajo, o solo los lados): el que deja la isla más grande
   const lr=riv?riv.right+4:8,ml=man?man.right+4:8,dl=der?W-der.left+4:8,mt=man?H-man.top+4:8,dt=der?H-der.top+4:8,AR=1.3,t=i.t;
   const op=[{t,l:Math.max(lr,ml),r:dl,b:8},{t,l:lr,r:8,b:Math.max(mt,dt)},{t,l:lr,r:dl,b:mt}],k=o=>Math.min((W-o.l-o.r)/AR,H-o.t-o.b);i=op.reduce((x,o)=>k(o)>k(x)?o:x)}

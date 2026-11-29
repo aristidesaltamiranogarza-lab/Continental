@@ -180,7 +180,8 @@ function hud(){const w=wide();if(msg!==msgSeen){msgSeen=msg;msgT=Date.now();if(m
   <div class="mu-bot">${w?'':sheet()}<div class="mu-dockw" id="mudock">${dock()}${w?'':tabs()}</div>${w?tabs()+sheet():''}</div>${toast||hint}
   ${sel>=0?`<div class="mu-peek"><button class="mu-x mu-px" onclick="MRU.sel(-1)" aria-label="Cerrar">${SV.x}</button>${deed(sel)}</div>`:''}${menu?modal(menuBox(),'MRU.menu(0)'):''}</div>`}
 // ---- qué tablero se ve y cuánto espacio le queda ----
-const stageName=()=>mode==='3d'&&window.M3&&M3.ok()?'3d':'2d',stage=()=>stageName()=='3d'?window.M3:window.M2;
+let sala0=null;const stageName=()=>{const c=typeof V!='undefined'&&V&&V.code;if(c&&c!==sala0){sala0=c;mode=lsg('casa_3d','1')==='0'||window.CALIDAD==='ligero'?'2d':'3d'}return mode==='3d'&&window.M3&&M3.ok()?'3d':'2d'},   // cada sala nueva sigue a la casa
+stage=()=>stageName()=='3d'?window.M3:window.M2;
 function layout(){const st=stage(),o=st===window.M3?window.M2:window.M3;if(o&&o.show)o.show(false);if(!st)return;
  const t=document.querySelector('.mu-top'),dk=document.getElementById('mudock'),bt=document.querySelector('.mu-bot'),sh=document.querySelector('.mu-sheet'),w=wide(),rs=document.documentElement.style;
  let T=t?t.getBoundingClientRect().bottom:0,b=0,r=0,cb=0;

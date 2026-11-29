@@ -14,7 +14,8 @@ let aviso='',avT=0,lastV=null,tmpT=0,tmpK='',busy=false,dl=0,vista=ls('rm_view',
 const active=()=>typeof S!='undefined'&&!!S&&typeof V!='undefined'&&!!V&&V.game==='rummy'&&!!V.G&&(V.G.phase==='play'||V.G.phase==='final');
 const me=()=>V.me,mine=()=>V.G.mio||[];
 const myTurn=()=>V.G.phase==='play'&&me()>=0&&!!V.G.players[me()]&&!V.G.out[me()]&&V.G.turn===me();
-const is3=()=>vista=='3d'&&!!window.R3&&R3.ok(),stage=()=>is3()?window.R3:window.R2;
+let sala0=null;const is3=()=>{const c=typeof V!='undefined'&&V&&V.code;if(c&&c!==sala0){sala0=c;vista=lig()?'2d':'3d'}return vista=='3d'&&!!window.R3&&R3.ok()},   // cada sala nueva sigue a la casa
+stage=()=>is3()?window.R3:window.R2;
 const inRack=id=>mine().includes(id)&&!placed.has(id),onTable=id=>work.some(g=>g.includes(id)),baseSet=()=>new Set(base.flat());
 const tell=t=>{aviso=t;avT=Date.now()};
 const SFX=(n,v)=>{if(window.RMS)RMS.snd(n,v)};

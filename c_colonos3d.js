@@ -10,7 +10,7 @@ const RMo=()=>typeof RM!=='undefined'?!!RM:matchMedia('(prefers-reduced-motion:r
 const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const pc=k=>D.PCOL[k%D.PCOL.length],CS=()=>(window.MESA&&MESA.CASA_S)||2.74,sfx_=k=>{if(typeof sfx=='function')try{sfx(k)}catch(e){}},snd=(k,o)=>{if(window.COSND)COSND.p(k,o);else sfx_('tick')};   // sonido justo cuando cae (COSND)
 const ALTO=()=>!!window.coCal&&coCal()!=='medio'&&!RMo();   // en Alto la cámara tiene peso: resorte, inercia al soltar, pulso de mano y sacudida al caer algo
-let quiere=lsG('co_3d')!=='0',ok=true,ready=false,shown=false,R,SC,CA,root,cv,shR=false,fz=0,W=0,H=0,sun,lastNow=0;
+let sala0=null,quiere=lsG('co_3d')!=='0',ok=true,ready=false,shown=false,R,SC,CA,root,cv,shR=false,fz=0,W=0,H=0,sun,lastNow=0;
 let IS=null,mesa=null,tbl=null,bkey='',G0=null,me0=-1,ins={t:0,r:0,b:0,l:0},spots=null,spKey='',spG=null,dirty=4,rollT=-1e9,rollS=0,arr=false;
 let islaN='',orb=false,rob=null,robAt=-1,hx=5,hz=6,BOX=[],BOXI=[],drag=null,pinch=null,pzN=0,szOk=false;
 const piezas=new Map(),anim=[],dados=[],ptr=new Map(),ray=new THREE.Raycaster(),P2=new THREE.Vector2(),PL=new THREE.Plane(v3(0,1,0),-YT),TMP=v3(0,0,0),QT=new THREE.Quaternion();
@@ -242,7 +242,7 @@ addEventListener('co-cal',shSz);
 let gT=0,gN=0;function guarda(now){if(now-gT<1000)return;gT=now;if(!window.FPS||!FPS.lento||coCal()!=='ultra'){gN=0;return}gN=FPS.lento()?gN+1:0;if(gN<4)return;gN=0;window.coBaja=true;dispatchEvent(new Event('co-cal'));if(window.h3toast)h3toast('Calidad: Alto');if(typeof render=='function')render()}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(100,now-(lastNow||now));lastNow=now;if(!shown||!IS)return;guarda(now);
  const hc=document.documentElement.classList;if(shR&&cv.parentNode!==root){if(hc.contains('h3on')||hc.contains('sala3d'))return;root.prepend(cv);szOk=false}
- if(innerWidth!==W||innerHeight!==H||!szOk){W=innerWidth;H=innerHeight;R.setSize(W,H,false);szOk=true;FC.k=''}
+ if(innerWidth!==W||Math.max(innerHeight,root&&root.clientHeight||0)!==H||!szOk){W=innerWidth;H=Math.max(innerHeight,root&&root.clientHeight||0);R.setSize(W,H,false);szOk=true;FC.k=''}
  camStep(dt,now);if(window.CO3Z&&CO3Z.on){CO3Z.paso(dt,now);dirty=Math.max(dirty,1)}step(now);if(window.CO3T&&CO3T.paso)CO3T.paso(now);ola(now);if(window.CO3PU)CO3PU.paso(CA,H,VW.k);if(window.MPJ&&MPJ.on&&G0){MPJ.paso(now,G0.phase=='play'&&G0.actor>=0?seatDe(G0.actor):-1);MPJ.fin(G0.phase=='final'&&G0.win>=0?seatDe(G0.win):-1)}
  const RT=Math.max(hx,hz)+.6,fs=shR&&window.FONDO?FONDO.pinta(R,CA,'colonos',{r:RT,rt:RT/CS()}):0;if(fs!==fz){fz=fs;casaModo()}
  if(!fs){R.setRenderTarget(null);R.autoClear=false;R.clear()}else if(window.CO3X&&CO3X.on()){const c=scr(v3(0,YT,0)),e=scr(v3(hx,YT,0));CO3X.fondo(R,c.x/W,1-c.y/H,Math.hypot(e.x-c.x,e.y-c.y)/H)}
@@ -252,7 +252,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(100,now-(lastNo
 // el kit de Blender (CO3G) llega después: cambia la geometría de cada loseta en su lugar
 function kit(){if(!IS||IS.alto||!G0||!window.CO3G)return;IS.tierra.forEach((T,i)=>{const h=G0.hx[i],g=T&&h&&CO3G.geo(h.t,h.n);if(!g)return;const m=T.g.children[0];m.geometry.dispose();m.geometry=g});dirty=4}
 const CO3=window.CO3={
- usa:()=>quiere&&ok,
+ usa:()=>{const c=typeof V!='undefined'&&V&&V.code;if(c&&c!==sala0){sala0=c;quiere=!(lsG('casa_3d')==='0'||window.CALIDAD==='ligero')}return quiere&&ok},   // cada sala nueva sigue a la casa (plano 2D → 2D)
  show(on){if(on&&!init()){CO2.show(true);return}if(!root||on===shown)return;shown=on;
   if(on){root.classList.remove('sale');root.classList.add('on');root.style.display='';szOk=false;dirty=6}
   else{root.classList.add('sale');root.classList.remove('on');if(window.MPJ)MPJ.suelta();setTimeout(()=>{if(!shown)root.style.display='none'},380);arr=false;VT.e=EL}},

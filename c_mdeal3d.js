@@ -342,7 +342,7 @@ function viewBtn(){const el=document.getElementById('gjView');if(!el)return;cons
 
 // ---------- engancharse a la vista de siempre ----------
 const lig=()=>{try{return localStorage.getItem('casa_3d')==='0'||window.CALIDAD==='ligero'}catch(e){return false}};let sala0=null;   // en Ligero (menú 2D) cada sala nueva empieza en 2D
-function sala(k){const c=typeof V!='undefined'&&V&&V.code;if(!c||c===sala0)return;sala0=c;if(lig())on=false;else try{on=localStorage.getItem(k)!=='0'}catch(e){}}
+function sala(k){const c=typeof V!='undefined'&&V&&V.code;if(!c||c===sala0)return;sala0=c;on=!lig()}   // cada sala nueva sigue a la casa: plano 2D → 2D, casa 3D → 3D
 function active(){sala('md_3d');return on&&typeof S!='undefined'&&!!S&&typeof V!='undefined'&&!!V&&V.game==='monopolydeal'&&!!V.G&&(V.G.phase==='play'||V.G.phase==='final')}
 function loop3(now){requestAnimationFrame(loop3);const a=active(),dt=Math.min(100,now-(lastNow||now));lastNow=now;
  if(root.style.display!==(a?'block':'none'))root.style.display=a?'block':'none';document.documentElement.classList.toggle('md3on',a);

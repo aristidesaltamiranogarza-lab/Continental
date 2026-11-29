@@ -662,7 +662,7 @@ function labels(){if(!L)return;document.querySelectorAll('#app .gj-seat').forEac
 // al cerrar la ronda la mesa se queda 3 s más: el ganador baila y los demás se llevan la mano a la cabeza (c_mesa_pj.js)
 let finT=0,finPh='',finCut=-1,finFd=0;
 const lig=()=>{try{return localStorage.getItem('casa_3d')==='0'||window.CALIDAD==='ligero'}catch(e){return false}};let sala0=null;   // en Ligero (menú 2D) cada sala nueva empieza en 2D
-function sala(k){const c=typeof V!='undefined'&&V&&V.code;if(!c||c===sala0)return;sala0=c;if(lig())on=false;else try{on=localStorage.getItem(k)!=='0'}catch(e){}}
+function sala(k){const c=typeof V!='undefined'&&V&&V.code;if(!c||c===sala0)return;sala0=c;on=!lig()}   // cada sala nueva sigue a la casa: plano 2D → 2D, casa 3D → 3D
 function active(){sala('cont_3d');if(!(on&&!!S&&!!V&&V.game==='continental'&&!!V.G))return false;const G=V.G;
  if(G.phase!==finPh){if(finPh==='play'&&G.phase==='end'&&!RM)finT=performance.now()+(window.MPJ&&MPJ.on?3200:700);finPh=G.phase;finFd=0}
  // de la mesa 3D a la tarjeta 2D del fin de ronda: el cambio pasa detrás del iris (c_cortina.js), nunca en seco
