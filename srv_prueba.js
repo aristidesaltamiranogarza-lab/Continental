@@ -35,7 +35,7 @@ function coPrueba(R,M,q){R.opts={n:R.players.length};M.start(R);const G=R.G;if(!
  G.turn=0;G.st="main";G.played=false;G.res[0]=[3,3,2,3,3];G.offers=[];G.und=[]}
 module.exports=(req,res,q,{rooms,GAMES,mkP,rnd,cr,bump})=>{
  const ip=req.socket.remoteAddress||'';if(!/^(::1|127\.|::ffff:127\.)/.test(ip)){res.writeHead(404);return res.end()}
- const c=rnd(5),t=cr.randomBytes(12).toString('hex'),n=Math.max(2,Math.min(q.get('g')==='uno'?8:5,+q.get('n')||5));
+ const c=rnd(5),t=cr.randomBytes(12).toString('hex'),n=Math.max(2,Math.min(q.get('g')==='uno'?8:q.get('g')==='colonos'?6:5,+q.get('n')||5));
  const col=q.get('g')==='colonos',uno=q.get('g')==='uno',md=q.get('g')==='md',mer=q.get('g')==='merida',rr=q.get('g')==='ruleta',ru=q.get('g')==='rummy',R=rooms[c]={code:c,gt:col?'colonos':rr?'ruleta':ru?'rummy':uno?'uno':md?'monopolydeal':mer?'merida':'continental',opts:md?{sets:3}:{},host:t,players:[mkP(t,q.get('name')||'Tío Lentejas')],G:null,v:1,w:[],cl:{},kk:[],pb:null,chat:[],lc:{},ts:Date.now()};
  R.poke=()=>bump(R);
  if(rr){R.opts={n,vel:2};GAMES.ruleta.start(R)}else
