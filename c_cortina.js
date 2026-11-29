@@ -103,7 +103,7 @@ function prog(v,reint){if(!modo||modo.k!=='piso'||!cas)return;const l=cas.queryS
 // botones 2D/3D (UI.dim) de todos los juegos: el cambio pasa detrás del iris, con el selector deslizándose al modo nuevo.
 // Del plano a la casa (casaToggle) no: ahí la portada pone su propia carga.
 let paso=false;
-addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.ui-dim');if(!b||paso||!window.CCAM)return;
+addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('.ui-dim'),b=d&&(d.hasAttribute('onclick')?d:e.target.closest('[onclick]'));if(!b||!d.contains(b)||paso||!window.CCAM)return;   // selector de varios (p. ej. Colonos 2D/Medio/Alto): el botón tocado, no el contenedor
  const a3=!!(b.querySelector('b')||{}).classList?.contains('on'),oc=b.getAttribute('onclick')||'';if(a3&&/casaToggle/.test(oc))return;
  e.preventDefault();e.stopImmediatePropagation();pend={dim:true,a3};
  CCAM.fade(1,260).then(()=>{paso=true;try{b.isConnected?b.click():new Function(oc)()}catch(er){console.error('[cort] dim',er)}paso=false;return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))}).then(()=>CCAM.fade(0,380))},true);
