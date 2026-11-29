@@ -122,7 +122,7 @@ function pieces(G,me,o){const g=D.geo(G.hx),u=U*.034,col=o.col||pc(Math.max(0,me
    else if(w2=='h'){const[x,y]=hc(g.H[id]);t+=`<g opacity=".7">`+robber(G.hx[id].n?x-U*.5:x,y+U*.14,U/26)+'</g>'}}}
  gS.innerHTML=t}
 // ---------- cámara: encaja el tablero en el hueco que deja la interfaz; zoom y arrastre encima ----------
-const TA=OFF2?0:24*Math.PI/180,SN=Math.sin(TA),CSN=Math.cos(TA),TP=()=>Math.max(W(),H())*1.8;let DY=0;
+const TA=0,SN=Math.sin(TA),CSN=Math.cos(TA),TP=()=>Math.max(W(),H())*1.8;let DY=0;
 function tilt(x,y){if(!TA)return [x,y];const[ox,oy]=ctr(),P=TP(),X=x-ox,Y=y-oy,s=P/(P-Y*SN);return [ox+X*s,oy+Y*CSN*s-DY]}
 function untilt(x,y){if(!TA)return [x,y];const[ox,oy]=ctr(),P=TP(),Ys=y+DY-oy,Y=Ys*P/(P*CSN+Ys*SN),s=P/(P-Y*SN);return [ox+(x-ox)/s,oy+Y]}
 function apply(){const aw=Math.max(80,W()-ins.l-ins.r),ah=Math.max(80,H()-ins.t-ins.b);base=Math.min(aw/BB.w,ah/BB.h);
