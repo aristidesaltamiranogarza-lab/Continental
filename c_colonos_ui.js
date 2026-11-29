@@ -29,7 +29,7 @@ const medal=t=>`<i class="co-md" title="${t=='lr'?'Ruta más larga':'Ejército m
 const devCard=(c,n,cls,on)=>`<button class="co-dv ${cls||''}" style="--dc:${DEVC[c]}" ${on?`onclick="COU.dev('${c}')"`:'tabindex="-1"'} aria-label="${DEVN[c]}"><span>${DEVN[c]}</span>${n>1?`<b>${n}</b>`:''}</button>`;
 const die=v=>`<i class="co-die" data-v="${v}">${'<u></u>'.repeat(v)}</i>`;
 // ---------- quién y qué ----------
-const BD=()=>window.COB?COB():CO2,der=()=>window.CO3&&CO3.usa()!=null?(CO3.usa()&&window.MCAM?MCAM.boton(CO3.top,'CO3.arriba()'):'')+(window.UI&&UI.dim?UI.dim(CO3.usa()?1:0,'co3Toggle()'):''):'';
+const BD=()=>window.COB?COB():CO2,der=()=>window.CO3&&CO3.usa()!=null?(CO3.usa()&&window.MCAM?MCAM.boton(CO3.top,'CO3.arriba()'):'')+calSeg():'';
 const G=()=>V.G,me=()=>V.me,act=()=>V.G.actor,mine=()=>V.G.phase==='play'&&act()===me()&&me()>=0;
 function spots(){const g=G(),k=me();if(!mine())return null;const st=g.st;
  if(st=='setup')return g.sv<0?{w:'p',L:D.spots(g,k,'p')}:{w:'c',L:D.spots(g,k,'c')};
@@ -47,7 +47,7 @@ function tag(k){const g=G(),P=(V.players||[])[k]||{},n=g.nres[k],hl=g.o.hl,o=myO
  <span class="co-tx"><b>${nm(k)}</b><span class="co-ns"><i class="co-nc${n>hl?' al':''}">${n}</i><i class="co-nd">${g.ndev[k]}</i>${g.kn[k]?`<i class="co-nk">${g.kn[k]}</i>`:''}${g.lr===k?medal('lr'):''}${g.ga===k?medal('ga'):''}</span></span>
  ${st=='si'?`<span class="co-ok">${CHK}</span>`:''}</div>`}
 // cartas ilustradas (Blender) solo en 3D con calidad Completo
-const CIMG=['madera','ladrillo','lana','trigo','mineral'],ilu=()=>window.CALIDAD==='completo'&&!!window.CO3&&CO3.usa();
+const CIMG=['madera','ladrillo','lana','trigo','mineral'],ilu=()=>!!window.CO3&&CO3.usa()&&coCal()==='alto';
 function mano(){const g=G(),k=me(),r=g.res[k]||[0,0,0,0,0],dv=g.dev[k]||[],m=mat,d=dis;
  const piles=r.map((n,i)=>{const used=(m?m.give[i]:0)+(d?d[i]:0),left=n-used;
   return `<button class="co-pile${left?'':' z'}${ilu()?' ilu':''}" data-pile="${i}" style="--bg:${CBG[i]};--bd:${CBD[i]};--i:${i}${ilu()?`;--img:url(modelos/colonos/cartas/${CIMG[i]}.webp)`:''}" onclick="COU.pile(${i})" aria-label="${RN[i]}: ${left}">${rico(i)}<b>${left}</b></button>`}).join('');
@@ -133,6 +133,8 @@ function mesa(){const g=G(),k=me(),n=g.players.length,ks=[];
  ${k>=0?mano()+`<div class="co-der">${tray()}${acciones()}</div>`:''}
  ${h?`<div class="co-hint ui-pill" role="status">${h}</div>`:''}${ofertas()}${mio()}${tapete()}${descarte()}${cartaSheet()}</div>`;
  return M2D.mesa({cls:'co2d',estilo:edl(),top:tira(),der:der(),capa,rules:GM.colonos.rules})}
+// vista del tablero: 2D (Ligero), Medio (kit) o Alto (isla horneada)
+const calSeg=()=>{const q=CO3.usa()?coCal():'2d';return `<div class="ui-dim co-cal" role="group" aria-label="Vista del tablero">${[['2d','2D'],['medio','Medio'],['alto','Alto']].map(([k,t])=>`<button type="button" class="${q===k?'on':''}" aria-pressed="${q===k}" onclick="CO3.cal('${k}')">${t}</button>`).join('')}</div>`};
 const edl=()=>`--edl:-${Math.min(9e4,Date.now()-t0)}ms`;
 // el hueco del tablero: lo que no tapan la barra de arriba, los rivales, tu mano y la bandeja
 function encaja(){const q=s=>document.querySelector('#app .co2d '+s),R=s=>{const e=q(s);return e?e.getBoundingClientRect():null};
@@ -142,6 +144,8 @@ function encaja(){const q=s=>document.querySelector('#app .co2d '+s),R=s=>{const
   const op=[{t,l:Math.max(lr,ml),r:dl,b:8},{t,l:lr,r:8,b:Math.max(mt,dt)},{t,l:lr,r:dl,b:mt}],k=o=>Math.min((W-o.l-o.r)/AR,H-o.t-o.b);i=op.reduce((x,o)=>k(o)>k(x)?o:x)}
  else{if(riv&&riv.height)i.t=Math.max(i.t,riv.bottom);const b=[man,der].filter(Boolean).map(r=>r.top);if(b.length)i.b=Math.max(8,H-Math.min(...b))}
  if(G().phase==='final'&&!finX){const f=R('.co-fin');if(f){if(land)i.r=Math.max(i.r,W-f.left);else i.b=Math.max(i.b,H-f.top)}}
+ if(window.CO3&&CO3.usa()){const ob=[riv,man,der,G().phase==='final'&&!finX?R('.co-fin'):null].filter(r=>r&&r.width&&r.height).map(r=>[r.left-4,r.top-4,r.right+4,r.bottom+4].map(Math.round));
+  return BD().fit({t:Math.round(top?top.bottom:0),r:6,b:6,l:6,ob})}
  BD().fit({t:Math.round(i.t),r:Math.round(i.r),b:Math.round(i.b),l:Math.round(i.l)})}
 // ---------- acciones ----------
 const rr=()=>{if(typeof render=='function')render()},tick=()=>{if(typeof sfx=='function')sfx('tick')};

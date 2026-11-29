@@ -202,3 +202,8 @@
 .co-dch em{position:static;order:-1}
 
 .co-pile,.co-mat .co-ch,.co-dis .co-ch{touch-action:none}.co-arr-o{opacity:.35}.co-arr{box-shadow:0 10px 22px rgba(58,36,22,.35);transition:none}
+/* vista del tablero: 2D, Medio o Alto (mismo aspecto que .ui-dim) */
+.co-cal button{all:unset;display:flex;align-items:center;justify-content:center;min-width:38px;padding:0 9px;border-radius:999px;color:var(--ui-sub);font:inherit;font-weight:700;cursor:pointer;transition:background .2s,color .2s}
+.co-cal button.on{background:var(--ui-accent);color:var(--ui-on)}
+.co-cal button:focus-visible{outline:2px solid var(--ui-accent);outline-offset:1px}
+@media (max-width:440px){.co-cal button{min-width:30px;padding:0 6px;font-size:13px}}

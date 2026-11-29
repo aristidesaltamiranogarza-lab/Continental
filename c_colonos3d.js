@@ -46,12 +46,26 @@ function arma(G){const key=G.hx.map(h=>h.q+','+h.r+','+h.t+','+h.n).join(';')+'|
 function casaModo(){if(!mesa)return;mesa.escala((fz||CS())*((window.FONDO&&FONDO.MII)||1));
  BOX=BOXI;FC.k='';dirty=4}
 // ---------- cámara: encaja la isla en el hueco que deja la interfaz ----------
-function fit(e,ya){ya=ya||0;const key=W+'x'+H+'|'+ins.t+','+ins.r+','+ins.b+','+ins.l+'|'+e.toFixed(3)+'|'+ya.toFixed(3)+'|'+bkey.length;if(FC.k===key)return FC;
+function fit(e,ya){ya=ya||0;const key=W+'x'+H+'|'+ins.t+','+ins.r+','+ins.b+','+ins.l+'|'+e.toFixed(3)+'|'+ya.toFixed(3)+'|'+bkey.length+'|'+(ins.ok||'');if(FC.k===key)return FC;
  const aw=Math.max(80,W-ins.l-ins.r),ah=Math.max(80,H-ins.t-ins.b),fx=ins.l+aw/2,fy=ins.t+ah/2;CA.aspect=W/Math.max(1,H);CA.clearViewOffset();
  let d=FC.d||16,cx=0,cy=0;for(let it=0;it<5;it++){CA.position.set(Math.sin(ya)*Math.cos(e)*d,Math.sin(e)*d,Math.cos(ya)*Math.cos(e)*d);CA.lookAt(0,0,0);CA.updateMatrixWorld();
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;BOX.forEach(p=>{TMP.copy(p).project(CA);x0=Math.min(x0,TMP.x);x1=Math.max(x1,TMP.x);y0=Math.min(y0,TMP.y);y1=Math.max(y1,TMP.y)});
   cx=(x0+x1)/2;cy=(y0+y1)/2;d*=Math.max((x1-x0)*W/2/aw,(y1-y0)*H/2/ah)*1.02}
- return Object.assign(FC,{k:key,d,ox:fx-(W/2+cx*W/2),oy:fy-(H/2-cy*H/2)})}
+ let ox=fx-(W/2+cx*W/2),oy=fy-(H/2-cy*H/2);if(ins.ob&&ins.ob.length){const r=libra(e,ya,d,fx,fy);if(r){d=r.d;ox=r.ox;oy=r.oy}}
+ return Object.assign(FC,{k:key,d,ox,oy})}
+// con paneles: la isla tan grande como quepa sin que su tierra quede bajo un panel (el agua de la orilla sí puede)
+function proy(e,ya,d){CA.position.set(Math.sin(ya)*Math.cos(e)*d,Math.sin(e)*d,Math.cos(ya)*Math.cos(e)*d);CA.lookAt(0,0,0);CA.updateMatrixWorld();return BOX.map(p=>{TMP.copy(p).project(CA);return [(TMP.x+1)/2*W,(1-TMP.y)/2*H]})}
+function caja(P){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;P.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});return {mx:(x0+x1)/2,my:(y0+y1)/2,w:x1-x0,h:y1-y0}}
+function casco(P){P=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];
+ for(const p of P){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
+ for(let i=P.length-1;i>=0;i--){const p=P[i];while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}lo.pop();up.pop();return lo.concat(up)}
+function libra(e,ya,d,fx,fy){const P=proy(e,ya,d),b=caja(P),Q=casco(P).map(p=>[p[0]-b.mx,p[1]-b.my]),A=[ins.l,ins.t,W-ins.r,H-ins.b],OB=ins.ob;
+ const den=(h,x,y)=>h.every((a,i)=>{const c=h[(i+1)%h.length];return (c[0]-a[0])*(y-a[1])-(c[1]-a[1])*(x-a[0])>=0});
+ const choca=(s,X,Y)=>{const h=Q.map(p=>[X+p[0]*s*.9,Y+p[1]*s*.9]);return OB.some(r=>h.some((a,i)=>{const c=h[(i+1)%h.length];for(let k=0;k<8;k++){const x=a[0]+(c[0]-a[0])*k/8,y=a[1]+(c[1]-a[1])*k/8;if(x>r[0]&&x<r[2]&&y>r[1]&&y<r[3])return true}return false})||[[r[0],r[1]],[r[2],r[1]],[r[0],r[3]],[r[2],r[3]]].some(c=>den(h,c[0],c[1])))};
+ for(let s=1.08;s>=.55;s-=.02){const hw=b.w*s*.47,hh=b.h*s*.47,xa=A[0]+hw,xb=A[2]-hw,ya0=A[1]+hh,yb=A[3]-hh;if(xa>xb+1||ya0>yb+1)continue;let mejor=null,dm=1e9;
+  for(let i=0;i<=10;i++)for(let j=0;j<=8;j++){const X=xa+(xb-xa)*i/10,Y=ya0+(yb-ya0)*j/8,dd=(X-fx)**2+(Y-fy)**2;if(dd<dm&&!choca(s,X,Y)){dm=dd;mejor=[X,Y]}}
+  if(mejor){const d2=d/s,c=caja(proy(e,ya,d2));return {d:d2,ox:mejor[0]-c.mx,oy:mejor[1]-c.my}}}
+ return null}
 function place(v){const ya=v.a||0,f=fit(v.e,ya),d=f.d/v.k;CA.position.set(v.x+Math.sin(ya)*Math.cos(v.e)*d,Math.sin(v.e)*d,v.z+Math.cos(ya)*Math.cos(v.e)*d);CA.lookAt(v.x,0,v.z);CA.setViewOffset(W,H,-f.ox,-f.oy,W,H);CA.updateMatrixWorld()}
 function camStep(dt){const a=drag||pinch?1:1-Math.exp(-dt/110);['x','z','k','e','a'].forEach(c=>{VW[c]+=(VT[c]-VW[c])*a});place(VW)}
 function suelo(x,y,v){place(v);P2.set(x/W*2-1,-(y/H)*2+1);ray.setFromCamera(P2,CA);const p=ray.ray.intersectPlane(PL,v3(0,0,0));place(VW);return p}
@@ -153,7 +167,8 @@ const CO3=window.CO3={
   if(on){root.classList.remove('sale');root.classList.add('on');root.style.display='';szOk=false;dirty=6}
   else{root.classList.add('sale');root.classList.remove('on');if(window.MPJ)MPJ.suelta();setTimeout(()=>{if(!shown)root.style.display='none'},380);arr=false;VT.e=EL}},
  sync(G,me,o){if(!init())return CO2.sync(G,me,o);G0=G;me0=me;if(!W){W=innerWidth;H=innerHeight}arma(G);pzSync(G,me);spSync(G,me,o||{});gente();place(VW);dirty=Math.max(dirty,2)},
- fit(i){if(i.t===ins.t&&i.r===ins.r&&i.b===ins.b&&i.l===ins.l)return;ins=i;FC.k=''},
+ fit(i){const ok=(i.ob||[]).map(r=>r.join(',')).join('|');if(i.t===ins.t&&i.r===ins.r&&i.b===ins.b&&i.l===ins.l&&ok===ins.ok)return;ins=i;ins.ok=ok;FC.k=''},
+ cal(q){const a=coCal();if(q!=='2d'){lsS('co_cal',q);if(a!==q)bkey=''}if((q==='2d')===CO3.usa())return co3Toggle();if(G0)CO3.sync(G0,me0);if(typeof render=='function')render()},
  pos(t,id){if(!G0||!IS)return null;const g=D.geo(G0.hx),p=t=='h'?g.H[id]:t=='e'?g.E[id]:g.V[id];return p?scr(v3(wx(p),YT,wz(p))):null},
  mid(){return IS?scr(v3(0,YT,0)):CO2.mid()},
  roll(s){if(!IS)return;rollS=s;rollT=performance.now()},
@@ -164,6 +179,7 @@ const CO3=window.CO3={
  arriba(){arr=!arr;VT.e=arr?ELA:EL;document.querySelectorAll('.co2d .gj-arr').forEach(b=>{b.classList.toggle('on',arr);b.setAttribute('aria-pressed',arr)})},
  get top(){return arr},
  get zoom(){return VT.k}};
+window.coCal=()=>{const q=lsG('co_cal');return q==='medio'||q==='alto'?q:(window.CALIDAD==='completo'?'alto':'medio')};
 window.COB=()=>CO3.usa()?CO3:CO2;
 window.co3Toggle=()=>{const a=CO3.usa();quiere=!a;lsS('co_3d',quiere?'1':'0');(a?CO3:CO2).show(false);(CO3.usa()?CO3:CO2).show(true);if(typeof render=='function')render()};
 })();
