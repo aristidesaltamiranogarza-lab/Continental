@@ -61,7 +61,7 @@ function paso(x,Gn,fast){const k=x.k,g=D.geo(Gn.hx),sp=fast?.55:1;
    if(x.n!==lastTira(Gn)||!Gn.got)return;let dl=0,nc=0;
    Object.keys(Gn.got).forEach(kk=>{const j=+kk,got=Gn.got[kk];got.forEach((n,r)=>{if(!n)return;
     const src=[];Gn.hx.forEach((h,hi)=>{if(h.n===x.s&&h.t===r&&hi!==Gn.rob)g.H[hi].v.forEach(v=>{if(Gn.vo[v]===j)src.push([hi,v,Gn.vt[v]=='u'?2:1])})});
-    let i=0;for(const[hi,v,m]of src)for(let q=0;q<m&&i<n;q++,i++){vuela(r,BD().pos('h',hi),BD().pos('v',v),quien(j,r),dl,1050);if(j===ME){const c=nc++;setTimeout(()=>SND('cobra',{i:c}),dl+900)}dl+=110}})});   // tu cosecha sube de tono carta por carta
+    let i=0;for(const[hi,v,m]of src)for(let q=0;q<m&&i<n;q++,i++){vuela(r,BD().pos('h',hi),BD().pos('v',v),quien(j,r),dl,1050);if(j===ME){const c=nc++;setTimeout(()=>SND('cobra',{i:c}),dl+900)}dl+=70}})});   // tu cosecha sube de tono carta por carta
     if(dl)setTimeout(()=>SND('carta'),380)},700);return 1700*sp}
  if(x.t=='pone'){const at=x.w=='c'?BD().pos('e',x.at):BD().pos('v',x.at),pago=Gn.stats.dice.some(n=>n)&&!(free.k===k&&x.w=='c'&&free.n>0&&free.n--);
   if(pago){const c=D.COST[x.w];let dl=0;c.forEach((n,r)=>{for(let q=0;q<n;q++){vuela(k===ME?r:-1,quien(k,r),bco(r)?at:null,bco(r)||at,dl,bco(r)?900:620);dl+=70}})}

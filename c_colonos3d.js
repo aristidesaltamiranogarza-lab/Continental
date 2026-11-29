@@ -169,7 +169,7 @@ function tira(a,b,k){if(!IS||!mesa)return null;const i=seatDe(k),A=i?mesa.asient
  dirty=4;return scr(v3(p1.x,.9,p1.z))}
 // ---------- animaciones de cada cuadro ----------
 const oBack=u=>1+2.7*Math.pow(u-1,3)+1.7*Math.pow(u-1,2),alto=u=>u<.72?1-(u/.72)*(u/.72):.12*Math.sin((u-.72)/.28*PI);
-function step(now){for(let i=anim.length-1;i>=0;i--){const a=anim[i],u=Math.min(1,(now-a.t0)/a.dur);if(u<0)continue;const o=a.o;
+function step(now){if(window.CO3J)CO3J.step(now);for(let i=anim.length-1;i>=0;i--){const a=anim[i],u=Math.min(1,(now-a.t0)/a.dur);if(u<0)continue;const o=a.o;
   if(a.ty=='cae'){if(u<.48){const q=u/.48;o.position.y=a.y1+(a.y0-a.y1)*(1-q*q);o.scale.set(a.s.x*.9,a.s.y*1.12,a.s.z*.9)}
    else{if(a.pol){a.pol=0;o.position.y=a.y1;polvo(o.position.x,o.position.z,.42);sacude(.005);snd(a.w==='u'?'ciudad':'poblado')}const q=(u-.48)/.52,b=Math.exp(-q*4.5)*Math.cos(q*PI*3);o.scale.set(a.s.x*(1+.15*b),a.s.y*(1-.24*b),a.s.z*(1+.15*b))}}
   else if(a.ty=='crece'){const q=oBack(u);o.scale.x=a.s.x*Math.max(.001,q);o.position.y=YT+Math.sin(PI*Math.min(1,u*1.2))*.06;if(a.pol&&u>.55){a.pol=0;polvo(o.position.x,o.position.z,.3);snd('camino')}}
@@ -181,7 +181,7 @@ function step(now){for(let i=anim.length-1;i>=0;i--){const a=anim[i],u=Math.min(
   else if(a.ty=='dado'){const f=Math.min(1,u/.78);o.position.lerpVectors(a.a,a.b,1-Math.pow(1-f,1.6));o.position.y=u<.78?a.b.y+(a.a.y-a.b.y)*(1-f)*(1-f)+Math.sin(PI*f)*1.2:a.b.y+Math.abs(Math.sin((u-.78)/.22*PI))*.12;
    o.quaternion.copy(a.q1).multiply(QT.setFromAxisAngle(a.ax,Math.pow(1-u,1.5)*a.sp))}
   if(u>=1){if(a.s&&a.ty!='sube')o.scale.copy(a.s);if(a.ty=='crece')o.position.y=YT;if(a.ty=='salta')o.rotation.y=a.r0;if(a.fin)a.fin();anim.splice(i,1)}}
- if(!rollS||!G0)return;const tr=now-rollT,env=tr<0?0:tr<260?tr/260:tr<1900?1:tr<2300?1-(tr-1900)/400:0,lift=.12*Math.sin(env*PI/2),g=D.geo(G0.hx),up=new Set();
+ if(!rollS||!G0)return;const tr=now-rollT,env=tr<0?0:tr<260?tr/260:tr<1900?1:tr<2300?1-(tr-1900)/400:0,lift=.06*(tr<0?0:tr<300?oBack(tr/300):tr<1900?1:tr<2300?Math.max(0,1-(tr-1900)/260)+(tr>2160?Math.sin((tr-2160)/140*PI)*.18*(2300-tr)/140:0):0),g=D.geo(G0.hx),up=new Set();
  IS.tierra.forEach((T,i)=>{if(!T)return;const h=G0.hx[i],hit=h.n===rollS&&D.prod(h.t),rb=i===G0.rob;T.g.position.y=hit&&!rb?lift:0;
   T.g.position.x=T.x0+(hit&&rb&&tr<800?Math.sin(tr*.06)*.05*(1-tr/800):0);T.mat.color.setScalar(T.base*(hit?1:1-.42*env));if(hit&&!rb){g.H[i].v.forEach(v=>up.add('v'+v));g.H[i].e.forEach(e=>up.add('e'+e))}});if(window.CO3A)CO3A.sync(IS);
  piezas.forEach((p,key)=>{if(!anim.some(a=>a.o===p))p.position.y=YT+(up.has(key)?lift*HS:0)});if(rob&&!anim.some(a=>a.o===rob))rob.position.y=YT;
@@ -210,7 +210,7 @@ const CO3=window.CO3={
  pos(t,id){if(!G0||!IS)return null;const g=D.geo(G0.hx),p=t=='h'?g.H[id]:t=='e'?g.E[id]:g.V[id];return p?scr(v3(wx(p),YT,wz(p))):null},
  mid(){return IS?scr(v3(0,YT,0)):CO2.mid()},
  banco(r){const p=IS&&window.CO3B&&CO3B.pos(r);return p?scr(p):null},mazo(){return this.banco('d')},
- roll(s){if(!IS)return;rollS=s;rollT=performance.now()},
+ roll(s){if(!IS)return;rollS=s;rollT=performance.now();if(window.CO3J)CO3J.cosecha(IS,G0,s)},
  dados:tira,
  // dónde está un rival en pantalla: sus manos (cartas) o sobre su cabeza (globito); null si no se ve
  seat(k,cab){if(!G0||!window.MPJ||!MPJ.on)return null;const i=seatDe(k);if(!i)return null;const p=cab?MPJ.arriba(i):MPJ.mano(i);if(!p)return null;const s=scr(p);return s.x>8&&s.x<W-8&&s.y>8&&s.y<H-8?s:null},

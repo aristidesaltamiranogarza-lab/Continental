@@ -34,7 +34,7 @@ Antes de seguir tras un /clear: leer este archivo, la sección "Calidades" de CO
 ## A. Mejoras de Alto sin costo (también valen en Ultra)
 Son animaciones de un instante (solo transformaciones y opacidad, nada que corra en reposo). Van en c_colonos3d_jugadas.js (nuevo, CO3J), llamadas desde donde COFX ya avisa a CO3.
 
-A1. [ ] **Momento de la cosecha** — medium
+A1. [x] **Momento de la cosecha** — medium
    - Al salir los dados: las fichas con ese número saltan y giran media vuelta (fase 0–250 ms), la loseta sube un poco (`tiembla` ya existe; afinar: subir 0.06, bajar con rebote), un aro de luz cálido bajo la loseta (anillo MeshBasic aditivo débil, color de la ficha, 400 ms; no es brillo de mesa, es efecto de jugada).
    - Cada carta de recurso vuela en arco de la loseta a la pieza que cobra y de ahí al personaje (o a tu mano si eres tú), escalonadas 70 ms. Revisar primero cómo vuelan hoy las del banco (CO3B, c_colonos3d_banco.js) y reusar esa función.
    - Termina cuando: con 4 jugadores se entiende quién ganó qué sin leer nada.
