@@ -22,7 +22,8 @@ const PZS={c:'<line x1="-8" y1="6" x2="8" y2="-6" stroke="var(--pd)" stroke-widt
  d:'<rect x="-6.5" y="-9" width="13" height="18" rx="2.4" fill="#8C3B2E" stroke="#F1E4CC" stroke-width="1.3"/><circle r="3.4" fill="none" stroke="#F1E4CC" stroke-width="1.1" opacity=".75"/>'};
 const pzs=(w,k)=>`<img class="co-pz" src="${w!=='d'&&w in{c:1,p:1,u:1}?ICO('pz_'+w+'_'+((k>=0?k:me())%6+6)%6):ICO('carta')}" alt="" draggable="false">`;   // poblado, ciudad y camino: las piezas de la mesa con el color de quien las tiene (blender/colonos_iconos_piezas.py)
 const medal=t=>`<i class="co-md" title="${t=='lr'?'Ruta más larga':'Ejército más grande'}">${t=='lr'?'<svg viewBox="0 0 24 24"><path d="M5 19L19 5" stroke="#5A3A0E" stroke-width="3" stroke-linecap="round"/></svg>':'<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z" fill="none" stroke="#5A3A0E" stroke-width="2.4"/></svg>'}</i>`;
-const devCard=(c,n,cls,on)=>`<button class="co-dv ${cls||''}" style="--dc:${DEVC[c]}" ${on?`onclick="COU.dev('${c}')"`:'tabindex="-1"'} aria-label="${DEVN[c]}"><span>${DEVN[c]}</span>${n>1?`<b>${n}</b>`:''}</button>`;
+const devIlu=c=>ilu()&&DEVC[c]?` ilu" style="--img:url(modelos/colonos/cartas/dev_${c}.webp);`:'" style="';   // cartas de desarrollo ilustradas en Alto, como los montones
+const devCard=(c,n,cls,on)=>`<button class="co-dv ${cls||''}${/mini/.test(cls||'')?'" style="':devIlu(c)}--dc:${DEVC[c]}" ${on?`onclick="COU.dev('${c}')"`:'tabindex="-1"'} aria-label="${DEVN[c]}"><span>${DEVN[c]}</span>${n>1?`<b>${n}</b>`:''}</button>`;
 const die=v=>`<i class="co-die" data-v="${v}">${'<u></u>'.repeat(v)}</i>`;
 // ---------- quién y qué ----------
 const BD=()=>window.COB?COB():CO2,der=()=>window.CO3&&CO3.usa()!=null?(CO3.usa()&&window.MCAM?MCAM.boton(CO3.top,'CO3.arriba()'):''):'',vista=()=>window.CO3?`<div class="ui-row"><span>Vista</span>${calSeg()}</div>`:'';   // la calidad vive en el menú
@@ -110,7 +111,7 @@ function descarte(){const g=G(),k=me();if(g.st!='discard'||!g.dis||g.dis[k]==nul
  <button class="ui-btn" ${t===n?'':'disabled'} onclick="COU.a({t:'discard',r:COU.dis})">Descartar</button></div>`}
 function cartaSheet(){if(!pk)return '';const g=G(),k=me(),c=pk.c,x=(g.dev[k]||[]).find(d=>d.c===c&&d.t!==g.tc),canP=c!='v'&&x&&!g.played&&mine()&&(g.st=='roll'||g.st=='main');
  const need=c=='a'?2:c=='m'?1:0,ready=pk.r.length===need;
- return `<div class="ui-scrim" onclick="COU.dev(null)"></div><div class="co-dvs ui-card"><div class="co-dvb" style="--dc:${DEVC[c]}"><span>${DEVN[c]}</span></div><p>${DEVT[c]}</p>
+ return `<div class="ui-scrim" onclick="COU.dev(null)"></div><div class="co-dvs ui-card"><div class="co-dvb${devIlu(c)}--dc:${DEVC[c]}"><span>${DEVN[c]}</span></div><p>${DEVT[c]}</p>
  ${canP&&need?`<div class="co-ls">${[0,1,2,3,4].map(i=>`<button class="co-ch${pk.r.includes(i)?' on':''}" style="--bg:${CBG[i]};--bd:${CBD[i]}" onclick="COU.pr(${i})">${rico(i)}${pk.r.filter(r=>r===i).length>1?'<b>2</b>':''}</button>`).join('')}</div>`:''}
  <div class="co-mb"><button class="ui-btn sec" onclick="COU.dev(null)">Cerrar</button>${canP?`<button class="ui-btn" ${ready?'':'disabled'} onclick="COU.juega()">Jugar</button>`:''}</div></div>`}
 function final(){const g=G(),w=g.win,ks=g.players.map((p,k)=>k).sort((a,b)=>g.vp[b]-g.vp[a]),mx=Math.max(1,...g.stats.dice);

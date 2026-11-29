@@ -75,6 +75,8 @@
 .co-devs{display:flex;gap:5px}
 .co-dv{all:unset;box-sizing:border-box;position:relative;width:clamp(36px,4.6vw,46px);aspect-ratio:5/7;border-radius:7px;background:#F6EAD2;border:1.5px solid #8E6B47;border-top:9px solid var(--dc);cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;box-shadow:0 3px 8px rgba(58,36,22,.2)}
 .co-dv span{font:900 8px/1 var(--ui-font);color:#3A2416;text-align:center}.co-dv b{position:absolute;right:-5px;top:-9px;min-width:18px;height:18px;border-radius:999px;background:#3A2416;color:#fff;font:900 11px/18px var(--ui-font);text-align:center}
+.co-dv.ilu,.co-dvb.ilu{background:var(--img) center/cover;border:1.5px solid #8E6B47;padding:0;overflow:hidden}.co-dv.ilu span,.co-dvb.ilu span{width:100%;padding:3px 0;background:rgba(246,234,210,.92)}
+.co-dvb.ilu{width:150px;height:215px;border-width:2px}.co-dvb.ilu span{padding:7px 0}
 .co-dv.nuevo{opacity:.55}.co-dv.mini{width:16px;border-top-width:4px;pointer-events:none}.co-dv.mini span{display:none}
 /* bandeja y botón principal */
 .co-der{position:absolute;display:flex;gap:10px;align-items:flex-end}
