@@ -289,3 +289,6 @@ html[data-game] .m2d-ca.arm{z-index:15}
 /* pellizcar la mesa (c_mesa2d_zoom.js) */
 .m2d-zona{touch-action:none}
 .mz-on .m2d-ronda{transform-origin:0 0;translate:var(--mz-x) var(--mz-y);scale:var(--mz-s);z-index:5}
+
+.m2d-jg{min-height:44px}.m2d-jg span{display:flex;align-items:center;gap:8px}.m2d-pt{width:8px;height:8px;border-radius:50%;background:var(--ui-line)}.m2d-pt.on{background:var(--ui-accent)}.m2d-ex{min-height:32px;padding:0 14px;font-size:13px}
+.m2d-tbd .log{background:none;border:0;padding:0 4px;margin:0;font:inherit;color:var(--ui-text)}.m2d-tbd .log div{padding:5px 0}

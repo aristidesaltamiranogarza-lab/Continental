@@ -61,8 +61,10 @@ function bb(k,t,c){const s=document.querySelector(`#app .m2d [data-seat="${k}"]`
 // ---------- menú (una hoja con lo que no es la partida) ----------
 let abierto=false,tab='';
 // Historial, Jugadores y Reglas: una fila de pestañas; tocar una abre su contenido debajo, tocarla otra vez lo cierra
+// Jugadores en estilo Cálida (no la caja verde de game.js)
+function jug(){const P=V.players||[];return P.map((p,k)=>`<div class="ui-row m2d-jg"><span><i class="m2d-pt${p.on?' on':''}"></i>${esc(p.name)}${k==V.me?' <small class="ui-sub">tú</small>':''}${p.out?' <small class="ui-sub">fuera</small>':''}</span>${V.host&&k!=V.me&&!p.out?`<button class="ui-btn sec m2d-ex" onclick="kick('${p.id}')">Expulsar</button>`:''}</div>`).join('')+(V.spec&&V.spec.length?`<div class="ui-sub">Mirando: ${V.spec.map(esc).join(', ')}</div>`:'')}
 function pestanas(o,G){const rg=(o.rules||'').replace(/^\s*<details[^>]*>\s*<summary>[^<]*<\/summary>/,'').replace(/<\/details>\s*$/,'');
- const T=[G&&G.log&&G.log.length?['lg','Historial',()=>logv()]:null,['pl','Jugadores',()=>plist()],rg.trim()?['rg','Reglas',()=>rg]:null].filter(Boolean),t=T.find(x=>x[0]===tab);
+ const T=[G&&G.log&&G.log.length?['lg','Historial',()=>logv()]:null,['pl','Jugadores',()=>jug()],rg.trim()?['rg','Reglas',()=>rg]:null].filter(Boolean),t=T.find(x=>x[0]===tab);
  return `<div class="ui-dim m2d-tabs" role="tablist">${T.map(([k,n])=>`<button type="button" role="tab" aria-selected="${k===tab}" class="${k===tab?'on':''}" onclick="M2D.tab('${k}')">${n}</button>`).join('')}</div>${t?`<div class="m2d-tbd ui-desl" role="tabpanel">${t[2]()}</div>`:''}`}
 function menuHtml(o){const G=V.G;return `<div class="ui-scrim ligero" onclick="M2D.menu(0)"></div><div class="ui-sheet der m2d-menu"><div class="ui-hd"><b class="ui-h">Partida</b><button class="ui-x" onclick="M2D.menu(0)" aria-label="Cerrar">${ico('x')}</button></div><div class="ui-bd">
  ${o.menu||''}${window.UI&&UI.temaSw?`<div class="ui-row"><span>Modo oscuro</span>${UI.temaSw()}</div>`:''}<div class="ui-row"><span>Sonidos</span><label class="ui-sw"><input type="checkbox" ${mute?'':'checked'} onchange="mute=!this.checked;render()"><i></i></label></div>
@@ -81,7 +83,7 @@ function mesa(o){emotes();const g=V.me>=0&&V.G&&V.G.phase!='final';if(!g)emAb=fa
 function fieltro(j){const m=window.MESA_J&&MESA_J[j],c=(m&&m.col())||['#5d656f','#1d2126'];return `--m2d-fieltro:${c[0]};--m2d-fieltro2:${c[1]}`}
 const M2D=window.M2D={retrato,fieltro,reac,gesto,rivales,asiento,yo,abanico,fila,bb,mesa,suelta:null,teclas:null,
  gestos(){emAb=!emAb;if(typeof sfx=='function')sfx('tick');render()},
- menu(v){abierto=v==null?!abierto:!!v;render()},
+ menu(v){const a=abierto;abierto=v==null?!abierto:!!v;if(abierto&&!a)tab='';render()},   // al abrir, pestañas cerradas
  tab(t){tab=tab===t?'':t;render()}};
 // ---------- soltar una carta de tu mano en el centro (.m2d-drop) para jugarla ----------
 const enDrop=e=>{const t=document.elementFromPoint(e.clientX,e.clientY);return (t&&t.closest&&t.closest('.m2d .m2d-drop'))||null};   // puede haber varias zonas (descarte, bajadas)

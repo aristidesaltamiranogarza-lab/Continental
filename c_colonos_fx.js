@@ -38,12 +38,13 @@ function grande(c){const m=BD().mid(),e=document.createElement('div');e.classNam
 const pz=(w,k)=>window.COU&&COU.pzs?COU.pzs(w,k):'';
 // aro de polvo donde algo cae (solo 2D: el 3D hace el suyo) y destello donde se cruzan las cartas de un trato
 const es2d=()=>BD()===CO2;
+const REAC=(k,c,ms)=>{if(es2d()){if(window.M2D)M2D.reac(k,c,ms)}else if(window.CO3&&CO3.reac)CO3.reac(k,c)};
 function aro(p,cls,dl,c){if(!p||RM)return;setTimeout(()=>{const e=document.createElement('div');e.className=cls;if(c)e.style.setProperty('--c',c);e.style.left=p.x+'px';e.style.top=p.y+'px';capa().appendChild(e);setTimeout(()=>e.remove(),900)},dl||0)}
 const entre=(a,b)=>a&&b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2-24}:BD().mid();
 // ---------- cada jugada ----------
 function paso(x,Gn,fast){const k=x.k,g=D.geo(Gn.hx),sp=fast?.55:1;
  if(x.t=='tira'){free={k:-1,n:0};dados(Gn.dice[0]&&x.n===lastTira(Gn)?Gn.dice[0]:Math.min(6,x.s-1),Gn.dice[0]&&x.n===lastTira(Gn)?Gn.dice[1]:1,x.s,k);
-  setTimeout(()=>{BD().roll(x.s);if(x.s==7){if(window.M2D)Gn.players.forEach((p,j)=>{if(j!==ME)M2D.reac(j,'sorpresa')});return}
+  setTimeout(()=>{BD().roll(x.s);if(x.s==7){if(window.M2D||window.CO3)Gn.players.forEach((p,j)=>{if(j!==ME)REAC(j,'sorpresa')});return}
    if(x.n!==lastTira(Gn)||!Gn.got)return;let dl=0;
    Object.keys(Gn.got).forEach(kk=>{const j=+kk,got=Gn.got[kk];got.forEach((n,r)=>{if(!n)return;
     const src=[];Gn.hx.forEach((h,hi)=>{if(h.n===x.s&&h.t===r&&hi!==Gn.rob)g.H[hi].v.forEach(v=>{if(Gn.vo[v]===j)src.push([hi,v,Gn.vt[v]=='u'?2:1])})});
@@ -59,16 +60,16 @@ function paso(x,Gn,fast){const k=x.k,g=D.geo(Gn.hx),sp=fast?.55:1;
   return 1500*sp}
  if(x.t=='ladron'){if(es2d()&&Gn.rob>=0)aro(BD().pos('h',Gn.rob),'co-puff big',380);globo(k,'<i class="co-mr"></i>');sfx_('tick');return 700*sp}
  if(x.t=='roba'){const sl=Gn.sl&&Gn.sl.n===x.n?Gn.sl:null,r=sl&&sl.r!=null?sl.r:null;
-  vuela(r!=null&&(ME===k||ME===x.v)?r:-1,quien(x.v,ME===x.v?r:null),null,quien(k,ME===k?r:null),0,820);if(window.M2D){M2D.reac(x.v,'enojo');if(k!==ME)M2D.reac(k,'feliz')}
+  vuela(r!=null&&(ME===k||ME===x.v)?r:-1,quien(x.v,ME===x.v?r:null),null,quien(k,ME===k?r:null),0,820);{REAC(x.v,'enojo');if(k!==ME)REAC(k,'feliz')}
   sfx_('card');return 950*sp}
  if(x.t=='trato'){const m=entre(quien(k),quien(x.v));let dl=0,d2=0;(x.give||[]).forEach((n,r)=>{for(let q=0;q<n;q++){vuela(r,quien(k,r),m,quien(x.v,r),dl,1100);dl+=80}});   // las dos manos se encuentran en medio, destellan y se cruzan
-  (x.want||[]).forEach((n,r)=>{for(let q=0;q<n;q++){vuela(r,quien(x.v,r),m,quien(k,r),d2,1100);d2+=80}});dl=Math.max(dl,d2);aro(m,'co-swap',520+dl/2);setTimeout(()=>sfx_('go'),520);if(window.M2D){M2D.reac(k,'feliz');M2D.reac(x.v,'feliz')}
+  (x.want||[]).forEach((n,r)=>{for(let q=0;q<n;q++){vuela(r,quien(x.v,r),m,quien(k,r),d2,1100);d2+=80}});dl=Math.max(dl,d2);aro(m,'co-swap',520+dl/2);setTimeout(()=>sfx_('go'),520);{REAC(k,'feliz');REAC(x.v,'feliz')}
   sfx_('card');return (900+dl)*sp}
  if(x.t=='banco'){const m=BD().mid();let dl=0;for(let q=0;q<x.k;q++){vuela(x.give,quien(k,x.give),null,m,dl,560);dl+=60}aro(m,'co-swap',dl+480);vuela(x.get,m,null,quien(k,x.get),dl+520,700);
   globo(k,`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h13l-3-3M18 8l-3 3M19 16H6l3 3M6 16l3-3"/></svg>`);return (800+dl)*sp}
  if(x.t=='descarta'){const m=BD().mid();for(let q=0;q<x.n;q++)vuela(-1,quien(k),null,m,q*60,560);return 400*sp}
- if(x.t=='ruta'||x.t=='ejercito'){globo(k,`<i class="co-md big"></i>`);sfx_('go');if(window.M2D&&k!==ME)M2D.reac(k,'feliz');return 900*sp}
- if(x.t=='gana'){sfx_('win');if(window.M2D)M2D.reac(k,'feliz',5000);return 400}
+ if(x.t=='ruta'||x.t=='ejercito'){globo(k,`<i class="co-md big"></i>`);sfx_('go');if(k!==ME)REAC(k,'feliz');return 900*sp}
+ if(x.t=='gana'){sfx_('win');REAC(k,'feliz',5000);return 400}
  return 0}
 const lastTira=Gn=>{const L=(Gn.log||[]).filter(x=>x.t=='tira');return L.length?L[L.length-1].n:-1};
 function sigue(){if(!cola.length){corre=false;return}corre=true;const[x,Gn]=cola.shift(),fast=cola.length>3;let ms=0;try{ms=paso(x,Gn,fast)}catch(e){console.warn('Colonos FX:',e)}

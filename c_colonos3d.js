@@ -83,19 +83,19 @@ function clampT(){const m=1-1/VT.k,mx=hx*m,mz=hz*.85*m;VT.x=Math.max(-mx,Math.mi
 function zoomAt(x,y,k1){if(!shown||!IS)return;k1=Math.max(1,Math.min(KMAX,k1));if(Math.abs(k1-VT.k)<1e-4)return;const v0=Object.assign({},VT),a=suelo(x,y,v0);VT.k=k1;const b=suelo(x,y,VT);
  if(a&&b){VT.x+=a.x-b.x;VT.z+=a.z-b.z}clampT();if(k1===1){VT.x=VT.z=0}}
 function down(e){if(!shown||!IS)return;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});try{root.setPointerCapture(e.pointerId)}catch(_){}IN.on=false;IN.x=IN.z=IN.a=IN.e=0;lastV=null;
- if(ptr.size==1){Object.assign(VW,VT);drag={x:e.clientX,y:e.clientY,v:Object.assign({},VT),p:suelo(e.clientX,e.clientY,VT),mv:false,orb:e.button===1||e.button===2||e.shiftKey||e.altKey}}   // botón derecho/medio o Mayús: girar con cualquier zoom
+ if(ptr.size==1){Object.assign(VW,VT);drag={x:e.clientX,y:e.clientY,v:Object.assign({},VT),p:suelo(e.clientX,e.clientY,VT),mv:false,dedo:e.pointerType==='touch',orb:e.button===1||e.button===2||e.shiftKey||e.altKey}}   // botón derecho/medio o Mayús: girar con cualquier zoom
  if(ptr.size==2){const[a,b]=[...ptr.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,k:VT.k,g:Math.atan2(b.y-a.y,b.x-a.x),a:VT.a,e:VT.e,my:(a.y+b.y)/2};drag=null}}
 function move(e){if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(pinch&&ptr.size>=2){const[a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt((a.x+b.x)/2,(a.y+b.y)/2,pinch.k*d/pinch.d);VT.a=pinch.a-(Math.atan2(b.y-a.y,b.x-a.x)-pinch.g);VT.e=Math.max(.6,Math.min(ELA,pinch.e+((a.y+b.y)/2-pinch.my)*.005));mide();return}   // dos dedos: pellizco acerca, girarlos gira, subirlos o bajarlos juntos inclina
- if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.mv&&Math.hypot(dx,dy)>8)drag.mv=true;
+ if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.mv&&Math.hypot(dx,dy)>(drag.dedo?14:8))drag.mv=true;   // el dedo tiembla más que el mouse
   if(drag.mv&&(drag.orb||VT.k<=1.001)){VT.a=drag.v.a-dx*.009;VT.e=Math.max(.6,Math.min(ELA,drag.v.e+dy*.004));mide()}   // sin zoom (o botón derecho): girar e inclinar
   else if(drag.mv&&drag.p){const q=suelo(e.clientX,e.clientY,drag.v);if(q){VT.x=drag.v.x-(q.x-drag.p.x);VT.z=drag.v.z-(q.z-drag.p.z);clampT();mide()}}}}
-function up(e){if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(!ptr.size){const fr=lastV&&performance.now()-lastV.t<90;IN.on=fr&&ALTO();if(IN.on){const L=.004;IN.a=Math.max(-L,Math.min(L,IN.a));IN.e=Math.max(-L/2,Math.min(L/2,IN.e))}}if(!ptr.size&&drag){const d=drag;drag=null;if(!d.mv)tap(e.clientX,e.clientY)}}
+function up(e){if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(!ptr.size){const fr=lastV&&performance.now()-lastV.t<90;IN.on=fr&&ALTO();if(IN.on){const L=.004;IN.a=Math.max(-L,Math.min(L,IN.a));IN.e=Math.max(-L/2,Math.min(L/2,IN.e))}}if(!ptr.size&&drag){const d=drag;drag=null;if(!d.mv)tap(e.clientX,e.clientY,d.dedo)}}
 // tocar cerca de un lugar válido lo elige: el más cercano en pantalla (los puntitos flotan sobre la esquina)
 function spotW(w,id){const g=D.geo(G0.hx),p=w=='h'?g.H[id]:w=='c'?g.E[id]:g.V[id];return p&&v3(wx(p),w=='h'||w=='c'?YT:YT+.22,wz(p))}
 function pxHex(){const a=scr(v3(0,YT,0)),b=scr(v3(HS,YT,0));return Math.hypot(a.x-b.x,a.y-b.y)||1}
-function tap(x,y){if(!spots||!G0||!IS)return;let best=-1,bd=1e9;spots.L.forEach(id=>{const p=spotW(spots.w,id);if(!p)return;const s=scr(p),d=Math.hypot(s.x-x,s.y-y);if(d<bd){bd=d;best=id}});
- const lim=Math.max(30,pxHex()*(spots.w=='h'?.95:.55));if(best>=0&&bd<=lim&&CO2.onTap)CO2.onTap(spots.w,best)}
+function tap(x,y,dedo){if(!spots||!G0||!IS)return;let best=-1,bd=1e9;spots.L.forEach(id=>{const p=spotW(spots.w,id);if(!p)return;const s=scr(p),d=Math.hypot(s.x-x,s.y-y);if(d<bd){bd=d;best=id}});
+ const lim=Math.max(dedo?44:30,pxHex()*(spots.w=='h'?.95:.55));if(best>=0&&bd<=lim&&CO2.onTap)CO2.onTap(spots.w,best)}
 // ---------- piezas: caminos, poblados, ciudades y ladrón; lo nuevo cae ----------
 function cae(p,dl,w){if(RMo())return;const t0=performance.now()+(dl||0),s=p.scale.clone();
  if(w==='c'){p.scale.x=.001;anim.push({ty:'crece',o:p,t0,dur:460,s,pol:1});return}   // el camino se tiende a lo largo
@@ -206,6 +206,8 @@ const CO3=window.CO3={
  dados:tira,
  // dónde está un rival en pantalla: sus manos (cartas) o sobre su cabeza (globito); null si no se ve
  seat(k,cab){if(!G0||!window.MPJ||!MPJ.on)return null;const i=seatDe(k);if(!i)return null;const p=cab?MPJ.arriba(i):MPJ.mano(i);if(!p)return null;const s=scr(p);return s.x>8&&s.x<W-8&&s.y>8&&s.y<H-8?s:null},
+ // reacción del personaje de k (las mismas caras que M2D.reac): feliz festeja, el resto voltea al centro
+ reac(k,c){if(!G0||!window.MPJ||!MPJ.on||!mesa)return;const i=seatDe(k);if(!i)return;if(c==='feliz')MPJ.festeja(i);else{MPJ.mira(i,v3(0,0,0),1400);if(c==='enojo')MPJ.estira(i,v3(0,0,0))}},
  reset(){VT.k=1;VT.x=VT.z=VT.a=0;VT.e=arr?ELA:EL;IN.on=false},
  arriba(){arr=!arr;VT.e=arr?ELA:EL;document.querySelectorAll('.co2d .gj-arr').forEach(b=>{b.classList.toggle('on',arr);b.setAttribute('aria-pressed',arr)})},
  get top(){return arr},
