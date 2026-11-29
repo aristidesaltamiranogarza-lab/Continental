@@ -1,6 +1,7 @@
 /* Colonos 2D: tablero en capa fija (#co2d, c_colonos2d.js) debajo del marco M2D (.m2d.co2d), que se vuelve transparente salvo sus piezas.
    Acostado: rivales y tu mano a la izquierda, bandeja y botón a la derecha, la isla en medio. Parado: rivales arriba, mano y bandeja abajo. */
 .co2d-capa{position:fixed;inset:0;z-index:4;display:none;background:radial-gradient(ellipse at 50% 46%,transparent 38%,rgba(70,35,12,.24)),var(--ui-sheet);touch-action:none}
+.co2d-capa svg{overflow:visible;will-change:transform}
 .co2d-capa.on{display:block;animation:co-entra .45s ease-out both}.co2d-capa.sale{display:block;animation:co-va .35s ease-in both;pointer-events:none}
 @keyframes co-entra{from{opacity:0}}@keyframes co-va{to{opacity:0;transform:scale(.97)}}
 .co2d-capa svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
@@ -75,8 +76,15 @@
 .co-devs{display:flex;gap:5px}
 .co-dv{all:unset;box-sizing:border-box;position:relative;width:clamp(36px,4.6vw,46px);aspect-ratio:5/7;border-radius:7px;background:#F6EAD2;border:1.5px solid #8E6B47;border-top:9px solid var(--dc);cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3px;box-shadow:0 3px 8px rgba(58,36,22,.2)}
 .co-dv span{font:900 8px/1 var(--ui-font);color:#3A2416;text-align:center}.co-dv b{position:absolute;right:-5px;top:-9px;min-width:18px;height:18px;border-radius:999px;background:#3A2416;color:#fff;font:900 11px/18px var(--ui-font);text-align:center}
-.co-dv.ilu,.co-dvb.ilu{background:var(--img) center/cover;border:1.5px solid #8E6B47;padding:0;overflow:hidden}.co-dv.ilu span,.co-dvb.ilu span{width:100%;padding:3px 0;background:rgba(246,234,210,.92)}
-.co-dvb.ilu{width:150px;height:215px;border-width:2px}.co-dvb.ilu span{padding:7px 0}
+/* cartas de desarrollo ilustradas: mismo marco que las de recurso; en la mano sin texto (el sello dice qué es), un poco más chicas que los montones */
+.co-dv.ilu{width:clamp(38px,5vw,52px);aspect-ratio:2/3;border:0;border-radius:6px;background:var(--img) center/cover;padding:0;box-shadow:0 4px 10px rgba(58,36,22,.3);transition:transform .2s cubic-bezier(.3,1.4,.5,1)}
+.co-dv.ilu span{display:none}.co-dv.ilu.mini{width:14px;border-radius:2px;box-shadow:none}.co-dv.ilu.nuevo{opacity:1;filter:saturate(.35) brightness(.8)}
+.co-dv.ilu:active{transform:scale(.93)}@media (hover:hover){.co-dv.ilu:hover{transform:translateY(-3px)}}
+.co-dvb.ilu{position:relative;width:clamp(96px,calc((100vh - 230px)/1.5),190px);height:auto;aspect-ratio:2/3;border:0;border-radius:12px;background:var(--img) center/cover;padding:0;margin-bottom:12px;box-shadow:0 14px 30px rgba(40,22,10,.35);animation:co-voltea .6s cubic-bezier(.3,1.3,.5,1) backwards}
+.co-dvb.ilu span,.co-big.ilu span{position:absolute;left:50%;bottom:0;transform:translate(-50%,50%);padding:6px 14px;border-radius:999px;background:#FBF2E3;border:2px solid var(--dc);color:#3A2416;font:900 15px/1 var(--ui-font);white-space:nowrap;box-shadow:0 3px 8px rgba(40,22,10,.25)}
+@keyframes co-voltea{from{transform:perspective(800px) rotateY(-70deg) scale(.7);opacity:0}}
+@media (orientation:landscape) and (max-height:520px){.co-dvs{display:grid;grid-template-columns:auto minmax(150px,230px);column-gap:16px;max-width:none;text-align:left;align-items:center}
+ .co-dvs .co-dvb.ilu{grid-row:1 / span 3;width:clamp(96px,calc((100vh - 70px)/1.5),170px)}.co-dvs>*:not(.co-dvb){grid-column:2}}
 .co-dv.nuevo{opacity:.55}.co-dv.mini{width:16px;border-top-width:4px;pointer-events:none}.co-dv.mini span{display:none}
 /* bandeja y botón principal */
 .co-der{position:absolute;display:flex;gap:10px;align-items:flex-end}
@@ -147,7 +155,7 @@
 /* capa de animaciones (encima de todo, sin toques) */
 .co-fxl{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
 .co-fc{position:absolute;left:0;top:0;width:30px;height:42px;border-radius:6px;background:var(--bg);border:1.5px solid var(--bd);display:grid;place-items:center;box-shadow:0 4px 10px rgba(0,0,0,.25);will-change:transform}
-.co-fc .co-ri{width:70%;height:auto}.co-fc.bk{background:#2E6E73;border:2px solid #F1E4CC}
+.co-fc .co-ri{width:70%;height:auto}.co-fc.ilu{width:32px;height:48px;border:0;border-radius:4px;background:var(--img) center/cover}.co-fc.ilu .co-ri{display:none}.co-fc.bk{background:#2E6E73;border:2px solid #F1E4CC}
 .co-dados{position:absolute;transform:translate(-50%,-50%);display:flex;gap:10px;align-items:center}
 .co-dados .co-die{width:46px;height:46px;border-radius:11px;padding:5px;box-shadow:0 6px 14px rgba(0,0,0,.3)}.co-dados .co-die u{width:8px;height:8px}
 .co-dados b{position:absolute;left:50%;top:-44px;transform:translateX(-50%);min-width:44px;height:44px;border-radius:50%;background:#FDF6E9;border:3px solid #C2512A;color:#B3301C;font:900 24px/38px var(--ui-font);text-align:center;box-sizing:border-box;animation:co-pop .5s cubic-bezier(.3,1.4,.5,1) .55s backwards}
@@ -158,7 +166,12 @@
 .co-bub svg{width:22px;height:22px}
 @keyframes co-bub{0%{transform:translate(-50%,-60%) scale(.3);opacity:0}15%{transform:translate(-50%,-100%) scale(1);opacity:1}80%{opacity:1}100%{transform:translate(-50%,-130%);opacity:0}}
 .co-big{position:absolute;width:140px;height:190px;transform:translate(-50%,-50%);border-radius:14px;background:#F6EAD2;border:2px solid #8E6B47;border-top:40px solid var(--dc);box-shadow:0 12px 30px rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;padding-bottom:18px;box-sizing:border-box;animation:co-crece .5s cubic-bezier(.3,1.4,.5,1) both}
-.co-big span{font:900 19px/1 var(--ui-font);color:#3A2416}.co-big.sale{animation:co-va2 .3s ease-in both}
+.co-big span{font:900 19px/1 var(--ui-font);color:#3A2416}
+/* carta jugada o comprada: llega de espaldas, se voltea y se va a su lugar (COFX.carta) */
+.co-fl{position:absolute;left:0;top:0;width:150px;height:225px;perspective:900px;will-change:transform;pointer-events:none}
+.co-big.ilu{left:0;top:0;width:100%;height:100%;border:0;padding:0;background:none;box-shadow:none;transform:none;transform-style:preserve-3d;animation:none}
+.co-big.ilu i{position:absolute;inset:0;border-radius:11px;background:var(--img) center/cover;backface-visibility:hidden;box-shadow:0 16px 34px rgba(0,0,0,.4)}.co-big.ilu i.b{transform:rotateY(180deg)}
+.co-big.ilu span{backface-visibility:hidden;font-size:17px}.co-big.sale{animation:co-va2 .3s ease-in both}
 @keyframes co-crece{from{transform:translate(-50%,-50%) scale(.2) rotate(-12deg);opacity:0}}@keyframes co-va2{to{transform:translate(-50%,-50%) scale(.6);opacity:0}}
 @media (prefers-reduced-motion:reduce){.co-ui>*,.co-in,.co-tb,.co-lm,.co-ft>div,.co-dch i,.co-main.go,.co-esp i,.co-tag.pick{animation:none!important}}
 

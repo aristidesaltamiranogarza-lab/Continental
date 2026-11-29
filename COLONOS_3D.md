@@ -153,3 +153,9 @@ Tres pasos. Esfuerzo: bajo / medio / alto (alto = Blender u arte nuevo; avisar a
 3. [x] Íconos 2D (poblado, ciudad, camino, ladrón, 5 recursos, carta) — alto (hecho: modelos/colonos/iconos/*.webp 128 px; rico/pzs en c_colonos_ui.js, ladrón 2D en c_colonos2d.js)
    - Los genera el usuario con ChatGPT (hoja de íconos con fondo transparente); aquí se recortan a webp y se ponen en 2D, bandeja y barra. Vista previa antes de subir.
 - Pospuesto: camino más largo con barandal.
+
+## Mesa, 2D, cartas y sonido — 29 nov 2026
+- Mesa 3D: cubierta de nogal (tablones con veta, filete de ébano y maple, rosa de los vientos en cada cabecera, estrellas en las esquinas) horneada con el AO del marco; banco (5 montones) y mazo de desarrollo junto a la rosa de la cabecera (CO3B); las cartas que se pagan o se cambian vuelan a sus montones.
+- 2D: mar, marco y muelles salen del tablero 3D visto desde arriba (más oscuros que el render para no pelear con las losetas); piezas = íconos de las piezas 3D; fichas de madera; vista inclinada 24° y más cerca (encuadre de losetas y tasas; el marco puede cortarse). ?co=plano vuelve al 2D de vector.
+- Cartas ilustradas en 2D y 3D (chica/ en la mano). Desarrollo con el marco de las de recurso y su sello; al comprar se voltea al centro y se va a tu mano; al jugarse sale del lugar de quien la juega.
+- Sonido: COSND sintetiza todo; falta pedir las grabaciones (SONIDOS_COLONOS.md).

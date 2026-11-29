@@ -8,7 +8,7 @@ if(typeof THREE==='undefined'||!window.COLD||!window.CO3K||!window.CO2){console.
 const D=COLD,K=CO3K,v3=(x,y,z)=>new THREE.Vector3(x,y,z),HS=.62,YT=K.TOP*HS,EL=.86,ELA=1.48,KMAX=3.2,PI=Math.PI,DS=.34;
 const RMo=()=>typeof RM!=='undefined'?!!RM:matchMedia('(prefers-reduced-motion:reduce)').matches;
 const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-const pc=k=>D.PCOL[k%D.PCOL.length],CS=()=>(window.MESA&&MESA.CASA_S)||2.74,sfx_=k=>{if(typeof sfx=='function')try{sfx(k)}catch(e){}};
+const pc=k=>D.PCOL[k%D.PCOL.length],CS=()=>(window.MESA&&MESA.CASA_S)||2.74,sfx_=k=>{if(typeof sfx=='function')try{sfx(k)}catch(e){}},snd=(k,o)=>{if(window.COSND)COSND.p(k,o);else sfx_('tick')};   // sonido justo cuando cae (COSND)
 const ALTO=()=>!!window.coCal&&coCal()==='alto'&&!RMo();   // en Alto la cámara tiene peso: resorte, inercia al soltar, pulso de mano y sacudida al caer algo
 let quiere=lsG('co_3d')!=='0',ok=true,ready=false,shown=false,R,SC,CA,root,cv,shR=false,fz=0,W=0,H=0,sun,lastNow=0;
 let IS=null,mesa=null,tbl=null,bkey='',G0=null,me0=-1,ins={t:0,r:0,b:0,l:0},spots=null,spKey='',spG=null,dirty=4,rollT=-1e9,rollS=0,arr=false;
@@ -38,7 +38,7 @@ function arma(G){const key=G.hx.map(h=>h.q+','+h.r+','+h.t+','+h.n).join(';')+'|
  if(window.MPJ)MPJ.suelta();if(tbl){SC.remove(tbl);if(IS)IS.tierra.forEach(T=>T&&T.g.children[0].geometry.dispose())}
  tbl=new THREE.Group();SC.add(tbl);IS=K.isla(G);IS.g.scale.setScalar(HS);tbl.add(IS.g);IS.tierra.forEach(T=>{if(T){T.x0=T.g.position.x;T.base=1}});if(window.CO3A)CO3A.pon(IS,G,()=>{if(IS&&G0&&CO3A.pon(IS,G0))dirty=4});
  const ax=Math.max(...IS.box.map(p=>Math.abs(p[0])))*HS,az=Math.max(...IS.box.map(p=>Math.abs(p[1])))*HS;hx=Math.max(4.2,ax+.75);hz=Math.max(hx+1,az+1.5);
- mesa=K.mesa(hx,hz,nSeats());tbl.add(mesa.g);if(window.CO3T)CO3T.pon(IS,mesa,G,()=>{dirty=4});
+ mesa=K.mesa(hx,hz,nSeats());tbl.add(mesa.g);if(window.CO3T)CO3T.pon(IS,mesa,G,()=>{dirty=4});if(window.CO3B)CO3B.pon(IS,hz,HS);
  BOXI=[];IS.box.forEach(p=>BOXI.push(v3(p[0]*HS,0,p[1]*HS),v3(p[0]*HS,YT+.25,p[1]*HS)));casaModo();
  const sc=sun.shadow.camera,m=Math.max(hx,hz)+.8;Object.assign(sc,{left:-m,right:m,top:m,bottom:-m,near:1,far:60});sc.updateProjectionMatrix();
  piezas.forEach(p=>p.parent&&p.parent.remove(p));piezas.clear();rob=null;robAt=-1;spKey='';spG=null;dados.length=0;anim.length=0;pzN=0;FC.k='';dirty=6;
@@ -99,7 +99,7 @@ function tap(x,y,dedo){if(!spots||!G0||!IS)return;let best=-1,bd=1e9;spots.L.for
 // ---------- piezas: caminos, poblados, ciudades y ladrón; lo nuevo cae ----------
 function cae(p,dl,w){if(RMo())return;const t0=performance.now()+(dl||0),s=p.scale.clone();
  if(w==='c'){p.scale.x=.001;anim.push({ty:'crece',o:p,t0,dur:460,s,pol:1});return}   // el camino se tiende a lo largo
- const y1=p.position.y;p.position.y=y1+1.6;anim.push({ty:'cae',o:p,t0,dur:680,y0:y1+1.6,y1,s,pol:1})}   // poblado y ciudad caen, se aplastan y rebotan
+ const y1=p.position.y;p.position.y=y1+1.6;anim.push({ty:'cae',o:p,t0,dur:680,y0:y1+1.6,y1,s,pol:1,w})}   // poblado y ciudad caen, se aplastan y rebotan
 // polvo al asentar: un aro que se abre y bolitas que salen rodando
 function polvo(x,z,r){if(RMo()||!tbl)return;const m=new THREE.Mesh(CO3.GR||(CO3.GR=new THREE.RingGeometry(.72,1,36)),new THREE.MeshBasicMaterial({color:'#F4E6CC',transparent:true,opacity:.5,depthWrite:false}));
  m.rotation.x=-PI/2;m.position.set(x,YT+.015,z);m.scale.setScalar(.05);tbl.add(m);const sp=[];
@@ -166,14 +166,14 @@ function tira(a,b,k){if(!IS||!mesa)return null;const i=seatDe(k),A=i?mesa.asient
 const oBack=u=>1+2.7*Math.pow(u-1,3)+1.7*Math.pow(u-1,2),alto=u=>u<.72?1-(u/.72)*(u/.72):.12*Math.sin((u-.72)/.28*PI);
 function step(now){for(let i=anim.length-1;i>=0;i--){const a=anim[i],u=Math.min(1,(now-a.t0)/a.dur);if(u<0)continue;const o=a.o;
   if(a.ty=='cae'){if(u<.48){const q=u/.48;o.position.y=a.y1+(a.y0-a.y1)*(1-q*q);o.scale.set(a.s.x*.9,a.s.y*1.12,a.s.z*.9)}
-   else{if(a.pol){a.pol=0;o.position.y=a.y1;polvo(o.position.x,o.position.z,.42);sacude(.005);sfx_('tick')}const q=(u-.48)/.52,b=Math.exp(-q*4.5)*Math.cos(q*PI*3);o.scale.set(a.s.x*(1+.15*b),a.s.y*(1-.24*b),a.s.z*(1+.15*b))}}
-  else if(a.ty=='crece'){const q=oBack(u);o.scale.x=a.s.x*Math.max(.001,q);o.position.y=YT+Math.sin(PI*Math.min(1,u*1.2))*.06;if(a.pol&&u>.55){a.pol=0;polvo(o.position.x,o.position.z,.3);sfx_('tick')}}
+   else{if(a.pol){a.pol=0;o.position.y=a.y1;polvo(o.position.x,o.position.z,.42);sacude(.005);snd(a.w==='u'?'ciudad':'poblado')}const q=(u-.48)/.52,b=Math.exp(-q*4.5)*Math.cos(q*PI*3);o.scale.set(a.s.x*(1+.15*b),a.s.y*(1-.24*b),a.s.z*(1+.15*b))}}
+  else if(a.ty=='crece'){const q=oBack(u);o.scale.x=a.s.x*Math.max(.001,q);o.position.y=YT+Math.sin(PI*Math.min(1,u*1.2))*.06;if(a.pol&&u>.55){a.pol=0;polvo(o.position.x,o.position.z,.3);snd('camino')}}
   else if(a.ty=='polvo'){const e=1-Math.pow(1-u,3);o.scale.setScalar(.05+a.r*e);o.material.opacity=.5*(1-u);a.sp.forEach(s=>{const d=s.userData,f=a.r*.95*e*d.v;s.position.set(a.x+d.dx*f,YT+.04+.16*Math.sin(PI*Math.min(1,u*1.25))*d.v,a.z+d.dz*f);s.scale.setScalar(.06+.13*e);s.material.opacity=.7*(1-u)})}
   else if(a.ty=='tile')o.position.x=a.x0+Math.sin(u*PI*6)*.045*(1-u);
   else if(a.ty=='sube')o.scale.copy(a.s).multiplyScalar(Math.max(.01,oBack(u)));
   else if(a.ty=='salta'){const q=Math.min(1,u/.66),sq=q*q*(3-2*q);o.position.lerpVectors(a.a,a.b,sq);o.position.y=YT+Math.sin(PI*q)*1.35;o.rotation.y=a.r0+sq*PI*2;   // el ladrón brinca girando y cae pesado
-   if(u<.66)o.scale.set(a.s.x*.93,a.s.y*1.09,a.s.z*.93);else{if(a.pol){a.pol=0;polvo(a.b.x,a.b.z,.75);sacude(.011);sfx_('tick');tiembla(a.h)}const w=(u-.66)/.34,b=Math.exp(-w*4)*Math.cos(w*PI*2.5);o.scale.set(a.s.x*(1+.18*b),a.s.y*(1-.26*b),a.s.z*(1+.18*b))}}
-  else if(a.ty=='dado'){const f=Math.min(1,u/.78);o.position.lerpVectors(a.a,a.b,1-Math.pow(1-f,1.6));o.position.y=u<.78?a.b.y+(a.a.y-a.b.y)*(1-f)*(1-f)+Math.sin(PI*f)*1.2:a.b.y+Math.abs(Math.sin((u-.78)/.22*PI))*.12;
+   if(u<.66)o.scale.set(a.s.x*.93,a.s.y*1.09,a.s.z*.93);else{if(a.pol){a.pol=0;polvo(a.b.x,a.b.z,.75);sacude(.011);snd('dado_cae',{v:1.4});tiembla(a.h)}const w=(u-.66)/.34,b=Math.exp(-w*4)*Math.cos(w*PI*2.5);o.scale.set(a.s.x*(1+.18*b),a.s.y*(1-.26*b),a.s.z*(1+.18*b))}}
+  else if(a.ty=='dado'){const f=Math.min(1,u/.78);o.position.lerpVectors(a.a,a.b,1-Math.pow(1-f,1.6));o.position.y=u<.78?a.b.y+(a.a.y-a.b.y)*(1-f)*(1-f)+Math.sin(PI*f)*1.2:a.b.y+Math.abs(Math.sin((u-.78)/.22*PI))*.12;if(u>=.78&&!a.g1){a.g1=1;snd('dado_cae')}if(u>=.99&&!a.g2){a.g2=1;snd('dado_cae',{v:.45})}
    o.quaternion.copy(a.q1).multiply(QT.setFromAxisAngle(a.ax,Math.pow(1-u,1.5)*a.sp))}
   if(u>=1){if(a.s&&a.ty!='sube')o.scale.copy(a.s);if(a.ty=='crece')o.position.y=YT;if(a.ty=='salta')o.rotation.y=a.r0;if(a.fin)a.fin();anim.splice(i,1)}}
  if(!rollS||!G0)return;const tr=now-rollT,env=tr<0?0:tr<260?tr/260:tr<1900?1:tr<2300?1-(tr-1900)/400:0,lift=.12*Math.sin(env*PI/2),g=D.geo(G0.hx),up=new Set();
@@ -197,11 +197,12 @@ const CO3=window.CO3={
  show(on){if(on&&!init()){CO2.show(true);return}if(!root||on===shown)return;shown=on;
   if(on){root.classList.remove('sale');root.classList.add('on');root.style.display='';szOk=false;dirty=6}
   else{root.classList.add('sale');root.classList.remove('on');if(window.MPJ)MPJ.suelta();setTimeout(()=>{if(!shown)root.style.display='none'},380);arr=false;VT.e=EL}},
- sync(G,me,o){if(!init())return CO2.sync(G,me,o);G0=G;me0=me;if(!W){W=innerWidth;H=innerHeight}arma(G);pzSync(G,me);spSync(G,me,o||{});if(window.CO3PU)CO3PU.pon(IS,G,me);gente();place(VW);dirty=Math.max(dirty,2)},
+ sync(G,me,o){if(!init())return CO2.sync(G,me,o);G0=G;me0=me;if(!W){W=innerWidth;H=innerHeight}arma(G);pzSync(G,me);if(window.CO3B)CO3B.sync(G);spSync(G,me,o||{});if(window.CO3PU)CO3PU.pon(IS,G,me);gente();place(VW);dirty=Math.max(dirty,2)},
  fit(i){const ok=(i.ob||[]).map(r=>r.join(',')).join('|');if(i.t===ins.t&&i.r===ins.r&&i.b===ins.b&&i.l===ins.l&&ok===ins.ok)return;ins=i;ins.ok=ok;FC.k=''},
  cal(q){const a=coCal();if(q!=='2d'){lsS('co_cal',q);if(a!==q)bkey=''}if((q==='2d')===CO3.usa())return co3Toggle();if(G0)CO3.sync(G0,me0);if(typeof render=='function')render()},
  pos(t,id){if(!G0||!IS)return null;const g=D.geo(G0.hx),p=t=='h'?g.H[id]:t=='e'?g.E[id]:g.V[id];return p?scr(v3(wx(p),YT,wz(p))):null},
  mid(){return IS?scr(v3(0,YT,0)):CO2.mid()},
+ banco(r){const p=IS&&window.CO3B&&CO3B.pos(r);return p?scr(p):null},mazo(){return this.banco('d')},
  roll(s){if(!IS)return;rollS=s;rollT=performance.now()},
  dados:tira,
  // dónde está un rival en pantalla: sus manos (cartas) o sobre su cabeza (globito); null si no se ve

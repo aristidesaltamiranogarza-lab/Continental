@@ -4,7 +4,7 @@
 // Formas: base (19 losetas) y grande (30). ?co=codigo lo apaga.
 (function(){
 if(typeof THREE==='undefined')return;
-const V='1',OFF=/[?&]co=codigo\b/.test(location.search),P={};
+const V='2',OFF=/[?&]co=codigo\b/.test(location.search),P={};
 const forma=G=>G.hx.length>19?'grande':'base';
 function baja(f){return P[f]||(P[f]=CGLB.cargador().then(Ld=>Ld.loadAsync('modelos/colonos/tablero_'+f+'.glb?v='+V)).then(gl=>gl.scene).catch(e=>{console.warn('Colonos tablero '+f+':',e);return null}))}
 // IS: CO3K.isla (escalada por HS); M: CO3K.mesa; cb: cuando ya cambió (para redibujar)

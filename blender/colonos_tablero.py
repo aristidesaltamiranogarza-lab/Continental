@@ -11,6 +11,7 @@ import numpy as np
 from mathutils import noise, Vector as V, Matrix
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import colonos_kit as KIT
+import colonos_pano as CP   # la cubierta de nogal con taracea (antes: paño liso PANO)
 from colonos_kit import Malla, mat, lin
 
 DIR = KIT.DIR; SAL = os.path.join(DIR, 'modelos', 'colonos'); OUT = KIT.OUT
@@ -226,11 +227,10 @@ def hornear(k, res, mu, prueba):
     for o in (O['fuente'],): o.select_set(False)
     destino(O['agua'], aa); sc.cycles.samples = mu; solo([O['agua']], O['agua']); bpy.ops.object.bake(type='AO', margin=8); print('agua AO')
     c, a = px(ca), px(aa); c[:, :3] *= .5 + .5 * a[:, :1]; ca.pixels[:] = c.ravel(); ca.update()
-    rp = max(256, res // 2); pc_, pa = imagen('tb_pano_c', rp), imagen('tb_pano_ao', rp)
+    rp = res; pc_, pa = imagen('tb_pano_c', rp), imagen('tb_pano_ao', rp)
     destino(O['pano'], pa); sc.world.light_settings.distance = 1.2; solo([O['pano']], O['pano']); bpy.ops.object.bake(type='AO', margin=8); print('paño AO')
-    a = px(pa); base = np.array([int(PANO[i:i + 2], 16) / 255 for i in (1, 3, 5)], np.float32)
-    q = 256; mot = np.array([[noise.noise(V((i / q * 40, j / q * 40, 2.2))) for i in range(q)] for j in range(q)], np.float32); mot = np.kron(mot, np.ones((rp // q, rp // q), np.float32)).ravel()
-    c = np.ones((rp * rp, 4), np.float32); c[:, :3] = base[None] * (1 + .03 * mot[:, None]) * (.45 + .55 * a[:, :1]); pc_.pixels[:] = c.ravel(); pc_.update()
+    a = px(pa); dis, _ = CP.diseno(FORMA[k], rp)
+    c = np.ones((rp * rp, 4), np.float32); c[:, :3] = dis.reshape(-1, 3) * (.4 + .6 * a[:, :1]); pc_.pixels[:] = c.ravel(); pc_.update()
     # materiales finales (lo que lee el juego): imagen al color, normal a la madera
     def final(o, cim, nim=None, rough=.9):
         m = bpy.data.materials.new(o.name + '_f'); m.use_nodes = True; N = m.node_tree.nodes; Lk = m.node_tree.links.new
@@ -240,7 +240,7 @@ def hornear(k, res, mu, prueba):
             tn = N.new('ShaderNodeTexImage'); tn.image = nim; nm = N.new('ShaderNodeNormalMap'); Lk(tn.outputs['Color'], nm.inputs['Color']); Lk(nm.outputs['Normal'], b.inputs['Normal'])
         o.data.materials.clear(); o.data.materials.append(m); return m
     mm = final(O['marco'], ic, inn, .55); O['canto'].data.materials.clear(); O['canto'].data.materials.append(mm)
-    final(O['agua'], ca, None, .3); final(O['pano'], pc_, None, .95)
+    final(O['agua'], ca, None, .3); final(O['pano'], pc_, None, .8)
     for im, n in ((ic, 'mad'), (ca, 'agua'), (pc_, 'pano')):
         im.filepath_raw = os.path.join(OUT, 'tablero_%s_%s%s.png' % (k, n, '_prueba' if prueba else '')); im.file_format = 'PNG'; im.save()
     for o in (O['isla'], O['fuente']): bpy.data.objects.remove(o, do_unlink=True)

@@ -5,6 +5,9 @@
 (function(){
 // losetas ilustradas (modelos/colonos/losetas, puntas arriba); el mar sigue en vector
 const LOS=["bosque","cerro","pasto","campo","monte","desierto",null,"oro"];
+// mar, marco y muelles: el tablero 3D visto desde arriba (blender/colonos_plano.py → modelos/colonos/plano_<forma>.webp); rectángulo en unidades de COLD y dónde va cada tasa
+const PLANO={base:{x:-5.981,y:-5.647,w:11.962,h:11.293,t:{"4":[-2.336,-4.191],"15":[2.474,-4.111],"20":[-3.202,-2.691],"27":[3.944,-1.405],"34":[-4.81,-0.065],"46":[4.068,1.221],"65":[-3.078,2.935],"68":[-0.742,4.141],"70":[2.336,4.221]}},grande:{x:-7.713,y:-7.144,w:13.694,h:14.287,t:{"9":[-1.47,-5.691],"15":[1.608,-5.611],"20":[-4.068,-4.191],"34":[-5.676,-1.565],"48":[3.34,-2.611],"51":[-5.938,1.141],"66":[4.81,0.095],"88":[-4.206,4.141],"96":[3.078,3.095],"100":[-1.994,5.721],"107":[1.47,5.721]}}};
+const OFF2=/[?&]co=plano/.test(location.search),IC=n=>'modelos/colonos/iconos/'+n+'.webp',RIMG=['madera','ladrillo','lana','trigo','mineral'];
 const D=window.COLD;if(!D){console.warn('Colonos 2D: falta colonos_data.js');return}
 const U=60,S3=Math.sqrt(3),NS='http://www.w3.org/2000/svg',RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const f1=v=>Math.round(v*10)/10,FONT='font-family="Nunito,system-ui,sans-serif"';
@@ -15,6 +18,8 @@ const pd=k=>k%D.PCOL.length==2?'#7A6646':dk(pc(k));
 const RCOL=['#3F6E35','#B0552F','#F1EDE2','#E0AE3E','#6E7684'];
 // ---------- arte de los terrenos (símbolos de 100×100 con el hexágono recortado) ----------
 const DEFS=`<defs>
+<radialGradient id="coTk" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#FFF7E6"/><stop offset=".65" stop-color="#F3E1BE"/><stop offset="1" stop-color="#D9BC8A"/></radialGradient>
+<linearGradient id="coChp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF8EC"/><stop offset="1" stop-color="#EBD9B8"/></linearGradient>
 <clipPath id="coHx"><polygon points="41.57,-24 41.57,24 0,48 -41.57,24 -41.57,-24 0,-48"/></clipPath>
 <pattern id="coWh" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-28)"><rect width="9" height="9" fill="#E3B651"/><rect width="9" height="3.2" fill="#D2A03A"/></pattern>
 <g id="coTree"><ellipse cx="0" cy="9" rx="8" ry="2.6" fill="#1d2e1a" opacity=".25"/><path d="M0-13C5-6 9 1 8 6Q0 10-8 6C-9 1-5-6 0-13Z" fill="#2F5E37"/><path d="M0-13C5-6 9 1 8 6Q4 8.5 1 8.6C2.5 0 1.5-7 0-13Z" fill="#244A2B"/></g>
@@ -30,14 +35,17 @@ const DEFS=`<defs>
 <symbol id="coT7" viewBox="-50 -50 100 100"><g clip-path="url(#coHx)"><rect x="-50" y="-50" width="100" height="100" fill="#B9A47A"/><path d="M-40 10L-14-24L12 10Z" fill="#9C8760"/><path d="M0 30L22-6L46 30Z" fill="#8E7A55"/><g fill="#E7B93A" stroke="#9A6E12" stroke-width="1"><path d="M-22 22l5-4 6 2-1 5-7 1z"/><path d="M14-20l4-3 5 2-1 4-6 1z"/><path d="M-6 0l4-3 5 2-1 4-6 1z"/></g></g></symbol>
 </defs>`;
 // ---------- piezas ----------
-function piece(x,y,u,k,w,cls){const city=w=='u',d=city?'M-12 7V-3l6-6 6 6v-1h2v-8l5-4 5 4V7Z':'M-8 6V-3l8-7 8 7V6Z',sh=city?'M7-16L12-12V7H7Z':'M0-10L8-3V6H0Z';
+function piece(x,y,u,k,w,cls){if(!OFF2){const z=U*(w=='u'?1.22:1.02)*u/(U*.034);/* como en 3D: más grandes que a escala para que se lean de lejos */return `<g transform="translate(${f1(x)} ${f1(y)})"><g class="${cls||''}"><ellipse cy="${f1(z*.06)}" rx="${f1(z*.36)}" ry="${f1(z*.13)}" fill="#1a0f06" opacity=".35"/><image href="${IC('pz_'+w+'_'+((k%6)+6)%6)}" x="${f1(-z/2)}" y="${f1(-z*.8)}" width="${f1(z)}" height="${f1(z)}"/></g></g>`}
+ const city=w=='u',d=city?'M-12 7V-3l6-6 6 6v-1h2v-8l5-4 5 4V7Z':'M-8 6V-3l8-7 8 7V6Z',sh=city?'M7-16L12-12V7H7Z':'M0-10L8-3V6H0Z';
  return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${f1(u*100)/100})"><g class="${cls||''}"><ellipse cy="7" rx="${city?14:10}" ry="3" fill="#000" opacity=".25"/><path d="${d}" fill="${pc(k)}" stroke="${pd(k)}" stroke-width="1.6" stroke-linejoin="round"/><path d="${sh}" fill="#000" opacity=".14"/></g></g>`}
 function road(A,B,k,cls){const f=.17,a=[A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f],b=[B[0]+(A[0]-B[0])*f,B[1]+(A[1]-B[1])*f];
+ if(!OFF2){const L=(dy,c,w,o)=>`<line x1="${f1(a[0])}" y1="${f1(a[1]+dy)}" x2="${f1(b[0])}" y2="${f1(b[1]+dy)}" stroke="${c}" stroke-width="${f1(U*w)}" stroke-linecap="round"${o?` opacity="${o}"`:''}/>`;
+  return `<g class="${cls||''}">${L(U*.07,'#1a0f06',.2,.35)}${L(U*.03,pd(k),.2)}${L(0,pc(k),.14)}${L(-U*.035,'#fff',.045,.35)}</g>`}
  return `<g class="${cls||''}"><line x1="${f1(a[0])}" y1="${f1(a[1]+2)}" x2="${f1(b[0])}" y2="${f1(b[1]+2)}" stroke="${pd(k)}" stroke-width="${f1(U*.24)}" stroke-linecap="round"/><line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="${pc(k)}" stroke-width="${f1(U*.15)}" stroke-linecap="round"/></g>`}
 const robber=(x,y,u)=>`<g transform="translate(${f1(x)} ${f1(y)}) scale(${f1(u*100)/100})"><g class="co-rob"><ellipse cy="0" rx="9" ry="3" fill="#000" opacity=".3"/><image href="modelos/colonos/iconos/ladron.webp" x="-14" y="-27" width="28" height="28"/></g></g>`;
 function token(n,ring,col){if(!n)return '';const red=n==6||n==8,R=U,r=R*.34,c=red?'#B3301C':'#3A2416';let s='';
  if(ring)s+=`<circle r="${f1(r+R*.07)}" fill="none" stroke="${col}" stroke-width="${f1(R*.065)}"/>`+(ring>1?`<circle r="${f1(r+R*.16)}" fill="none" stroke="${col}" stroke-width="${f1(R*.05)}"/>`:'');
- s+=`<circle r="${f1(r)}" fill="#F6EAD2" stroke="#C7AE84" stroke-width="${f1(R*.035)}"/><text y="${f1(R*.08)}" text-anchor="middle" font-size="${f1(R*.34)}" font-weight="900" fill="${c}" ${FONT}>${n}</text>`;
+ s+=`<ellipse cy="${f1(R*.06)}" rx="${f1(r*1.02)}" ry="${f1(r*.98)}" fill="#1a0f06" opacity=".4"/><circle r="${f1(r)}" fill="url(#coTk)" stroke="#9C7A4C" stroke-width="${f1(R*.03)}"/><circle r="${f1(r*.84)}" fill="none" stroke="#B89466" stroke-opacity=".45" stroke-width="${f1(R*.012)}"/><text y="${f1(R*.08)}" text-anchor="middle" font-size="${f1(R*.34)}" font-weight="900" fill="${c}" ${FONT}>${n}</text>`;
  const p=D.PIP(n),sp=R*.075;for(let i=0;i<p;i++)s+=`<circle cx="${f1((i-(p-1)/2)*sp)}" cy="${f1(R*.2)}" r="1.7" fill="${c}"/>`;return s}
 // ---------- estado ----------
 let root,svg,cam,gT,gP,gS,shown=false,bkey='',BB={x:0,y:0,w:1,h:1},ins={t:0,r:0,b:0,l:0},prev=null,spots=null,G0=null,me0=-1;
@@ -54,9 +62,18 @@ function mk(){root=document.createElement('div');root.id='co2d';root.className='
 function hull(P){P=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),L=[],R=[];
  for(const p of P){while(L.length>1&&cr(L[L.length-2],L[L.length-1],p)<=0)L.pop();L.push(p)}
  for(let i=P.length-1;i>=0;i--){const p=P[i];while(R.length>1&&cr(R[R.length-2],R[R.length-1],p)<=0)R.pop();R.push(p)}return L.slice(0,-1).concat(R.slice(0,-1))}
+function chip(x,y,r){const w=U*1.1,hh=U*.46;return `<g transform="translate(${f1(x)} ${f1(y)})"><rect x="${f1(-w/2)}" y="${f1(-hh/2+U*.05)}" width="${f1(w)}" height="${f1(hh)}" rx="${f1(hh/2)}" fill="#1a0f06" opacity=".3"/><rect x="${f1(-w/2)}" y="${f1(-hh/2)}" width="${f1(w)}" height="${f1(hh)}" rx="${f1(hh/2)}" fill="url(#coChp)" stroke="#7A4A28" stroke-width="${f1(U*.035)}"/>`
+  +(r<0?`<text y="${f1(hh*.3)}" text-anchor="middle" font-size="${f1(U*.3)}" font-weight="900" fill="#3A2416" ${FONT}>3:1</text>`:`<image href="${IC(RIMG[r])}" x="${f1(-w/2+hh*.08)}" y="${f1(-hh*.42)}" width="${f1(hh*.84)}" height="${f1(hh*.84)}"/><text x="${f1(hh*.25)}" y="${f1(hh*.3)}" text-anchor="middle" font-size="${f1(U*.3)}" font-weight="900" fill="#3A2416" ${FONT}>2:1</text>`)+'</g>'}
 function tiles(G){const g=D.geo(G.hx),pts=[];g.V.forEach(v=>pts.push([v.x*U,v.y*U]));const hl=hull(pts),poly=hl.map(p=>f1(p[0])+','+f1(p[1])).join(' ');
  const xs=hl.map(p=>p[0]),ys=hl.map(p=>p[1]),m=U*1.25;BB={x:Math.min(...xs)-m,y:Math.min(...ys)-m,w:Math.max(...xs)-Math.min(...xs)+2*m,h:Math.max(...ys)-Math.min(...ys)+2*m};
- let s=`<g class="co-mar"><polygon points="${poly}" transform="translate(0 ${f1(U*.22)})" fill="#120B07" opacity=".3" stroke="#120B07" stroke-width="${f1(U*1.9)}" stroke-linejoin="round"/>
+ const fo=G.hx.length>19?'grande':'base',PL=!OFF2&&PLANO[fo];let s;
+ if(PL&&G.ports.every(p=>PL.t[p.e])){const IB={x:PL.x*U,y:PL.y*U,w:PL.w*U,h:PL.h*U};
+  const hx=g.H.map(h=>'M'+[0,1,2,3,4,5].map(i=>{const a=(60*i-90)*Math.PI/180;return f1(h.x*U+Math.cos(a)*U*1.01)+' '+f1(h.y*U+Math.sin(a)*U*1.01)}).join('L')+'Z').join('');
+  s=`<g class="co-mar"><image href="modelos/colonos/plano_${fo}.webp?v=2" x="${f1(IB.x)}" y="${f1(IB.y)}" width="${f1(IB.w)}" height="${f1(IB.h)}" preserveAspectRatio="none"/><path d="${hx}" fill="#2A1C10"/></g>`;
+  // encuadre más cerca: las losetas y las tasas de los puertos; el marco puede quedar cortado en la orilla de la pantalla
+  const ex=xs.slice(),ey=ys.slice();G.ports.forEach(p=>{const t=PL.t[p.e];s+=chip(t[0]*U,t[1]*U,p.r);ex.push(t[0]*U-U*.6,t[0]*U+U*.6);ey.push(t[1]*U-U*.28,t[1]*U+U*.3)});
+  const x0=Math.min(...ex)-U*.12,x1=Math.max(...ex)+U*.12,y0=Math.min(...ey)-U*.12,y1=Math.max(...ey)+U*.12;BB={x:x0,y:y0,w:x1-x0,h:y1-y0}}
+ else{s=`<g class="co-mar"><polygon points="${poly}" transform="translate(0 ${f1(U*.22)})" fill="#120B07" opacity=".3" stroke="#120B07" stroke-width="${f1(U*1.9)}" stroke-linejoin="round"/>
  <polygon points="${poly}" fill="#8E5A32" stroke="#8E5A32" stroke-width="${f1(U*1.85)}" stroke-linejoin="round"/><polygon points="${poly}" fill="#3B8C9A" stroke="#3B8C9A" stroke-width="${f1(U*1.45)}" stroke-linejoin="round"/>`;
  const cx=g.H.reduce((a,h)=>a+h.x,0)/g.H.length*U,cy=g.H.reduce((a,h)=>a+h.y,0)/g.H.length*U;
  hl.forEach((p,i)=>{if(i%2)return;const dx=p[0]-cx,dy=p[1]-cy,l=Math.hypot(dx,dy)||1,x=p[0]+dx/l*U*.42,y=p[1]+dy/l*U*.42,w=U*.2;
@@ -67,8 +84,7 @@ function tiles(G){const g=D.geo(G.hx),pts=[];g.V.forEach(v=>pts.push([v.x*U,v.y*
   E.v.forEach(v=>{const a=[g.V[v].x*U,g.V[v].y*U],b=[a[0]+(ex-a[0])*.25,a[1]+(ey-a[1])*.25];s+=`<line x1="${f1(b[0])}" y1="${f1(b[1])}" x2="${f1(b[0]+nx*U*.42)}" y2="${f1(b[1]+ny*U*.42)}" stroke="#7A4A28" stroke-width="${f1(U*.1)}" stroke-linecap="round"/>`});
   const bx=ex+nx*U*.78,by=ey+ny*U*.78,u=U/30,w=U*1.1,hh=U*.46,ly=by-U*.62;
   s+=`<g transform="translate(${f1(bx)} ${f1(by)}) scale(${f1(u*100)/100})"><g class="co-bote" style="--d:${(i*.43%2).toFixed(2)}s"><ellipse cy="4" rx="11" ry="2.6" fill="#1F5A63" opacity=".5"/><path d="M-10 0h20l-4 5h-12z" fill="#6B3F22"/><path d="M1-1V-15L10-3Z" fill="#F4EBDA"/><path d="M-1-1V-12L-8-3Z" fill="#E6D9C2"/></g></g>`;
-  s+=`<g transform="translate(${f1(bx)} ${f1(ly)})"><rect x="${f1(-w/2)}" y="${f1(-hh/2)}" width="${f1(w)}" height="${f1(hh)}" rx="${f1(hh/2)}" fill="#FDF6E9" stroke="#7A4A28" stroke-width="${f1(U*.04)}"/>`
-   +(p.r<0?`<text y="${f1(hh*.3)}" text-anchor="middle" font-size="${f1(U*.3)}" font-weight="900" fill="#3A2416" ${FONT}>3:1</text>`:`<circle cx="${f1(-w/2+hh/2)}" r="${f1(hh*.3)}" fill="${RCOL[p.r]}" stroke="#3A2416" stroke-opacity=".4"/><text x="${f1(hh*.25)}" y="${f1(hh*.3)}" text-anchor="middle" font-size="${f1(U*.3)}" font-weight="900" fill="#3A2416" ${FONT}>2:1</text>`)+'</g>'});
+  s+=chip(bx,ly,p.r)})}
  // terrenos de arriba hacia abajo; entran cayendo desde el centro hacia fuera
  const ord=G.hx.map((x,i)=>i).sort((a,b)=>g.H[a].y-g.H[b].y||g.H[a].x-g.H[b].x);
  ord.forEach(i=>{const h=g.H[i],[x,y]=hc(h),dl=Math.round(Math.hypot(h.x,h.y)*70+120);
@@ -99,13 +115,18 @@ function pieces(G,me,o){const g=D.geo(G.hx),u=U*.034,col=o.col||pc(Math.max(0,me
    else if(w2=='h'){const[x,y]=hc(g.H[id]);t+=`<g opacity=".7">`+robber(G.hx[id].n?x-U*.5:x,y+U*.14,U/26)+'</g>'}}}
  gS.innerHTML=t}
 // ---------- cámara: encaja el tablero en el hueco que deja la interfaz; zoom y arrastre encima ----------
+const TA=OFF2?0:24*Math.PI/180,SN=Math.sin(TA),CSN=Math.cos(TA),TP=()=>Math.max(W(),H())*1.8;let DY=0;
+function tilt(x,y){if(!TA)return [x,y];const[ox,oy]=ctr(),P=TP(),X=x-ox,Y=y-oy,s=P/(P-Y*SN);return [ox+X*s,oy+Y*CSN*s-DY]}
+function untilt(x,y){if(!TA)return [x,y];const[ox,oy]=ctr(),P=TP(),Ys=y+DY-oy,Y=Ys*P/(P*CSN+Ys*SN),s=P/(P-Y*SN);return [ox+(x-ox)/s,oy+Y]}
 function apply(){const aw=Math.max(80,W()-ins.l-ins.r),ah=Math.max(80,H()-ins.t-ins.b);base=Math.min(aw/BB.w,ah/BB.h);
+ if(TA){const P=TP();let k=Math.min(aw/BB.w,ah/(BB.h*CSN));for(let i=0;i<4;i++){const h=BB.h*k/2,sb=P/(P-h*SN),st=P/(P+h*SN);k*=Math.min(aw/(BB.w*k*sb),ah/(h*CSN*(st+sb)))}
+  base=k;const h=BB.h*k/2;DY=h*CSN*(P/(P-h*SN)-P/(P+h*SN))/2;const[ox,oy]=ctr();svg.style.transformOrigin=`${f1(ox)}px ${f1(oy)}px`;svg.style.transform=`translateY(${f1(-DY)}px) perspective(${f1(P)}px) rotateX(${(TA*180/Math.PI).toFixed(1)}deg)`}
  const k=base*vw.k,mx=Math.max(0,(BB.w*k-aw)/2+aw*.25),my=Math.max(0,(BB.h*k-ah)/2+ah*.25);vw.x=Math.max(-mx,Math.min(mx,vw.x));vw.y=Math.max(-my,Math.min(my,vw.y));
  const cx=ins.l+aw/2+vw.x,cy=ins.t+ah/2+vw.y;cam.setAttribute('transform',`translate(${f1(cx)} ${f1(cy)}) scale(${k.toFixed(4)}) translate(${f1(-(BB.x+BB.w/2))} ${f1(-(BB.y+BB.h/2))})`)}
 const ctr=()=>{const aw=Math.max(80,W()-ins.l-ins.r),ah=Math.max(80,H()-ins.t-ins.b);return [ins.l+aw/2,ins.t+ah/2]};
-function toW(x,y){const[cx,cy]=ctr(),k=base*vw.k;return [(x-cx-vw.x)/k+BB.x+BB.w/2,(y-cy-vw.y)/k+BB.y+BB.h/2]}
-function toS(x,y){const[cx,cy]=ctr(),k=base*vw.k;return {x:cx+vw.x+(x-BB.x-BB.w/2)*k,y:cy+vw.y+(y-BB.y-BB.h/2)*k}}
-function zoomAt(x,y,f){const k0=vw.k,k1=Math.max(1,Math.min(3.2,k0*f));if(k1===k0)return;const[cx,cy]=ctr(),r=k1/k0;vw.x=x-cx-r*(x-cx-vw.x);vw.y=y-cy-r*(y-cy-vw.y);vw.k=k1;if(k1===1){vw.x=0;vw.y=0}apply()}
+function toW(x,y){[x,y]=untilt(x,y);const[cx,cy]=ctr(),k=base*vw.k;return [(x-cx-vw.x)/k+BB.x+BB.w/2,(y-cy-vw.y)/k+BB.y+BB.h/2]}
+function toS(x,y){const[cx,cy]=ctr(),k=base*vw.k,[a,b]=tilt(cx+vw.x+(x-BB.x-BB.w/2)*k,cy+vw.y+(y-BB.y-BB.h/2)*k);return {x:a,y:b}}
+function zoomAt(x,y,f){[x,y]=untilt(x,y);const k0=vw.k,k1=Math.max(1,Math.min(3.2,k0*f));if(k1===k0)return;const[cx,cy]=ctr(),r=k1/k0;vw.x=x-cx-r*(x-cx-vw.x);vw.y=y-cy-r*(y-cy-vw.y);vw.k=k1;if(k1===1){vw.x=0;vw.y=0}apply()}
 function down(e){ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});try{svg.setPointerCapture(e.pointerId)}catch(_){}
  if(ptr.size==1)drag={x:e.clientX,y:e.clientY,vx:vw.x,vy:vw.y,mv:false,t:Date.now()};
  if(ptr.size==2){const[a,b]=[...ptr.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,k:vw.k};if(drag)drag.mv=true}}
@@ -131,7 +152,7 @@ const CO2=window.CO2={onTap:null,
   els.forEach(e=>{const x=G0.hx[+e.dataset.h],hit=x.n===s&&D.prod(x.t);e.classList.remove('hit','dim','rob');void e.getBBox;
    e.classList.add(hit?(+e.dataset.h===G0.rob?'rob':'hit'):'dim')});
   rollT=setTimeout(()=>els.forEach(e=>e.classList.remove('hit','dim','rob')),2300)},
- mid(){const[x,y]=ctr();return {x:x+vw.x,y:y+vw.y}},
+ mid(){const[x,y]=ctr(),[a,b]=tilt(x+vw.x,y+vw.y);return {x:a,y:b}},
  reset(){vw.k=1;vw.x=0;vw.y=0;apply()},
  get zoom(){return vw.k}};
 })();

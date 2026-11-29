@@ -22,8 +22,8 @@ const PZS={c:'<line x1="-8" y1="6" x2="8" y2="-6" stroke="var(--pd)" stroke-widt
  d:'<rect x="-6.5" y="-9" width="13" height="18" rx="2.4" fill="#8C3B2E" stroke="#F1E4CC" stroke-width="1.3"/><circle r="3.4" fill="none" stroke="#F1E4CC" stroke-width="1.1" opacity=".75"/>'};
 const pzs=(w,k)=>`<img class="co-pz" src="${w!=='d'&&w in{c:1,p:1,u:1}?ICO('pz_'+w+'_'+((k>=0?k:me())%6+6)%6):ICO('carta')}" alt="" draggable="false">`;   // poblado, ciudad y camino: las piezas de la mesa con el color de quien las tiene (blender/colonos_iconos_piezas.py)
 const medal=t=>`<i class="co-md" title="${t=='lr'?'Ruta más larga':'Ejército más grande'}">${t=='lr'?'<svg viewBox="0 0 24 24"><path d="M5 19L19 5" stroke="#5A3A0E" stroke-width="3" stroke-linecap="round"/></svg>':'<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z" fill="none" stroke="#5A3A0E" stroke-width="2.4"/></svg>'}</i>`;
-const devIlu=c=>ilu()&&DEVC[c]?` ilu" style="--img:url(modelos/colonos/cartas/dev_${c}.webp);`:'" style="';   // cartas de desarrollo ilustradas en Alto, como los montones
-const devCard=(c,n,cls,on)=>`<button class="co-dv ${cls||''}${/mini/.test(cls||'')?'" style="':devIlu(c)}--dc:${DEVC[c]}" ${on?`onclick="COU.dev('${c}')"`:'tabindex="-1"'} aria-label="${DEVN[c]}"><span>${DEVN[c]}</span>${n>1?`<b>${n}</b>`:''}</button>`;
+const CART='modelos/colonos/cartas/',devIlu=(c,gr)=>ilu()&&DEVC[c]?` ilu" style="--img:url(${CART}${gr?'':'chica/'}dev_${c}.webp?v=2);`:'" style="';   // ilustradas con el marco de las de recurso (blender/colonos_cartas_dev.py); chica/ en la mano
+const devCard=(c,n,cls,on)=>`<button class="co-dv ${cls||''}${devIlu(c)}--dc:${DEVC[c]}" ${on?`onclick="COU.dev('${c}')"`:'tabindex="-1"'} aria-label="${DEVN[c]}"><span>${DEVN[c]}</span>${n>1?`<b>${n}</b>`:''}</button>`;
 const die=v=>`<i class="co-die" data-v="${v}">${'<u></u>'.repeat(v)}</i>`;
 // ---------- quién y qué ----------
 const BD=()=>window.COB?COB():CO2,der=()=>window.CO3&&CO3.usa()!=null?(CO3.usa()&&window.MCAM?MCAM.boton(CO3.top,'CO3.arriba()'):''):'',vista=()=>window.CO3?`<div class="ui-row"><span>Vista</span>${calSeg()}</div>`:'';   // la calidad vive en el menú
@@ -44,10 +44,10 @@ function tag(k){const g=G(),P=(V.players||[])[k]||{},n=g.nres[k],hl=g.o.hl,o=myO
  <span class="co-tx"><b>${nm(k)}</b><span class="co-ns"><i class="co-nc${n>hl?' al':''}">${n}</i><i class="co-nd">${g.ndev[k]}</i>${g.kn[k]?`<i class="co-nk">${g.kn[k]}</i>`:''}${g.lr===k?medal('lr'):''}${g.ga===k?medal('ga'):''}</span></span>
  ${st=='si'?`<span class="co-ok">${CHK}</span>`:''}</div>`}
 // cartas ilustradas (Blender) solo en 3D con calidad Completo
-const CIMG=['madera','ladrillo','lana','trigo','mineral'],ilu=()=>!!window.CO3&&CO3.usa()&&coCal()==='alto';
+const CIMG=['madera','ladrillo','lana','trigo','mineral'],ilu=()=>!/[?&]co=plano/.test(location.search);   // cartas ilustradas en 2D y 3D (?co=plano: las de antes)
 function mano(){const g=G(),k=me(),r=g.res[k]||[0,0,0,0,0],dv=g.dev[k]||[],m=mat,d=dis;
  const piles=r.map((n,i)=>{const used=(m?m.give[i]:0)+(d?d[i]:0),left=n-used;
-  return `<button class="co-pile${left?'':' z'}${ilu()?' ilu':''}" data-pile="${i}" style="--bg:${CBG[i]};--bd:${CBD[i]};--i:${i}${ilu()?`;--img:url(modelos/colonos/cartas/${CIMG[i]}.webp)`:''}" onclick="COU.pile(${i})" aria-label="${RN[i]}: ${left}">${rico(i)}<b>${left}</b></button>`}).join('');
+  return `<button class="co-pile${left?'':' z'}${ilu()?' ilu':''}" data-pile="${i}" style="--bg:${CBG[i]};--bd:${CBD[i]};--i:${i}${ilu()?`;--img:url(modelos/colonos/cartas/chica/${CIMG[i]}.webp)`:''}" onclick="COU.pile(${i})" aria-label="${RN[i]}: ${left}">${rico(i)}<b>${left}</b></button>`}).join('');
  const grp={};dv.forEach(x=>{const nw=x.t===g.tc&&x.c!='v';const key=x.c+(nw?'n':'');grp[key]=(grp[key]||0)+1});
  const devs=Object.keys(grp).sort().map(key=>devCard(key[0],grp[key],key[1]?'nuevo':'',true)).join('');
  return `<div class="co-mano"><span class="co-yo" style="--c:${pc(k)}"><em class="${k%D.PCOL.length==2?'cl':''}" style="background:${pc(k)}">${g.vp[k]}</em>${g.lr===k?medal('lr'):''}${g.ga===k?medal('ga'):''}${g.kn[k]?`<i class="co-nk">${g.kn[k]}</i>`:''}</span><div class="co-piles">${piles}</div>${devs?`<div class="co-devs">${devs}</div>`:''}</div>`}
@@ -111,7 +111,7 @@ function descarte(){const g=G(),k=me();if(g.st!='discard'||!g.dis||g.dis[k]==nul
  <button class="ui-btn" ${t===n?'':'disabled'} onclick="COU.a({t:'discard',r:COU.dis})">Descartar</button></div>`}
 function cartaSheet(){if(!pk)return '';const g=G(),k=me(),c=pk.c,x=(g.dev[k]||[]).find(d=>d.c===c&&d.t!==g.tc),canP=c!='v'&&x&&!g.played&&mine()&&(g.st=='roll'||g.st=='main');
  const need=c=='a'?2:c=='m'?1:0,ready=pk.r.length===need;
- return `<div class="ui-scrim" onclick="COU.dev(null)"></div><div class="co-dvs ui-card"><div class="co-dvb${devIlu(c)}--dc:${DEVC[c]}"><span>${DEVN[c]}</span></div><p>${DEVT[c]}</p>
+ return `<div class="ui-scrim" onclick="COU.dev(null)"></div><div class="co-dvs ui-card"><div class="co-dvb${devIlu(c,1)}--dc:${DEVC[c]}"><span>${DEVN[c]}</span></div><p>${DEVT[c]}</p>
  ${canP&&need?`<div class="co-ls">${[0,1,2,3,4].map(i=>`<button class="co-ch${pk.r.includes(i)?' on':''}" style="--bg:${CBG[i]};--bd:${CBD[i]}" onclick="COU.pr(${i})">${rico(i)}${pk.r.filter(r=>r===i).length>1?'<b>2</b>':''}</button>`).join('')}</div>`:''}
  <div class="co-mb"><button class="ui-btn sec" onclick="COU.dev(null)">Cerrar</button>${canP?`<button class="ui-btn" ${ready?'':'disabled'} onclick="COU.juega()">Jugar</button>`:''}</div></div>`}
 function final(){const g=G(),w=g.win,ks=g.players.map((p,k)=>k).sort((a,b)=>g.vp[b]-g.vp[a]),mx=Math.max(1,...g.stats.dice);
@@ -147,12 +147,12 @@ function encaja(){const q=s=>document.querySelector('#app .co2d '+s),R=s=>{const
 // ---------- acciones ----------
 const rr=()=>{if(typeof render=='function')render()},tick=()=>{if(typeof sfx=='function')sfx('tick')};
 CO2.onTap=(w,id)=>{const sp=spots();if(!sp||sp.w!==w)return;if(gh&&gh.at===id){COU.ok();return}gh={w:w=='h'?'h':G().st=='setup'?(G().sv<0?'p':'c'):G().st=='roads'?'c':sel,at:id};tick();rr()};
-const COU=window.COU={rico,pzs,
+const COU=window.COU={rico,pzs,ilu,CIMG,
  async a(m){tick();const ok=await send(m);if(m.t=='discard'&&ok)dis=null;return ok},
  ok(){if(!gh)return;const x=gh;gh=null;if(x.w=='h')COU.a({t:'robber',h:x.at});else{COU.a({t:'build',w:x.w,at:x.at});if(G().st!='roads'&&G().st!='setup')sel=null}},
  cancel(){sel=null;gh=null;tick();rr()},
- tray(w){if(w=='d'){if(canB('d'))COU.a({t:'buy'});else if(typeof sfx=='function')sfx('bad');return}
-  if(sel===w){sel=null;gh=null}else if(canB(w)){sel=w;gh=null;mat=null}else{if(typeof sfx=='function')sfx('bad');return}tick();rr()},
+ tray(w){if(w=='d'){if(canB('d'))COU.a({t:'buy'});else (window.COSND?COSND.p('error'):typeof sfx=='function'&&sfx('bad'));return}
+  if(sel===w){sel=null;gh=null}else if(canB(w)){sel=w;gh=null;mat=null}else{(window.COSND?COSND.p('error'):typeof sfx=='function'&&sfx('bad'));return}tick();rr()},
  fin(){sel=null;gh=null;mat=null;COU.a({t:'end'})},
  seat(k){const g=G();if(mine()&&g.st=='steal'&&(g.cand||[]).includes(k)){COU.a({t:'steal',v:k});return}
   const o=myOffer();if(o&&o.si.includes(k)){COU.a({t:'close',id:o.id,k});mat=null;return}},
@@ -181,7 +181,7 @@ GM.colonos.body=function(){if(!active())return b0();try{
   return mesa()}catch(e){console.warn('Colonos UI:',e);return b0()}};
 GM.colonos.after=function(){if(!active()){off();return}const g=G(),sp=spots();
  BD().sync(g,me(),{spots:sp,ghost:gh,col:pc(Math.max(0,me()))});requestAnimationFrame(encaja);
- document.documentElement.classList.add('coui');if(window.COFX)COFX.after(g,me())};
+ document.documentElement.classList.add('coui');if(window.COFX)COFX.after(g,me());const mi=mine();if(mi&&COU._mi===false&&window.COSND)setTimeout(()=>COSND.p('turno'),250);COU._mi=mi};
 function off(){if(!on)return;on=false;sel=gh=mat=dis=pk=null;lastSt="";BD().show(false);document.documentElement.classList.remove('coui');if(window.COFX)COFX.reset()}
 setInterval(()=>{if(on&&!active())off()},400);
 let rz=0;addEventListener('resize',()=>{if(!on)return;clearTimeout(rz);rz=setTimeout(()=>{if(active())rr()},120)});
