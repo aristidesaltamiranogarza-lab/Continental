@@ -14,8 +14,23 @@ function pon(IS,M,G,cb){if(OFF||!window.CGLB||!IS||!G||IS.tablero)return;IS.tabl
   const pt={};(G.ports||[]).forEach(p=>pt[p.e]=p);
   g.traverse(o=>{const m=/^tasa_(\d+)/.exec(o.name);if(!m||!pt[m[1]]||window.CO3PU)return;
    const t=new THREE.Mesh(CO3T.GP||(CO3T.GP=new THREE.PlaneGeometry(.29,.121)),new THREE.MeshStandardMaterial({map:CO3K.tasa(pt[m[1]].r),roughness:.85}));t.position.z=.004;o.add(t)});
-  IS.g.add(g);IS.tablero=g;[IS.agua,IS.marco,IS.det].forEach(o=>{if(o)o.visible=false});(IS.tasas||[]).forEach(s=>s.visible=false);
+  meces(g);IS.g.add(g);IS.tablero=g;[IS.agua,IS.marco,IS.det].forEach(o=>{if(o)o.visible=false});(IS.tasas||[]).forEach(s=>s.visible=false);
   if(M){if(M.canto)M.canto.visible=false;if(M.felt)M.felt.visible=false;if(M.tab)M.tab.material.color.set('#7A4B2A')}
   if(cb)cb()})}
-window.CO3T={pon,baja};
+// cada barco (casco, cubierta, vela y mástil) se balancea ±2° y sube/baja ±0.01 con su propia fase; el muelle no se mueve
+const UT={value:0},BM=/^tb_(casco|cubierta|vela|poste)$/;
+function meces(g){g.updateMatrixWorld(true);const ms=[],W=new THREE.Vector3();g.traverse(o=>{if(o.isMesh&&o.material&&BM.test(o.material.name))ms.push(o)});
+ const ca=ms.filter(o=>o.material.name==='tb_casco');if(!ca.length)return;const C=[];
+ ca.forEach(o=>{const p=o.geometry.attributes.position;for(let i=0;i<p.count;i++){W.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);let c=C.find(c=>Math.hypot(c.x/c.n-W.x,c.z/c.n-W.z)<.45);if(!c)C.push(c={x:0,y:0,z:0,n:0});c.x+=W.x;c.y+=W.y;c.z+=W.z;c.n++}});
+ C.forEach(c=>{c.x/=c.n;c.y/=c.n;c.z/=c.n});
+ ms.forEach(o=>{const p=o.geometry.attributes.position,a=new Float32Array(p.count*4),I=o.matrixWorld.clone().invert(),L=new THREE.Vector3(),r=o.material.name==='tb_poste'?.035:.34;let n=0;
+  for(let i=0;i<p.count;i++){W.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);let b=-1,dm=r;C.forEach((c,j)=>{const d=Math.hypot(c.x-W.x,c.z-W.z);if(d<dm){dm=d;b=j}});if(b<0)continue;
+   L.set(C[b].x,C[b].y,C[b].z).applyMatrix4(I);a.set([L.x,L.y,L.z,1+b],i*4);n++}
+  if(!n)return;o.geometry=o.geometry.clone();o.geometry.setAttribute('aBc',new THREE.BufferAttribute(a,4));
+  const sc=new THREE.Vector3().setFromMatrixScale(o.matrixWorld).y||1,m=o.material.clone();m.onBeforeCompile=sh=>{sh.uniforms.uT=UT;sh.uniforms.uA={value:.01/sc};
+   sh.vertexShader='attribute vec4 aBc;uniform float uT,uA;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nif(aBc.w>.5){float f=aBc.w*2.17,r=.035*sin(uT*1.3+f),q=.02*sin(uT*.9+f*1.7);vec3 d=transformed-aBc.xyz;d.yz=mat2(cos(r),sin(r),-sin(r),cos(r))*d.yz;d.xy=mat2(cos(q),sin(q),-sin(q),cos(q))*d.xy;transformed=aBc.xyz+d;transformed.y+=uA*sin(uT*1.1+f*.8);}')};
+  m.customProgramCacheKey=()=>'coBarco';o.material=m})}
+const RMo=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function paso(now){if(!RMo())UT.value=now/1000}
+window.CO3T={pon,baja,paso};
 })();

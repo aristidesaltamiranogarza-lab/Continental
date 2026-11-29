@@ -44,11 +44,11 @@ A4. [x] **Construir** — medium
    - Camino: crece de un extremo al otro (escala en su eje largo 0→1 en 260 ms) y suelta `polvo` pequeño al final.
    - Ciudad: el poblado se hunde y la ciudad crece en su lugar con rebote (no cambio seco).
    - Ruta más larga / ejército: un destello recorre los caminos de la ruta en orden (o pasa por los caballeros), 900 ms.
-A5. [ ] **La isla sale del mar al empezar** — medium: las losetas suben en espiral desde el centro (35 ms entre cada una, `cae` invertido con rebote), luego caen las fichas y al final los puertos. Una sola vez por partida (no al reconectar). Al nivel de c_portada.js.
-A6. [ ] **Momento del ganador** — medium: la cámara gira despacio alrededor de la isla (MCAM / `camStep`), las piezas del ganador saltan en ola, los personajes reaccionan (`CO3.reac`). Sin confeti.
-A7. [ ] **Barcos de los puertos se mecen** — low: rotación suave (±2°) y subir/bajar (±0.01) con seno, fase distinta por puerto. Son ≤ 9 objetos: costo nulo. Buscar los barcos en el GLB del tablero (nombres en colonos_tablero.py; si el barco está unido al muelle en una sola malla, separarlo en Blender = paso high, avisar).
-A8. [ ] **Sombras más finas gratis** — low: ajustar la cámara de sombra de la luz principal al tamaño de la isla (hoy puede cubrir toda la mesa). Mismo mapa (SH de c_movil.js), más resolución útil. Revisar el borde de los pinos de cerca.
-A9. [ ] **Sonido de mar** — low: ambiente bajito en bucle (COSND, clave "mar"); en Ultra sube un poco con cada ola grande.
+A5. [x] **La isla sale del mar al empezar** — medium: las losetas suben en espiral desde el centro (35 ms entre cada una, `cae` invertido con rebote), luego caen las fichas y al final los puertos. Una sola vez por partida (no al reconectar). Al nivel de c_portada.js.
+A6. [x] **Momento del ganador** — medium: la cámara gira despacio alrededor de la isla (MCAM / `camStep`), las piezas del ganador saltan en ola, los personajes reaccionan (`CO3.reac`). Sin confeti.
+A7. [x] **Barcos de los puertos se mecen** — low: rotación suave (±2°) y subir/bajar (±0.01) con seno, fase distinta por puerto. Son ≤ 9 objetos: costo nulo. Buscar los barcos en el GLB del tablero (nombres en colonos_tablero.py; si el barco está unido al muelle en una sola malla, separarlo en Blender = paso high, avisar).
+A8. [x] **Sombras más finas gratis** — low: ajustar la cámara de sombra de la luz principal al tamaño de la isla (hoy puede cubrir toda la mesa). Mismo mapa (SH de c_movil.js), más resolución útil. Revisar el borde de los pinos de cerca.
+A9. [x] **Sonido de mar** — low: ambiente bajito en bucle (COSND, clave "mar"); en Ultra sube un poco con cada ola grande.
 - Medir A completo en Alto: antes/después con `?fps`, en reposo y durante la cosecha.
 
 ## U1. Agua viva — high (avisar antes)

@@ -8,7 +8,7 @@ function ac(){try{if(typeof AC!=='undefined'){AC=AC||new(window.AudioContext||wi
  if(ctx.state!=='running')ctx.resume();if(!out||out.context!==ctx){out=ctx.createGain();out.gain.value=.7;const k=ctx.createDynamicsCompressor();k.threshold.value=-14;k.ratio.value=4;out.connect(k);k.connect(ctx.destination);ruido=null}}catch(e){return null}return ctx}
 const calla=()=>typeof mute!=='undefined'&&mute;
 // ---------- grabaciones (si las hay) ----------
-function baja(f){if(pide[f]||!ac())return;pide[f]=1;fetch(DIRS+f).then(r=>r.arrayBuffer()).then(a=>ctx.decodeAudioData(a)).then(b=>{buf[f]=b}).catch(()=>{pide[f]=0})}
+function baja(f){if(pide[f]||!ac())return;pide[f]=1;fetch(DIRS+f).then(r=>r.arrayBuffer()).then(a=>ctx.decodeAudioData(a)).then(b=>{buf[f]=b;if(A.q&&lista&&f===lista.mar)COSND.amb(true)}).catch(()=>{pide[f]=0})}
 function carga(){if(lista)return;lista={};listo=false;fetch(DIRS+'lista.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{lista=j||{};listo=true;Object.values(lista).forEach(v=>[].concat(v).forEach(baja))}).catch(()=>{listo=true})}   // todas de una vez (~0.6 MB): ninguna jugada suena con el sustituto
 function graba(n,o){if(lista&&!listo)return true;const v=lista&&lista[n];if(!v)return false;if(n==='mar'&&!o.v&&o.v!==undefined&&buf[v])return true;const L=Array.isArray(v)?v:[v],f=L[(Math.random()*L.length)|0];
  if(buf[f]){const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buf[f];s.playbackRate.value=(o.r||1)*(o.r?1:1+(Math.random()-.5)*.06);g.gain.value=o.v==null?1:o.v;s.connect(g);g.connect(out);s.start();return true}
@@ -55,10 +55,12 @@ const COSND=window.COSND={
  p(n,o){o=o||{};if(calla()||!ac())return;carga();if(n==='cobra'&&o.i)o.r=Math.pow(2,[0,2,4,7,9,12,14,16,19,21][Math.min(9,o.i)]/12);   // la grabación también sube de tono carta por carta
  if(graba(n,o))return;const f=SINT[n];if(f)try{f.call(SINT,ctx.currentTime+.005,o)}catch(e){}},
  // el mar de fondo (sonidos/mar.mp3) en bucle y bajito mientras estás en Colonos; se apaga con mute o al salir
- amb(on){if(on&&!calla()&&ac()){carga();if(A.s||!lista||!lista.mar)return;const f=lista.mar;if(!buf[f]){graba('mar',{v:0});return}
+ amb(on){A.q=on;if(on&&!calla()&&ac()){carga();if(A.s||!lista||!lista.mar)return;const f=lista.mar;if(!buf[f]){graba('mar',{v:0});return}
    const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buf[f];s.loop=true;s.loopStart=.05;s.loopEnd=buf[f].duration-.05;g.gain.setValueAtTime(0,ctx.currentTime);g.gain.linearRampToValueAtTime(.22,ctx.currentTime+2.5);
    s.connect(g);g.connect(out);s.start(0,.05);A.s=s;A.g=g;return}
   if(A.s){const s=A.s,g=A.g,t=ctx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.6);s.stop(t+.7);A.s=null}},
+ // Ultra: cada ola grande sube un poco el mar y vuelve (f 0..1)
+ ola(f){if(!A.s||!ctx)return;const g=A.g.gain,t=ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(.22+.1*(f==null?1:f),t+.7);g.linearRampToValueAtTime(.22,t+2.6)},
  nombres:Object.keys(SINT)};
 addEventListener('pointerdown',()=>{if(!lista)carga()},{once:true,passive:true});
 })();
