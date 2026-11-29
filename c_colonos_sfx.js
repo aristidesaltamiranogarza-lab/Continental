@@ -3,13 +3,13 @@
 // modelos/colonos/sonidos/lista.json, ver SONIDOS_COLONOS.md) se usa la grabación; si no, se sintetiza aquí mismo con WebAudio (sin archivos).
 // API: COSND.p(nombre, {i, v}) — i: índice en una serie (sube el tono), v: volumen 0..1. Respeta mute de game.js.
 (function(){
-const DIRS='modelos/colonos/sonidos/';let ctx=null,out=null,ruido=null,lista=null,buf={},pide={};
+const DIRS='modelos/colonos/sonidos/',A={};let ctx=null,out=null,ruido=null,lista=null,buf={},pide={};
 function ac(){try{if(typeof AC!=='undefined'){AC=AC||new(window.AudioContext||window.webkitAudioContext)();ctx=AC}else ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();
  if(ctx.state!=='running')ctx.resume();if(!out||out.context!==ctx){out=ctx.createGain();out.gain.value=.7;const k=ctx.createDynamicsCompressor();k.threshold.value=-14;k.ratio.value=4;out.connect(k);k.connect(ctx.destination);ruido=null}}catch(e){return null}return ctx}
 const calla=()=>typeof mute!=='undefined'&&mute;
 // ---------- grabaciones (si las hay) ----------
 function carga(){if(lista)return;lista={};fetch(DIRS+'lista.json').then(r=>r.ok?r.json():{}).then(j=>{lista=j||{}}).catch(()=>{})}
-function graba(n,o){const v=lista&&lista[n];if(!v)return false;const L=Array.isArray(v)?v:[v],f=L[(Math.random()*L.length)|0];
+function graba(n,o){const v=lista&&lista[n];if(!v)return false;if(n==='mar'&&!o.v&&o.v!==undefined&&buf[v])return true;const L=Array.isArray(v)?v:[v],f=L[(Math.random()*L.length)|0];
  if(buf[f]){const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buf[f];s.playbackRate.value=(o.r||1)*(o.r?1:1+(Math.random()-.5)*.06);g.gain.value=o.v==null?1:o.v;s.connect(g);g.connect(out);s.start();return true}
  if(!pide[f]){pide[f]=1;fetch(DIRS+f).then(r=>r.arrayBuffer()).then(a=>ctx.decodeAudioData(a)).then(b=>{buf[f]=b}).catch(()=>{})}return false}
 // ---------- síntesis ----------
@@ -52,6 +52,11 @@ const SINT={
 const COSND=window.COSND={
  p(n,o){o=o||{};if(calla()||!ac())return;carga();if(n==='cobra'&&o.i)o.r=Math.pow(2,[0,2,4,7,9,12,14,16,19,21][Math.min(9,o.i)]/12);   // la grabación también sube de tono carta por carta
  if(graba(n,o))return;const f=SINT[n];if(f)try{f.call(SINT,ctx.currentTime+.005,o)}catch(e){}},
+ // el mar de fondo (sonidos/mar.mp3) en bucle y bajito mientras estás en Colonos; se apaga con mute o al salir
+ amb(on){if(on&&!calla()&&ac()){carga();if(A.s||!lista||!lista.mar)return;const f=lista.mar;if(!buf[f]){graba('mar',{v:0});return}
+   const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buf[f];s.loop=true;s.loopStart=.05;s.loopEnd=buf[f].duration-.05;g.gain.setValueAtTime(0,ctx.currentTime);g.gain.linearRampToValueAtTime(.22,ctx.currentTime+2.5);
+   s.connect(g);g.connect(out);s.start(0,.05);A.s=s;A.g=g;return}
+  if(A.s){const s=A.s,g=A.g,t=ctx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.6);s.stop(t+.7);A.s=null}},
  nombres:Object.keys(SINT)};
 addEventListener('pointerdown',()=>{if(!lista)carga()},{once:true,passive:true});
 })();

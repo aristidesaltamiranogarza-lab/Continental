@@ -181,8 +181,8 @@ GM.colonos.body=function(){if(!active())return b0();try{
   return mesa()}catch(e){console.warn('Colonos UI:',e);return b0()}};
 GM.colonos.after=function(){if(!active()){off();return}const g=G(),sp=spots();
  BD().sync(g,me(),{spots:sp,ghost:gh,col:pc(Math.max(0,me()))});requestAnimationFrame(encaja);
- document.documentElement.classList.add('coui');if(window.COFX)COFX.after(g,me());const mi=mine();if(mi&&COU._mi===false&&window.COSND)setTimeout(()=>COSND.p('turno'),250);COU._mi=mi};
-function off(){if(!on)return;on=false;sel=gh=mat=dis=pk=null;lastSt="";BD().show(false);document.documentElement.classList.remove('coui');if(window.COFX)COFX.reset()}
+ document.documentElement.classList.add('coui');if(window.COFX)COFX.after(g,me());const mi=mine();if(mi&&COU._mi===false&&window.COSND)setTimeout(()=>COSND.p('turno'),250);COU._mi=mi;if(window.COSND)COSND.amb(true)};
+function off(){if(!on)return;on=false;sel=gh=mat=dis=pk=null;lastSt="";BD().show(false);document.documentElement.classList.remove('coui');if(window.COFX)COFX.reset();if(window.COSND)COSND.amb(false)}
 setInterval(()=>{if(on&&!active())off()},400);
 let rz=0;addEventListener('resize',()=>{if(!on)return;clearTimeout(rz);rz=setTimeout(()=>{if(active())rr()},120)});
 })();
