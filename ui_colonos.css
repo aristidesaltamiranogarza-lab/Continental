@@ -207,3 +207,7 @@
 .co-cal button.on{background:var(--ui-accent);color:var(--ui-on)}
 .co-cal button:focus-visible{outline:2px solid var(--ui-accent);outline-offset:1px}
 @media (max-width:440px){.co-cal button{min-width:30px;padding:0 6px;font-size:13px}}
+/* lugares de poblado en 2D: una ola sale del centro y los enciende al pasar */
+.co-ola{transform-box:fill-box;transform-origin:center;opacity:.6;animation:co-ola 2.2s ease-in-out infinite;animation-delay:var(--o,0s)}
+@keyframes co-ola{0%,32%,100%{transform:scale(1);opacity:.6}14%{transform:scale(1.45);opacity:1}}
+@media (prefers-reduced-motion:reduce){.co-ola{animation:none;opacity:.9}}

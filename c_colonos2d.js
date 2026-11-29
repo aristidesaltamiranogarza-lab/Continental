@@ -89,8 +89,8 @@ function pieces(G,me,o){const g=D.geo(G.hx),u=U*.034,col=o.col||pc(Math.max(0,me
   if(w=='h'){const[x,y]=hc(g.H[id]);t+=`<g transform="translate(${f1(x)} ${f1(y)})"><g class="co-peg h${gh===id?' on':''}" ${dl}><circle r="${f1(U*.62)}" fill="rgba(253,246,233,.22)" stroke="#FDF6E9" stroke-width="${f1(U*.06)}" stroke-dasharray="${f1(U*.16)} ${f1(U*.1)}"/></g></g>`}
   else if(w=='c'){const E=g.E[id],A=g.V[E.v[0]],B=g.V[E.v[1]],a=Math.atan2(B.y-A.y,B.x-A.x)*180/Math.PI;
    t+=`<g transform="translate(${f1(E.x*U)} ${f1(E.y*U)}) rotate(${f1(a)})"><g class="co-peg${gh===id?' on':''}" ${dl}><rect x="${f1(-U*.36)}" y="${f1(-U*.15)}" width="${f1(U*.72)}" height="${f1(U*.3)}" rx="${f1(U*.15)}" fill="#FDF6E9" stroke="#C2512A" stroke-width="${f1(U*.08)}"/></g></g>`}
-  else{const V=g.V[id],dots=V.h.reduce((a,h)=>a+D.PIP(G.hx[h].n),0);
-   t+=`<g transform="translate(${f1(V.x*U)} ${f1(V.y*U)})"><g class="co-peg${gh===id?' on':''}" ${dl}><circle cy="${f1(U*.06)}" r="${f1(U*.3)}" fill="#000" opacity=".25"/><circle r="${f1(U*.3)}" fill="#FDF6E9" stroke="#C2512A" stroke-width="${f1(U*.05)}"/><text y="${f1(U*.1)}" text-anchor="middle" font-size="${f1(U*.27)}" font-weight="900" fill="#3A2416" ${FONT}>${dots||''}</text></g></g>`}});
+  else{const V=g.V[id];   // sin número: punto suave que la ola enciende desde el centro
+   t+=`<g transform="translate(${f1(V.x*U)} ${f1(V.y*U)})"><g class="co-peg${gh===id?' on':''}" ${dl}><g class="co-ola" style="--o:${(Math.hypot(V.x,V.y)*.42).toFixed(2)}s"><circle r="${f1(U*.26)}" fill="#FFF4DE" opacity=".35"/><circle r="${f1(U*.13)}" fill="#FFF8EA" stroke="#3A2416" stroke-opacity=".35" stroke-width="${f1(U*.03)}"/></g></g></g>`}});
   if(o.ghost&&o.ghost.at!=null){const id=o.ghost.at,w2=o.ghost.w;
    if(w2=='c'){const E=g.E[id];t+=road([g.V[E.v[0]].x*U,g.V[E.v[0]].y*U],[g.V[E.v[1]].x*U,g.V[E.v[1]].y*U],me,'co-gh')}
    else if(w2=='p'||w2=='u')t+=piece(g.V[id].x*U,g.V[id].y*U+u*2,u*1.1,me,w2,'co-gh')

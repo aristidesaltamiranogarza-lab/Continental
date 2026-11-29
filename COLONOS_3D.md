@@ -137,3 +137,19 @@ Cada GLB pesa ~500–800 KB con texturas WebP. Extra 'alto' en la loseta = REL.A
 - blender/colonos_piezas_exporta.py (`blender -b --factory-startup --python blender/colonos_piezas_exporta.py`, segundos) → modelos/colonos/piezas.glb; después `node glb_cuantizar.js modelos/colonos/piezas.glb --normales` (~190 KB).
 - Cada pieza (poblado, ciudad, camino) son dos mallas con color de vértice = color del material x AO: `_f` fija y `_j` del jugador en gris (AO x tono); CO3P (c_colonos3d_piezas.js) pinta `_j` con el color del jugador. La piedra va de un tono (#8f8679).
 - Camino de largo fijo (entre dos poblados). Poblado y ciudad x1.7 sobre TAM M en el juego (CO3P.ES; de lejos se perdían; probar otra con localStorage co_pzes). Falta: camino más largo con barandal, puertos, ladrón y que los fantasmas/lugares usen las piezas nuevas.
+
+## Revisión de la mesa y la interfaz — 28 nov 2026
+Esfuerzo: bajo / medio / alto (alto = modelar y hornear en Blender o rediseñar arte; avisar antes de empezar).
+- [x] Vista 2D · Medio · Alto dentro del juego (co_cal; CO3.cal). — bajo
+- [x] Cámara: la isla usa toda la pantalla y solo esquiva los paneles (libra en c_colonos3d.js). — medio
+- [x] Lugares de poblado sin números: punto suave y una ola que sale del centro (ola() en 3D, .co-ola en 2D). — bajo
+- [ ] Marco de la isla: madera tallada que siga la forma de la isla, no la charola octagonal lisa. Blender, horneado. — alto
+- [ ] Agua: con profundidad (clara en la orilla, espuma, oscura al centro), no el turquesa plano. Blender + material. — alto
+- [ ] Mesa y fieltro: paño y canto que combinen con las losetas (hoy verde liso y borde café). — medio
+- [ ] Puertos: muelle con barco y tablilla con la tasa e ícono del recurso, en vez de pastillas blancas "3:1". Blender + CO3. — alto
+- [ ] Barra de arriba: los conteos sueltos (8, casa, 8, camino, 9) no dicen qué son; quitar o dar ícono claro. — bajo
+- [ ] Bandeja de construir: íconos planos azules y puntos de costo ilegibles; mostrar costo con íconos de recurso. — medio
+- [ ] Mano: las cartas en cero ocupan media fila; achicarlas o esconderlas. — bajo
+- [ ] Íconos 2D (poblado, ciudad, camino, recursos, ladrón) para Ligero y Medio: rediseño propio en estilo Cálida; vista previa antes de subir. — alto
+- [ ] Lugares de camino y del ladrón: mismo lenguaje que la ola (hoy pastillas y aros brillantes). — bajo
+- [ ] Pospuesto: camino más largo con barandal.

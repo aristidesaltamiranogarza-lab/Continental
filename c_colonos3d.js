@@ -113,7 +113,7 @@ function spSync(G,me,o){const sp=o.spots&&o.spots.L&&o.spots.L.length?o.spots:nu
  sp.L.forEach((id,j)=>{const on=!!gh&&gh.at===id;let m;
   if(sp.w=='h'){const h=g.H[id];m=new THREE.Mesh(CO3.GA||(CO3.GA=new THREE.RingGeometry(.52*HS,.64*HS,40)),on?MS.on:MS.peg);m.rotation.x=-PI/2;m.position.set(wx(h),YT+.02,wz(h))}
   else if(sp.w=='c'){const E=g.E[id],A=g.V[E.v[0]],B=g.V[E.v[1]];m=K.pieza('c','#FDF6E9');m.material=on?MS.on:MS.peg;m.castShadow=false;m.scale.set(HS*1.08,HS*.5,HS*1.25);m.position.set(wx(E),YT+.012,wz(E));m.rotation.y=-Math.atan2(B.y-A.y,B.x-A.x)}
-  else{if(on)return;const V=g.V[id],dots=V.h.reduce((a,h)=>a+D.PIP(G.hx[h].n),0);m=new THREE.Sprite(new THREE.SpriteMaterial({map:K.lugar(dots,false),depthTest:false,depthWrite:false}));m.renderOrder=5;m.scale.setScalar(.36);m.position.set(wx(V),YT+.22,wz(V))}
+  else{if(on)return;const V=g.V[id];m=new THREE.Sprite(new THREE.SpriteMaterial({map:luz(),transparent:true,depthTest:false,depthWrite:false}));m.renderOrder=5;m.scale.setScalar(.3);m.position.set(wx(V),YT+.14,wz(V));m.userData.ola=Math.hypot(wx(V),wz(V))}
   spG.add(m);if(nuevo&&!RMo()){const s=m.scale.clone();m.scale.multiplyScalar(.01);anim.push({ty:'sube',o:m,t0:now+Math.min(j*25,400),dur:280,s})}});
  if(gh){let m;
   if(gh.w=='c'){const E=g.E[gh.at],A=g.V[E.v[0]],B=g.V[E.v[1]];m=K.pieza('c',pc(me));m.scale.setScalar(HS);m.position.set(wx(E),YT,wz(E));m.rotation.y=-Math.atan2(B.y-A.y,B.x-A.x)}
@@ -121,6 +121,13 @@ function spSync(G,me,o){const sp=o.spots&&o.spots.L&&o.spots.L.length?o.spots:nu
   else if(gh.w=='h'){const h=g.H[gh.at];m=K.ladron();m.scale.setScalar(HS);m.position.set(wx(h)+(G.hx[gh.at].n?-.5*HS:0),YT,wz(h))}
   if(m){m.material=ghost(m.material);m.castShadow=false;spG.add(m)}}
  dirty=3}
+// lugares de poblado/ciudad: punto suave sin número; una ola sale del centro y los enciende al pasar
+let LUZ=null;function luz(){if(LUZ)return LUZ;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),r=x.createRadialGradient(32,32,0,32,32,32);
+ r.addColorStop(0,'rgba(255,248,232,1)');r.addColorStop(.32,'rgba(255,244,222,.95)');r.addColorStop(.45,'rgba(255,236,205,.45)');r.addColorStop(1,'rgba(255,230,190,0)');x.fillStyle=r;x.fillRect(0,0,64,64);
+ LUZ=new THREE.CanvasTexture(c);LUZ.colorSpace=THREE.SRGBColorSpace;return LUZ}
+function ola(now){if(!spG||!spots||spots.w=='h'||spots.w=='c')return;const RM=RMo(),dm=Math.max(hx,hz)*HS||3;
+ spG.children.forEach(m=>{const d=m.userData.ola;if(d==null||anim.some(a=>a.o===m))return;let a=0;if(!RM){const w=((now/2200-d/dm*.55)%1+1)%1;a=w<.3?Math.sin(w/.3*PI):0}
+  m.material.opacity=.55+.45*a;m.scale.setScalar(.3*(1+.45*a))})}
 // ---------- personajes ----------
 function gente(){if(!window.MPJ||!mesa||!G0)return;const P=(window.V&&V.players)||[],n=G0.players.length,L=[];
  for(let k=0;k<n;k++){const i=seatDe(k);if(i)L.push({i,k,cod:(P[k]&&P[k].av)||MPJ.codigo(P[k]&&P[k].name)})}
@@ -153,7 +160,7 @@ function step(now){for(let i=anim.length-1;i>=0;i--){const a=anim[i],u=Math.min(
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(100,now-(lastNow||now));lastNow=now;if(!shown||!IS)return;
  const hc=document.documentElement.classList;if(shR&&cv.parentNode!==root){if(hc.contains('h3on')||hc.contains('sala3d'))return;root.prepend(cv);szOk=false}
  if(innerWidth!==W||innerHeight!==H||!szOk){W=innerWidth;H=innerHeight;R.setSize(W,H,false);szOk=true;FC.k=''}
- camStep(dt);step(now);if(window.MPJ&&MPJ.on&&G0){MPJ.paso(now,G0.phase=='play'&&G0.actor>=0?seatDe(G0.actor):-1);MPJ.fin(G0.phase=='final'&&G0.win>=0?seatDe(G0.win):-1)}
+ camStep(dt);step(now);ola(now);if(window.MPJ&&MPJ.on&&G0){MPJ.paso(now,G0.phase=='play'&&G0.actor>=0?seatDe(G0.actor):-1);MPJ.fin(G0.phase=='final'&&G0.win>=0?seatDe(G0.win):-1)}
  const RT=Math.max(hx,hz)+.6,fs=shR&&window.FONDO?FONDO.pinta(R,CA,'colonos',{r:RT,rt:RT/CS()}):0;if(fs!==fz){fz=fs;casaModo()}
  if(!fs){R.setRenderTarget(null);R.autoClear=false;R.clear()}
  const au=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;if(dirty>0||anim.length||rollS){R.shadowMap.needsUpdate=true;if(dirty>0)dirty--}
