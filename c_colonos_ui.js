@@ -7,7 +7,7 @@ const b0=GM.colonos.body,ico=n=>window.UI&&UI.ico?UI.ico(n):'',RN=['Madera','Lad
 const CBG=['#D6E6C6','#F1CDB6','#EDF4DB','#F6E3AE','#DCE0E7'],CBD=['#4C7A40','#B0552F','#8DB35A','#C9962C','#6E7684'],DOT=['#3F6E35','#B0552F','#F1EDE2','#E0AE3E','#6E7684'];
 const DEVN={k:'Caballero',v:'Punto',c:'Caminos',a:'Abundancia',m:'Monopolio'},DEVT={k:'Mueve el ladrón y roba una carta.',v:'Un punto secreto.',c:'Pon 2 caminos gratis.',a:'Toma 2 cartas del banco.',m:'Todos te dan un recurso.'};
 const DEVC={k:'#8C3B2E',v:'#C9962C',c:'#2E6E73',a:'#3D7A47',m:'#5E4A8C'};
-let on=false,t0=0,sel=null,gh=null,mat=null,dis=null,pk=null,finX=false,lastSt='',lastTc=-1;
+let matM=0,matS=0,on=false,t0=0,sel=null,gh=null,mat=null,dis=null,pk=null,finX=false,lastSt='',lastTc=-1;
 const active=()=>typeof S!='undefined'&&!!S&&!!V&&V.game==='colonos'&&!!V.G&&(V.G.phase==='play'||V.G.phase==='final');
 const nm=k=>k===V.me?'Tú':esc(((V.G.players[k])||{}).name||'?'),pc=k=>D.PCOL[k%D.PCOL.length],tot=a=>a?a.reduce((s,x)=>s+x,0):0;
 const has=(r,c)=>!!r&&c.every((x,i)=>r[i]>=x);
@@ -15,7 +15,8 @@ const has=(r,c)=>!!r&&c.every((x,i)=>r[i]>=x);
 // íconos ilustrados (modelos/colonos/iconos, de la hoja del usuario): recursos, piezas, ladrón y carta
 const ICO=n=>`modelos/colonos/iconos/${n}.webp`,RIMG=['madera','ladrillo','lana','trigo','mineral'];
 function rico(r,s,op){return `<img class="co-ri" src="${ICO(RIMG[r])}" alt="" draggable="false" style="${s?`width:${s}px;height:${s}px;`:''}${op!=null?`opacity:${op}`:''}">`}
-const carta=(r,n,cls)=>`<span class="co-cd ${cls||''}" style="--bg:${CBG[r]};--bd:${CBD[r]}">${rico(r)}${n!=null?`<b>${n}</b>`:''}</span>`;
+const sim=r=>ilu()?`<img class="co-tsim co-tsc" src="modelos/colonos/cartas/chica/${RIMG[r]}.webp" alt="" draggable="false">`:`<img class="co-tsim" src="${ICO(RIMG[r])}" alt="" draggable="false">`;   // símbolo de recurso de los tratos: carta ilustrada en 3D, ícono en 2D
+const carta=(r,n,cls)=>`<span class="co-cd ${cls||''}">${sim(r)}${n!=null?`<b>${n}</b>`:''}</span>`;
 const PZS={c:'<line x1="-8" y1="6" x2="8" y2="-6" stroke="var(--pd)" stroke-width="7" stroke-linecap="round"/><line x1="-8" y1="6" x2="8" y2="-6" stroke="var(--pc)" stroke-width="4.4" stroke-linecap="round"/>',
  p:'<path d="M-8 7V-2l8-7 8 7V7Z" fill="var(--pc)" stroke="var(--pd)" stroke-width="1.6" stroke-linejoin="round"/>',
  u:'<path d="M-11 8V-2l5.5-5.5 5.5 5.5v-1h2v-7l4.5-3.5 4.5 3.5V8Z" fill="var(--pc)" stroke="var(--pd)" stroke-width="1.6" stroke-linejoin="round"/>',
@@ -107,17 +108,23 @@ function mio(){const o=myOffer(),g=G(),k=me();if(!o||mat)return '';
  return `<div class="co-mat co-esp2 ui-card"><div class="co-ofr">${lado('Das',o.give)}${FLE}${lado('Recibes',o.want)}</div><div class="co-qs">${q}</div>
  <div class="co-mb"><button class="ui-btn sec" onclick="COU.edita()">Editar</button><button class="ui-rb" onclick="COU.a({t:'cancel',id:${o.id}})" aria-label="Quitar oferta">${ico('x')}</button></div></div>`}
 const lista=a=>`<span class="co-ls">${a.map((n,i)=>n?carta(i,n,'s'):'').join('')}</span>`;
-// el tapete: tocar una carta suma, el "−" resta; el banco muestra su tasa cuando el cambio es válido
-function tapete(){if(!mat)return '';const g=G(),k=me(),T=g.turn,R=g.rates||[4,4,4,4,4],r=g.res[k]||[0,0,0,0,0],gv=mat.give,wt=mat.want,nw=tot(wt);
- const gi=gv.map((x,i)=>x?i:-1).filter(i=>i>=0),bi=gi[0],bj=wt.findIndex(x=>x>0);
- const bank=T===k&&gi.length==1&&nw==1&&r[bi]>=R[bi]&&bi!==bj&&g.bank[bj]>0,ok=tot(gv)&&nw&&!gv.some((x,i)=>x&&wt[i]);
- const ch=(n,i,f,off)=>`<button class="co-ch${n?'':' e'}" style="--bg:${CBG[i]};--bd:${CBD[i]}" onclick="COU.${f}(${i},1)" ${off?'disabled':''}>${rico(i)}<b>${n||''}</b>${n?`<i onclick="event.stopPropagation();COU.${f}(${i},-1)">−</i>`:''}</button>`;
- return `<div class="co-mat ui-card">
- <div class="co-mr1"><span class="co-ml">Das</span>${gv.map((n,i)=>ch(n,i,'mg',!r[i])).join('')}</div>
- <span class="co-sw" aria-hidden="true">${SWAP}</span>
- <div class="co-mr1"><span class="co-ml">Recibes</span>${wt.map((n,i)=>ch(n,i,'mw',0)).join('')}</div>
- <div class="co-mb">${T===k?`<button class="ui-btn sec" ${bank?'':'disabled'} onclick="COU.banco(${bi},${bj})">Banco${bank?' '+R[bi]+':1':''}</button>`:''}
- <button class="ui-btn" ${ok?'':'disabled'} onclick="COU.ofrece()">${T===k?'Ofrecer':'Ofrecer a '+nm(T)}</button>
+// el tapete, en dos modos (en tu turno): con Jugadores (tocar suma, "−" resta) o con el Banco (uno que das, uno que recibes, a tu tasa)
+// símbolos sueltos que flotan: en 3D las cartas ilustradas de la mano, en 2D los íconos del tablero
+const BANK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 4l9 5.5M5.5 10v8M10 10v8M14 10v8M18.5 10v8M3.5 20.5h17"/></svg>';
+const FLU=b=>`<div class="co-flu" aria-hidden="true"><span class="dn"><i></i><i></i><i></i></span>${b?`<em>${BANK}</em>`:'<em class="sw">'+SWAP+'</em>'}<span class="up"><i></i><i></i><i></i></span></div>`;
+function tapete(){if(!mat)return '';const g=G(),k=me(),T=g.turn,yo=T===k,bk=yo&&mat.b,R=g.rates||[4,4,4,4,4],r=g.res[k]||[0,0,0,0,0],B=g.bank||[19,19,19,19,19],gv=mat.give,wt=mat.want;
+ if(!yo)mat.b=false;const bi=gv.findIndex(x=>x>0),bj=wt.findIndex(x=>x>0);
+ const ok=bk?bi>=0&&bj>=0&&bi!==bj&&r[bi]>=R[bi]&&B[bj]>0:tot(gv)&&tot(wt)&&!gv.some((x,i)=>x&&wt[i]);
+ const it=(i,n,f,off,j,x)=>`<button class="co-ch${n?' on':''}" style="--j:${j}" onclick="COU.${f}(${i},1)" ${off?'disabled':''} aria-label="${RN[i]}"><span class="co-tfl">${sim(i)}</span>${x||''}${n&&!bk?`<b>${n}</b><i onclick="event.stopPropagation();COU.${f}(${i},-1)">−</i>`:''}</button>`;
+ const das=bk?gv.map((n,i)=>it(i,n,'bg',r[i]<R[i],i,`<small${R[i]<4?' class="pt"':''}>${R[i]}</small>`)):gv.map((n,i)=>it(i,n,'mg',!r[i],i)),
+  rec=bk?wt.map((n,i)=>it(i,n,'bw',!B[i]||i===bi,i+5)):wt.map((n,i)=>it(i,n,'mw',0,i+5));
+ return `<div class="co-mat ui-card${matS?' sale':''}${bk?' bk':''}">
+ ${yo?`<div class="ui-seg co-modo" role="tablist"><button class="${bk?'':'on'}" onclick="COU.modo(0)">Jugadores</button><button class="${bk?'on':''}" onclick="COU.modo(1)">Banco</button></div>`:''}
+ <div class="co-mr1 co-das" data-k="d${bk?'b':'j'}"><span class="co-ml">Das</span>${das.join('')}</div>
+ ${FLU(bk)}
+ <div class="co-mr1 co-rec" data-k="r${bk?'b':'j'}"><span class="co-ml">Recibes</span>${rec.join('')}</div>
+ <div class="co-mb">${bk?`<button class="ui-btn" ${ok?'':'disabled'} onclick="COU.banco(${bi},${bj})">Cambiar</button>`
+  :`<button class="ui-btn" ${ok?'':'disabled'} onclick="COU.ofrece()">${yo?'Ofrecer':'Ofrecer a '+nm(T)}</button>`}
  <button class="ui-rb" onclick="COU.mat(0)" aria-label="Cerrar">${ico('x')}</button></div></div>`}
 function descarte(){const g=G(),k=me();if(g.st!='discard'||!g.dis||g.dis[k]==null)return '';if(!dis)dis=[0,0,0,0,0];const n=g.dis[k],t=tot(dis);
  return `<div class="co-dis ui-card"><div class="co-dt"><svg class="co-ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"/><circle class="v" cx="18" cy="18" r="15" style="stroke-dasharray:${(t/n*94.2).toFixed(1)} 94.2"/></svg><b>${t}/${n}</b></div>
@@ -172,16 +179,22 @@ const COU=window.COU={rico,pzs,ilu,iluD,CIMG,
   const o=myOffer();if(o&&o.si.includes(k)){COU.a({t:'close',id:o.id,k});mat=null;return}},
  pile(i){const g=G(),k=me(),r=g.res[k];if(!r)return;
   if(dis&&g.st=='discard'&&g.dis&&g.dis[k]!=null){if(r[i]-dis[i]>0&&tot(dis)<g.dis[k]){dis[i]++;tick();rr()}return}
+  if(mat&&mat.b){COU.bg(i,1);return}
   if(mat){if(r[i]-mat.give[i]>0){mat.give[i]++;mat.want[i]=0;tick();rr()}return}
-  if(g.st=='main'&&!gh){COU.mat();if(mat&&r[i]>0){mat.give[i]=1;mat.want[i]=0;rr()}}},
+  if(g.st=='main'&&!gh){COU.mat();if(mat&&mat.b){COU.bg(i,1);return}if(mat&&r[i]>0){mat.give[i]=1;mat.want[i]=0;rr()}}},
  dd(i){if(dis&&dis[i]>0){dis[i]--;tick();rr()}},
  get dis(){return dis},
  // el tapete: si te falta una sola carta para algo, ya la pide
- mat(v){if(v===0||(v==null&&mat)){mat=null;tick();rr();return}const g=G(),r=g.res[me()]||[0,0,0,0,0];mat={give:[0,0,0,0,0],want:[0,0,0,0,0]};sel=null;gh=null;
+ mat(v){if(v===0||(v==null&&mat)){if(!mat||matS)return;const m0=mat;matS=1;tick();rr();setTimeout(()=>{matS=0;if(mat===m0)mat=null;rr()},180);return}   // sale animado
+  const g=G(),r=g.res[me()]||[0,0,0,0,0];matS=0;mat={give:[0,0,0,0,0],want:[0,0,0,0,0],b:matM&&g.turn===me()};sel=null;gh=null;
   for(const w of ['p','u','c','d']){const c=D.COST[w],miss=c.map((x,i)=>Math.max(0,x-r[i]));if(tot(miss)===1){mat.want=miss;break}}tick();rr()},
  mg(i,d){if(!mat)return;const r=G().res[me()]||[0,0,0,0,0];mat.give[i]=Math.max(0,Math.min(r[i],mat.give[i]+d));if(mat.give[i])mat.want[i]=0;tick();rr()},
  mw(i,d){if(!mat)return;mat.want[i]=Math.max(0,Math.min(9,mat.want[i]+d));if(mat.want[i])mat.give[i]=0;tick();rr()},
- banco(a,b){COU.a({t:'bank',give:a,get:b});mat=null},
+ // banco: una sola carta por lado; el tapete se queda abierto para cambiar otra vez
+ bg(i){if(!mat)return;const g=G(),R=g.rates||[4,4,4,4,4],r=g.res[me()]||[0,0,0,0,0];if(r[i]<R[i])return;const on=mat.give[i]>0;mat.give=[0,0,0,0,0];if(!on){mat.give[i]=R[i];mat.want[i]=0}tick();rr()},
+ bw(i){if(!mat)return;const on=mat.want[i]>0;mat.want=[0,0,0,0,0];if(!on)mat.want[i]=1;tick();rr()},
+ modo(b){if(!mat)return;matM=b?1:0;const w=mat.want;mat.b=!!b;mat.give=[0,0,0,0,0];if(b&&!(tot(w)===1))mat.want=[0,0,0,0,0];tick();rr()},
+ banco(a,b){COU.a({t:'bank',give:a,get:b});if(mat){mat.give=[0,0,0,0,0];mat.want=[0,0,0,0,0]}},
  ofrece(){const m={t:'offer',give:mat.give.slice(),want:mat.want.slice(),to:-1},o=myOffer();mat=null;if(o)COU.a({t:'cancel',id:o.id});COU.a(m)},
  edita(){const o=myOffer();if(!o)return;mat={give:o.give.slice(),want:o.want.slice()};sel=null;gh=null;COU.a({t:'cancel',id:o.id});tick();rr()},
  dev(c){pk=c?{c,r:[]}:null;tick();rr()},

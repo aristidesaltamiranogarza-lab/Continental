@@ -1,7 +1,7 @@
 // COAR: arrastrar cartas en la mesa de Colonos. Arrastrar = tocar, con dirección:
 // una carta de tu mano soltada fuera de la mano va al tapete o al descarte; una ficha del tapete ("Das") o del descarte soltada sobre la mano vuelve.
 window.COAR=(()=>{
-const SAL='.co-pile:not(.z)',VUE='.co-mat .co-mr1:first-child .co-ch:not(.z),.co-dis .co-ch',UMB=9;
+const SAL='.co-pile:not(.z)',VUE='.co-mat .co-das .co-ch.on,.co-dis .co-ch',UMB=9;
 let d=null,mute=0;
 const red=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function down(e){if(e.button>0||d)return;const el=e.target.closest(SAL+','+VUE);if(!el||!document.documentElement.classList.contains('coui'))return;
@@ -17,7 +17,7 @@ function up(e){if(!d||e.pointerId!==d.id)return;const c=d;if(!c.g){d=null;return
  mute=Date.now();const m=document.querySelector('.co-mano'),mr=m&&m.getBoundingClientRect(),
   enMano=mr&&e.clientX>=mr.left-12&&e.clientX<=mr.right+12&&e.clientY>=mr.top-12,quiere=c.sal?!enMano:enMano;
  let ok=false;if(quiere&&c.el.isConnected){const n=()=>document.querySelectorAll('.co-pile b').length+[...document.querySelectorAll('.co-pile b,.co-mat .co-ch b,.co-dis .co-ch b')].map(b=>b.textContent).join();
-  const a=n();c.el.click();ok=n()!==a}
+  const a=n();(c.sal?c.el:(c.el.querySelector('.co-mat i')||c.el)).click();ok=n()!==a}
  c.el.classList.remove('co-arr-o');document.querySelectorAll('.co-arr-o').forEach(x=>x.classList.remove('co-arr-o'));
  fin(c.g,ok,c);d=null}
 function cancel(e){if(!d||e.pointerId!==d.id)return;if(d.g)fin(d.g,false,d);d.el.classList.remove('co-arr-o');d=null}
