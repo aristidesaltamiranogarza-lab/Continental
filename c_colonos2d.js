@@ -49,7 +49,7 @@ function road(A,B,k,cls){const f=.17,a=[A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f],b
  if(!OFF2){const L=(dy,c,w,o)=>`<line x1="${f1(a[0])}" y1="${f1(a[1]+dy)}" x2="${f1(b[0])}" y2="${f1(b[1]+dy)}" stroke="${c}" stroke-width="${f1(U*w)}" stroke-linecap="round"${o?` opacity="${o}"`:''}/>`;
   return `<g class="${cls||''}">${L(U*.07,'#1a0f06',.2,.35)}${L(U*.03,pd(k),.2)}${L(0,pc(k),.14)}${L(-U*.035,'#fff',.045,.35)}</g>`}
  return `<g class="${cls||''}"><line x1="${f1(a[0])}" y1="${f1(a[1]+2)}" x2="${f1(b[0])}" y2="${f1(b[1]+2)}" stroke="${pd(k)}" stroke-width="${f1(U*.24)}" stroke-linecap="round"/><line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="${pc(k)}" stroke-width="${f1(U*.15)}" stroke-linecap="round"/></g>`}
-const robber=(x,y,u)=>`<g transform="translate(${f1(x)} ${f1(y)}) scale(${f1(u*100)/100})"><g class="co-rob"><ellipse cy="0" rx="9" ry="3" fill="#000" opacity=".3"/><image href="modelos/colonos/iconos/ladron.webp" x="-14" y="-27" width="28" height="28"/></g></g>`;
+const robber=(x,y,u)=>`<g transform="translate(${f1(x)} ${f1(y)}) scale(${f1(u*100)/100})"><g class="co-rob"><ellipse cy="0" rx="8" ry="2.6" fill="#000" opacity=".3"/><g transform="translate(-11.5 -22) scale(.23)" stroke="#0b0b0b" stroke-width="3.4" stroke-linejoin="round"><path d="M31 50C31 68 20 78 15 88C11 96 16 100 24 100L76 100C84 100 89 96 85 88C80 78 69 68 69 50Z" fill="#3e3e3e" stroke="none"/><path d="M39 51C42 68 32 84 31 100L76 100C84 100 89 96 85 88C80 78 69 68 69 51Z" fill="#1b1b1b" stroke="none"/><path d="M31 50C31 68 20 78 15 88C11 96 16 100 24 100L76 100C84 100 89 96 85 88C80 78 69 68 69 50Z" fill="none"/><circle cx="50" cy="22" r="20" fill="#3e3e3e" stroke="none"/><ellipse cx="54.5" cy="22" rx="15.5" ry="19.6" fill="#1b1b1b" stroke="none"/><circle cx="50" cy="22" r="20" fill="none"/><ellipse cx="50" cy="45" rx="24" ry="8" fill="#424242"/></g></g></g>`;
 function token(n,ring,col){if(!n)return '';const red=n==6||n==8,R=U,r=R*.34,c=red?'#B3301C':'#3A2416';let s='';
  if(ring)s+=`<circle r="${f1(r+R*.07)}" fill="none" stroke="${col}" stroke-width="${f1(R*.065)}"/>`+(ring>1?`<circle r="${f1(r+R*.16)}" fill="none" stroke="${col}" stroke-width="${f1(R*.05)}"/>`:'');
  s+=`<ellipse cy="${f1(R*.06)}" rx="${f1(r*1.02)}" ry="${f1(r*.98)}" fill="#1a0f06" opacity=".4"/><circle r="${f1(r)}" fill="url(#coTk)" stroke="#9C7A4C" stroke-width="${f1(R*.03)}"/><circle r="${f1(r*.84)}" fill="none" stroke="#B89466" stroke-opacity=".45" stroke-width="${f1(R*.012)}"/><text y="${f1(R*.08)}" text-anchor="middle" font-size="${f1(R*.34)}" font-weight="900" fill="${c}" ${FONT}>${n}</text>`;
@@ -136,11 +136,13 @@ function toS(x,y){const[cx,cy]=ctr(),k=base*vw.k,[a,b]=tilt(cx+vw.x+(x-BB.x-BB.w
 function zoomAt(x,y,f){[x,y]=untilt(x,y);const k0=vw.k,k1=Math.max(1,Math.min(3.2,k0*f));if(k1===k0)return;const[cx,cy]=ctr(),r=k1/k0;vw.x=x-cx-r*(x-cx-vw.x);vw.y=y-cy-r*(y-cy-vw.y);vw.k=k1;if(k1===1){vw.x=0;vw.y=0}apply()}
 function down(e){ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});try{svg.setPointerCapture(e.pointerId)}catch(_){}
  if(ptr.size==1)drag={x:e.clientX,y:e.clientY,vx:vw.x,vy:vw.y,mv:false,t:Date.now()};
- if(ptr.size==2){const[a,b]=[...ptr.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,k:vw.k};if(drag)drag.mv=true}}
+ if(ptr.size==2){const[a,b]=[...ptr.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,mx:(a.x+b.x)/2,my:(a.y+b.y)/2};if(drag)drag.mv=true}}
 function move(e){if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(pinch&&ptr.size>=2){const[a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt((a.x+b.x)/2,(a.y+b.y)/2,pinch.k*d/pinch.d/vw.k);return}
+ if(pinch&&ptr.size>=2){const[a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y)||1,mx=(a.x+b.x)/2,my=(a.y+b.y)/2;   // dos dedos: pellizco acerca y moverlos juntos arrastra, paso a paso (sin saltos)
+  if(vw.k>1.001){vw.x+=mx-pinch.mx;vw.y+=my-pinch.my}zoomAt(mx,my,d/pinch.d);apply();pinch.d=d;pinch.mx=mx;pinch.my=my;return}
  if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.mv&&Math.hypot(dx,dy)>8)drag.mv=true;if(drag.mv&&vw.k>1.001){vw.x=drag.vx+dx;vw.y=drag.vy+dy;apply()}}}
 function up(e){if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;
+ if(ptr.size==1&&drag){const[q]=[...ptr.values()];drag={x:q.x,y:q.y,vx:vw.x,vy:vw.y,mv:true,t:Date.now()}}   // al soltar un dedo del pellizco, el otro sigue arrastrando desde donde está
  if(!ptr.size&&drag){const d=drag;drag=null;if(!d.mv)tap(e.clientX,e.clientY)}}
 function tap(x,y){if(!spots||!G0)return;const g=D.geo(G0.hx),[wx,wy]=toW(x,y),k=base*vw.k;let best=-1,bd=1e9;
  spots.L.forEach(id=>{const p=spots.w=='h'?g.H[id]:spots.w=='c'?g.E[id]:g.V[id],d=Math.hypot(p.x*U-wx,p.y*U-wy);if(d<bd){bd=d;best=id}});

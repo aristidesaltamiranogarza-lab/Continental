@@ -89,13 +89,27 @@ function zoomAt(x,y,k1){if(!shown||!IS)return;k1=Math.max(1,Math.min(KMAX,k1));i
  if(a&&b){VT.x+=a.x-b.x;VT.z+=a.z-b.z}clampT();if(k1===1){VT.x=VT.z=0}}
 function down(e){if(!shown||!IS)return;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});try{root.setPointerCapture(e.pointerId)}catch(_){}IN.on=false;IN.x=IN.z=IN.a=IN.e=0;lastV=null;
  if(ptr.size==1){Object.assign(VW,VT);drag={x:e.clientX,y:e.clientY,v:Object.assign({},VT),p:suelo(e.clientX,e.clientY,VT),mv:false,dedo:e.pointerType==='touch',orb:e.button===1||e.button===2||e.shiftKey||e.altKey}}   // botón derecho/medio o Mayús: girar con cualquier zoom
- if(ptr.size==2){const[a,b]=[...ptr.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,k:VT.k,g:Math.atan2(b.y-a.y,b.x-a.x),a:VT.a,e:VT.e,my:(a.y+b.y)/2};drag=null}}
+ if(ptr.size==2){const[a,b]=[...ptr.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,g:Math.atan2(b.y-a.y,b.x-a.x),mx:(a.x+b.x)/2,my:(a.y+b.y)/2,ang:0,dd:0,dy:0,mv:0,modo:null,rot:false};drag=null}}
 function move(e){if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(pinch&&ptr.size>=2){const[a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt((a.x+b.x)/2,(a.y+b.y)/2,pinch.k*d/pinch.d);VT.a=pinch.a-(Math.atan2(b.y-a.y,b.x-a.x)-pinch.g);VT.e=Math.max(.6,Math.min(ELA,pinch.e+((a.y+b.y)/2-pinch.my)*.005));mide();return}   // dos dedos: pellizco acerca, girarlos gira, subirlos o bajarlos juntos inclina
+ if(pinch&&ptr.size>=2){pellizco(...ptr.values());return}
  if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.mv&&Math.hypot(dx,dy)>(drag.dedo?14:8))drag.mv=true;   // el dedo tiembla más que el mouse
   if(drag.mv&&(drag.orb||VT.k<=1.001)){VT.a=drag.v.a-dx*.009;VT.e=Math.max(.6,Math.min(ELA,drag.v.e+dy*.004));mide()}   // sin zoom (o botón derecho): girar e inclinar
   else if(drag.mv&&drag.p){const q=suelo(e.clientX,e.clientY,drag.v);if(q){VT.x=drag.v.x-(q.x-drag.p.x);VT.z=drag.v.z-(q.z-drag.p.z);clampT();mide()}}}}
-function up(e){if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(!ptr.size){const fr=lastV&&performance.now()-lastV.t<90;IN.on=fr&&ALTO();if(IN.on){const L=.004;IN.a=Math.max(-L,Math.min(L,IN.a));IN.e=Math.max(-L/2,Math.min(L/2,IN.e))}}if(!ptr.size&&drag){const d=drag;drag=null;if(!d.mv)tap(e.clientX,e.clientY,d.dedo)}}
+// dos dedos, paso a paso: primero se decide el gesto (como en un mapa) para que no se mezclen.
+// Subirlos o bajarlos juntos, lado a lado, inclina; si no, pellizcar acerca, moverlos juntos arrastra y girarlos gira
+// (el giro solo empieza pasado un ángulo claro, así acercar no tuerce la mesa). El punto entre los dedos se queda bajo los dedos.
+function pellizco(a,b){const P=pinch,d=Math.hypot(a.x-b.x,a.y-b.y)||1,g=Math.atan2(b.y-a.y,b.x-a.x),mx=(a.x+b.x)/2,my=(a.y+b.y)/2,
+  dg=((g-P.g+3*PI)%(2*PI))-PI,dd=Math.log(d/P.d),ddy=my-P.my;P.ang+=dg;
+ if(!P.modo){P.dd+=dd;P.dy+=ddy;P.mv+=Math.hypot(mx-P.mx,ddy);
+  if(Math.abs(P.dy)>22&&Math.abs(P.dd)<.1&&Math.abs(P.ang)<.14&&Math.abs(a.x-b.x)>Math.abs(a.y-b.y)*1.2)P.modo='inc';
+  else if(Math.abs(P.dd)>.05||Math.abs(P.ang)>.14||P.mv>24)P.modo='mapa'}
+ if(P.modo=='inc')VT.e=Math.max(.6,Math.min(ELA,VT.e+ddy*.005));
+ else if(P.modo=='mapa'){if(!P.rot&&Math.abs(P.ang)>.26)P.rot=true;const g0=suelo(P.mx,P.my,VT);VT.k=Math.max(1,Math.min(KMAX,VT.k*Math.exp(dd)));if(P.rot)VT.a-=dg;
+  const g1=suelo(mx,my,VT);if(g0&&g1){VT.x+=g0.x-g1.x;VT.z+=g0.z-g1.z}clampT();if(VT.k<=1.001){VT.k=1;VT.x=VT.z=0}}
+ P.d=d;P.g=g;P.mx=mx;P.my=my;if(P.modo)mide()}
+function up(e){if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);
+ if(ptr.size==1&&pinch){const[q]=[...ptr.values()];drag={x:q.x,y:q.y,v:Object.assign({},VT),p:suelo(q.x,q.y,VT),mv:true,dedo:true,orb:false}}   // al soltar un dedo, el otro sigue desde donde está, sin saltar
+ if(ptr.size<2)pinch=null;if(!ptr.size){const fr=lastV&&performance.now()-lastV.t<90;IN.on=fr&&ALTO();if(IN.on){const L=.004;IN.a=Math.max(-L,Math.min(L,IN.a));IN.e=Math.max(-L/2,Math.min(L/2,IN.e))}}if(!ptr.size&&drag){const d=drag;drag=null;if(!d.mv)tap(e.clientX,e.clientY,d.dedo)}}
 // tocar cerca de un lugar válido lo elige: el más cercano en pantalla (los puntitos flotan sobre la esquina)
 function spotW(w,id){const g=D.geo(G0.hx),p=w=='h'?g.H[id]:w=='c'?g.E[id]:g.V[id];return p&&v3(wx(p),w=='h'||w=='c'?YT:YT+.22,wz(p))}
 function pxHex(){const a=scr(v3(0,YT,0)),b=scr(v3(HS,YT,0));return Math.hypot(a.x-b.x,a.y-b.y)||1}
