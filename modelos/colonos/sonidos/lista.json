@@ -1,5 +1,9 @@
 {
- "camino": "camino.mp3",
+ "camino": [
+  "poblado_1.mp3",
+  "poblado_2.mp3",
+  "poblado_3.mp3"
+ ],
  "carta": "carta.mp3",
  "ciudad": "ciudad.mp3",
  "cobra": [
@@ -12,7 +16,7 @@
  "gana": "gana.mp3",
  "juega_a": "juega_a.mp3",
  "juega_c": "juega_c.mp3",
- "juega_k": "juega_k.mp3",
+ "juega_k": "juega_k2.mp3",
  "juega_m": "juega_m.mp3",
  "juega_v": "juega_v.mp3",
  "ladron": "ladron.mp3",
@@ -21,7 +25,11 @@
   "paga_1.mp3",
   "paga_2.mp3"
  ],
- "poblado": "poblado.mp3",
+ "poblado": [
+  "poblado_1.mp3",
+  "poblado_2.mp3",
+  "poblado_3.mp3"
+ ],
  "roba": "roba.mp3",
  "siete": [
   "siete_1.mp3",
