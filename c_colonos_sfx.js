@@ -47,6 +47,7 @@ const SINT={
  juega_a(t){marimba(t,659.25,.2,.4);marimba(t+.09,880,.2,.45);marimba(t+.18,1318.5,.18,.6)},
  juega_m(t){for(let i=0;i<5;i++)tono(t+i*.07,2400+Math.random()*600,.18,.06,'sine',[[1.7,.5]])},
  juega_v(t){this.medalla(t)},
+ toque(t){madera(t,520,.22)},
  error(t){madera(t,150,.35);madera(t+.09,130,.3)},
  gana(t){[523.25,659.25,783.99,1046.5].forEach((f,i)=>marimba(t+i*.12,f,.24,.6));[523.25,659.25,783.99].forEach(f=>tono(t+.55,f,1.6,.1,'triangle'))}};
 const COSND=window.COSND={

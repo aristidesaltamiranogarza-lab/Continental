@@ -145,7 +145,7 @@ function encaja(){const q=s=>document.querySelector('#app .co2d '+s),R=s=>{const
   return BD().fit({t:Math.round(top?top.bottom:0),r:6,b:6,l:6,ob})}
  BD().fit({t:Math.round(i.t),r:Math.round(i.r),b:Math.round(i.b),l:Math.round(i.l)})}
 // ---------- acciones ----------
-const rr=()=>{if(typeof render=='function')render()},tick=()=>{if(typeof sfx=='function')sfx('tick')};
+const rr=()=>{if(typeof render=='function')render()},tick=()=>{if(window.COSND)COSND.p('toque');else if(typeof sfx=='function')sfx('tick')};
 CO2.onTap=(w,id)=>{const sp=spots();if(!sp||sp.w!==w)return;if(gh&&gh.at===id){COU.ok();return}gh={w:w=='h'?'h':G().st=='setup'?(G().sv<0?'p':'c'):G().st=='roads'?'c':sel,at:id};tick();rr()};
 const COU=window.COU={rico,pzs,ilu,CIMG,
  async a(m){tick();const ok=await send(m);if(m.t=='discard'&&ok)dis=null;return ok},
