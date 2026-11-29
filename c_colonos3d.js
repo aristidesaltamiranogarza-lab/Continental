@@ -23,7 +23,7 @@ const GR={cielo:0xf6e4cc,h:.8,sol:0xffd9a8,s:3.2,f:.3};
 function init(){if(ready)return ok;ready=true;
  try{const r0=window.FONDO?FONDO.R('colonos'):null;shR=!!r0;R=r0||new THREE.WebGLRenderer({antialias:true,alpha:true})}catch(e){console.warn('Colonos 3D:',e);return ok=false}
  if(!shR){R.setPixelRatio(Math.min(devicePixelRatio||1,1.5));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.autoClear=false}
- SC=new THREE.Scene();CA=new THREE.PerspectiveCamera(34,1,.5,400);SC.add(CA);
+ SC=new THREE.Scene();CA=new THREE.PerspectiveCamera(34,1,.12,160);SC.add(CA);
  const hl=new THREE.HemisphereLight(GR.cielo,0x2e2014,GR.h);SC.add(hl);
  sun=new THREE.DirectionalLight(GR.sol,GR.s);sun.position.set(-9,8,6);sun.castShadow=true;sun.shadow.mapSize.setScalar(window.CALIDAD==='completo'?2048:1024);sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;SC.add(sun);SC.add(sun.target);
  const fill=new THREE.DirectionalLight(0xc4d4ee,GR.f);fill.position.set(7,6,-5);SC.add(fill);[hl,sun,fill].forEach(l=>l.layers.enableAll());
@@ -49,9 +49,10 @@ function casaModo(){if(!mesa)return;mesa.escala((fz||CS())*((window.FONDO&&FONDO
 // ---------- cámara: encaja la isla en el hueco que deja la interfaz ----------
 function fit(e,ya){ya=ya||0;const key=W+'x'+H+'|'+ins.t+','+ins.r+','+ins.b+','+ins.l+'|'+e.toFixed(3)+'|'+ya.toFixed(3)+'|'+bkey.length+'|'+(ins.ok||'');if(FC.k===key)return FC;
  const aw=Math.max(80,W-ins.l-ins.r),ah=Math.max(80,H-ins.t-ins.b),fx=ins.l+aw/2,fy=ins.t+ah/2;CA.aspect=W/Math.max(1,H);CA.clearViewOffset();
- let d=16,cx=0,cy=0;for(let it=0;it<7;it++){CA.position.set(Math.sin(ya)*Math.cos(e)*d,Math.sin(e)*d,Math.cos(ya)*Math.cos(e)*d);CA.lookAt(0,0,0);CA.updateMatrixWorld();
-  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;BOX.forEach(p=>{TMP.copy(p).project(CA);x0=Math.min(x0,TMP.x);x1=Math.max(x1,TMP.x);y0=Math.min(y0,TMP.y);y1=Math.max(y1,TMP.y)});
-  cx=(x0+x1)/2;cy=(y0+y1)/2;d*=Math.max((x1-x0)*W/2/aw,(y1-y0)*H/2/ah)*1.02}
+ // la distancia no depende del giro (la mayor de 12 giros): girar ya no acerca y aleja la isla
+ const ext=(y,d)=>{CA.position.set(Math.sin(y)*Math.cos(e)*d,Math.sin(e)*d,Math.cos(y)*Math.cos(e)*d);CA.lookAt(0,0,0);CA.updateMatrixWorld();let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;BOX.forEach(p=>{TMP.copy(p).project(CA);x0=Math.min(x0,TMP.x);x1=Math.max(x1,TMP.x);y0=Math.min(y0,TMP.y);y1=Math.max(y1,TMP.y)});return [x0,x1,y0,y1]};
+ let d=0,cx=0,cy=0;for(let j=0;j<12;j++){let dj=16;for(let it=0;it<6;it++){const b=ext(j*PI/6,dj);dj*=Math.max((b[1]-b[0])*W/2/aw,(b[3]-b[2])*H/2/ah)*1.02}d=Math.max(d,dj)}
+ {const b=ext(ya,d);cx=(b[0]+b[1])/2;cy=(b[2]+b[3])/2}
  let ox=fx-(W/2+cx*W/2),oy=fy-(H/2-cy*H/2);if(ins.ob&&ins.ob.length){const r=libraRef(key.split('|').filter((_,i)=>i!=2&&i!=3).join('|'));if(r){d/=r.s;const c=caja(proy(e,ya,d));ox=r.X-c.mx;oy=r.Y-c.my}}
  return Object.assign(FC,{k:key,d,ox,oy})}
 // con paneles: la isla tan grande como quepa sin que su tierra quede bajo un panel (el agua de la orilla sí puede)
@@ -73,7 +74,7 @@ function libra(e,ya,d,fx,fy){const P=proy(e,ya,d),b=caja(P),Q=casco(P).map(p=>[p
 function place(v){const ya=v.a||0,f=fit(v.e,ya),d=f.d/v.k;CA.position.set(v.x+Math.sin(ya)*Math.cos(v.e)*d,Math.sin(v.e)*d,v.z+Math.cos(ya)*Math.cos(v.e)*d);CA.lookAt(v.x,0,v.z);CA.setViewOffset(W,H,-f.ox,-f.oy,W,H);CA.updateMatrixWorld()}
 function camStep(dt,now){const CH=['x','z','k','e','a'],al=ALTO(),ag=drag||pinch;
  if(al){if(IN.on&&!ag){const f=Math.exp(-dt/300);['x','z','a','e'].forEach(c=>{VT[c]+=IN[c]*dt;IN[c]*=f});VT.e=Math.max(.6,Math.min(ELA,VT.e));clampT();if(Math.abs(IN.a)+Math.abs(IN.e)+Math.abs(IN.x)+Math.abs(IN.z)<3e-5)IN.on=false}
-  const w=ag?.03:.0115,z=ag?.92:.64;let t=dt;while(t>0){const h=Math.min(t,16);t-=h;CH.forEach(c=>{VV[c]+=(w*w*(VT[c]-VW[c])-2*z*w*VV[c])*h;VW[c]+=VV[c]*h})}}   // resorte con un poco de rebote
+  const w=ag?.03:.0115,z=ag?.92:.82;let t=dt;while(t>0){const h=Math.min(t,16);t-=h;CH.forEach(c=>{VV[c]+=(w*w*(VT[c]-VW[c])-2*z*w*VV[c])*h;VW[c]+=VV[c]*h})}}   // resorte con un poco de rebote
  else{const a=ag?1:1-Math.exp(-dt/110);CH.forEach(c=>{VW[c]+=(VT[c]-VW[c])*a;VV[c]=0})}
  place(VW);if(al)vida(now)}
 // pulso de mano (muy leve) y sacudida corta cuando algo cae en la mesa
