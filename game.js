@@ -41,7 +41,7 @@ function rouletteStart(n,ya){if(!ya&&window.SALA&&SALA.on()){const t0=Date.now()
  setTimeout(()=>el.remove(),ms)}
 function onNew(o,n){if(!n){dealKey=-1;lastN=-1;return}
  if(n.phase=='play'&&n.cd>0&&dealKey!==n.dn){dealKey=n.dn;cdStart(n.cd,n.rc);rouletteStart(n)}
- else if(o&&n.phase=='play'&&n.turn===V.me&&o.turn!==n.turn)sfx('go');
+ else if(o&&n.phase=='play'&&n.turn===V.me&&o.turn!==n.turn&&V.game!=='colonos')sfx('go');   // Colonos tiene los suyos (COSND)
  evs(n);
  const g=GM[V.game];if(g&&g.win){if(n.phase=='end'&&(!o||o.phase!='end'||o.round!==n.round))g.win(n,0);
  if(n.phase=='final'&&(!o||o.phase!='final'))g.win(n,1)}}
@@ -79,7 +79,7 @@ function flyEv(e){const $=s=>document.querySelector(s),dk=()=>$('#deck2')&&Math.
  else if(t.startsWith('se bajó'))fly(seat(e.k),$('#mesa'),null)}
 function evs(n){const ln=n.ln||0;if(ln<lastN||lastN<0){lastN=ln;return}if(ln==lastN)return;
  const ev=(n.log||[]).filter(e=>e.n>lastN).slice(-3);lastN=ln;
- ev.forEach((e,i)=>setTimeout(()=>{sfx(/^(robó|tomó|compró)/.test(e.t)?'draw':/^(quiere|dijo)/.test(e.t)?'tick':'place');const gm=GM[V.game];if(gm&&gm.ev)gm.ev(e);if(gm&&gm.fx&&gm.fx(e))return;if(!(e.k===V.me&&/^(robó|tomó|compró)/.test(e.t)))flyEv(e)},60+i*320))}
+ ev.forEach((e,i)=>setTimeout(()=>{if(V.game!=='colonos')sfx(/^(robó|tomó|compró)/.test(e.t)?'draw':/^(quiere|dijo)/.test(e.t)?'tick':'place');const gm=GM[V.game];if(gm&&gm.ev)gm.ev(e);if(gm&&gm.fx&&gm.fx(e))return;if(!(e.k===V.me&&/^(robó|tomó|compró)/.test(e.t)))flyEv(e)},60+i*320))}
 function copyT(t){const ok=()=>banner('Código copiado ✓');const fb=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){}a.remove()};
  try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}}
 const CH=document.createElement('div');CH.id='chat';

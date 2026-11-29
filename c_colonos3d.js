@@ -173,7 +173,7 @@ function step(now){for(let i=anim.length-1;i>=0;i--){const a=anim[i],u=Math.min(
   else if(a.ty=='sube')o.scale.copy(a.s).multiplyScalar(Math.max(.01,oBack(u)));
   else if(a.ty=='salta'){const q=Math.min(1,u/.66),sq=q*q*(3-2*q);o.position.lerpVectors(a.a,a.b,sq);o.position.y=YT+Math.sin(PI*q)*1.35;o.rotation.y=a.r0+sq*PI*2;   // el ladrón brinca girando y cae pesado
    if(u<.66)o.scale.set(a.s.x*.93,a.s.y*1.09,a.s.z*.93);else{if(a.pol){a.pol=0;polvo(a.b.x,a.b.z,.75);sacude(.011);snd('dado_cae',{v:1.4});tiembla(a.h)}const w=(u-.66)/.34,b=Math.exp(-w*4)*Math.cos(w*PI*2.5);o.scale.set(a.s.x*(1+.18*b),a.s.y*(1-.26*b),a.s.z*(1+.18*b))}}
-  else if(a.ty=='dado'){const f=Math.min(1,u/.78);o.position.lerpVectors(a.a,a.b,1-Math.pow(1-f,1.6));o.position.y=u<.78?a.b.y+(a.a.y-a.b.y)*(1-f)*(1-f)+Math.sin(PI*f)*1.2:a.b.y+Math.abs(Math.sin((u-.78)/.22*PI))*.12;if(u>=.78&&!a.g1){a.g1=1;snd('dado_cae')}if(u>=.99&&!a.g2){a.g2=1;snd('dado_cae',{v:.45})}
+  else if(a.ty=='dado'){const f=Math.min(1,u/.78);o.position.lerpVectors(a.a,a.b,1-Math.pow(1-f,1.6));o.position.y=u<.78?a.b.y+(a.a.y-a.b.y)*(1-f)*(1-f)+Math.sin(PI*f)*1.2:a.b.y+Math.abs(Math.sin((u-.78)/.22*PI))*.12;
    o.quaternion.copy(a.q1).multiply(QT.setFromAxisAngle(a.ax,Math.pow(1-u,1.5)*a.sp))}
   if(u>=1){if(a.s&&a.ty!='sube')o.scale.copy(a.s);if(a.ty=='crece')o.position.y=YT;if(a.ty=='salta')o.rotation.y=a.r0;if(a.fin)a.fin();anim.splice(i,1)}}
  if(!rollS||!G0)return;const tr=now-rollT,env=tr<0?0:tr<260?tr/260:tr<1900?1:tr<2300?1-(tr-1900)/400:0,lift=.12*Math.sin(env*PI/2),g=D.geo(G0.hx),up=new Set();
