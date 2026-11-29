@@ -59,7 +59,7 @@ function fin(g){if(g===finI)return;finI=g;PJ.forEach((s,i)=>{const c=silla(i);
 function cabeza(i,ms){const s=PJ.get(i);if(!s||s.baila||finI>=0)return;s.perd=true;s.perdH=performance.now()+(ms||2500);AV.pose(s.p,'ManoCabeza')}
 // cada cuadro: cabezas al turno, brazos según las reacciones, cartas en las manos y las que vuelan
 function paso(now,turno){const dt=Math.min(100,now-(tl||now)),f=1-Math.exp(-dt/140);tl=now;const tc=turno>=0&&PJ.has(turno)?cabezaEn(turno,v3(0,0,0)):null;
- PJ.forEach((s,i)=>{if(s.perdH&&now>s.perdH){s.perdH=0;if(finI<0){s.perd=false;AV.pose(s.p,'AgarreFrente')}}if(!vis(s)||s.baila||s.oculto)return;const c=silla(i);
+ PJ.forEach((s,i)=>{if(s.perdH&&now>s.perdH){s.perdH=0;if(finI<0){s.perd=false;AV.pose(s.p,'AgarreFrente')}}if(!vis(s)||s.baila)return;const c=silla(i);
   // a quién mira: lo que le pidieron, a sus cartas si es su turno, si no al que tiene el turno
   let a=s.miraT>now?s.mira:null,cx=.06,cy=0;if(s.est&&now-s.est.t<700&&s.est.a)a=s.est.a;
   if(!a&&turno===i)cx=.42;else{const t=a||tc;if(t){P.copy(t);s.p.worldToLocal(P);P.sub(OJO);cy=Math.max(-1.1,Math.min(1.1,Math.atan2(P.x,P.z)));cx=Math.max(-.35,Math.min(.6,Math.atan2(-P.y,Math.hypot(P.x,P.z))))}}
@@ -72,8 +72,6 @@ function paso(now,turno){const dt=Math.min(100,now-(tl||now)),f=1-Math.exp(-dt/1
    v.m.position.lerpVectors(v.de,Q,e);v.m.position.y+=Math.sin(Math.PI*Math.min(1,k))*1.2*c.scale.x;c.getWorldQuaternion(qq).multiply(TILT);v.m.quaternion.slerpQuaternions(PLANA,qq,e);
    const s0=v.m.userData.s0||(v.m.userData.s0=v.m.scale.x);v.m.scale.setScalar(s0+(c.scale.x-s0)*e);
    if(k>=1){mesa.g.remove(v.m);s.pend=Math.max(0,s.pend-1);return false}return true})})}
-// oculta(k,b): esconde (o regresa) a la persona del jugador k y sus cartas, p. ej. mientras está de pie junto al tapete de comercio (COG3)
-function oculta(k,b){PJ.forEach(s=>{if(s.k!==k)return;s.oculto=!!b;s.p.visible=!b;s.ab.visible=!b})}
-const MPJ={on:false,oculta,sync,suelta,hits,paso,cartas,mano,arriba,roba,estira,compra,festeja,mira,fin,cabeza,codigo,nueva:fab};return MPJ}
+const MPJ={on:false,sync,suelta,hits,paso,cartas,mano,arriba,roba,estira,compra,festeja,mira,fin,cabeza,codigo,nueva:fab};return MPJ}
 window.MPJ=fab();
 })();
