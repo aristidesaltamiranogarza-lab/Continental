@@ -106,7 +106,14 @@ function mio(){const o=myOffer(),g=G(),k=me();if(!o||mat)return '';
  const q=qs.map((j,n)=>{const s=o.si.includes(j)?'si':o.no.includes(j)?'no':'';
   return `<button class="co-q ${s}" style="--c:${pc(j)};--d:${n*70}ms" ${s=='si'?`onclick="COU.a({t:'close',id:${o.id},k:${j}})"`:'disabled'} aria-label="${nm(j)}"><span class="co-qp">${M2D.retrato(j,'',s=='si'?'feliz':s=='no'?'triste':'')}<i>${s=='si'?CHK:s=='no'?ico('x'):PTS}</i></span><small>${s=='si'?'Cambiar':nm(j)}</small></button>`}).join('');
  return `<div class="co-mat co-esp2 ui-card"><div class="co-ofr">${lado('Das',o.give)}${FLE}${lado('Recibes',o.want)}</div><div class="co-qs">${q}</div>
- <div class="co-mb"><button class="ui-btn sec" onclick="COU.edita()">Editar</button><button class="ui-rb" onclick="COU.a({t:'cancel',id:${o.id}})" aria-label="Quitar oferta">${ico('x')}</button></div></div>`}
+ <div class="co-mb"><button class="ui-btn sec${o.no.length&&o.no.length===qs.length?' co-pulso':''}" onclick="COU.edita()">Editar</button><button class="ui-rb" onclick="COU.a({t:'cancel',id:${o.id}})" aria-label="Quitar oferta">${ico('x')}</button></div></div>`}
+// del otro lado del comercio (COGE, c_colonos_gente.js, los para junto al tapete): en tu turno todos, si no el que tiene el turno; con tu oferta abierta, cada uno con su respuesta
+let lnV=null;   // última jugada vista: un trato tuyo recién cerrado hace festejar a tu socio
+function gente(){const g=G(),k=me(),L=g.log||[],x=L[L.length-1];if(x&&x.n!==lnV){const ya=lnV!=null;lnV=x.n;if(ya&&x.t=='trato'&&x.k===k)return {fin:x.v}}
+ if(k<0||g.st!='main'||!M2D.cod)return null;const T=g.turn,o=myOffer(),P=j=>({k:j,c:M2D.cod(j),n:nm(j),s:''}),riv=()=>g.players.map((_,j)=>j).filter(j=>j!==k&&!g.out[j]);
+ if(mat&&!matS)return T===k&&mat.b?null:{sel:'.co-mat',js:(T===k?riv():[T]).map(P)};
+ if(o&&!mat)return {sel:'.co-esp2',js:(o.to>=0?[o.to]:riv()).map(j=>({...P(j),s:o.si.includes(j)?'si':o.no.includes(j)?'no':'pi'})),toca:j=>COU.a({t:'close',id:o.id,k:j})};
+ return null}
 const lista=a=>`<span class="co-ls">${a.map((n,i)=>n?carta(i,n,'s'):'').join('')}</span>`;
 // el tapete, en dos modos (en tu turno): con Jugadores (tocar suma, "−" resta) o con el Banco (uno que das, uno que recibes, a tu tasa)
 // símbolos sueltos que flotan: en 3D las cartas ilustradas de la mano, en 2D los íconos del tablero
@@ -209,8 +216,9 @@ GM.colonos.body=function(){if(!active())return b0();try{
   return mesa()}catch(e){console.warn('Colonos UI:',e);return b0()}};
 GM.colonos.after=function(){if(!active()){off();return}const g=G(),sp=spots();
  BD().sync(g,me(),{spots:sp,ghost:gh,col:pc(Math.max(0,me()))});requestAnimationFrame(encaja);
- document.documentElement.classList.add('coui');if(window.COFX)COFX.after(g,me());const mi=mine();if(mi&&COU._mi===false&&window.COSND)setTimeout(()=>COSND.p('turno'),250);COU._mi=mi;if(window.COSND)COSND.amb(true)};
-function off(){if(!on)return;on=false;sel=gh=mat=dis=pk=null;lastSt="";BD().show(false);document.documentElement.classList.remove('coui');if(window.COFX)COFX.reset();if(window.COSND)COSND.amb(false)}
+ document.documentElement.classList.add('coui');if(window.COFX)COFX.after(g,me());const mi=mine();if(mi&&COU._mi===false&&window.COSND)setTimeout(()=>COSND.p('turno'),250);COU._mi=mi;if(window.COSND)COSND.amb(true);
+ if(window.COGE)try{const k=me();COGE.pon(gente(),k<0?null:g.players.map((_,j)=>j).filter(j=>j!==k).map(j=>M2D.cod(j)))}catch(e){console.warn('COGE',e)}};
+function off(){if(!on)return;on=false;sel=gh=mat=dis=pk=null;lastSt="";BD().show(false);document.documentElement.classList.remove('coui');if(window.COFX)COFX.reset();if(window.COSND)COSND.amb(false);if(window.COGE)COGE.pon(null)}
 setInterval(()=>{if(on&&!active())off()},400);
 let rz=0;addEventListener('resize',()=>{if(!on)return;clearTimeout(rz);rz=setTimeout(()=>{if(active())rr()},120)});
 })();

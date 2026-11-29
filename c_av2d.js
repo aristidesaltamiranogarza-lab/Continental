@@ -32,18 +32,22 @@ function materiales(p,lineasCara){const T=THREE,R=motor(),toon=new Map(),ids=new
 const PLANO={cara:.43,busto:.6,cuerpo:1};
 // centro horizontal de la cabeza: solo los vértices visibles por encima de y (los brazos y el giro no la empujan a un lado)
 function cxCab(p,y,vis){const v=new THREE.Vector3();let x0=Infinity,x1=-Infinity;p.traverse(m=>{if(!m.isMesh||!vis(m))return;const n=m.geometry.attributes.position.count;for(let i=0;i<n;i++){m.getVertexPosition(i,v);v.applyMatrix4(m.matrixWorld);if(v.y>y){if(v.x<x0)x0=v.x;if(v.x>x1)x1=v.x}}});return x0<x1?(x0+x1)/2:0}
-async function retrato(cod,o={}){const T=THREE;o={tam:256,plano:'busto',giro:.3,pose:'Reposo',t:0,fondo:null,borde:.022,linea:.006,...o};
+// una a la vez: el motor (escena, cámara) es uno solo y los cuadros de una animación esperan entre sí
+let fila=Promise.resolve();
+function retrato(cod,o){const r=fila.then(()=>dibujo(cod,o));fila=r.catch(()=>{});return r}
+async function dibujo(cod,o={}){const T=THREE;o={tam:256,plano:'busto',giro:.3,pose:'Reposo',t:0,fondo:null,borde:.022,linea:.006,...o};
  const p=await AV.crear(cod);const u=p.userData.av,R=motor();
  p.rotation.y=o.giro;ponPose(p,o.pose,o.t);u.mixer.update(0);p.updateMatrixWorld(true);if(o.extra){o.extra(p,T);p.updateMatrixWorld(true)}
+ const vivo=(o.tis||o.ges)&&AV.upd,cuadro=(ti,i=0)=>{u.calma=true;u.idl=1;u.ti=ti;u.ges=(Array.isArray(o.ges)?o.ges[i]:o.ges)||null;AV.upd(p,0);p.updateMatrixWorld(true)};if(vivo)cuadro(o.tis?o.tis[0]:o.ti||0);   // tis: cuadros de su respiración (el marco es el del primero); ges: pesos de AV.GE y cabeza (cx, cy), uno o uno por cuadro
  const box=new T.Box3(),vis=x=>{for(;x;x=x.parent)if(!x.visible)return false;return true};p.traverse(m=>{if(m.isMesh&&vis(m))box.expandByObject(m,true)});   // solo lo visible (los peinados y prendas ocultos no cuentan)
  const alto=box.max.y-box.min.y,fr=PLANO[o.plano]||.6;
  let y1=box.max.y+alto*.02,y0=box.max.y-alto*fr-(fr>=1?alto*.02:0);if(o.marco)[y0,y1]=typeof o.marco=="function"?o.marco(box):o.marco;const lado=(y1-y0)*(1+o.borde*4),cx=o.marco?(typeof o.cx==='function'?o.cx(box):o.cx||0):fr<1?cxCab(p,box.max.y-alto*.35,vis):(box.min.x+box.max.x)/2,cy=(y0+y1)/2;
  const c=R.cam;c.left=cx-lado/2;c.right=cx+lado/2;c.top=cy+lado/2;c.bottom=cy-lado/2;c.position.set(0,0,box.max.z+10);c.near=.01;c.far=box.max.z-box.min.z+20;c.updateProjectionMatrix();
- R.esc.add(p);const big=o.tam*S;R.ren.setSize(big,big,false);const mt=materiales(p,o.lineasCara);
+ R.esc.add(p);const big=o.tam*(o.ss||S);R.ren.setSize(big,big,false);const mt=materiales(p,o.lineasCara);
  const lienzo=()=>{const k=document.createElement('canvas');k.width=k.height=big;return k};
+ const dibuja=()=>{
  mt.toon();R.ren.render(R.esc,c);const col=lienzo();col.getContext('2d').drawImage(R.ren.domElement,0,0);
- mt.id();R.ren.render(R.esc,c);const idc=lienzo(),ix=idc.getContext('2d');ix.drawImage(R.ren.domElement,0,0);
- mt.fin();R.esc.remove(p);AV.quita&&AV.quita(p);
+ mt.id();R.ren.render(R.esc,c);const idc=lienzo(),ix=idc.getContext('2d');ix.drawImage(R.ren.domElement,0,0);mt.toon();
  // líneas: píxel con vecino de otra pieza (a una distancia de k)
  const d=ix.getImageData(0,0,big,big).data,k=Math.max(1,Math.round(o.linea*big)),lin=ix.createImageData(big,big),L=lin.data;
  const tr=parseInt(TINTA.slice(1),16),tc=[tr>>16,tr>>8&255,tr&255];
@@ -55,11 +59,13 @@ async function retrato(cod,o={}){const T=THREE;o={tam:256,plano:'busto',giro:.3,
  // silueta para el contorno de afuera
  const sil=lienzo(),sx=sil.getContext('2d');sx.drawImage(col,0,0);sx.globalCompositeOperation='source-in';sx.fillStyle=TINTA;sx.fillRect(0,0,big,big);
  const fin=lienzo(),fx=fin.getContext('2d'),rb=o.borde*big;
- fx.filter=`blur(${S*.3}px)`;for(let a=0;a<36;a++){const g=a/36*Math.PI*2;fx.drawImage(sil,Math.cos(g)*rb,Math.sin(g)*rb)}
- fx.filter='none';fx.drawImage(col,0,0);fx.filter=`blur(${S*.25}px)`;const ln=lienzo();ln.getContext('2d').putImageData(lin,0,0);fx.drawImage(ln,0,0);fx.filter="none";
+ fx.filter=`blur(${(o.ss||S)*.3}px)`;for(let a=0;a<36;a++){const g=a/36*Math.PI*2;fx.drawImage(sil,Math.cos(g)*rb,Math.sin(g)*rb)}
+ fx.filter='none';fx.drawImage(col,0,0);fx.filter=`blur(${(o.ss||S)*.25}px)`;const ln=lienzo();ln.getContext('2d').putImageData(lin,0,0);fx.drawImage(ln,0,0);fx.filter="none";
  const out=document.createElement('canvas');out.width=out.height=o.tam;const ox=out.getContext('2d');ox.imageSmoothingEnabled=true;ox.imageSmoothingQuality='high';
  if(o.fondo){ox.fillStyle=o.fondo;ox.beginPath();ox.arc(o.tam/2,o.tam/2,o.tam/2,0,Math.PI*2);ox.fill()}
- ox.drawImage(fin,0,0,o.tam,o.tam);return out}
+ ox.drawImage(fin,0,0,o.tam,o.tam);return out};
+ let res;if(vivo&&o.tis){res=[];for(const [i,ti] of o.tis.entries()){cuadro(ti,i);res.push(dibuja());await new Promise(r=>setTimeout(r,0))}}else res=dibuja();
+ mt.fin();R.esc.remove(p);AV.quita&&AV.quita(p);return res}
 
 // ---------- galería para ver y bajar los dibujos ----------
 const CSS=`.av2d{position:fixed;inset:0;z-index:9999;background:var(--ui-scrim);display:flex;align-items:center;justify-content:center;padding:16px}

@@ -6,19 +6,27 @@ const ico=n=>window.UI&&UI.ico?UI.ico(n):'';
 // con reacción (feliz, sorpresa, enojo, triste: AV2D.CARAS) se guarda aparte como 'código|cara'; las que piden los juegos van primero, las demás se adelantan cuando el navegador está libre
 const PT=new Map(),cola=[],luego=[],REAC={},CARAS=['feliz','sorpresa','enojo','triste'];let ocupado=false;
 function cod(k){const p=(V.players||[])[k]||{},n=(V.G&&V.G.players[k]&&V.G.players[k].name)||p.name||'';return p.av||(window.MPJ&&MPJ.codigo?MPJ.codigo(n):'')}
-function pide(c,v,ya){const q=v?c+'|'+v:c;if(!t0)t0=performance.now();if(!c||PT.has(q)||!window.AV2D||(v&&!AV2D.CARAS))return;PT.set(q,null);(ya||!v?cola:luego).push(q);sigue()}
+function pide(c,v,ya){const q=v?c+'|'+v:c;if(!t0)t0=performance.now();if(!c||PT.has(q)||!window.AV2D||(v&&v!=='vivo'&&!AV2D.CARAS))return;PT.set(q,null);if(ya||!v)cola.push(q);else if(v==='vivo')luego.splice(luego.filter(x=>x.endsWith('|vivo')).length,0,q);else luego.push(q);sigue()}
 // las caras de reacción esperan a que pase la entrada y el reparto (6 s desde el primer retrato) para no trabarlos
-let t0=0;const libre=f=>setTimeout(()=>window.requestIdleCallback?requestIdleCallback(f,{timeout:3000}):f(),Math.max(400,t0+6000-performance.now()));
+let t0=0;// quieto(f): f cuando nadie toca la pantalla hace 1.2 s y el navegador está libre: lo caro en segundo plano nunca da tirones mientras juegas (lo usa también COGE)
+let tIn=0;for(const n of ["pointerdown","pointermove","wheel","keydown"])addEventListener(n,()=>{tIn=performance.now()},{capture:true,passive:true});
+const quieto=f=>{const w=performance.now()-tIn;if(w<1200)return void setTimeout(()=>quieto(f),1300-w);if(!window.requestIdleCallback)return f();requestIdleCallback(()=>performance.now()-tIn<1200?quieto(f):f(),{timeout:3000})};
+const libre=f=>setTimeout(()=>quieto(f),Math.max(400,t0+6000-performance.now()));
 async function sigue(){if(ocupado)return;let q=cola.shift();if(!q){if(luego.length&&!sigue.e){sigue.e=1;libre(()=>{sigue.e=0;const x=luego.shift();if(x){cola.push(x);sigue()}})}return}
  ocupado=true;const [c,v]=q.split('|');
  try{const C=window.CIMG,vr=C?await C.ver(/c_av2d|c_avatar\.js|c_mesa2d/):'';let u=C?await C.saca('retrato',vr,q,'url'):null;   // ya dibujado en otra partida: CIMG
-  if(!u){const cv=await AV2D.retrato(c,{tam:160,plano:v?'cara':'busto',giro:v?.2:.35,fondo:null,...(v?AV2D.CARAS[v]:{})});u=cv.toDataURL('image/png');if(C)C.pon('retrato',vr,q,cv,300)}PT.set(q,u);pon(c);if(!v)CARAS.forEach(x=>pide(c,x))}catch(e){PT.set(q,'')}
+  if(!u){const cv=v==='vivo'?tira(await AV2D.retrato(c,{tam:160,ss:2,plano:'busto',giro:GIRO,fondo:null,tis:TIS})):await AV2D.retrato(c,{tam:160,plano:v?'cara':'busto',giro:v?.2:GIRO,fondo:null,...(v?AV2D.CARAS[v]:{})});u=await aUrl(cv);if(C)C.pon('retrato',vr,q,cv,300)}if(v==='vivo')VV.add(u);PT.set(q,u);pon(c);if(!v){pide(c,'vivo');CARAS.forEach(x=>pide(c,x))}}catch(e){PT.set(q,'')}
  ocupado=false;setTimeout(sigue,40)}
+// vivo: el busto respira (8 cuadros de ida y vuelta en una tira, AV2D tis); la fase sale del reloj para que rehacer el HTML no la reinicie
+const VV=new Set(),GIRO=.15,TIS=[0,1,2,3,4,5,6,7].map(i=>2.55+1.7*i/7);
+function tira(fs){const w=fs[0].width,h=fs[0].height,t=document.createElement('canvas');t.width=w*fs.length;t.height=h;const x=t.getContext('2d');fs.forEach((f,i)=>x.drawImage(f,i*w,0));return t}
+const aUrl=cv=>new Promise(r=>cv.toBlob(b=>r(b?URL.createObjectURL(b):cv.toDataURL()),'image/png'));
+const dentro=(k,u)=>VV.has(u)?`<i class="m2d-vv" style="background-image:url(${u});animation-delay:-${((performance.now()/1000+k*.77)%3.4).toFixed(2)}s"></i>`:`<img src="${u}" alt="">`;
 // la imagen que toca a un asiento: su reacción si está vigente y ya dibujada; f fuerza una cara (pantalla final)
-function img(k,c,f){const r=REAC[k],v=f||(r&&r.hasta>Date.now()?r.t:'');return (v&&PT.get(c+'|'+v))||PT.get(c)||''}
-function pon(c){document.querySelectorAll(`.m2d-pt[data-c="${c}"]`).forEach(e=>{const u=img(+e.dataset.k,c,e.dataset.f);if(u&&(!e.firstChild||e.firstChild.src!==u))e.innerHTML=`<img src="${u}" alt="">`})}
+function img(k,c,f){const r=REAC[k],v=f||(r&&r.hasta>Date.now()?r.t:'');return (v&&PT.get(c+'|'+v))||PT.get(c+'|vivo')||PT.get(c)||''}
+function pon(c){document.querySelectorAll(`.m2d-pt[data-c="${c}"]`).forEach(e=>{const u=img(+e.dataset.k,c,e.dataset.f);if(u&&e._u!==u){e._u=u;e.innerHTML=dentro(+e.dataset.k,u)}})}
 function retrato(k,cls,f){const c=cod(k),u=img(k,c,f);pide(c);if(f)pide(c,f,1);const n=((V.G&&V.G.players[k])||{}).name||'?';
- return `<span class="m2d-pt${cls?' '+cls:''}${!f&&REAC[k]&&REAC[k].hasta>Date.now()?' rq':''}" data-c="${c}" data-k="${k}"${f?` data-f="${f}"`:''} style="--c:${COL[k%10]}">${u?`<img src="${u}" alt="">`:`<b>${esc(n.charAt(0).toUpperCase())}</b>`}</span>`}
+ return `<span class="m2d-pt${cls?' '+cls:''}${!f&&REAC[k]&&REAC[k].hasta>Date.now()?' rq':''}" data-c="${c}" data-k="${k}"${f?` data-f="${f}"`:''} style="--c:${COL[k%10]}">${u?dentro(k,u):`<b>${esc(n.charAt(0).toUpperCase())}</b>`}</span>`}
 // reac(k,cara,ms): el retrato de k cambia de cara un rato y da un brinquito, tiembla o se encoge según la cara
 function reac(k,t,ms){if(k==null||k<0||!CARAS.includes(t))return;ms=ms||2600;const r=REAC[k]={t,hasta:Date.now()+ms},c=cod(k);pide(c,t,1);pon(c);
  const sel=`#app .m2d .m2d-pt[data-k="${k}"]:not([data-f])`,cls=['rq',...CARAS.map(x=>'r-'+x)];
@@ -81,7 +89,7 @@ function mesa(o){emotes();const g=V.me>=0&&V.G&&V.G.phase!='final';if(!g)emAb=fa
  ${abierto?menuHtml(o):''}</div>`}
 // el fieltro del color de la mesa 3D de ese juego (MESA_J: c_uno3d.js, c_continental3d.js, c_mdeal3d.js)
 function fieltro(j){const m=window.MESA_J&&MESA_J[j],c=(m&&m.col())||['#5d656f','#1d2126'];return `--m2d-fieltro:${c[0]};--m2d-fieltro2:${c[1]}`}
-const M2D=window.M2D={retrato,fieltro,reac,gesto,rivales,asiento,yo,abanico,fila,bb,mesa,suelta:null,teclas:null,
+const M2D=window.M2D={retrato,cod,quieto,fieltro,reac,gesto,rivales,asiento,yo,abanico,fila,bb,mesa,suelta:null,teclas:null,
  gestos(){emAb=!emAb;if(typeof sfx=='function')sfx('tick');render()},
  menu(v){const a=abierto;abierto=v==null?!abierto:!!v;if(abierto&&!a)tab='';render()},   // al abrir, pestañas cerradas
  tab(t){tab=tab===t?'':t;render()}};

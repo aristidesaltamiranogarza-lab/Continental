@@ -39,6 +39,11 @@ html:has(#app .m2d){overflow:hidden}
 .m2d-pt{display:flex;align-items:center;justify-content:center;width:100%;height:100%;box-sizing:border-box;border-radius:50%;overflow:hidden;
  background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 55%,#fff),var(--c));border:3px solid var(--c);box-shadow:0 3px 10px rgba(0,0,0,.35)}
 .m2d-pt img{width:100%;height:100%;object-fit:cover;display:block}
+/* el busto que respira: tira de 8 cuadros (c_mesa2d.js dentro), ida y vuelta */
+.m2d-pt:has(>.m2d-vv){position:relative}
+.m2d-vv{position:absolute;inset:0;display:block;background:no-repeat 0 0/800% 100%;animation:m2vv 1.7s steps(8,jump-none) infinite alternate}
+@keyframes m2vv{to{background-position:100% 0}}
+@media (prefers-reduced-motion:reduce){.m2d-vv{animation:none}}
 .m2d-pt b{color:#fff;font:800 calc(var(--sw)*.42)/1 var(--ui-font);text-shadow:0 1px 3px rgba(0,0,0,.4)}
 .m2d-seat.on .m2d-av::before,.m2d-me.on .m2d-av::before{content:"";position:absolute;inset:-7px;border-radius:50%;
  background:conic-gradient(var(--ui-accent),#ffd36a,transparent 55%,var(--ui-accent));animation:m2spin 1.4s linear infinite;
@@ -244,6 +249,7 @@ html[data-game] .k2-slot .row>*+*{margin-left:calc(var(--mw)*-.3)}
 
 /* ---------- retratos vivos (M2D.reac) y gestos ---------- */
 .m2d-seat.on .m2d-pt img,.m2d-me.on .m2d-pt img{animation:m2sway 2.4s ease-in-out infinite;transform-origin:50% 95%}
+.m2d-seat.on .m2d-pt .m2d-vv,.m2d-me.on .m2d-pt .m2d-vv{animation:m2vv 1.7s steps(8,jump-none) infinite alternate,m2sway 2.4s ease-in-out infinite;transform-origin:50% 95%}
 .m2d-pt.rq,.m2d-pt.r-feliz,.m2d-pt.r-sorpresa,.m2d-pt.r-enojo{transform:scale(1.2);position:relative;z-index:2}
 .m2d-pt.r-feliz{animation:m2brinco .5s cubic-bezier(.3,.7,.4,1) 2}
 .m2d-pt.r-sorpresa{animation:m2sorp .45s cubic-bezier(.2,.9,.3,1.4)}
