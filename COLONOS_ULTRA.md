@@ -39,7 +39,7 @@ A1. [x] **Momento de la cosecha** — medium
    - Cada carta de recurso vuela en arco de la loseta a la pieza que cobra y de ahí al personaje (o a tu mano si eres tú), escalonadas 70 ms. Revisar primero cómo vuelan hoy las del banco (CO3B, c_colonos3d_banco.js) y reusar esa función.
    - Termina cuando: con 4 jugadores se entiende quién ganó qué sin leer nada.
 A2. [x] **Sale un 7** — low: la isla se oscurece 15 % por 600 ms (uniform de color en los materiales de las losetas, o un plano negro translúcido sobre el agua), el ladrón salta en arco a su loseta y cae con `polvo`.
-A3. [ ] **Ladrón presente** — low: la loseta del ladrón con 25 % menos color (multiplicar el color del material de esa loseta; si las losetas de un tipo comparten material, usar un atributo de instancia o una sombra-calcomanía oscura y difusa debajo del ladrón). En Ultra además se detiene el viento en esa loseta (ver U2).
+A3. [x] **Ladrón presente** — low: la loseta del ladrón con 25 % menos color (multiplicar el color del material de esa loseta; si las losetas de un tipo comparten material, usar un atributo de instancia o una sombra-calcomanía oscura y difusa debajo del ladrón). En Ultra además se detiene el viento en esa loseta (ver U2).
 A4. [ ] **Construir** — medium
    - Camino: crece de un extremo al otro (escala en su eje largo 0→1 en 260 ms) y suelta `polvo` pequeño al final.
    - Ciudad: el poblado se hunde y la ciudad crece en su lugar con rebote (no cambio seco).
