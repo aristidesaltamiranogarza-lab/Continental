@@ -7,16 +7,18 @@ if(typeof THREE==='undefined')return;
 const Q=location.search,OFF=/[?&]u=[^&]*noviento/.test(Q),ALTO=/[?&]u=([^&]*,)?viento\b/.test(Q),RMo=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TIPO=[[/trigo/,.016],[/pino/,.009],[/arbol/,.007],[/mata|seco/,.004]];   // amplitud (unidades de loseta) por tipo: trigo más, pinos menos
 const U={uT:{value:0},uV:{value:0},uD:{value:new THREE.Vector2(.8,.6)}};
-const VS=`uniform float uT,uV,uA;uniform vec2 uD;attribute float aH,aViento;
+const VS=`uniform float uT,uV,uA;uniform vec2 uD;attribute float aH,aViento;varying float vVG;
 `,BV=`#include <begin_vertex>
+vVG=0.;
 #ifdef USE_INSTANCING
 if(uV>0.){vec2 p=(instanceMatrix*vec4(0,0,0,1)).xz;float f=dot(p,uD)*2.1-uT*1.6,g=.5+.5*sin(f);g=g*g*g;
  float s=.3*sin(uT*2.3+p.x*4.1+p.y*3.3)+.08*sin(uT*7.+p.x*9.)+1.2*g;vec3 dl=transpose(mat3(instanceMatrix))*vec3(uD.x,0.,uD.y);
- transformed.xz+=normalize(dl.xz)*(uV*uA*aH*aH*aViento*s);}
+ transformed.xz+=normalize(dl.xz)*(uV*uA*aH*aH*aViento*s);vVG=g*aViento*(.4+.6*aH);}
 #endif`;
 const MAT=new Map();
-function mat(m0,a){const k=m0.uuid+'|'+a;let m=MAT.get(k);if(m)return m;m=m0.clone();const uA={value:a};
- m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U,{uA});sh.vertexShader=VS+sh.vertexShader.replace('#include <begin_vertex>',BV)};
+function mat(m0,a){const k=m0.uuid+'|'+a;let m=MAT.get(k);if(m)return m;m=m0.clone();const uA={value:a},uC={value:a>=.012?1:0};   // uC: ola de color más claro con la ráfaga (trigo, U3.5)
+ m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U,{uA,uC});sh.vertexShader=VS+sh.vertexShader.replace('#include <begin_vertex>',BV);
+  sh.fragmentShader='uniform float uC,uV;varying float vVG;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=1.+uC*uV*vVG*.3;')};
  m.customProgramCacheKey=()=>'coViento';MAT.set(k,m);return m}
 function alto(g){if(g.attributes.aH)return;g.computeBoundingBox();const p=g.attributes.position,y0=Math.max(0,g.boundingBox.min.y),dy=Math.max(1e-4,g.boundingBox.max.y-y0),h=new Float32Array(p.count);
  for(let i=0;i<p.count;i++)h[i]=Math.min(1,Math.max(0,(p.getY(i)-y0)/dy));g.setAttribute('aH',new THREE.BufferAttribute(h,1))}

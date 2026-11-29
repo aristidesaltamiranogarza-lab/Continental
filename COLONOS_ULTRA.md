@@ -71,11 +71,11 @@ Módulo c_colonos3d_viento.js (CO3V). `onBeforeCompile` en los materiales de las
 
 ## U3. Vida en las losetas — medium
 Módulo c_colonos3d_vida.js (CO3L), solo Ultra:
-1. [ ] **Ovejas que pastan**: las ovejas de CO3A (instancias) se mueven poco a poco dentro de su loseta: cada oveja elige un punto cercano cada 4–8 s, camina, gira y baja la cabeza (inclinación de la matriz). Actualizar matrices a 15 Hz, no a cada cuadro.
-2. [ ] **Humo**: de las ciudades, los hornos de ladrillo (cerro) y la mina (monte). Partículas como sprites suaves (Points con textura de círculo difuso generada en lienzo), máx. 60 en total, suben, crecen y se desvanecen; el viento las inclina.
-3. [ ] **Aves**: 2 bandadas de 4–5 aves (V de 2 triángulos, instanciadas, alas con seno) que dan vueltas sobre un bosque y cambian de bosque cada 20–30 s. Sombra no.
-4. [ ] **Calor del desierto**: ondulación leve en el material de la loseta del desierto (desplazar UV con seno, no un efecto de pantalla).
-5. [ ] **Trigo**: además del viento, una ola de color más claro que pasa con la ráfaga (se suma al shader de U2).
+1. [x] **Ovejas que pastan**: las ovejas de CO3A (instancias) se mueven poco a poco dentro de su loseta: cada oveja elige un punto cercano cada 4–8 s, camina, gira y baja la cabeza (inclinación de la matriz). Actualizar matrices a 15 Hz, no a cada cuadro.
+2. [x] **Humo**: de las ciudades, los hornos de ladrillo (cerro) y la mina (monte). Partículas como sprites suaves (Points con textura de círculo difuso generada en lienzo), máx. 60 en total, suben, crecen y se desvanecen; el viento las inclina.
+3. [x] **Aves**: 2 bandadas de 4–5 aves (V de 2 triángulos, instanciadas, alas con seno) que dan vueltas sobre un bosque y cambian de bosque cada 20–30 s. Sombra no.
+4. [x] **Calor del desierto**: ondulación leve en el material de la loseta del desierto (desplazar UV con seno, no un efecto de pantalla).
+5. [x] **Trigo**: además del viento, una ola de color más claro que pasa con la ráfaga (se suma al shader de U2).
 - Termina cuando: aprobado; total de U1+U2+U3 ≤ 3 ms en la laptop.
 
 ## U4. Luz y cámara de Ultra — high (avisar antes)

@@ -46,7 +46,7 @@ function pon(IS,G,cb){if(!on()||!IS||!G||IS.alto)return false;const claves=()=>{
   if(T.g.children[1]){T.g.children[1].scale.setScalar(.82);T.g.children[1].position.y=T.top+.001}
   const km=T.mat,ref=[];im.forEach(x=>{const j=x.userData.Ts.indexOf(T);if(j>=0)ref.push([x,j*x.userData.e.L.length,x.userData.e.L.length])});
   T.mat={k:km,color:{setScalar(v){km.color.setScalar(v);C.setScalar(v);ref.forEach(([x,a,n])=>{for(let j=a;j<a+n;j++)x.setColorAt(j,C);x.instanceColor.needsUpdate=true})}}}});
- IS.alto=im;sync(IS);if(window.CO3V)CO3V.pon(IS);return true}
+ IS.alto=im;sync(IS);if(window.CO3V)CO3V.pon(IS);if(window.CO3L)CO3L.pon(IS,G);return true}
 function sync(IS){if(!IS||!IS.alto)return;IS.alto.forEach(m=>{const {e,Ts,R}=m.userData,n=e.L.length;Ts.forEach((T,t)=>{T.g.updateMatrix();M2.multiplyMatrices(T.g.matrix,R[t]);for(let j=0;j<n;j++)m.setMatrixAt(t*n+j,M.multiplyMatrices(M2,e.L[j]))});m.instanceMatrix.needsUpdate=true})}
 window.CO3A={on,pon,sync,baja};
 })();
