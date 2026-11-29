@@ -336,3 +336,7 @@ html.co-bus .co-tag.on{border-color:color-mix(in srgb,var(--c) 55%,#3a2a1e)}
 @media (max-height:420px),(max-width:400px){.co-mat{padding:8px 10px;gap:4px}.co-mat .co-ch{width:44px;height:52px}.co-mat .co-tsim{width:34px;height:34px}.co-mat .co-tsim.co-tsc{width:28px;height:42px}.co-modo button{min-height:36px;min-width:96px}.co-flu{margin-left:62px}}
 @media (prefers-reduced-motion:reduce){.co-mat,.co-mat .co-ch,.co-tfl,.co-mat .co-ch::before,.co-flu i{animation:none!important}}
 .co-mat .co-ch.on{transform:none;box-shadow:none}
+/* sin palabras: arriba lo que recibes, abajo lo que das con lo que te queda */
+.co-flu,.co-mat .co-flu{margin-left:0}
+.co-mat .co-ch b.q{background:#3A2416;color:#FFF8EE;animation:none}
+.co-mat .co-das small{left:4px;translate:none}

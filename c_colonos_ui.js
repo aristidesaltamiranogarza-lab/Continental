@@ -115,14 +115,14 @@ const FLU=b=>`<div class="co-flu" aria-hidden="true"><span class="dn"><i></i><i>
 function tapete(){if(!mat)return '';const g=G(),k=me(),T=g.turn,yo=T===k,bk=yo&&mat.b,R=g.rates||[4,4,4,4,4],r=g.res[k]||[0,0,0,0,0],B=g.bank||[19,19,19,19,19],gv=mat.give,wt=mat.want;
  if(!yo)mat.b=false;const bi=gv.findIndex(x=>x>0),bj=wt.findIndex(x=>x>0);
  const ok=bk?bi>=0&&bj>=0&&bi!==bj&&r[bi]>=R[bi]&&B[bj]>0:tot(gv)&&tot(wt)&&!gv.some((x,i)=>x&&wt[i]);
- const it=(i,n,f,off,j,x)=>`<button class="co-ch${n?' on':''}" style="--j:${j}" onclick="COU.${f}(${i},1)" ${off?'disabled':''} aria-label="${RN[i]}"><span class="co-tfl">${sim(i)}</span>${x||''}${n&&!bk?`<b>${n}</b><i onclick="event.stopPropagation();COU.${f}(${i},-1)">−</i>`:''}</button>`;
- const das=bk?gv.map((n,i)=>it(i,n,'bg',r[i]<R[i],i,`<small${R[i]<4?' class="pt"':''}>${R[i]}</small>`)):gv.map((n,i)=>it(i,n,'mg',!r[i],i)),
-  rec=bk?wt.map((n,i)=>it(i,n,'bw',!B[i]||i===bi,i+5)):wt.map((n,i)=>it(i,n,'mw',0,i+5));
+ const it=(i,n,f,off,j,x,q)=>`<button class="co-ch${n?' on':''}" style="--j:${j}" onclick="COU.${f}(${i},1)" ${off?'disabled':''} aria-label="${RN[i]}"><span class="co-tfl">${sim(i)}</span>${x||''}${q!=null?(r[i]?`<b class="q">${q}</b>`:''):n&&!bk?`<b>${n}</b>`:''}${n&&!bk?`<i onclick="event.stopPropagation();COU.${f}(${i},-1)">−</i>`:''}</button>`;
+ const das=bk?gv.map((n,i)=>it(i,n,'bg',r[i]<R[i],i+5,`<small${R[i]<4?' class="pt"':''}>${R[i]}</small>`,r[i]-n)):gv.map((n,i)=>it(i,n,'mg',!r[i],i+5,'',r[i]-n)),
+  rec=bk?wt.map((n,i)=>it(i,n,'bw',!B[i]||i===bi,i)):wt.map((n,i)=>it(i,n,'mw',0,i));
  return `<div class="co-mat ui-card${matS?' sale':''}${bk?' bk':''}">
  ${yo?`<div class="ui-seg co-modo" role="tablist"><button class="${bk?'':'on'}" onclick="COU.modo(0)">Jugadores</button><button class="${bk?'on':''}" onclick="COU.modo(1)">Banco</button></div>`:''}
- <div class="co-mr1 co-das" data-k="d${bk?'b':'j'}"><span class="co-ml">Das</span>${das.join('')}</div>
+ <div class="co-mr1 co-rec" data-k="r${bk?'b':'j'}">${rec.join('')}</div>
  ${FLU(bk)}
- <div class="co-mr1 co-rec" data-k="r${bk?'b':'j'}"><span class="co-ml">Recibes</span>${rec.join('')}</div>
+ <div class="co-mr1 co-das" data-k="d${bk?'b':'j'}">${das.join('')}</div>
  <div class="co-mb">${bk?`<button class="ui-btn" ${ok?'':'disabled'} onclick="COU.banco(${bi},${bj})">Cambiar</button>`
   :`<button class="ui-btn" ${ok?'':'disabled'} onclick="COU.ofrece()">${yo?'Ofrecer':'Ofrecer a '+nm(T)}</button>`}
  <button class="ui-rb" onclick="COU.mat(0)" aria-label="Cerrar">${ico('x')}</button></div></div>`}
