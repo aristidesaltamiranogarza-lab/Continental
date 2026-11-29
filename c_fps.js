@@ -11,9 +11,10 @@ const toque=()=>{ultIn=performance.now()};
 function tope(t){if(modo==='max')return 0;const act=t-ultIn<IDLE||!!document.pointerLockElement;return act?(mob?1000/60:0):1000/30}   // celular: 60 mientras tocas (tope 60 aunque la pantalla sea de 120), 30 en reposo
 // medidor
 let ver=false,box=null,nCu=0,tCpu=0,t1=0,luces=0,tLuz=0,ren=null;
-let est=1000/60,acc=0,tN=0;   // tope por refrescos de pantalla (cada 2 a 60 Hz): parejo aunque las marcas de tiempo bailen
+let est=1000/60,acc=0,tN=0,tEj=0,mAct=1000/60,nAct=0;   // mAct: promedio de los cuadros con jugador activo (FPS.lento)   // tope por refrescos de pantalla (cada 2 a 60 Hz): parejo aunque las marcas de tiempo bailen
 function tick(t){pend=0;const d=tN?t-tN:est;tN=t;if(d>4&&d<40)est+=(d-est)*.1;const iv=tope(t);
  if(iv){acc+=Math.max(1,Math.round(d/est));if(acc<Math.max(1,Math.round(iv/est))){pend=nRAF(tick);return}acc=0}
+ if(iv<=1000/60+1&&tEj&&t-tEj<250){mAct+=(t-tEj-mAct)*.02;nAct++}tEj=t;
  const q=cola;cola=new Map();const c0=ver?performance.now():0;
  if(ver){ren=window.CASA3D&&CASA3D.R&&CASA3D.R();if(ren){ren.info.autoReset=false;ren.info.reset()}}
  q.forEach(f=>{try{f(t)}catch(e){console.error(e)}});
@@ -37,5 +38,7 @@ function setVer(v){ver=!!v;if(ver&&!box){box=document.createElement('pre');box.s
  if(box)box.style.display=ver?'block':'none';if(!ver&&ren)ren.info.autoReset=true}
 addEventListener('keydown',e=>{if(e.key==='F4'){e.preventDefault();setVer(!ver)}});
 if(/[?&]fps\b/.test(location.search))addEventListener('DOMContentLoaded',()=>setVer(true));
-window.FPS={modo(m){if(m){modo=m;try{localStorage.setItem('fps_modo',m)}catch(e){}}return modo},ver:setVer};
+window.FPS={modo(m){if(m){modo=m;try{localStorage.setItem('fps_modo',m)}catch(e){}}return modo},ver:setVer,
+ lento(f){return nAct>90&&1000/mAct<(f||50)},   // cuadros activos promedian menos de f FPS (Ultra de Colonos baja a Alto)
+ lentoCero(){nAct=0;mAct=1000/60}};
 })();

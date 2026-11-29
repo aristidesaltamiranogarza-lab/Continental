@@ -11,7 +11,7 @@ let NV=null;const GIRA={bosque:1,pasto:1,campo:1,desierto:1};
 const nv=()=>NV||(NV=fetch('modelos/colonos/alto/var.json?v='+V).then(r=>r.ok?r.json():{}).catch(()=>({})));
 function reparte(G,ns){const H=COLD.geo(G.hx).H,v=[],r=[];G.hx.forEach((h,i)=>{const t=COLD.TER[h.t];if(!t)return;const n=Math.max(1,ns[t]|0),q=(h.q*73856093^h.r*19349663)>>>0,usa={};
   H[i].nb.forEach(b=>{if(b>=0&&b<i&&COLD.TER[G.hx[b].t]===t)usa[v[b]]=1});let el=1+q%n;for(let k=0;k<n;k++){const c=1+(q+k)%n;if(!usa[c]){el=c;break}}v[i]=el;r[i]=GIRA[t]?(q>>>4)%6:0});return {v,r}}
-const on=()=>!OFF&&window.coCal&&coCal()==='alto'&&!!window.CGLB;
+const on=()=>!OFF&&window.coCal&&coCal()!=='medio'&&!!window.CGLB;
 // La orilla de todas las losetas está a la misma altura en Blender (.125): se alinean todas igual (REF), no por su centro (el monte quedaba .1 más abajo).
 // La ficha del número se apoya en lo más alto del terreno bajo ella (r<RF) y baja con un pie hasta lo más hondo, para no quedar enterrada.
 const REF=.165,RF=.3,CLARO={bosque:.52};

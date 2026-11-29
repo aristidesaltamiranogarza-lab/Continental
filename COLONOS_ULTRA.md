@@ -24,11 +24,11 @@ Antes de seguir tras un /clear: leer este archivo, la sección "Calidades" de CO
 ---
 
 ## U0. Nivel Ultra (infraestructura) — low
-1. [ ] `coCal()` acepta 'ultra'. Agregar `window.coUltra=()=>coCal()==='ultra'&&!RMo()`. Cambiar las comparaciones `==='alto'` (ALTO() en c_colonos3d.js, `on()` en _alto.js y _piezas.js) por "alto o ultra" (`coCal()!=='medio'`, cuidando que '2d' no cuente).
-2. [ ] Menú (c_colonos_ui.js:148): botón "Ultra" después de Alto. Mismo estilo; sin textos extra.
-3. [ ] Por defecto: Ultra nunca se elige solo en celular. En escritorio con CALIDAD==='completo' se elige Ultra.
-4. [ ] Guardián en c_fps.js: si en Ultra el promedio baja de 50 FPS durante 4 s seguidos, pasar a Alto para esa partida (sin guardar en `co_cal`) con un aviso corto ("Calidad: Alto").
-5. [ ] `?cal=ultra|alto|medio` para probar sin tocar el menú.
+1. [x] `coCal()` acepta 'ultra'. Agregar `window.coUltra=()=>coCal()==='ultra'&&!RMo()`. Cambiar las comparaciones `==='alto'` (ALTO() en c_colonos3d.js, `on()` en _alto.js y _piezas.js) por "alto o ultra" (`coCal()!=='medio'`, cuidando que '2d' no cuente).
+2. [x] Menú (c_colonos_ui.js:148): botón "Ultra" después de Alto. Mismo estilo; sin textos extra.
+3. [x] Por defecto: Ultra nunca se elige solo en celular. En escritorio con CALIDAD==='completo' se elige Ultra.
+4. [x] Guardián en c_fps.js: si en Ultra el promedio baja de 50 FPS durante 4 s seguidos, pasar a Alto para esa partida (sin guardar en `co_cal`) con un aviso corto ("Calidad: Alto").
+5. [x] `?cal=ultra|alto|medio` para probar sin tocar el menú.
 - Termina cuando: el botón cambia de nivel en vivo, nada se ve distinto todavía y `node tests/colonos.js` pasa.
 
 ## A. Mejoras de Alto sin costo (también valen en Ultra)
@@ -92,8 +92,8 @@ Módulo c_colonos3d_vida.js (CO3L), solo Ultra:
 4. [ ] Actualizar COLONOS_3D.md ("Calidades") y la memoria `pobladores-rediseno`.
 
 ## Orden recomendado
-U0 → A1 → A5 → A7/A8 → U1 → U2 → U3 → A2/A3/A4/A6 → U4 → A9 → U5.
-(A1 y A5 son lo que más se nota al jugar; U1 es lo que más cambia el look.)
+U0 → A1 → A2 → A3 → A4 → A5 → A6 → A7 → A8 → A9 → U1 → U2 → U3 → U4 → U5 (de arriba abajo, como está el archivo).
+Primero todas las mejoras de Alto, luego lo exclusivo de Ultra. El apagado del viento en la loseta del ladrón (A3, solo Ultra) se hace en U2.3.
 
 ## Registro
-- (vacío)
+- 29 nov 2026 — U0 hecho: `coCal()` da medio|alto|ultra (`?cal=` manda sin guardar; `/prueba` redirige y lo pierde: usar el menú o `CO3.cal('ultra')`); `coUltra()` para los módulos de Ultra; evento `co-cal` al cambiar de nivel (Alto↔Ultra no rearma la isla); `FPS.lento(f)`/`FPS.lentoCero()` en c_fps.js; guardián `guarda()` en el loop de c_colonos3d.js → `coBaja` + aviso `h3toast` (expuesto en c_casa3d.js).

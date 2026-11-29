@@ -145,7 +145,7 @@ function mesa(){const g=G(),k=me(),n=g.players.length,ks=[];
  ${h?`<div class="co-hint ui-pill" role="status">${h}</div>`:''}${ofertas()}${mio()}${tapete()}${descarte()}${cartaSheet()}</div>`;
  return M2D.mesa({cls:'co2d',estilo:edl(),top:tira(),der:der(),capa,rules:GM.colonos.rules,menu:vista()})}
 // vista del tablero: 2D (Ligero), Medio (kit) o Alto (isla horneada)
-const calSeg=()=>{const q=CO3.usa()?coCal():'2d';return `<div class="ui-dim co-cal" role="group" aria-label="Vista del tablero">${[['2d','2D'],['medio','Medio'],['alto','Alto']].map(([k,t])=>`<button type="button" class="${q===k?'on':''}" aria-pressed="${q===k}" onclick="CO3.cal('${k}')">${t}</button>`).join('')}</div>`};
+const calSeg=()=>{const q=CO3.usa()?coCal():'2d';return `<div class="ui-dim co-cal" role="group" aria-label="Vista del tablero">${[['2d','2D'],['medio','Medio'],['alto','Alto'],['ultra','Ultra']].map(([k,t])=>`<button type="button" class="${q===k?'on':''}" aria-pressed="${q===k}" onclick="CO3.cal('${k}')">${t}</button>`).join('')}</div>`};
 const edl=()=>`--edl:-${Math.min(9e4,Date.now()-t0)}ms`;
 // el hueco del tablero: lo que no tapan la barra de arriba, los rivales, tu mano y la bandeja
 function encaja(){const q=s=>document.querySelector('#app .co2d '+s),R=s=>{const e=q(s);return e?e.getBoundingClientRect():null};

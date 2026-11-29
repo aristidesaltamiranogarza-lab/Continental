@@ -9,7 +9,7 @@ const D=COLD,K=CO3K,v3=(x,y,z)=>new THREE.Vector3(x,y,z),HS=.62,YT=K.TOP*HS,EL=.
 const RMo=()=>typeof RM!=='undefined'?!!RM:matchMedia('(prefers-reduced-motion:reduce)').matches;
 const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const pc=k=>D.PCOL[k%D.PCOL.length],CS=()=>(window.MESA&&MESA.CASA_S)||2.74,sfx_=k=>{if(typeof sfx=='function')try{sfx(k)}catch(e){}},snd=(k,o)=>{if(window.COSND)COSND.p(k,o);else sfx_('tick')};   // sonido justo cuando cae (COSND)
-const ALTO=()=>!!window.coCal&&coCal()==='alto'&&!RMo();   // en Alto la cámara tiene peso: resorte, inercia al soltar, pulso de mano y sacudida al caer algo
+const ALTO=()=>!!window.coCal&&coCal()!=='medio'&&!RMo();   // en Alto la cámara tiene peso: resorte, inercia al soltar, pulso de mano y sacudida al caer algo
 let quiere=lsG('co_3d')!=='0',ok=true,ready=false,shown=false,R,SC,CA,root,cv,shR=false,fz=0,W=0,H=0,sun,lastNow=0;
 let IS=null,mesa=null,tbl=null,bkey='',G0=null,me0=-1,ins={t:0,r:0,b:0,l:0},spots=null,spKey='',spG=null,dirty=4,rollT=-1e9,rollS=0,arr=false;
 let rob=null,robAt=-1,hx=5,hz=6,BOX=[],BOXI=[],drag=null,pinch=null,pzN=0,szOk=false;
@@ -186,7 +186,9 @@ function step(now){for(let i=anim.length-1;i>=0;i--){const a=anim[i],u=Math.min(
   T.g.position.x=T.x0+(hit&&rb&&tr<800?Math.sin(tr*.06)*.05*(1-tr/800):0);T.mat.color.setScalar(T.base*(hit?1:1-.42*env));if(hit&&!rb){g.H[i].v.forEach(v=>up.add('v'+v));g.H[i].e.forEach(e=>up.add('e'+e))}});if(window.CO3A)CO3A.sync(IS);
  piezas.forEach((p,key)=>{if(!anim.some(a=>a.o===p))p.position.y=YT+(up.has(key)?lift*HS:0)});if(rob&&!anim.some(a=>a.o===rob))rob.position.y=YT;
  if(tr>2400){rollS=0;IS.tierra.forEach(T=>{if(T){T.mat.color.setScalar(T.base);T.g.position.y=0;T.g.position.x=T.x0}});if(window.CO3A)CO3A.sync(IS);piezas.forEach(p=>p.position.y=YT)}}
-function loop(now){requestAnimationFrame(loop);const dt=Math.min(100,now-(lastNow||now));lastNow=now;if(!shown||!IS)return;
+// Ultra que no aguanta: 4 s seguidos con menos de 50 FPS activos → Alto en esta partida (no se guarda)
+let gT=0,gN=0;function guarda(now){if(now-gT<1000)return;gT=now;if(!window.FPS||!FPS.lento||coCal()!=='ultra'){gN=0;return}gN=FPS.lento()?gN+1:0;if(gN<4)return;gN=0;window.coBaja=true;dispatchEvent(new Event('co-cal'));if(window.h3toast)h3toast('Calidad: Alto');if(typeof render=='function')render()}
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(100,now-(lastNow||now));lastNow=now;if(!shown||!IS)return;guarda(now);
  const hc=document.documentElement.classList;if(shR&&cv.parentNode!==root){if(hc.contains('h3on')||hc.contains('sala3d'))return;root.prepend(cv);szOk=false}
  if(innerWidth!==W||innerHeight!==H||!szOk){W=innerWidth;H=innerHeight;R.setSize(W,H,false);szOk=true;FC.k=''}
  camStep(dt,now);step(now);ola(now);if(window.CO3PU)CO3PU.paso(CA,H,VW.k);if(window.MPJ&&MPJ.on&&G0){MPJ.paso(now,G0.phase=='play'&&G0.actor>=0?seatDe(G0.actor):-1);MPJ.fin(G0.phase=='final'&&G0.win>=0?seatDe(G0.win):-1)}
@@ -204,7 +206,7 @@ const CO3=window.CO3={
   else{root.classList.add('sale');root.classList.remove('on');if(window.MPJ)MPJ.suelta();setTimeout(()=>{if(!shown)root.style.display='none'},380);arr=false;VT.e=EL}},
  sync(G,me,o){if(!init())return CO2.sync(G,me,o);G0=G;me0=me;if(!W){W=innerWidth;H=innerHeight}arma(G);pzSync(G,me);if(window.CO3B)CO3B.sync(G);spSync(G,me,o||{});if(window.CO3PU)CO3PU.pon(IS,G,me);gente();place(VW);dirty=Math.max(dirty,2)},
  fit(i){const ok=(i.ob||[]).map(r=>r.join(',')).join('|');if(i.t===ins.t&&i.r===ins.r&&i.b===ins.b&&i.l===ins.l&&ok===ins.ok)return;ins=i;ins.ok=ok;FC.k=''},
- cal(q){const a=coCal();if(q!=='2d'){lsS('co_cal',q);if(a!==q)bkey=''}if((q==='2d')===CO3.usa())return co3Toggle();if(G0)CO3.sync(G0,me0);if(typeof render=='function')render()},
+ cal(q){const a=coCal();if(q!=='2d'){lsS('co_cal',q);if(q==='ultra'){window.coBaja=false;if(window.FPS&&FPS.lentoCero)FPS.lentoCero()}if((a==='medio')!==(q==='medio'))bkey='';if(a!==q)dispatchEvent(new Event('co-cal'))}if((q==='2d')===CO3.usa())return co3Toggle();if(G0)CO3.sync(G0,me0);if(typeof render=='function')render()},
  pos(t,id){if(!G0||!IS)return null;const g=D.geo(G0.hx),p=t=='h'?g.H[id]:t=='e'?g.E[id]:g.V[id];return p?scr(v3(wx(p),YT,wz(p))):null},
  mid(){return IS?scr(v3(0,YT,0)):CO2.mid()},
  banco(r){const p=IS&&window.CO3B&&CO3B.pos(r);return p?scr(p):null},mazo(){return this.banco('d')},
@@ -218,7 +220,10 @@ const CO3=window.CO3={
  arriba(){arr=!arr;VT.e=arr?ELA:EL;document.querySelectorAll('.co2d .gj-arr').forEach(b=>{b.classList.toggle('on',arr);b.setAttribute('aria-pressed',arr)})},
  get top(){return arr},
  get zoom(){return VT.k}};
-window.coCal=()=>{const q=lsG('co_cal');return q==='medio'||q==='alto'?q:(window.CALIDAD==='completo'?'alto':'medio')};
+// Medio | Alto | Ultra (Alto + vida: COLONOS_ULTRA.md). ?cal=… manda sin guardar; Ultra solo se elige solo en escritorio; coBaja = bajó a Alto por FPS en esta partida
+const CALQ=(location.search.match(/[?&]cal=(medio|alto|ultra)/)||[])[1],MOVC=matchMedia('(pointer:coarse)').matches;
+window.coCal=()=>{const q=CALQ||lsG('co_cal'),r=q==='medio'||q==='alto'||q==='ultra'?q:(window.CALIDAD==='completo'?(MOVC?'alto':'ultra'):'medio');return r==='ultra'&&window.coBaja?'alto':r};
+window.coUltra=()=>coCal()==='ultra'&&!RMo();
 window.COB=()=>CO3.usa()?CO3:CO2;
 window.co3Toggle=()=>{const a=CO3.usa();quiere=!a;lsS('co_3d',quiere?'1':'0');(a?CO3:CO2).show(false);(CO3.usa()?CO3:CO2).show(true);if(typeof render=='function')render()};
 })();

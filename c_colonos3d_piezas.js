@@ -4,7 +4,7 @@
 (function(){
 if(typeof THREE==='undefined')return;
 const V='3',OFF=/[?&]co=(codigo|kit)\b/.test(location.search),NOM={p:'poblado',u:'ciudad',c:'camino'};
-const on=()=>!OFF&&window.coCal&&coCal()==='alto'&&!!window.CGLB;
+const on=()=>!OFF&&window.coCal&&coCal()!=='medio'&&!!window.CGLB;
 let G=null,P=null;const MJ={};   // G[nombre] = {geo, M: matriz del nodo}; MJ[color] = material del jugador
 const std=c=>new THREE.MeshStandardMaterial({color:c,roughness:.78,metalness:0,vertexColors:true});
 let MF=null;
