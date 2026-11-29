@@ -55,9 +55,9 @@ let ve=null,veT=0;   // ve: botón que no alcanza y se tocó: muestra su costo u
 function veCosto(w){ve=w;clearTimeout(veT);veT=setTimeout(()=>{ve=null;rr()},1800);rr()}
 function tray(){const g=G(),k=me(),r=g.res[k]||[0,0,0,0,0],lf=D.left(g,k);
  return `<div class="co-tray">`+['c','p','u','d'].map((w,j)=>{const cost=D.COST[w],h=r.slice();const dots=cost.map((x,i)=>Array(x).fill(i)).flat().map(i=>{const ok=h[i]-->0;return rico(i,0,ok?null:.3)}).join('');
-  const ok=canB(w),n=w=='d'?g.deck:lf[w];
-  return `<button class="co-tb${sel===w?' on':''}${ok?' si':' no'}${ve===w?' ve':''}" style="--d:${80+j*50}ms" onclick="COU.tray('${w}')" aria-label="${{c:'Camino',p:'Poblado',u:'Ciudad',d:'Carta'}[w]}" ${ok||sel===w?'':'aria-disabled="true"'}>${pzs(w,k)}<span class="co-cost">${dots}</span><small>${n}</small></button>`}).join('')+'</div>'}
-function myOffer(){const g=G();return (g.offers||[]).find(o=>o.from===me()&&o.from===g.turn)}
+  const ok=canB(w);
+  return `<button class="co-tb${sel===w?' on':''}${ok?' si':' no'}${ve===w?' ve':''}" style="--d:${80+j*50}ms" onclick="COU.tray('${w}')" aria-label="${{c:'Camino',p:'Poblado',u:'Ciudad',d:'Carta'}[w]}" ${ok||sel===w?'':'aria-disabled="true"'}>${pzs(w,k)}<span class="co-cost">${dots}</span></button>`}).join('')+'</div>'}
+function myOffer(){const g=G();return (g.offers||[]).find(o=>o.from===me())}
 // el botón principal y lo que va junto (comerciar, deshacer, cancelar)
 function acciones(){const g=G(),k=me(),st=g.st,sp=spots();let main='',sec='';
  if(g.phase!=='play'||k<0)return '';
@@ -89,23 +89,35 @@ function tira(){const g=G(),L=(g.log||[]).filter(x=>['tira','pone','compra','jue
  if(!g.dice||!g.dice[0])return '';const t=L.filter(x=>x.t=='tira').pop();
  return `<div class="ui-pill co-strip"${t?` style="--c:${pc(t.k)}"`:''}><span class="co-dice">${die(g.dice[0])}${die(g.dice[1])}</span></div>`}
 // ---------- capas: oferta para ti, tapete de comercio, descarte, carta, final ----------
+// comercio: siempre "Das" y luego "Recibes", con las mismas palabras en todas las tarjetas
+const FLE='<span class="co-ar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M14 7l5 5-5 5"/></svg></span>',PTS='<span class="co-pts"><i></i><i></i><i></i></span>';
+const lado=(l,a)=>`<div class="co-ld"><small>${l}</small>${lista(a)}</div>`;
 function ofertas(){const g=G(),k=me(),T=g.turn;if(g.st!='main'||k<0)return '';
- const L=(g.offers||[]).filter(o=>o.from!==k&&((o.from===T&&(o.to<0||o.to===k)&&!o.si.includes(k)&&!o.no.includes(k))||(o.from!==T&&T===k)));if(!L.length)return '';const o=L[0];
- const can=o.from===T?has(g.res[k],o.want):has(g.res[k],o.want);
- return `<div class="co-of ui-card" style="--c:${pc(o.from)}"><span class="co-ofq">${M2D.retrato(o.from)}</span><div class="co-ofr">${lista(o.give)}<span class="co-ar">→</span>${lista(o.want)}</div>
- <div class="co-ofb"><button class="ui-btn sec" onclick="COU.a({t:'reject',id:${o.id}})">No</button><button class="ui-btn" ${can?'':'disabled'} onclick="COU.a({t:'accept',id:${o.id}})">${CHK}Sí</button></div></div>`}
-// tu oferta abierta: una pastilla con lo que das y pides; tocar a quien dijo que sí la cierra
-function mio(){const o=myOffer();if(!o||mat)return '';return `<div class="co-mio ui-pill">${lista(o.give)}<span class="co-ar">→</span>${lista(o.want)}<button class="ui-rb" onclick="COU.a({t:'cancel',id:${o.id}})" aria-label="Quitar oferta">${ico('x')}</button></div>`}
+ const L=(g.offers||[]).filter(o=>o.from!==k&&((o.from===T&&(o.to<0||o.to===k)&&!o.si.includes(k)&&!o.no.includes(k))||(o.from!==T&&T===k)));
+ if(!L.length){const y=(g.offers||[]).find(o=>o.from===T&&o.from!==k&&o.si.includes(k));   // ya dijiste que sí: esperas a que elija
+  return y?`<div class="co-mio ui-pill" style="--c:${pc(y.from)}"><span class="co-ofq">${M2D.retrato(y.from)}</span>${lista(y.want)}${FLE}${lista(y.give)}${PTS}<button class="ui-rb" onclick="COU.a({t:'reject',id:${y.id}})" aria-label="Retirar">${ico('x')}</button></div>`:''}
+ const o=L[0],can=has(g.res[k],o.want);
+ return `<div class="co-of ui-card" style="--c:${pc(o.from)}"><span class="co-ofq">${M2D.retrato(o.from)}</span><div class="co-ofr">${lado('Das',o.want)}${FLE}${lado('Recibes',o.give)}</div>
+ <div class="co-ofb"><button class="ui-rb" onclick="COU.a({t:'reject',id:${o.id}})" aria-label="No">${ico('x')}</button><button class="ui-btn" ${can?'':'disabled'} onclick="COU.a({t:'accept',id:${o.id}})">${CHK}Aceptar</button></div></div>`}
+// tu oferta abierta: cada jugador con su respuesta; tocar a quien aceptó cierra el trato
+function mio(){const o=myOffer(),g=G(),k=me();if(!o||mat)return '';
+ const qs=o.to>=0?[o.to]:g.players.map((_,j)=>j).filter(j=>j!==k&&!g.out[j]);
+ const q=qs.map((j,n)=>{const s=o.si.includes(j)?'si':o.no.includes(j)?'no':'';
+  return `<button class="co-q ${s}" style="--c:${pc(j)};--d:${n*70}ms" ${s=='si'?`onclick="COU.a({t:'close',id:${o.id},k:${j}})"`:'disabled'} aria-label="${nm(j)}"><span class="co-qp">${M2D.retrato(j,'',s=='si'?'feliz':s=='no'?'triste':'')}<i>${s=='si'?CHK:s=='no'?ico('x'):PTS}</i></span><small>${s=='si'?'Cambiar':nm(j)}</small></button>`}).join('');
+ return `<div class="co-mat co-esp2 ui-card"><div class="co-ofr">${lado('Das',o.give)}${FLE}${lado('Recibes',o.want)}</div><div class="co-qs">${q}</div>
+ <div class="co-mb"><button class="ui-btn sec" onclick="COU.edita()">Editar</button><button class="ui-rb" onclick="COU.a({t:'cancel',id:${o.id}})" aria-label="Quitar oferta">${ico('x')}</button></div></div>`}
 const lista=a=>`<span class="co-ls">${a.map((n,i)=>n?carta(i,n,'s'):'').join('')}</span>`;
-function tapete(){if(!mat)return '';const g=G(),k=me(),T=g.turn,R=g.rates||[4,4,4,4,4],gv=mat.give,wt=mat.want,ng=tot(gv),nw=tot(wt);
- const bi=gv.findIndex(x=>x>0),bj=wt.findIndex(x=>x>0),bank=T===k&&ng&&nw==1&&gv.filter(x=>x).length==1&&gv[bi]===R[bi]&&wt[bj]===1&&bi!==bj&&g.bank[bj]>0;
- const mo=myOffer();
+// el tapete: tocar una carta suma, el "−" resta; el banco muestra su tasa cuando el cambio es válido
+function tapete(){if(!mat)return '';const g=G(),k=me(),T=g.turn,R=g.rates||[4,4,4,4,4],r=g.res[k]||[0,0,0,0,0],gv=mat.give,wt=mat.want,nw=tot(wt);
+ const gi=gv.map((x,i)=>x?i:-1).filter(i=>i>=0),bi=gi[0],bj=wt.findIndex(x=>x>0);
+ const bank=T===k&&gi.length==1&&nw==1&&r[bi]>=R[bi]&&bi!==bj&&g.bank[bj]>0,ok=tot(gv)&&nw&&!gv.some((x,i)=>x&&wt[i]);
+ const ch=(n,i,f,off)=>`<button class="co-ch${n?'':' e'}" style="--bg:${CBG[i]};--bd:${CBD[i]}" onclick="COU.${f}(${i},1)" ${off?'disabled':''}>${rico(i)}<b>${n||''}</b>${n?`<i onclick="event.stopPropagation();COU.${f}(${i},-1)">−</i>`:''}</button>`;
  return `<div class="co-mat ui-card">
- <div class="co-mr1"><span class="co-ml">Das</span>${gv.map((n,i)=>`<button class="co-ch${n?'':' z'}" style="--bg:${CBG[i]};--bd:${CBD[i]}" onclick="COU.mg(${i},-1)" ${n?'':'tabindex="-1"'}>${rico(i)}<b>${n||''}</b><small>${R[i]}:1</small></button>`).join('')}</div>
- <div class="co-mr1"><span class="co-ml">Pides</span>${wt.map((n,i)=>`<button class="co-ch${n?'':' e'}" style="--bg:${CBG[i]};--bd:${CBD[i]}" onclick="COU.mw(${i},1)">${rico(i)}<b>${n||''}</b>${n?`<i onclick="event.stopPropagation();COU.mw(${i},-1)">−</i>`:''}</button>`).join('')}</div>
- <div class="co-mb">${mo?`<button class="ui-btn sec" onclick="COU.a({t:'cancel',id:${mo.id}})">Quitar oferta</button>`:''}
- <button class="ui-btn sec" ${bank?'':'disabled'} onclick="COU.banco(${bi},${bj})">Banco</button>
- <button class="ui-btn" ${ng&&nw&&!gv.some((x,i)=>x&&wt[i])?'':'disabled'} onclick="COU.ofrece()">${T===k?'Ofrecer':'Ofrecer a '+nm(T)}</button>
+ <div class="co-mr1"><span class="co-ml">Das</span>${gv.map((n,i)=>ch(n,i,'mg',!r[i])).join('')}</div>
+ <span class="co-sw" aria-hidden="true">${SWAP}</span>
+ <div class="co-mr1"><span class="co-ml">Recibes</span>${wt.map((n,i)=>ch(n,i,'mw',0)).join('')}</div>
+ <div class="co-mb">${T===k?`<button class="ui-btn sec" ${bank?'':'disabled'} onclick="COU.banco(${bi},${bj})">Banco${bank?' '+R[bi]+':1':''}</button>`:''}
+ <button class="ui-btn" ${ok?'':'disabled'} onclick="COU.ofrece()">${T===k?'Ofrecer':'Ofrecer a '+nm(T)}</button>
  <button class="ui-rb" onclick="COU.mat(0)" aria-label="Cerrar">${ico('x')}</button></div></div>`}
 function descarte(){const g=G(),k=me();if(g.st!='discard'||!g.dis||g.dis[k]==null)return '';if(!dis)dis=[0,0,0,0,0];const n=g.dis[k],t=tot(dis);
  return `<div class="co-dis ui-card"><div class="co-dt"><svg class="co-ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"/><circle class="v" cx="18" cy="18" r="15" style="stroke-dasharray:${(t/n*94.2).toFixed(1)} 94.2"/></svg><b>${t}/${n}</b></div>
@@ -167,10 +179,11 @@ const COU=window.COU={rico,pzs,ilu,iluD,CIMG,
  // el tapete: si te falta una sola carta para algo, ya la pide
  mat(v){if(v===0||(v==null&&mat)){mat=null;tick();rr();return}const g=G(),r=g.res[me()]||[0,0,0,0,0];mat={give:[0,0,0,0,0],want:[0,0,0,0,0]};sel=null;gh=null;
   for(const w of ['p','u','c','d']){const c=D.COST[w],miss=c.map((x,i)=>Math.max(0,x-r[i]));if(tot(miss)===1){mat.want=miss;break}}tick();rr()},
- mg(i,d){if(mat){mat.give[i]=Math.max(0,mat.give[i]+d);tick();rr()}},
+ mg(i,d){if(!mat)return;const r=G().res[me()]||[0,0,0,0,0];mat.give[i]=Math.max(0,Math.min(r[i],mat.give[i]+d));if(mat.give[i])mat.want[i]=0;tick();rr()},
  mw(i,d){if(!mat)return;mat.want[i]=Math.max(0,Math.min(9,mat.want[i]+d));if(mat.want[i])mat.give[i]=0;tick();rr()},
  banco(a,b){COU.a({t:'bank',give:a,get:b});mat=null},
- ofrece(){const m={t:'offer',give:mat.give.slice(),want:mat.want.slice(),to:-1};mat=null;COU.a(m)},
+ ofrece(){const m={t:'offer',give:mat.give.slice(),want:mat.want.slice(),to:-1},o=myOffer();mat=null;if(o)COU.a({t:'cancel',id:o.id});COU.a(m)},
+ edita(){const o=myOffer();if(!o)return;mat={give:o.give.slice(),want:o.want.slice()};sel=null;gh=null;COU.a({t:'cancel',id:o.id});tick();rr()},
  dev(c){pk=c?{c,r:[]}:null;tick();rr()},
  pr(i){if(!pk)return;const need=pk.c=='a'?2:1;if(pk.r.length>=need)pk.r=need==1?[i]:[pk.r[1],i];else pk.r.push(i);tick();rr()},
  juega(){const c=pk.c,m={t:'play',c};if(c=='a')m.r=pk.r.slice();if(c=='m')m.r=pk.r[0];pk=null;COU.a(m)},
