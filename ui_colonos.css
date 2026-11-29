@@ -65,6 +65,8 @@
 .co-piles{display:flex;gap:6px}
 .co-pile{all:unset;box-sizing:border-box;position:relative;width:clamp(40px,5.4vw,54px);aspect-ratio:5/7;border-radius:8px;background:var(--bg);border:1.5px solid var(--bd);display:grid;place-items:center;cursor:pointer;
  box-shadow:2px -2px 0 -1px var(--bg),2px -2px 0 0 var(--bd),0 3px 8px rgba(58,36,22,.2);transition:transform .2s cubic-bezier(.3,1.4,.5,1)}
+.co-pile:not(.ilu){border-radius:7px;border:2.5px solid #FBF3E4;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.55),transparent 62%),var(--bg);box-shadow:0 0 0 1px var(--bd),inset 0 0 0 1px color-mix(in srgb,var(--bd) 40%,transparent),3px -3px 0 -1px #FBF3E4,3px -3px 0 0 #D9C3A0,0 4px 10px rgba(58,36,22,.28)}
+.co-pile:not(.ilu) .co-ri{width:76%;filter:drop-shadow(0 2px 1.5px rgba(58,36,22,.32))}
 .co-pile .co-ri{width:68%;height:auto}
 .co-pile b{position:absolute;right:-6px;bottom:-6px;min-width:22px;height:22px;border-radius:999px;background:#3A2416;color:#FFF8EE;font:900 13px/22px var(--ui-font);text-align:center}
 .co-pile.ilu{aspect-ratio:2/3;width:clamp(44px,5.8vw,60px);border:0;border-radius:6px;background:var(--img) center/cover;box-shadow:2px -2px 0 -1px #FBF3E4,2px -2px 0 0 #D9C3A0,0 4px 10px rgba(58,36,22,.3)}
@@ -235,7 +237,7 @@
 .co-strip{border:2px solid var(--c,transparent)}
 /* íconos ilustrados (paso 3): la carta de desarrollo en la barra de rivales */
 .co-nd::before{width:10px;height:13px;border-radius:0;background:url(modelos/colonos/iconos/carta.webp) center/contain no-repeat}
-img.co-ri,img.co-pz{display:inline-block;vertical-align:middle;object-fit:contain;-webkit-user-drag:none;user-select:none}
+img.co-ri,img.co-pz,svg.co-pz{display:inline-block;vertical-align:middle;object-fit:contain;-webkit-user-drag:none;user-select:none}
 /* celular vertical angosto: que quepan el menú y Terminar (antes se salían por la derecha) */
 @media (max-width:420px){.co2d .m2d-top{gap:5px;padding-left:8px;padding-right:8px}.co2d .m2d-top .ui-rb{width:40px;height:40px;min-height:40px}.co2d .m2d-top .ui-pill{min-height:40px;height:40px}
  .co-cal button{min-width:0;padding:0 6px;font-size:12.5px}}

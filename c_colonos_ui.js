@@ -20,9 +20,9 @@ const PZS={c:'<line x1="-8" y1="6" x2="8" y2="-6" stroke="var(--pd)" stroke-widt
  p:'<path d="M-8 7V-2l8-7 8 7V7Z" fill="var(--pc)" stroke="var(--pd)" stroke-width="1.6" stroke-linejoin="round"/>',
  u:'<path d="M-11 8V-2l5.5-5.5 5.5 5.5v-1h2v-7l4.5-3.5 4.5 3.5V8Z" fill="var(--pc)" stroke="var(--pd)" stroke-width="1.6" stroke-linejoin="round"/>',
  d:'<rect x="-6.5" y="-9" width="13" height="18" rx="2.4" fill="#8C3B2E" stroke="#F1E4CC" stroke-width="1.3"/><circle r="3.4" fill="none" stroke="#F1E4CC" stroke-width="1.1" opacity=".75"/>'};
-const pzs=(w,k)=>`<img class="co-pz" src="${w!=='d'&&w in{c:1,p:1,u:1}?ICO('pz_'+w+'_'+((k>=0?k:me())%6+6)%6):ICO('carta')}" alt="" draggable="false">`;   // poblado, ciudad y camino: las piezas de la mesa con el color de quien las tiene (blender/colonos_iconos_piezas.py)
+const pzs=(w,k)=>w!=='d'&&w in{c:1,p:1,u:1}&&window.CO2&&CO2.pzSvg?CO2.pzSvg(w,k>=0?k:me()):`<img class="co-pz" src="${w!=='d'&&w in{c:1,p:1,u:1}?ICO('pz_'+w+'_'+((k>=0?k:me())%6+6)%6):ICO('carta')}" alt="" draggable="false">`;   // poblado, ciudad y camino: las piezas de la mesa con el color de quien las tiene (blender/colonos_iconos_piezas.py)
 const medal=t=>`<i class="co-md" title="${t=='lr'?'Ruta más larga':'Ejército más grande'}">${t=='lr'?'<svg viewBox="0 0 24 24"><path d="M5 19L19 5" stroke="#5A3A0E" stroke-width="3" stroke-linecap="round"/></svg>':'<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z" fill="none" stroke="#5A3A0E" stroke-width="2.4"/></svg>'}</i>`;
-const CART='modelos/colonos/cartas/',devIlu=(c,gr)=>ilu()&&DEVC[c]?` ilu" style="--img:url(${CART}${gr?'':'chica/'}dev_${c}.webp?v=2);`:'" style="';   // ilustradas con el marco de las de recurso (blender/colonos_cartas_dev.py); chica/ en la mano
+const CART='modelos/colonos/cartas/',devIlu=(c,gr)=>iluD()&&DEVC[c]?` ilu" style="--img:url(${CART}${gr?'':'chica/'}dev_${c}.webp?v=2);`:'" style="';   // ilustradas con el marco de las de recurso (blender/colonos_cartas_dev.py); chica/ en la mano
 const devCard=(c,n,cls,on)=>`<button class="co-dv ${cls||''}${devIlu(c)}--dc:${DEVC[c]}" ${on?`onclick="COU.dev('${c}')"`:'tabindex="-1"'} aria-label="${DEVN[c]}"><span>${DEVN[c]}</span>${n>1?`<b>${n}</b>`:''}</button>`;
 const die=v=>`<i class="co-die" data-v="${v}">${'<u></u>'.repeat(v)}</i>`;
 // ---------- quién y qué ----------
@@ -44,7 +44,7 @@ function tag(k){const g=G(),P=(V.players||[])[k]||{},n=g.nres[k],hl=g.o.hl,o=myO
  <span class="co-tx"><b>${nm(k)}</b><span class="co-ns"><i class="co-nc${n>hl?' al':''}">${n}</i><i class="co-nd">${g.ndev[k]}</i>${g.kn[k]?`<i class="co-nk">${g.kn[k]}</i>`:''}${g.lr===k?medal('lr'):''}${g.ga===k?medal('ga'):''}</span></span>
  ${st=='si'?`<span class="co-ok">${CHK}</span>`:''}</div>`}
 // cartas ilustradas (Blender) solo en 3D con calidad Completo
-const CIMG=['madera','ladrillo','lana','trigo','mineral'],ilu=()=>!/[?&]co=plano/.test(location.search);   // cartas ilustradas en 2D y 3D (?co=plano: las de antes)
+const CIMG=['madera','ladrillo','lana','trigo','mineral'],iluD=()=>!/[?&]co=plano/.test(location.search),ilu=()=>iluD()&&!!(window.CO3&&CO3.usa());   // recursos ilustrados solo en 3D; desarrollo en ambos.   // cartas ilustradas en 2D y 3D (?co=plano: las de antes)
 function mano(){const g=G(),k=me(),r=g.res[k]||[0,0,0,0,0],dv=g.dev[k]||[],m=mat,d=dis;
  const piles=r.map((n,i)=>{const used=(m?m.give[i]:0)+(d?d[i]:0),left=n-used;
   return `<button class="co-pile${left?'':' z'}${ilu()?' ilu':''}" data-pile="${i}" style="--bg:${CBG[i]};--bd:${CBD[i]};--i:${i}${ilu()?`;--img:url(modelos/colonos/cartas/chica/${CIMG[i]}.webp)`:''}" onclick="COU.pile(${i})" aria-label="${RN[i]}: ${left}">${rico(i)}<b>${left}</b></button>`}).join('');
@@ -149,7 +149,7 @@ function encaja(){const q=s=>document.querySelector('#app .co2d '+s),R=s=>{const
 // ---------- acciones ----------
 const rr=()=>{if(typeof render=='function')render()},tick=()=>{if(window.COSND)COSND.p('toque');else if(typeof sfx=='function')sfx('tick')};
 CO2.onTap=(w,id)=>{const sp=spots();if(!sp||sp.w!==w)return;if(gh&&gh.at===id){COU.ok();return}gh={w:w=='h'?'h':G().st=='setup'?(G().sv<0?'p':'c'):G().st=='roads'?'c':sel,at:id};tick();rr()};
-const COU=window.COU={rico,pzs,ilu,CIMG,
+const COU=window.COU={rico,pzs,ilu,iluD,CIMG,
  async a(m){tick();const ok=await send(m);if(m.t=='discard'&&ok)dis=null;return ok},
  ok(){if(!gh)return;const x=gh;gh=null;if(x.w=='h')COU.a({t:'robber',h:x.at});else{COU.a({t:'build',w:x.w,at:x.at});if(G().st!='roads'&&G().st!='setup')sel=null}},
  cancel(){sel=null;gh=null;tick();rr()},

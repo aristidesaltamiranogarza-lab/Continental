@@ -18,7 +18,7 @@ const quien=(k,r)=>k===ME&&r!=null?pile(r):k===ME?ctr(document.querySelector('#a
 const ricon=r=>window.COU&&COU.rico?COU.rico(r):'';
 const ILU=()=>window.COU&&COU.ilu&&COU.ilu(),CART='modelos/colonos/cartas/',SND=(k,o)=>{if(window.COSND)COSND.p(k,o);else sfx_(k=='voltea'||k=='paga'||k=='carta'?'card':'go')};
 function cardEl(r){const e=document.createElement('div');e.className='co-fc';
- if(ILU()){e.classList.add('ilu');e.style.setProperty('--img',`url(${CART}chica/${r==null||r<0?'dev_dorso':COU.CIMG[r]}.webp)`);return e}
+ if(r==null||r<0?COU.iluD():ILU()){e.classList.add('ilu');e.style.setProperty('--img',`url(${CART}chica/${r==null||r<0?'dev_dorso':COU.CIMG[r]}.webp)`);return e}
  if(r==null||r<0)e.classList.add('bk');else{e.style.setProperty('--bg',CBG[r]);e.style.setProperty('--bd',CBD[r]);e.innerHTML=ricon(r)}return e}
 // una carta que viaja de a (por b, si hay) a c
 function vuela(r,a,b,c,dl,dur){if(!a||!c)return;const e=cardEl(r);capa().appendChild(e);dur=RM?10:dur||900;
@@ -36,7 +36,7 @@ function dados(a,b,s,k){const B=BD(),p3=B.dados?B.dados(a,b,k):null;if(p3){const
 function globo(k,html){if(k===ME&&k>=0)return;const p=seat(k,1);if(!p)return;const e=document.createElement('div');e.className='co-bub';e.style.setProperty('--c',pc(k));e.innerHTML=html;
  capa().appendChild(e);e.style.left=p.x+'px';e.style.top=(p.y-26)+'px';setTimeout(()=>e.remove(),1500)}
 // carta de desarrollo que se voltea: sale de a (de espaldas y chica), crece al centro mostrando su cara, espera y se va a b (o se desvanece)
-function carta(c,a,b,hold){const m=BD().mid();a=a||m;hold=hold||900;if(RM||!ILU())return grande(c);
+function carta(c,a,b,hold){const m=BD().mid();a=a||m;hold=hold||900;if(RM||!COU.iluD())return grande(c);
  const w=document.createElement('div');w.className='co-fl';const e=document.createElement('div');e.className='co-big ilu';e.style.setProperty('--dc',DEVC[c]);
  e.innerHTML=`<i class="f" style="--img:url(${CART}dev_${c}.webp?v=2)"></i><i class="b" style="--img:url(${CART}dev_dorso.webp)"></i><span>${DEVN[c]}</span>`;w.appendChild(e);capa().appendChild(w);
  const T=(p,s)=>`translate(${p.x.toFixed(0)}px,${p.y.toFixed(0)}px) translate(-50%,-50%) scale(${s})`,d1=520,tot=d1+hold+(b?520:300);

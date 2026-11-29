@@ -35,9 +35,16 @@ const DEFS=`<defs>
 <symbol id="coT7" viewBox="-50 -50 100 100"><g clip-path="url(#coHx)"><rect x="-50" y="-50" width="100" height="100" fill="#B9A47A"/><path d="M-40 10L-14-24L12 10Z" fill="#9C8760"/><path d="M0 30L22-6L46 30Z" fill="#8E7A55"/><g fill="#E7B93A" stroke="#9A6E12" stroke-width="1"><path d="M-22 22l5-4 6 2-1 5-7 1z"/><path d="M14-20l4-3 5 2-1 4-6 1z"/><path d="M-6 0l4-3 5 2-1 4-6 1z"/></g></g></symbol>
 </defs>`;
 // ---------- piezas ----------
-function piece(x,y,u,k,w,cls){if(!OFF2){const z=U*(w=='u'?1.22:1.02)*u/(U*.034);/* como en 3D: más grandes que a escala para que se lean de lejos */return `<g transform="translate(${f1(x)} ${f1(y)})"><g class="${cls||''}"><ellipse cy="${f1(z*.06)}" rx="${f1(z*.36)}" ry="${f1(z*.13)}" fill="#1a0f06" opacity=".35"/><image href="${IC('pz_'+w+'_'+((k%6)+6)%6)}" x="${f1(-z/2)}" y="${f1(-z*.8)}" width="${f1(z)}" height="${f1(z)}"/></g></g>`}
- const city=w=='u',d=city?'M-12 7V-3l6-6 6 6v-1h2v-8l5-4 5 4V7Z':'M-8 6V-3l8-7 8 7V6Z',sh=city?'M7-16L12-12V7H7Z':'M0-10L8-3V6H0Z';
- return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${f1(u*100)/100})"><g class="${cls||''}"><ellipse cy="7" rx="${city?14:10}" ry="3" fill="#000" opacity=".25"/><path d="${d}" fill="${pc(k)}" stroke="${pd(k)}" stroke-width="1.6" stroke-linejoin="round"/><path d="${sh}" fill="#000" opacity=".14"/></g></g>`}
+// poblado y ciudad en vector, vistos de tres cuartos (como el tablero inclinado): frente del color, costado en sombra, techo con luz
+function casa(k,city,sombra){const c=pc(k),o=pd(k),F=(d,ov,op)=>`<path d="${d}" fill="${c}" stroke="${o}" stroke-width="1.1" stroke-linejoin="round"/>`+(ov?`<path d="${d}" fill="${ov}" opacity="${op}"/>`:''),
+ dark='#1a0f06',sh=sombra===false?'':`<ellipse cx="${city?2:3}" cy="7.6" rx="${city?16:13}" ry="${city?4:3.6}" fill="${dark}" opacity=".35"/>`;
+ if(!city)return `<g transform="translate(-3 0)">${sh}${F('M0-9L6-12L14-5L8-2Z','#fff',.3)}${F('M8-2L14-5V4L8 7Z',dark,.28)}${F('M-8 7V-2L0-9L8-2V7Z')}<path d="M-2 7V3.4a2 2 0 0 1 4 0V7Z" fill="${dark}" opacity=".55"/><path d="M-6.6-2.2L0-8" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".45"/></g>`;
+ return `<g transform="translate(-1 0)">${sh}${F('M-6-7L-1-10L5-4L0-1Z','#fff',.3)}${F('M4.5-17L9.5-20L14-14L9-11Z','#fff',.3)}${F('M9-11L14-14V4L9 7Z',dark,.28)}${F('M0 7V-11L4.5-17L9-11V7Z')}${F('M-12 7V-1L-6-7L0-1V7Z')}<rect x="2.6" y="-8.5" width="3.8" height="4.2" rx=".8" fill="${dark}" opacity=".55"/><rect x="2.6" y="-1.5" width="3.8" height="3.6" rx=".8" fill="${dark}" opacity=".55"/><path d="M-8 7V3.4a2 2 0 0 1 4 0V7Z" fill="${dark}" opacity=".55"/><path d="M-10.6-1.2L-6-5.8M1.2-11.2L4.5-15.6" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".45"/></g>`}
+function piece(x,y,u,k,w,cls){return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${f1(u*95)/100})"><g class="${cls||''}">${casa(k,w=='u')}</g></g>`}
+// ícono suelto de pieza (barra, costos): poblado, ciudad o camino del color del jugador
+function pzSvg(w,k){k=((k%6)+6)%6;const c=pc(k),o=pd(k);
+ if(w=='c')return `<svg class="co-pz" viewBox="-14 -14 28 28"><line x1="-9" y1="8" x2="9" y2="-8" stroke="#1a0f06" stroke-opacity=".3" stroke-width="7" stroke-linecap="round" transform="translate(0 2)"/><line x1="-9" y1="8" x2="9" y2="-8" stroke="${o}" stroke-width="7" stroke-linecap="round"/><line x1="-9" y1="8" x2="9" y2="-8" stroke="${c}" stroke-width="4.4" stroke-linecap="round"/><line x1="-8" y1="6" x2="7.6" y2="-7.6" stroke="#fff" stroke-opacity=".4" stroke-width="1.2" stroke-linecap="round"/></svg>`;
+ return `<svg class="co-pz" viewBox="${w=='u'?'-15 -22 32 32':'-14 -15 30 25'}">${casa(k,w=='u')}</svg>`}
 function road(A,B,k,cls){const f=.17,a=[A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f],b=[B[0]+(A[0]-B[0])*f,B[1]+(A[1]-B[1])*f];
  if(!OFF2){const L=(dy,c,w,o)=>`<line x1="${f1(a[0])}" y1="${f1(a[1]+dy)}" x2="${f1(b[0])}" y2="${f1(b[1]+dy)}" stroke="${c}" stroke-width="${f1(U*w)}" stroke-linecap="round"${o?` opacity="${o}"`:''}/>`;
   return `<g class="${cls||''}">${L(U*.07,'#1a0f06',.2,.35)}${L(U*.03,pd(k),.2)}${L(0,pc(k),.14)}${L(-U*.035,'#fff',.045,.35)}</g>`}
@@ -139,7 +146,7 @@ function tap(x,y){if(!spots||!G0)return;const g=D.geo(G0.hx),[wx,wy]=toW(x,y),k=
  spots.L.forEach(id=>{const p=spots.w=='h'?g.H[id]:spots.w=='c'?g.E[id]:g.V[id],d=Math.hypot(p.x*U-wx,p.y*U-wy);if(d<bd){bd=d;best=id}});
  const lim=Math.max(30/k,U*(spots.w=='h'?.95:.55));if(best>=0&&bd<=lim&&CO2.onTap)CO2.onTap(spots.w,best)}
 // ---------- API ----------
-const CO2=window.CO2={onTap:null,
+const CO2=window.CO2={onTap:null,pzSvg,
  show(on){if(on&&!root)mk();if(!root)return;if(on===shown)return;shown=on;
   if(on){root.classList.remove('sale');root.classList.add('on');root.style.display=''}
   else{root.classList.add('sale');root.classList.remove('on');setTimeout(()=>{if(!shown){root.style.display='none';bkey='';prev=null;gT.innerHTML='';gP.innerHTML='';gS.innerHTML=''}},380)}},
