@@ -31,6 +31,6 @@ function meces(g){g.updateMatrixWorld(true);const ms=[],W=new THREE.Vector3();g.
    sh.vertexShader='attribute vec4 aBc;uniform float uT,uA,uK;uniform vec3 uOla[12];\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nif(aBc.w>.5){float f=aBc.w*2.17,r=.035*sin(uT*1.3+f),q=.02*sin(uT*.9+f*1.7);vec3 d=transformed-aBc.xyz;d.yz=mat2(cos(r),sin(r),-sin(r),cos(r))*d.yz;d.xy=mat2(cos(q),sin(q),-sin(q),cos(q))*d.xy;vec3 wo=uOla[int(aBc.w+.5)-1];d.y+=wo.y*d.x+wo.z*d.z;transformed=aBc.xyz+d;transformed.y+=wo.x*uK;transformed.y+=uA*sin(uT*1.1+f*.8);}')};
   m.customProgramCacheKey=()=>'coBarco';o.material=m})}
 const RMo=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-function paso(now){if(!RMo())UT.value=now/1000;if(window.CO3W)CO3W.paso(now)}
+function paso(now){if(!RMo())UT.value=now/1000;if(window.CO3W)CO3W.paso(now);if(window.CO3V)CO3V.paso(now)}
 window.CO3T={pon,baja,paso};
 })();

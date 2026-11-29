@@ -63,10 +63,10 @@ Módulo c_colonos3d_agua.js (CO3W). Sobre el material de la malla de agua del ta
 
 ## U2. Viento — medium
 Módulo c_colonos3d_viento.js (CO3V). `onBeforeCompile` en los materiales de las InstancedMesh de CO3A (pinos, árboles, trigo, pasto alto):
-1. [ ] Balanceo según la altura del vértice en el modelo (`position.y` normalizada; la base no se mueve). Revisar que el origen de cada pieza esté en su base (si no, corregir en colonos_g5.py y reexportar = high, avisar).
-2. [ ] Ráfaga que cruza la isla: fase = dot(posición del mundo de la instancia, dirección del viento) − t; amplitud distinta por tipo (trigo más, pinos menos).
-3. [ ] Uniform por loseta para apagar el viento (ladrón, A3) — usar un atributo de instancia `aViento` (0–1).
-4. [ ] Alto: no (es costo de vértices en miles de instancias). Probar en Alto con `?u=viento` y decidir con la medición.
+1. [x] Balanceo según la altura del vértice en el modelo (`position.y` normalizada; la base no se mueve). Revisar que el origen de cada pieza esté en su base (si no, corregir en colonos_g5.py y reexportar = high, avisar).
+2. [x] Ráfaga que cruza la isla: fase = dot(posición del mundo de la instancia, dirección del viento) − t; amplitud distinta por tipo (trigo más, pinos menos).
+3. [x] Uniform por loseta para apagar el viento (ladrón, A3) — usar un atributo de instancia `aViento` (0–1).
+4. [~] Alto: no (es costo de vértices en miles de instancias). Probar en Alto con `?u=viento` y decidir con la medición.
 - Termina cuando: aprobado en video; costo ≤ 1 ms en la laptop.
 
 ## U3. Vida en las losetas — medium

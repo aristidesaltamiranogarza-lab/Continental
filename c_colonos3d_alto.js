@@ -21,7 +21,7 @@ function lee(tipo,gl){gl.scene.updateMatrixWorld(true);let ter=null;const ms=[];
  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(ter.matrixWorld);if(v.x*v.x+v.z*v.z<RF*RF/(KX*KX)){hi=Math.max(hi,v.y);lo=Math.min(lo,v.y)}}
  const Y=window.CO3K?CO3K.TOP:.29,dy=Y-REF,B=new THREE.Matrix4().makeTranslation(0,dy,0).multiply(new THREE.Matrix4().makeScale(KX,1,KX));
  const por=new Map(),w=new THREE.Vector3();ms.forEach(o=>{if(o!==ter&&CLARO[tipo]){w.setFromMatrixPosition(o.matrixWorld);if(w.x*w.x+w.z*w.z<CLARO[tipo]**2)return}   // árboles que taparían la ficha
- const k=o.geometry.uuid+'|'+o.material.uuid;let e=por.get(k);if(!e)por.set(k,e={geo:o.geometry,mat:o.material,L:[]});e.L.push(B.clone().multiply(o.matrixWorld))});
+ const k=o.geometry.uuid+'|'+o.material.uuid;let e=por.get(k);if(!e)por.set(k,e={geo:o.geometry,mat:o.material,L:[],nm:o.name+" "+(o.geometry.name||"")});e.L.push(B.clone().multiply(o.matrixWorld))});
  const r=[...por.values()];r.top=(hi>-1e9?hi:REF)+dy;r.bot=(lo<1e9?lo:REF)+dy;return r}
 function baja(key){const [tipo,v]=key.split(':');return P[key]||(P[key]=CGLB.cargador().then(Ld=>Ld.loadAsync('modelos/colonos/alto/'+tipo+(v>1?'_'+v:'')+'.glb?v='+V)).then(gl=>{const r=lee(tipo,gl);if(r)T0[key]=r;return !!r})
  .catch(e=>{console.warn('Colonos alto '+key+':',e);return false}))}
@@ -46,7 +46,7 @@ function pon(IS,G,cb){if(!on()||!IS||!G||IS.alto)return false;const claves=()=>{
   if(T.g.children[1]){T.g.children[1].scale.setScalar(.82);T.g.children[1].position.y=T.top+.001}
   const km=T.mat,ref=[];im.forEach(x=>{const j=x.userData.Ts.indexOf(T);if(j>=0)ref.push([x,j*x.userData.e.L.length,x.userData.e.L.length])});
   T.mat={k:km,color:{setScalar(v){km.color.setScalar(v);C.setScalar(v);ref.forEach(([x,a,n])=>{for(let j=a;j<a+n;j++)x.setColorAt(j,C);x.instanceColor.needsUpdate=true})}}}});
- IS.alto=im;sync(IS);return true}
+ IS.alto=im;sync(IS);if(window.CO3V)CO3V.pon(IS);return true}
 function sync(IS){if(!IS||!IS.alto)return;IS.alto.forEach(m=>{const {e,Ts,R}=m.userData,n=e.L.length;Ts.forEach((T,t)=>{T.g.updateMatrix();M2.multiplyMatrices(T.g.matrix,R[t]);for(let j=0;j<n;j++)m.setMatrixAt(t*n+j,M.multiplyMatrices(M2,e.L[j]))});m.instanceMatrix.needsUpdate=true})}
 window.CO3A={on,pon,sync,baja};
 })();
