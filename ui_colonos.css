@@ -340,3 +340,7 @@ html.co-bus .co-tag.on{border-color:color-mix(in srgb,var(--c) 55%,#3a2a1e)}
 .co-flu,.co-mat .co-flu{margin-left:0}
 .co-mat .co-ch b.q{background:#3A2416;color:#FFF8EE;animation:none}
 .co-mat .co-das small{left:4px;translate:none}
+/* apagadas: quietas a la misma altura; la tasa (×4) debajo de la carta, sin taparla */
+.co-mat .co-ch:disabled .co-tfl,.co-mat .co-ch:disabled::before{animation:none}
+.co-mat .co-das small{left:50%;translate:-50% 0;bottom:-13px}
+.co-mat.bk .co-das{margin-bottom:12px}
