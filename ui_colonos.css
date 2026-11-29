@@ -79,9 +79,8 @@
 .co-tb.no{opacity:.5}.co-tb.on{transform:translateY(-6px);border:2px solid var(--ui-accent)}.co-tb:active{transform:scale(.94)}
 .co-tb small{position:absolute;top:3px;right:6px;font:800 10px/1 var(--ui-font);color:var(--ui-sub)}
 .co-pz{width:28px;height:28px}
-.co-cost{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;max-width:46px}
-.co-cost i{width:7px;height:7px;border-radius:50%;background:var(--dc);border:1px solid rgba(40,20,10,.35)}
-.co-cost i.f{background:none;border:1.3px dashed var(--dc);filter:brightness(.8)}
+.co-cost{display:flex;gap:0;flex-wrap:wrap;justify-content:center;max-width:48px}
+.co-cost .co-ri{width:12px;height:12px;margin:-1px}
 .co-acc{display:flex;gap:8px;align-items:center}
 .co-acc .ui-rb{width:44px;height:44px}.co-acc .ui-rb svg{width:22px;height:22px}
 .co-main{min-width:118px;min-height:52px;font-size:17px}.co-main svg{width:22px;height:22px}
@@ -208,6 +207,9 @@
 .co-cal button:focus-visible{outline:2px solid var(--ui-accent);outline-offset:1px}
 @media (max-width:440px){.co-cal button{min-width:30px;padding:0 6px;font-size:13px}}
 /* lugares de poblado en 2D: una ola sale del centro y los enciende al pasar */
-.co-ola{transform-box:fill-box;transform-origin:center;opacity:.6;animation:co-ola 2.2s ease-in-out infinite;animation-delay:var(--o,0s)}
-@keyframes co-ola{0%,32%,100%{transform:scale(1);opacity:.6}14%{transform:scale(1.45);opacity:1}}
-@media (prefers-reduced-motion:reduce){.co-ola{animation:none;opacity:.9}}
+.co-olp{transform-box:fill-box;transform-origin:center;opacity:.6;animation:co-olp 2.2s ease-in-out infinite;animation-delay:var(--o,0s)}
+@keyframes co-olp{0%,32%,100%{transform:scale(1);opacity:.6}14%{transform:scale(var(--s,1.45));opacity:1}}
+@media (prefers-reduced-motion:reduce){.co-olp{animation:none;opacity:.9}}
+/* tarjetas de recurso en cero: chicas, para que la mano no ocupe de más */
+.co-piles .co-pile.z{width:clamp(22px,2.8vw,30px);transition:width .25s cubic-bezier(.3,1.4,.5,1)}.co-piles .co-pile.z .co-ri{width:80%}
+.co-strip{border:2px solid var(--c,transparent)}

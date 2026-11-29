@@ -140,7 +140,7 @@ Cada GLB pesa ~500–800 KB con texturas WebP. Extra 'alto' en la loseta = REL.A
 
 ## Lo que falta de la mesa y la interfaz — 28 nov 2026
 Tres pasos. Esfuerzo: bajo / medio / alto (alto = Blender u arte nuevo; avisar antes).
-1. Interfaz en un solo pase — medio
+1. [x] Interfaz en un solo pase — medio
    - Barra de arriba: quitar los conteos sueltos (8, casa, 8, camino, 9) o darles ícono claro.
    - Bandeja de construir: costo con íconos de recurso, no puntos.
    - Mano: cartas en cero más chicas o escondidas.

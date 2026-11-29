@@ -86,11 +86,11 @@ function pieces(G,me,o){const g=D.geo(G.hx),u=U*.034,col=o.col||pc(Math.max(0,me
  // lugares válidos: se levantan como pegs con sus puntitos; el elegido muestra la pieza fantasma
  spots=o.spots&&o.spots.L&&o.spots.L.length?o.spots:null;root.classList.toggle('pick',!!spots);let t='';
  if(spots){const w=spots.w,gh=o.ghost&&o.ghost.at;spots.L.forEach((id,j)=>{const dl=`style="--d:${Math.min(j*25,400)}ms"`;
-  if(w=='h'){const[x,y]=hc(g.H[id]);t+=`<g transform="translate(${f1(x)} ${f1(y)})"><g class="co-peg h${gh===id?' on':''}" ${dl}><circle r="${f1(U*.62)}" fill="rgba(253,246,233,.22)" stroke="#FDF6E9" stroke-width="${f1(U*.06)}" stroke-dasharray="${f1(U*.16)} ${f1(U*.1)}"/></g></g>`}
+  if(w=='h'){const[x,y]=hc(g.H[id]);t+=`<g transform="translate(${f1(x)} ${f1(y)})"><g class="co-peg h${gh===id?' on':''}" ${dl}><g class="co-olp" style="--s:1.12;--o:${(Math.hypot(x,y)/U*.42).toFixed(2)}s"><circle r="${f1(U*.62)}" fill="rgba(253,246,233,.22)" stroke="#FDF6E9" stroke-width="${f1(U*.06)}" stroke-dasharray="${f1(U*.16)} ${f1(U*.1)}"/></g></g></g>`}
   else if(w=='c'){const E=g.E[id],A=g.V[E.v[0]],B=g.V[E.v[1]],a=Math.atan2(B.y-A.y,B.x-A.x)*180/Math.PI;
-   t+=`<g transform="translate(${f1(E.x*U)} ${f1(E.y*U)}) rotate(${f1(a)})"><g class="co-peg${gh===id?' on':''}" ${dl}><rect x="${f1(-U*.36)}" y="${f1(-U*.15)}" width="${f1(U*.72)}" height="${f1(U*.3)}" rx="${f1(U*.15)}" fill="#FDF6E9" stroke="#C2512A" stroke-width="${f1(U*.08)}"/></g></g>`}
+   t+=`<g transform="translate(${f1(E.x*U)} ${f1(E.y*U)}) rotate(${f1(a)})"><g class="co-peg${gh===id?' on':''}" ${dl}><g class="co-olp" style="--s:1.25;--o:${(Math.hypot(E.x,E.y)*.42).toFixed(2)}s"><rect x="${f1(-U*.36)}" y="${f1(-U*.15)}" width="${f1(U*.72)}" height="${f1(U*.3)}" rx="${f1(U*.15)}" fill="#FDF6E9" stroke="#C2512A" stroke-width="${f1(U*.08)}"/></g></g></g>`}
   else{const V=g.V[id];   // sin número: punto suave que la ola enciende desde el centro
-   t+=`<g transform="translate(${f1(V.x*U)} ${f1(V.y*U)})"><g class="co-peg${gh===id?' on':''}" ${dl}><g class="co-ola" style="--o:${(Math.hypot(V.x,V.y)*.42).toFixed(2)}s"><circle r="${f1(U*.26)}" fill="#FFF4DE" opacity=".35"/><circle r="${f1(U*.13)}" fill="#FFF8EA" stroke="#3A2416" stroke-opacity=".35" stroke-width="${f1(U*.03)}"/></g></g></g>`}});
+   t+=`<g transform="translate(${f1(V.x*U)} ${f1(V.y*U)})"><g class="co-peg${gh===id?' on':''}" ${dl}><g class="co-olp" style="--o:${(Math.hypot(V.x,V.y)*.42).toFixed(2)}s"><circle r="${f1(U*.26)}" fill="#FFF4DE" opacity=".35"/><circle r="${f1(U*.13)}" fill="#FFF8EA" stroke="#3A2416" stroke-opacity=".35" stroke-width="${f1(U*.03)}"/></g></g></g>`}});
   if(o.ghost&&o.ghost.at!=null){const id=o.ghost.at,w2=o.ghost.w;
    if(w2=='c'){const E=g.E[id];t+=road([g.V[E.v[0]].x*U,g.V[E.v[0]].y*U],[g.V[E.v[1]].x*U,g.V[E.v[1]].y*U],me,'co-gh')}
    else if(w2=='p'||w2=='u')t+=piece(g.V[id].x*U,g.V[id].y*U+u*2,u*1.1,me,w2,'co-gh')

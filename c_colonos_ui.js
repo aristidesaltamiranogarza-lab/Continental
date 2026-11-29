@@ -55,7 +55,7 @@ function mano(){const g=G(),k=me(),r=g.res[k]||[0,0,0,0,0],dv=g.dev[k]||[],m=mat
  const devs=Object.keys(grp).sort().map(key=>devCard(key[0],grp[key],key[1]?'nuevo':'',true)).join('');
  return `<div class="co-mano"><span class="co-yo" style="--c:${pc(k)}"><em class="${k%D.PCOL.length==2?'cl':''}" style="background:${pc(k)}">${g.vp[k]}</em>${g.lr===k?medal('lr'):''}${g.ga===k?medal('ga'):''}${g.kn[k]?`<i class="co-nk">${g.kn[k]}</i>`:''}</span><div class="co-piles">${piles}</div>${devs?`<div class="co-devs">${devs}</div>`:''}</div>`}
 function tray(){const g=G(),k=me(),r=g.res[k]||[0,0,0,0,0],lf=D.left(g,k);
- return `<div class="co-tray">`+['c','p','u','d'].map((w,j)=>{const cost=D.COST[w],h=r.slice();const dots=cost.map((x,i)=>Array(x).fill(i)).flat().map(i=>{const ok=h[i]-->0;return `<i class="${ok?'':'f'}" style="--dc:${DOT[i]}"></i>`}).join('');
+ return `<div class="co-tray">`+['c','p','u','d'].map((w,j)=>{const cost=D.COST[w],h=r.slice();const dots=cost.map((x,i)=>Array(x).fill(i)).flat().map(i=>{const ok=h[i]-->0;return rico(i,0,ok?null:.3)}).join('');
   const ok=canB(w),n=w=='d'?g.deck:lf[w];
   return `<button class="co-tb${sel===w?' on':''}${ok?'':' no'}" style="--d:${80+j*50}ms" onclick="COU.tray('${w}')" aria-label="${{c:'Camino',p:'Poblado',u:'Ciudad',d:'Carta'}[w]}" ${ok||sel===w?'':'aria-disabled="true"'}>${pzs(w,k)}<span class="co-cost">${dots}</span><small>${n}</small></button>`}).join('')+'</div>'}
 function myOffer(){const g=G();return (g.offers||[]).find(o=>o.from===me()&&o.from===g.turn)}
@@ -87,8 +87,8 @@ function hint(){const g=G(),st=g.st,k=me();if(g.phase!=='play')return '';
 // últimas jugadas como íconos (arriba, sin registro que abrir)
 function tira(){const g=G(),L=(g.log||[]).filter(x=>['tira','pone','compra','juega','roba','trato','banco','ladron'].includes(x.t)).slice(-5);
  const ic=x=>x.t=='tira'?`<b>${x.s}</b>`:x.t=='pone'?pzs(x.w,x.k):x.t=='compra'?pzs('d',x.k):x.t=='juega'?`<i class="co-mj" style="--dc:${DEVC[x.c]}"></i>`:x.t=='roba'||x.t=='ladron'?'<i class="co-mr"></i>':x.t=='trato'||x.t=='banco'?SWAP:'';
- const d=g.dice&&g.dice[0]?`<span class="co-dice">${die(g.dice[0])}${die(g.dice[1])}</span>`:'';
- return `<div class="ui-pill co-strip">${d}${L.map(x=>`<span class="co-lm" style="--c:${pc(x.k)}">${ic(x)}</span>`).join('')}</div>`}
+ if(!g.dice||!g.dice[0])return '';const t=L.filter(x=>x.t=='tira').pop();
+ return `<div class="ui-pill co-strip"${t?` style="--c:${pc(t.k)}"`:''}><span class="co-dice">${die(g.dice[0])}${die(g.dice[1])}</span></div>`}
 // ---------- capas: oferta para ti, tapete de comercio, descarte, carta, final ----------
 function ofertas(){const g=G(),k=me(),T=g.turn;if(g.st!='main'||k<0)return '';
  const L=(g.offers||[]).filter(o=>o.from!==k&&((o.from===T&&(o.to<0||o.to===k)&&!o.si.includes(k)&&!o.no.includes(k))||(o.from!==T&&T===k)));if(!L.length)return '';const o=L[0];
