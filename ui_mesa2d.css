@@ -82,6 +82,10 @@ html[data-game] .m2d #hand .c.nw{animation:m2in .5s cubic-bezier(.2,.9,.3,1.25)}
 .m2d-bb.uno{background:#ffd23f;color:#3a2416;font-size:17px;border-color:transparent}
 /* menú y final */
 .m2d-menu details{margin:8px 0}.m2d-menu summary{cursor:pointer;font-weight:800;padding:8px 0}
+.m2d-tabs{display:flex;width:100%;margin:12px 0 6px;cursor:default}.m2d-tabs button{all:unset;flex:1;display:flex;align-items:center;justify-content:center;padding:0 8px;border-radius:999px;color:var(--ui-sub);cursor:pointer;transition:background .2s,color .2s}
+.m2d-tabs button.on{background:var(--ui-accent);color:var(--ui-on)}.m2d-tabs button:focus-visible{outline:2px solid var(--ui-accent);outline-offset:1px}
+.m2d-tbd{max-height:40vh;overflow:auto;padding:4px 2px 8px;animation:m2d-tbd .25s cubic-bezier(.3,1.2,.5,1) both}@keyframes m2d-tbd{from{opacity:0;transform:translateY(-6px)}}
+.m2d-menu .ui-row .ui-dim{flex:none}
 .m2d-menu .ui-btn.full{margin-top:8px}.m2d-mus{flex-wrap:wrap}
 .m2d-fin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;width:min(420px,calc(100% - 32px));max-height:calc(100% - 16px);overflow:auto;box-sizing:border-box;
  padding:18px 20px;border-radius:var(--ui-r);background:var(--ui-sheet);border:1px solid var(--ui-line);box-shadow:var(--ui-shadow);text-align:center;animation:m2in .5s cubic-bezier(.2,.9,.3,1.2)}

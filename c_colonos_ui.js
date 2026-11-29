@@ -20,12 +20,12 @@ const PZS={c:'<line x1="-8" y1="6" x2="8" y2="-6" stroke="var(--pd)" stroke-widt
  p:'<path d="M-8 7V-2l8-7 8 7V7Z" fill="var(--pc)" stroke="var(--pd)" stroke-width="1.6" stroke-linejoin="round"/>',
  u:'<path d="M-11 8V-2l5.5-5.5 5.5 5.5v-1h2v-7l4.5-3.5 4.5 3.5V8Z" fill="var(--pc)" stroke="var(--pd)" stroke-width="1.6" stroke-linejoin="round"/>',
  d:'<rect x="-6.5" y="-9" width="13" height="18" rx="2.4" fill="#8C3B2E" stroke="#F1E4CC" stroke-width="1.3"/><circle r="3.4" fill="none" stroke="#F1E4CC" stroke-width="1.1" opacity=".75"/>'};
-const pzs=(w,k)=>`<img class="co-pz" src="${ICO({c:'camino',p:'poblado',u:'ciudad',d:'carta'}[w])}" alt="" draggable="false">`;
+const pzs=(w,k)=>`<img class="co-pz" src="${w!=='d'&&w in{c:1,p:1,u:1}?ICO('pz_'+w+'_'+((k>=0?k:me())%6+6)%6):ICO('carta')}" alt="" draggable="false">`;   // poblado, ciudad y camino: las piezas de la mesa con el color de quien las tiene (blender/colonos_iconos_piezas.py)
 const medal=t=>`<i class="co-md" title="${t=='lr'?'Ruta más larga':'Ejército más grande'}">${t=='lr'?'<svg viewBox="0 0 24 24"><path d="M5 19L19 5" stroke="#5A3A0E" stroke-width="3" stroke-linecap="round"/></svg>':'<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z" fill="none" stroke="#5A3A0E" stroke-width="2.4"/></svg>'}</i>`;
 const devCard=(c,n,cls,on)=>`<button class="co-dv ${cls||''}" style="--dc:${DEVC[c]}" ${on?`onclick="COU.dev('${c}')"`:'tabindex="-1"'} aria-label="${DEVN[c]}"><span>${DEVN[c]}</span>${n>1?`<b>${n}</b>`:''}</button>`;
 const die=v=>`<i class="co-die" data-v="${v}">${'<u></u>'.repeat(v)}</i>`;
 // ---------- quién y qué ----------
-const BD=()=>window.COB?COB():CO2,der=()=>window.CO3&&CO3.usa()!=null?(CO3.usa()&&window.MCAM?MCAM.boton(CO3.top,'CO3.arriba()'):'')+calSeg():'';
+const BD=()=>window.COB?COB():CO2,der=()=>window.CO3&&CO3.usa()!=null?(CO3.usa()&&window.MCAM?MCAM.boton(CO3.top,'CO3.arriba()'):''):'',vista=()=>window.CO3?`<div class="ui-row"><span>Vista</span>${calSeg()}</div>`:'';   // la calidad vive en el menú
 const G=()=>V.G,me=()=>V.me,act=()=>V.G.actor,mine=()=>V.G.phase==='play'&&act()===me()&&me()>=0;
 function spots(){const g=G(),k=me();if(!mine())return null;const st=g.st;
  if(st=='setup')return g.sv<0?{w:'p',L:D.spots(g,k,'p')}:{w:'c',L:D.spots(g,k,'c')};
@@ -123,12 +123,12 @@ function final(){const g=G(),w=g.win,ks=g.players.map((p,k)=>k).sort((a,b)=>g.vp
 // ---------- la mesa ----------
 function mesa(){const g=G(),k=me(),n=g.players.length,ks=[];
  if(k>=0)for(let j=1;j<n;j++)ks.push((k+j)%n);else for(let j=0;j<n;j++)ks.push(j);
- if(g.phase==='final')return M2D.mesa({cls:'co2d fin',estilo:edl(),top:tira(),der:der(),capa:`<div class="co-ui">${final()}</div>`,rules:GM.colonos.rules});
+ if(g.phase==='final')return M2D.mesa({cls:'co2d fin',estilo:edl(),top:tira(),der:der(),capa:`<div class="co-ui">${final()}</div>`,rules:GM.colonos.rules,menu:vista()});
  const h=hint(),sp=spots();
  const capa=`<div class="co-ui${sp?' pick':''}"><div class="co-riv">${ks.map((x,j)=>`<div class="co-in" style="--d:${j*60}ms">${tag(x)}</div>`).join('')}</div>
  ${k>=0?mano()+`<div class="co-der">${tray()}${acciones()}</div>`:''}
  ${h?`<div class="co-hint ui-pill" role="status">${h}</div>`:''}${ofertas()}${mio()}${tapete()}${descarte()}${cartaSheet()}</div>`;
- return M2D.mesa({cls:'co2d',estilo:edl(),top:tira(),der:der(),capa,rules:GM.colonos.rules})}
+ return M2D.mesa({cls:'co2d',estilo:edl(),top:tira(),der:der(),capa,rules:GM.colonos.rules,menu:vista()})}
 // vista del tablero: 2D (Ligero), Medio (kit) o Alto (isla horneada)
 const calSeg=()=>{const q=CO3.usa()?coCal():'2d';return `<div class="ui-dim co-cal" role="group" aria-label="Vista del tablero">${[['2d','2D'],['medio','Medio'],['alto','Alto']].map(([k,t])=>`<button type="button" class="${q===k?'on':''}" aria-pressed="${q===k}" onclick="CO3.cal('${k}')">${t}</button>`).join('')}</div>`};
 const edl=()=>`--edl:-${Math.min(9e4,Date.now()-t0)}ms`;

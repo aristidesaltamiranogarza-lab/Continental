@@ -25,10 +25,10 @@ function pon(IS,G,me){if(!IS||!G)return;const g=D.geo(G.hx),c=IS.c,pcol=me>=0?D.
  if(IS0===IS&&k===key)return;if(IS0!==IS)S=[];IS0=IS;key=k;
  S.forEach(s=>s.parent&&s.parent.remove(s));S=[];
  G.ports.forEach((pt,i)=>{const Ed=g.E[pt.e],h=g.H[pt.h];if(!Ed||!h)return;const ux=Ed.x-h.x,uz=Ed.y-h.y,l=Math.hypot(ux,uz)||1;
-  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(pt.r,mio[i]?pcol:null),transparent:true,depthTest:false,depthWrite:false,sizeAttenuation:false}));
-  s.center.set(.5,.08);s.renderOrder=6;s.position.set(Ed.x-c[0]+ux/l*.56,.62,Ed.y-c[1]+uz/l*.56);s.userData.mio=mio[i];IS.g.add(s);S.push(s)})}
-// tamaño en pantalla: ~5.5% del alto (26–42 px), crece un poco con el zoom
-function paso(CA,H,k){if(!S.length||!CA)return;const P=CA.projectionMatrix.elements[5]||3,px=Math.max(26,Math.min(42,H*.055))*(1+.22*Math.max(0,(k||1)-1));
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex(pt.r,mio[i]?pcol:null),transparent:true,depthWrite:false,sizeAttenuation:false}));
+  s.center.set(.5,.08);s.renderOrder=6;s.material.opacity=.92;s.position.set(Ed.x-c[0]+ux/l*.56,.42,Ed.y-c[1]+uz/l*.56);s.userData.mio=mio[i];IS.g.add(s);S.push(s)})}
+// tamaño en pantalla: ~3% del alto (15–22 px), crece un poco con el zoom
+function paso(CA,H,k){if(!S.length||!CA)return;const P=CA.projectionMatrix.elements[5]||3,px=Math.max(15,Math.min(22,H*.03))*(1+.3*Math.max(0,(k||1)-1));
  S.forEach(s=>{const hs=(s.parent&&s.parent.scale.x)||1,y=px*(s.userData.mio?1.12:1)*2/(P*H)/hs;s.scale.set(y*W/HH,y,1)})}
 window.CO3PU={pon,paso,get on(){return S.length>0}};
 })();

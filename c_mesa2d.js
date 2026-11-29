@@ -59,11 +59,15 @@ function bb(k,t,c){const s=document.querySelector(`#app .m2d [data-seat="${k}"]`
  e.className='m2d-bb'+(c?' '+c:'')+(up?' up':'');e.textContent=t;FX.appendChild(e);const w=e.offsetWidth;
  e.style.left=Math.max(8+w/2,Math.min(innerWidth-8-w/2,r.left+r.width/2))+'px';e.style.top=(up?r.top-8:r.bottom+4)+'px';setTimeout(()=>e.remove(),2400)}
 // ---------- menú (una hoja con lo que no es la partida) ----------
-let abierto=false;
+let abierto=false,tab='';
+// Historial, Jugadores y Reglas: una fila de pestañas; tocar una abre su contenido debajo, tocarla otra vez lo cierra
+function pestanas(o,G){const rg=(o.rules||'').replace(/^\s*<details[^>]*>\s*<summary>[^<]*<\/summary>/,'').replace(/<\/details>\s*$/,'');
+ const T=[G&&G.log&&G.log.length?['lg','Historial',()=>logv()]:null,['pl','Jugadores',()=>plist()],rg.trim()?['rg','Reglas',()=>rg]:null].filter(Boolean),t=T.find(x=>x[0]===tab);
+ return `<div class="ui-dim m2d-tabs" role="tablist">${T.map(([k,n])=>`<button type="button" role="tab" aria-selected="${k===tab}" class="${k===tab?'on':''}" onclick="M2D.tab('${k}')">${n}</button>`).join('')}</div>${t?`<div class="m2d-tbd ui-desl" role="tabpanel">${t[2]()}</div>`:''}`}
 function menuHtml(o){const G=V.G;return `<div class="ui-scrim ligero" onclick="M2D.menu(0)"></div><div class="ui-sheet der m2d-menu"><div class="ui-hd"><b class="ui-h">Partida</b><button class="ui-x" onclick="M2D.menu(0)" aria-label="Cerrar">${ico('x')}</button></div><div class="ui-bd">
  ${o.menu||''}${window.UI&&UI.temaSw?`<div class="ui-row"><span>Modo oscuro</span>${UI.temaSw()}</div>`:''}<div class="ui-row"><span>Sonidos</span><label class="ui-sw"><input type="checkbox" ${mute?'':'checked'} onchange="mute=!this.checked;render()"><i></i></label></div>
  ${typeof musUI=='function'?`<div class="ui-row m2d-mus">${musUI()}</div>`:''}
- ${G&&G.log&&G.log.length?`<details><summary>Historial</summary>${logv()}</details>`:''}<details><summary>Jugadores</summary>${plist()}</details>${o.rules||''}
+ ${pestanas(o,G)}
  ${V.host?`<button class="ui-btn sec full" onclick="if(confirm('¿Cerrar la sala?')){send({t:'close'});leave()}">${ico('x')}Cerrar sala</button>`:''}</div></div>`}
 // o: {cls,estilo,redonda,domo,top,der,seats,centro,capa,hint,mine,yo,acc,ord,mano,menu,rules}; redonda: mesa circular con los asientos en su borde (Uno, Continental, Monopoly Deal); domo: acostado en celular la mesa crece y su borde cercano queda detrás de tu mano, como en 3D (Continental, Monopoly Deal)
 function mesa(o){emotes();const g=V.me>=0&&V.G&&V.G.phase!='final';if(!g)emAb=false;
@@ -77,7 +81,8 @@ function mesa(o){emotes();const g=V.me>=0&&V.G&&V.G.phase!='final';if(!g)emAb=fa
 function fieltro(j){const m=window.MESA_J&&MESA_J[j],c=(m&&m.col())||['#5d656f','#1d2126'];return `--m2d-fieltro:${c[0]};--m2d-fieltro2:${c[1]}`}
 const M2D=window.M2D={retrato,fieltro,reac,gesto,rivales,asiento,yo,abanico,fila,bb,mesa,suelta:null,teclas:null,
  gestos(){emAb=!emAb;if(typeof sfx=='function')sfx('tick');render()},
- menu(v){abierto=v==null?!abierto:!!v;render()}};
+ menu(v){abierto=v==null?!abierto:!!v;render()},
+ tab(t){tab=tab===t?'':t;render()}};
 // ---------- soltar una carta de tu mano en el centro (.m2d-drop) para jugarla ----------
 const enDrop=e=>{const t=document.elementFromPoint(e.clientX,e.clientY);return (t&&t.closest&&t.closest('.m2d .m2d-drop'))||null};   // puede haber varias zonas (descarte, bajadas)
 addEventListener('pointermove',e=>{if(typeof dg=='undefined'||!dg||!dg.on||!M2D.suelta)return;const z=enDrop(e);document.querySelectorAll('.m2d .m2d-drop').forEach(x=>x.classList.toggle('over',x===z))},true);
