@@ -3,15 +3,16 @@
 // modelos/colonos/sonidos/lista.json, ver SONIDOS_COLONOS.md) se usa la grabación; si no, se sintetiza aquí mismo con WebAudio (sin archivos).
 // API: COSND.p(nombre, {i, v}) — i: índice en una serie (sube el tono), v: volumen 0..1. Respeta mute de game.js.
 (function(){
-const DIRS='modelos/colonos/sonidos/',A={};let ctx=null,out=null,ruido=null,lista=null,buf={},pide={};
+const DIRS='modelos/colonos/sonidos/',A={};let listo=false,ctx=null,out=null,ruido=null,lista=null,buf={},pide={};
 function ac(){try{if(typeof AC!=='undefined'){AC=AC||new(window.AudioContext||window.webkitAudioContext)();ctx=AC}else ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();
  if(ctx.state!=='running')ctx.resume();if(!out||out.context!==ctx){out=ctx.createGain();out.gain.value=.7;const k=ctx.createDynamicsCompressor();k.threshold.value=-14;k.ratio.value=4;out.connect(k);k.connect(ctx.destination);ruido=null}}catch(e){return null}return ctx}
 const calla=()=>typeof mute!=='undefined'&&mute;
 // ---------- grabaciones (si las hay) ----------
-function carga(){if(lista)return;lista={};fetch(DIRS+'lista.json').then(r=>r.ok?r.json():{}).then(j=>{lista=j||{}}).catch(()=>{})}
-function graba(n,o){const v=lista&&lista[n];if(!v)return false;if(n==='mar'&&!o.v&&o.v!==undefined&&buf[v])return true;const L=Array.isArray(v)?v:[v],f=L[(Math.random()*L.length)|0];
+function baja(f){if(pide[f]||!ac())return;pide[f]=1;fetch(DIRS+f).then(r=>r.arrayBuffer()).then(a=>ctx.decodeAudioData(a)).then(b=>{buf[f]=b}).catch(()=>{pide[f]=0})}
+function carga(){if(lista)return;lista={};listo=false;fetch(DIRS+'lista.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{lista=j||{};listo=true;Object.values(lista).forEach(v=>[].concat(v).forEach(baja))}).catch(()=>{listo=true})}   // todas de una vez (~0.6 MB): ninguna jugada suena con el sustituto
+function graba(n,o){if(lista&&!listo)return true;const v=lista&&lista[n];if(!v)return false;if(n==='mar'&&!o.v&&o.v!==undefined&&buf[v])return true;const L=Array.isArray(v)?v:[v],f=L[(Math.random()*L.length)|0];
  if(buf[f]){const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buf[f];s.playbackRate.value=(o.r||1)*(o.r?1:1+(Math.random()-.5)*.06);g.gain.value=o.v==null?1:o.v;s.connect(g);g.connect(out);s.start();return true}
- if(!pide[f]){pide[f]=1;fetch(DIRS+f).then(r=>r.arrayBuffer()).then(a=>ctx.decodeAudioData(a)).then(b=>{buf[f]=b}).catch(()=>{})}return false}
+ baja(f);return true}   // con grabación pero aún sin bajar: silencio, no el sustituto
 // ---------- síntesis ----------
 function nb(){if(ruido)return ruido;const n=ctx.sampleRate,b=ctx.createBuffer(1,n,n),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return ruido=b}
 // ráfaga de ruido filtrado: t0 inicio, d duración, f frecuencia (o [f0,f1] barrido), q, tipo de filtro, v volumen
@@ -47,7 +48,7 @@ const SINT={
  juega_a(t){marimba(t,659.25,.2,.4);marimba(t+.09,880,.2,.45);marimba(t+.18,1318.5,.18,.6)},
  juega_m(t){for(let i=0;i<5;i++)tono(t+i*.07,2400+Math.random()*600,.18,.06,'sine',[[1.7,.5]])},
  juega_v(t){this.medalla(t)},
- toque(t){madera(t,520,.22)},
+ toque(t){sopla(t,.025,3800,3,'bandpass',.16)},
  error(t){madera(t,150,.35);madera(t+.09,130,.3)},
  gana(t){[523.25,659.25,783.99,1046.5].forEach((f,i)=>marimba(t+i*.12,f,.24,.6));[523.25,659.25,783.99].forEach(f=>tono(t+.55,f,1.6,.1,'triangle'))}};
 const COSND=window.COSND={
