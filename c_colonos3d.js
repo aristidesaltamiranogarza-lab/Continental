@@ -229,7 +229,7 @@ let gT=0,gN=0;function guarda(now){if(now-gT<1000)return;gT=now;if(!window.FPS||
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(100,now-(lastNow||now));lastNow=now;if(!shown||!IS)return;guarda(now);
  const hc=document.documentElement.classList;if(shR&&cv.parentNode!==root){if(hc.contains('h3on')||hc.contains('sala3d'))return;root.prepend(cv);szOk=false}
  if(innerWidth!==W||innerHeight!==H||!szOk){W=innerWidth;H=innerHeight;R.setSize(W,H,false);szOk=true;FC.k=''}
- camStep(dt,now);step(now);if(window.CO3T&&CO3T.paso)CO3T.paso(now);ola(now);if(window.CO3PU)CO3PU.paso(CA,H,VW.k);if(window.MPJ&&MPJ.on&&G0){MPJ.paso(now,G0.phase=='play'&&G0.actor>=0?seatDe(G0.actor):-1);MPJ.fin(G0.phase=='final'&&G0.win>=0?seatDe(G0.win):-1)}
+ camStep(dt,now);if(window.CO3Z&&CO3Z.on){CO3Z.paso(dt,now);dirty=Math.max(dirty,1)}step(now);if(window.CO3T&&CO3T.paso)CO3T.paso(now);ola(now);if(window.CO3PU)CO3PU.paso(CA,H,VW.k);if(window.MPJ&&MPJ.on&&G0){MPJ.paso(now,G0.phase=='play'&&G0.actor>=0?seatDe(G0.actor):-1);MPJ.fin(G0.phase=='final'&&G0.win>=0?seatDe(G0.win):-1)}
  const RT=Math.max(hx,hz)+.6,fs=shR&&window.FONDO?FONDO.pinta(R,CA,'colonos',{r:RT,rt:RT/CS()}):0;if(fs!==fz){fz=fs;casaModo()}
  if(!fs){R.setRenderTarget(null);R.autoClear=false;R.clear()}else if(window.CO3X&&CO3X.on()){const c=scr(v3(0,YT,0)),e=scr(v3(hx,YT,0));CO3X.fondo(R,c.x/W,1-c.y/H,Math.hypot(e.x-c.x,e.y-c.y)/H)}
  const au=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;if(dirty>0||anim.length||rollS){R.shadowMap.needsUpdate=true;if(dirty>0)dirty--}
@@ -257,7 +257,8 @@ const CO3=window.CO3={
  reset(){VT.k=1;VT.x=VT.z=VT.a=0;VT.e=arr?ELA:EL;IN.on=false},
  arriba(){arr=!arr;VT.e=arr?ELA:EL;document.querySelectorAll('.co2d .gj-arr').forEach(b=>{b.classList.toggle('on',arr);b.setAttribute('aria-pressed',arr)})},
  get top(){return arr},
- get zoom(){return VT.k}};
+ get zoom(){return VT.k},
+ get _(){return {SC,CA,IS,R,YT,hx,hz}}};
 // Medio | Alto | Ultra (Alto + vida: COLONOS_ULTRA.md). ?cal=… manda sin guardar; Ultra solo se elige solo en escritorio; coBaja = bajó a Alto por FPS en esta partida
 const CALQ=(location.search.match(/[?&]cal=(medio|alto|ultra)\b/)||[])[1],MOVC=matchMedia('(pointer:coarse)').matches;
 window.coCal=()=>{const q=CALQ||lsG('co_cal'),r=q==='medio'||q==='alto'||q==='ultra'?q:(window.CALIDAD==='completo'?(MOVC?'alto':'ultra'):'medio');return r==='ultra'&&window.coBaja?'alto':r};
