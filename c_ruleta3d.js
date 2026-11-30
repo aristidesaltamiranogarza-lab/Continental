@@ -228,7 +228,7 @@ function loop(now){raf=0;if(!shown)return;raf=requestAnimationFrame(loop);
  // la casa (c_casa3d.js back()) puede llevarse el lienzo compartido a su raíz (p. ej. la sala de espera un instante): sin esto quedaba todo negro
  if(shR&&cv.parentNode!==root&&!(document.documentElement.classList.contains('h3on')||document.documentElement.classList.contains('sala3d'))){root.prepend(cv);rstate();Wd=0}const dt=Math.min(100,now-(tPrev||now));tPrev=now;
  const b=root.getBoundingClientRect();if(b.width!==Wd||b.height!==Hd){Wd=b.width;Hd=b.height;R.setSize(Wd,Hd,false);CA.aspect=Wd/Math.max(1,Hd);CA.fov=Wd<Hd?84:70;CA.updateProjectionMatrix()}
- try{if(G0&&stg){stepRoom(now,dt);camStep(now,dt);stepPlayers(now,dt);RRG.step(dt);labels()}R.render(SC,CA)}catch(e){console.warn('Ruleta 3D:',e);failed=true;show(false);if(typeof render=='function')render()}
+ try{if(G0&&stg){stepRoom(now,dt);camStep(now,dt);stepPlayers(now,dt);RRG.step(dt);labels()}if(window.SOMB)SOMB.antes(R,SC);R.render(SC,CA);if(window.SOMB)SOMB.despues(R,SC)}catch(e){console.warn('Ruleta 3D:',e);failed=true;show(false);if(typeof render=='function')render()}
  if(now-humT>1000){humT=now;RRS.hum(shown)}}
 // tocar a alguien en tu turno = dispararle; arrastrar = mirar alrededor; doble clic = mirar al frente
 function tap(e){const G=G0;if(!G||G.phase!='play'||G.turn!==me||G.st!='aim')return;const r=cv.getBoundingClientRect();P2.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(P2,CA);

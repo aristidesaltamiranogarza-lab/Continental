@@ -420,7 +420,7 @@ function loop3(now){requestAnimationFrame(loop3);const a=active()&&!(window.SALA
  // primero el cuarto y la mesa; luego tu mano encima (que nunca la tape una cabeza ni la mesa)
  // con la casa de fondo (c_casa_fondo.js) va primero la casa y la mesa queda encima, sin su cuarto
  const fs=window.FONDO?FONDO.pinta(R,CA,'uno',{r:mesa.R,rt:rtU(),viaje:1}):0;if(fs!==fz||(L.roomG?L.roomG.visible:!fz)!==!fs){fz=fs;casaModo()}
- if(!fs)R.clear();CA.layers.set(0);R.render(SC,CA);R.clearDepth();CA.layers.set(1);R.render(SC,CA);CA.layers.set(0)}
+ if(!fs)R.clear();CA.layers.set(0);if(window.SOMB)SOMB.antes(R,SC);R.render(SC,CA);R.clearDepth();CA.layers.set(1);SC.matrixWorldAutoUpdate=false;R.render(SC,CA);SC.matrixWorldAutoUpdate=true;CA.layers.set(0);if(window.SOMB)SOMB.despues(R,SC)}   // SOMB: sombra solo si algo se movió; 2a pasada sin recalcular matrices
 // del lobby a tu silla: al empezar, la sala (c_sala.js) guarda la cámara de la casa y aquí se vuelve la de la mesa (mismo lienzo y misma mesa;
 // c_casa_fondo.js hace la cuenta al revés). Viaja a tus ojos en 1.35 s mientras se reparte; tu personaje se ve hasta que la cámara llega a su cabeza
 const rtU=()=>2.6*mesa.R/(MESA.radio(4)+MESA.ORL);

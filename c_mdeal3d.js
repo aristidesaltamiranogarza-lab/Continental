@@ -351,7 +351,7 @@ function loop3(now){requestAnimationFrame(loop3);const a=active(),dt=Math.min(10
  if(!L||!mesa||innerWidth!==W||innerHeight!==H){layout();sync()}
  viewStep(dt);vivo(now,dt);step(now);if(window.MFX)MFX.paso(now);avStep(now);pulse(now);labels();viewBtn();
  const fs=window.FONDO?FONDO.pinta(R,CA,'monopolydeal',{r:mesa.R,rt:2.6*mesa.R/(MESA.radio(4)+MESA.ORL)}):0;if(fs!==fz){fz=fs;casaModo()}
- if(!fs)R.clear();CA.layers.set(0);R.render(SC,CA);R.clearDepth();CA.layers.set(1);SC.matrixWorldAutoUpdate=false;R.render(SC,CA);SC.matrixWorldAutoUpdate=true;CA.layers.set(0)}   // 2a pasada (tu mano): las matrices ya quedaron en la 1a
+ if(!fs)R.clear();CA.layers.set(0);if(window.SOMB)SOMB.antes(R,SC);R.render(SC,CA);R.clearDepth();CA.layers.set(1);SC.matrixWorldAutoUpdate=false;R.render(SC,CA);SC.matrixWorldAutoUpdate=true;CA.layers.set(0);if(window.SOMB)SOMB.despues(R,SC)}   // 2a pasada (tu mano): las matrices ya quedaron en la 1a
 function casaModo(){const v=!fz;if(L.roomG)L.roomG.visible=v;L.baseM.visible=v;mesa.escala((fz||MESA.CASA_S)*((window.FONDO&&FONDO.MII)||1));mesa.sillas[0].visible=true;if(V&&V.G)sync()}   // personajes del tamaño de la casa, con o sin la casa de fondo (como Uno)
 function toggle(){on=!on;menu=false;try{localStorage.setItem('md_3d',on?'1':'0')}catch(e){}render()}
 G0.body=function(){

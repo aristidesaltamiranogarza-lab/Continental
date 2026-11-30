@@ -680,7 +680,7 @@ function loop3(now){requestAnimationFrame(loop3);const a=active(),dt=Math.min(10
  // primero el cuarto y la mesa; luego tu mano encima (que nunca la tape una cabeza ni la mesa)
  // con la casa de fondo (c_casa_fondo.js) va primero la casa y la mesa queda encima, sin su cuarto
  const fs=window.FONDO?FONDO.pinta(R,CA,'continental',{r:mesa.R,rt:2.6*mesa.R/(MESA.radio(4)+MESA.ORL)}):0;if(fs!==fz||L.roomG.visible!==!fs){fz=fs;casaModo()}
- if(!fs)R.clear();CA.layers.set(0);R.render(SC,CA);R.clearDepth();CA.layers.set(1);R.render(SC,CA);CA.layers.set(0)}
+ if(!fs)R.clear();CA.layers.set(0);if(window.SOMB)SOMB.antes(R,SC);R.render(SC,CA);R.clearDepth();CA.layers.set(1);SC.matrixWorldAutoUpdate=false;R.render(SC,CA);SC.matrixWorldAutoUpdate=true;CA.layers.set(0);if(window.SOMB)SOMB.despues(R,SC)}   // SOMB: sombra solo si algo se movió; 2a pasada sin recalcular matrices
 // sin su cuarto en la casa: los Miis a tamaño de casa
 function casaModo(){const v=!fz;L.roomG.visible=L.baseM.visible=v;mesa.escala(fz?fz*FONDO.MII:1);mesa.sillas[0].visible=true;   // en la casa las sillas a su tamaño; tu personaje también se ve sentado
  if(V&&V.G)sync();}

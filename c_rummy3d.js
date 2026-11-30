@@ -293,7 +293,7 @@ function loop(now){requestAnimationFrame(loop);const a=act(),dt=Math.min(100,now
  if(dirty||innerWidth!==W||innerHeight!==H)layout();
  camara(now,dt);piezas(now);cosas(now,dt);if(window.MFX)MFX.paso(now);avStep(now);labels();
  const fs=window.FONDO?FONDO.pinta(R,CA,'rummy',{r:mesa.R,rt:2.6*mesa.R/(MESA.radio(4)+MESA.ORL),viaje:1,techo:1.25}):0;if(fs!==fz){fz=fs;casaModo()}
- if(!fs)R.clear();CA.layers.set(0);R.render(SC,CA);R.clearDepth();CR.layers.set(1);R.render(SC,CR)}
+ if(!fs)R.clear();CA.layers.set(0);if(window.SOMB)SOMB.antes(R,SC);R.render(SC,CA);R.clearDepth();CR.layers.set(1);SC.matrixWorldAutoUpdate=false;R.render(SC,CR);SC.matrixWorldAutoUpdate=true;if(window.SOMB)SOMB.despues(R,SC)}   // SOMB: sombra solo si algo se movió
 
 window.R3={ok:()=>{init();return ready&&!failed},show(b){shown=!!b;if(b)init()},layout(i){const o=Object.assign({t:0,r:0,rb:0},i||{});if(o.t!==IN.t||o.r!==IN.r||o.rb!==IN.rb){IN=o;dirty=true}},sync(s){S=s;if(ready&&mesa&&mesa.n===s.G.players.length)sync(s);else dirty=true},
  cam(x){if(x=='home'){Object.assign(VT,{x:0,z:0,k:1,a:0,t:0});tocado=0}},sort(){},fx,home:()=>R3.cam('home'),get vista(){return Math.abs(VT.x)>.05||Math.abs(VT.z)>.05||Math.abs(VT.k-1)>.03||Math.abs(VT.a)>.02},
