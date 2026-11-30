@@ -24,7 +24,8 @@ let tA=0;
 // Regresa s (la casa ya quedó dibujada: el juego dibuja encima sin borrar) o 0 (sin casa: el juego borra y pone su cuarto).
 function pinta(R,cam,g,o){const H=casa();if(!H||R!==H.R())return 0;
  // en un juego las cartas mandan: densidad completa de la pantalla (hasta 2; 1.5 en celular) aunque la casa esté en Medio; RES no la baja mientras tanto
- const pr=Math.min(devicePixelRatio||1,window.MOVIL?1.5:2);   // celular: 1.5 (a 2 eran 2.6 veces los pixeles de la casa y calentaba)
+ const pr=Math.min(devicePixelRatio||1,window.MOVIL?(o.pr||1.5):2);   // o.pr: un juego sin cartas en el lienzo (Colonos: las cartas son HTML) baja a 1.25
+   // celular: 1.5 (a 2 eran 2.6 veces los pixeles de la casa y calentaba)
  FONDO.t=performance.now();if(R.getPixelRatio()!==pr)(R.prJuego||R.setPixelRatio).call(R,pr);R.autoClear=false;
  const A=H.on()&&H.ancla(g);let s=0;if(!A&&H.on()&&performance.now()-tA>3000){tA=performance.now();H.arranca(g)}   // la mesa está en otro piso
  if(A){s=o.r/(o.rt||A.r);cam.updateMatrixWorld();QA.setFromAxisAngle(Y,A.a);

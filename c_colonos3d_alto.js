@@ -15,13 +15,19 @@ const on=()=>!OFF&&window.coCal&&coCal()!=='medio'&&!!window.CGLB;
 // La orilla de todas las losetas está a la misma altura en Blender (.125): se alinean todas igual (REF), no por su centro (el monte quedaba .1 más abajo).
 // La ficha del número se apoya en lo más alto del terreno bajo ella (r<RF) y baja con un pie hasta lo más hondo, para no quedar enterrada.
 const REF=.165,RF=.3,CLARO={bosque:.52};
+// La misma pieza en otra variante (misma geometría y material) se junta en una sola InstancedMesh: menos dibujos por cuadro
+const GQ=[],MQ=new Map(),igual=(a,b)=>{const ka=Object.keys(a.attributes);if(ka.length!==Object.keys(b.attributes).length||!!a.index!==!!b.index)return false;
+ const eq=(x,y)=>{if(!y||x.length!==y.length)return false;for(let i=0;i<x.length;i++)if(x[i]!==y[i])return false;return true};
+ return ka.every(k=>eq(a.attributes[k].array,b.attributes[k]&&b.attributes[k].array))&&(!a.index||eq(a.index.array,b.index.array))};
+function canon(o){const m=o.material;if(!m.map){const mk=[m.name,m.type,m.color&&m.color.getHex(),m.roughness,m.metalness,m.specularIntensity,m.vertexColors,m.transparent].join('|'),c=MQ.get(mk);if(c)o.material=c;else MQ.set(mk,m)}
+ const n=o.geometry.attributes.position.count,g=GQ.find(q=>q.attributes.position.count===n&&igual(q,o.geometry));if(g)o.geometry=g;else GQ.push(o.geometry)}
 function lee(tipo,gl){gl.scene.updateMatrixWorld(true);let ter=null;const ms=[];gl.scene.traverse(o=>{if(o.isMesh){if(o.name===tipo||(o.parent&&o.parent.name===tipo&&!ter))ter=o;ms.push(o)}});
  if(!ter)return null;
  const p=ter.geometry.attributes.position,v=new THREE.Vector3();let hi=-1e9,lo=1e9;
  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(ter.matrixWorld);if(v.x*v.x+v.z*v.z<RF*RF/(KX*KX)){hi=Math.max(hi,v.y);lo=Math.min(lo,v.y)}}
  const Y=window.CO3K?CO3K.TOP:.29,dy=Y-REF,B=new THREE.Matrix4().makeTranslation(0,dy,0).multiply(new THREE.Matrix4().makeScale(KX,1,KX));
  const por=new Map(),w=new THREE.Vector3();ms.forEach(o=>{if(o!==ter&&CLARO[tipo]){w.setFromMatrixPosition(o.matrixWorld);if(w.x*w.x+w.z*w.z<CLARO[tipo]**2)return}   // árboles que taparían la ficha
- const k=o.geometry.uuid+'|'+o.material.uuid;let e=por.get(k);if(!e)por.set(k,e={geo:o.geometry,mat:o.material,L:[],nm:o.name+" "+(o.geometry.name||"")});e.L.push(B.clone().multiply(o.matrixWorld))});
+ canon(o);const k=o.geometry.uuid+'|'+o.material.uuid;let e=por.get(k);if(!e)por.set(k,e={geo:o.geometry,mat:o.material,L:[],nm:o.name+" "+(o.geometry.name||"")});e.L.push(B.clone().multiply(o.matrixWorld))});
  const r=[...por.values()];r.top=(hi>-1e9?hi:REF)+dy;r.bot=(lo<1e9?lo:REF)+dy;return r}
 function baja(key){const [tipo,v]=key.split(':');return P[key]||(P[key]=CGLB.cargador().then(Ld=>Ld.loadAsync('modelos/colonos/alto/'+tipo+(v>1?'_'+v:'')+'.glb?v='+V)).then(gl=>{const r=lee(tipo,gl);if(r)T0[key]=r;return !!r})
  .catch(e=>{console.warn('Colonos alto '+key+':',e);return false}))}
@@ -39,14 +45,16 @@ function pon(IS,G,cb){if(!on()||!IS||!G||IS.alto)return false;const claves=()=>{
  if(falta.length){Promise.all(falta.map(baja)).then(r=>{if(r.every(Boolean)&&cb)cb()});return false}
  const lista={},giro=new Map();   // por tipo y variante: losetas; giro de cada loseta
  IS.tierra.forEach((T,i)=>{const h=G.hx[i],k=T&&h&&COLD.TER[h.t]&&key(i);if(k){(lista[k]||(lista[k]=[])).push(T);giro.set(T,new THREE.Matrix4().makeRotationY(r[i]*Math.PI/3))}});
- const im=[];
- Object.keys(lista).forEach(k=>{const Ts=lista[k];T0[k].forEach(e=>{const n=Ts.length*e.L.length,m=new THREE.InstancedMesh(e.geo,e.mat,n);m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;
-  m.userData.e=e;m.userData.Ts=Ts;m.userData.R=Ts.map(T=>giro.get(T));for(let j=0;j<n;j++)m.setColorAt(j,C.setScalar(1));IS.g.add(m);im.push(m)})});
+ const im=[],grp=new Map();   // ovejas, horno, mina y desierto quedan solos: c_colonos3d_vida.js los anima por loseta
+ Object.keys(lista).forEach(k=>{const Ts=lista[k];T0[k].forEach(e=>{const gk=/oveja|horno|mina|^desierto/.test(e.nm||'')?{}:e.geo.uuid+'|'+e.mat.uuid;let g=grp.get(gk);if(!g)grp.set(gk,g={e,seg:[],n:0});
+  g.seg.push({Ts,R:Ts.map(T=>giro.get(T)),L:e.L,a:g.n});g.n+=Ts.length*e.L.length})});
+ grp.forEach(({e,seg,n})=>{const m=new THREE.InstancedMesh(e.geo,e.mat,n);m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;
+  m.userData.e=e;m.userData.seg=seg;m.userData.Ts=seg[0].Ts;m.userData.R=seg[0].R;for(let j=0;j<n;j++)m.setColorAt(j,C.setScalar(1));IS.g.add(m);im.push(m)});
  IS.tierra.forEach(T=>{if(!T)return;const m=T.g.children[0],h=G.hx[IS.tierra.indexOf(T)];m.geometry.dispose();const e0=T0[key(IS.tierra.indexOf(T))];m.geometry=h&&h.n?disco(e0.top):new THREE.BufferGeometry();T.top=e0.top+.02+FLOTA;m.castShadow=true;
   if(T.g.children[1]){T.g.children[1].scale.setScalar(.82);T.g.children[1].position.y=T.top+.001}
-  const km=T.mat,ref=[];im.forEach(x=>{const j=x.userData.Ts.indexOf(T);if(j>=0)ref.push([x,j*x.userData.e.L.length,x.userData.e.L.length])});
+  const km=T.mat,ref=[];im.forEach(x=>x.userData.seg.forEach(q=>{const j=q.Ts.indexOf(T);if(j>=0)ref.push([x,q.a+j*q.L.length,q.L.length])}));
   T.mat={k:km,color:{setScalar(v){km.color.setScalar(v);C.setScalar(v);ref.forEach(([x,a,n])=>{for(let j=a;j<a+n;j++)x.setColorAt(j,C);x.instanceColor.needsUpdate=true})}}}});
  IS.alto=im;sync(IS);if(window.CO3V)CO3V.pon(IS);if(window.CO3L)CO3L.pon(IS,G);return true}
-function sync(IS){if(!IS||!IS.alto)return;IS.alto.forEach(m=>{const {e,Ts,R}=m.userData,n=e.L.length;Ts.forEach((T,t)=>{T.g.updateMatrix();M2.multiplyMatrices(T.g.matrix,R[t]);for(let j=0;j<n;j++)m.setMatrixAt(t*n+j,M.multiplyMatrices(M2,e.L[j]))});m.instanceMatrix.needsUpdate=true})}
+function sync(IS){if(!IS||!IS.alto)return;IS.alto.forEach(m=>{m.userData.seg.forEach(({Ts,R,L,a})=>{const n=L.length;Ts.forEach((T,t)=>{T.g.updateMatrix();M2.multiplyMatrices(T.g.matrix,R[t]);for(let j=0;j<n;j++)m.setMatrixAt(a+t*n+j,M.multiplyMatrices(M2,L[j]))})});m.instanceMatrix.needsUpdate=true})}
 window.CO3A={on,pon,sync,baja};
 })();

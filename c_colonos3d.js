@@ -244,7 +244,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(100,now-(lastNo
  const hc=document.documentElement.classList;if(shR&&cv.parentNode!==root){if(hc.contains('h3on')||hc.contains('sala3d'))return;root.prepend(cv);szOk=false}
  if(innerWidth!==W||Math.max(innerHeight,root&&root.clientHeight||0)!==H||!szOk){W=innerWidth;H=Math.max(innerHeight,root&&root.clientHeight||0);R.setSize(W,H,false);szOk=true;FC.k=''}
  camStep(dt,now);if(window.CO3Z&&CO3Z.on){CO3Z.paso(dt,now);dirty=Math.max(dirty,1)}step(now);if(window.CO3T&&CO3T.paso)CO3T.paso(now);ola(now);if(window.CO3PU)CO3PU.paso(CA,H,VW.k);if(window.MPJ&&MPJ.on&&G0){MPJ.paso(now,G0.phase=='play'&&G0.actor>=0?seatDe(G0.actor):-1);MPJ.fin(G0.phase=='final'&&G0.win>=0?seatDe(G0.win):-1)}
- const RT=Math.max(hx,hz)+.6,fs=shR&&window.FONDO?FONDO.pinta(R,CA,'colonos',{r:RT,rt:RT/CS()}):0;if(fs!==fz){fz=fs;casaModo()}
+ const RT=Math.max(hx,hz)+.6,fs=shR&&window.FONDO?FONDO.pinta(R,CA,'colonos',{r:RT,rt:RT/CS(),pr:1.25}):0;if(fs!==fz){fz=fs;casaModo()}
  if(!fs){R.setRenderTarget(null);R.autoClear=false;R.clear()}else if(window.CO3X&&CO3X.on()){const c=scr(v3(0,YT,0)),e=scr(v3(hx,YT,0));CO3X.fondo(R,c.x/W,1-c.y/H,Math.hypot(e.x-c.x,e.y-c.y)/H)}
  const au=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;if(dirty>0||anim.length||rollS){R.shadowMap.needsUpdate=true;if(dirty>0)dirty--}
  if(window.CO3O)CO3O.paso(tbl,piezas,rob,YT,ALTO());const tmA=window.CO3X?CO3X.tono(R):R.toneMapping;R.render(SC,CA);R.toneMapping=tmA;R.shadowMap.autoUpdate=au}
