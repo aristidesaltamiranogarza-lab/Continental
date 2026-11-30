@@ -40,6 +40,8 @@ function disco(top){   // tapa gruesa de r .3 cuya cara queda .02+FLOTA sobre to
  const g=new THREE.BufferGeometry(),A=k=>{const a=[];ps.forEach(q=>a.push(...q.attributes[k].array));return new THREE.Float32BufferAttribute(a,q0(k))},q0=k=>ps[0].attributes[k].itemSize;
  g.setAttribute('position',A('position'));g.setAttribute('normal',A('normal'));g.setAttribute('uv',A('uv'));
  const n=g.attributes.position.count,col=new Float32Array(n*3);for(let i=0;i<n;i++){col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b}g.setAttribute('color',new THREE.BufferAttribute(col,3));ps.forEach(q=>q.dispose());return g}
+// celular: solo lo alto proyecta sombra en vivo (árboles, edificios, ovejas); matas, trigo y rocas ya traen su AO horneado en la loseta. Era ~1.1M triángulos en la pasada de sombra: tirones al animar
+const MOVC=matchMedia('(pointer:coarse)').matches,SOMB=/pino|arbol|oveja|horno|mina|molino|aserradero|cactus|^(cerro|monte|pasto|bosque|campo|desierto) /;
 const M=new THREE.Matrix4(),M2=new THREE.Matrix4(),C=new THREE.Color();
 function pon(IS,G,cb){if(!on()||!IS||!G||IS.alto)return false;const claves=()=>{const {v,r}=reparte(G,NV.j),key=i=>COLD.TER[G.hx[i].t]+':'+v[i];return {v,r,key,falta:[...new Set(G.hx.map((h,i)=>COLD.TER[h.t]&&key(i)).filter(Boolean))].filter(t=>!T0[t])}};
  if(!(NV&&NV.ok)){nv().then(j=>{NV={ok:1,j};return Promise.all(claves().falta.map(baja))}).then(r=>otra(r,cb));return false}
@@ -50,7 +52,7 @@ function pon(IS,G,cb){if(!on()||!IS||!G||IS.alto)return false;const claves=()=>{
  const im=[],grp=new Map();   // ovejas, horno, mina y desierto quedan solos: c_colonos3d_vida.js los anima por loseta
  Object.keys(lista).forEach(k=>{const Ts=lista[k];T0[k].forEach(e=>{const gk=/oveja|horno|mina|^desierto/.test(e.nm||'')?{}:e.geo.uuid+'|'+e.mat.uuid;let g=grp.get(gk);if(!g)grp.set(gk,g={e,seg:[],n:0});
   g.seg.push({Ts,R:Ts.map(T=>giro.get(T)),L:e.L,a:g.n});g.n+=Ts.length*e.L.length})});
- grp.forEach(({e,seg,n})=>{const m=new THREE.InstancedMesh(e.geo,e.mat,n);m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;
+ grp.forEach(({e,seg,n})=>{const m=new THREE.InstancedMesh(e.geo,e.mat,n);m.castShadow=!MOVC||SOMB.test(e.nm||'');m.receiveShadow=true;m.frustumCulled=false;
   m.userData.e=e;m.userData.seg=seg;m.userData.Ts=seg[0].Ts;m.userData.R=seg[0].R;for(let j=0;j<n;j++)m.setColorAt(j,C.setScalar(1));IS.g.add(m);im.push(m)});
  IS.tierra.forEach(T=>{if(!T)return;const m=T.g.children[0],h=G.hx[IS.tierra.indexOf(T)];m.geometry.dispose();const e0=T0[key(IS.tierra.indexOf(T))];m.geometry=h&&h.n?disco(e0.top):new THREE.BufferGeometry();T.top=e0.top+.02+FLOTA;m.castShadow=true;
   if(T.g.children[1]){T.g.children[1].scale.setScalar(.82);T.g.children[1].position.y=T.top+.001}

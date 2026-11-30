@@ -239,8 +239,8 @@ function step(now){if(window.CO3J)CO3J.step(now);for(let i=anim.length-1;i>=0;i-
 function shSz(){if(!sun)return;const n=window.coUltra&&coUltra()&&!matchMedia('(pointer:coarse)').matches?2048:1024;if(sun.shadow.mapSize.x===n)return;sun.shadow.mapSize.setScalar(n);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}dirty=Math.max(dirty,2)}
 addEventListener('co-cal',shSz);
 // Ultra que no aguanta: 4 s seguidos con menos de 50 FPS activos → Alto en esta partida (no se guarda)
-// sombra al animar: la isla Alta son ~700k triángulos; volver a pintar su sombra cada cuadro trababa el celular. Mientras algo se mueve, a 15/s en celular y 25/s en PC; al terminar, una vez más
-let shT=0,shF=0;const SHI=matchMedia('(pointer:coarse)').matches?66:40;
+// sombra al animar: la isla Alta son ~700k triángulos; volver a pintar su sombra cada cuadro trababa el celular. Mientras algo se mueve, a 10/s en celular y 25/s en PC; al terminar, una vez más
+let shT=0,shF=0;const SHI=matchMedia('(pointer:coarse)').matches?100:40;
 let gT=0,gN=0;function guarda(now){if(now-gT<1000)return;gT=now;if(!window.FPS||!FPS.lento||coCal()!=='ultra'){gN=0;return}gN=FPS.lento()?gN+1:0;if(gN<4)return;gN=0;window.coBaja=true;dispatchEvent(new Event('co-cal'));if(window.h3toast)h3toast('Calidad: Alto');if(typeof render=='function')render()}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(100,now-(lastNow||now));lastNow=now;if(!shown||!IS)return;guarda(now);
  const hc=document.documentElement.classList;if(shR&&cv.parentNode!==root){if(hc.contains('h3on')||hc.contains('sala3d'))return;root.prepend(cv);szOk=false}
