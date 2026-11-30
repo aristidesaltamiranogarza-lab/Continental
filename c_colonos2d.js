@@ -134,14 +134,17 @@ const ctr=()=>{const aw=Math.max(80,W()-ins.l-ins.r),ah=Math.max(80,H()-ins.t-in
 function toW(x,y){[x,y]=untilt(x,y);const[cx,cy]=ctr(),k=base*vw.k;return [(x-cx-vw.x)/k+BB.x+BB.w/2,(y-cy-vw.y)/k+BB.y+BB.h/2]}
 function toS(x,y){const[cx,cy]=ctr(),k=base*vw.k,[a,b]=tilt(cx+vw.x+(x-BB.x-BB.w/2)*k,cy+vw.y+(y-BB.y-BB.h/2)*k);return {x:a,y:b}}
 function zoomAt(x,y,f){[x,y]=untilt(x,y);const k0=vw.k,k1=Math.max(1,Math.min(3.2,k0*f));if(k1===k0)return;const[cx,cy]=ctr(),r=k1/k0;vw.x=x-cx-r*(x-cx-vw.x);vw.y=y-cy-r*(y-cy-vw.y);vw.k=k1;if(k1===1){vw.x=0;vw.y=0}apply()}
-function down(e){ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});try{svg.setPointerCapture(e.pointerId)}catch(_){}
+function down(e){ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});if(window.TOQ)TOQ.pon(e);try{svg.setPointerCapture(e.pointerId)}catch(_){}
  if(ptr.size==1)drag={x:e.clientX,y:e.clientY,vx:vw.x,vy:vw.y,mv:false,t:Date.now()};
  if(ptr.size==2){const[a,b]=[...ptr.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,mx:(a.x+b.x)/2,my:(a.y+b.y)/2};if(drag)drag.mv=true}}
-function move(e){if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+// el dedo se aplica una vez por cuadro, donde iba a esa hora (c_toque.js): sin esto en el iPhone el tablero avanzaba a saltos
+let rq=0;function move(e){if(!ptr.has(e.pointerId))return;if(!window.TOQ){ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});return mueve()}TOQ.pon(e);if(!rq)rq=requestAnimationFrame(paso)}
+function paso(t){rq=0;ptr.forEach((_,id)=>{const p=TOQ.en(id,t);if(p)ptr.set(id,p)});mueve();if(ptr.size&&TOQ.falta(t))rq=requestAnimationFrame(paso)}
+function mueve(){const q0=ptr.values().next().value;if(!q0)return;
  if(pinch&&ptr.size>=2){const[a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y)||1,mx=(a.x+b.x)/2,my=(a.y+b.y)/2;   // dos dedos: pellizco acerca y moverlos juntos arrastra, paso a paso (sin saltos)
   if(vw.k>1.001){vw.x+=mx-pinch.mx;vw.y+=my-pinch.my}zoomAt(mx,my,d/pinch.d);apply();pinch.d=d;pinch.mx=mx;pinch.my=my;return}
- if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.mv&&Math.hypot(dx,dy)>8)drag.mv=true;if(drag.mv&&vw.k>1.001){vw.x=drag.vx+dx;vw.y=drag.vy+dy;apply()}}}
-function up(e){if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;
+ if(drag){const dx=q0.x-drag.x,dy=q0.y-drag.y;if(!drag.mv&&Math.hypot(dx,dy)>8)drag.mv=true;if(drag.mv&&vw.k>1.001){vw.x=drag.vx+dx;vw.y=drag.vy+dy;apply()}}}
+function up(e){if(!ptr.has(e.pointerId))return;if(window.TOQ){const f=TOQ.fin(e.pointerId);if(f&&(drag||pinch)){ptr.set(e.pointerId,f);mueve()}TOQ.quita(e.pointerId)}ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;
  if(ptr.size==1&&drag){const[q]=[...ptr.values()];drag={x:q.x,y:q.y,vx:vw.x,vy:vw.y,mv:true,t:Date.now()}}   // al soltar un dedo del pellizco, el otro sigue arrastrando desde donde está
  if(!ptr.size&&drag){const d=drag;drag=null;if(!d.mv)tap(e.clientX,e.clientY)}}
 function tap(x,y){if(!spots||!G0)return;const g=D.geo(G0.hx),[wx,wy]=toW(x,y),k=base*vw.k;let best=-1,bd=1e9;

@@ -92,14 +92,17 @@ function scr(p){TMP.copy(p).project(CA);return {x:(TMP.x+1)/2*W,y:(1-TMP.y)/2*H}
 function clampT(){const m=1-1/VT.k,mx=hx*m,mz=hz*.85*m;VT.x=Math.max(-mx,Math.min(mx,VT.x));VT.z=Math.max(-mz,Math.min(mz,VT.z))}
 function zoomAt(x,y,k1){if(!shown||!IS)return;k1=Math.max(1,Math.min(KMAX,k1));if(Math.abs(k1-VT.k)<1e-4)return;const v0=Object.assign({},VT),a=suelo(x,y,v0);VT.k=k1;const b=suelo(x,y,VT);
  if(a&&b){VT.x+=a.x-b.x;VT.z+=a.z-b.z}clampT();if(k1===1){VT.x=VT.z=0}}
-function down(e){if(!shown||!IS)return;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});try{root.setPointerCapture(e.pointerId)}catch(_){}IN.on=false;IN.x=IN.z=IN.a=IN.e=0;lastV=null;
+function down(e){if(!shown||!IS)return;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});if(window.TOQ)TOQ.pon(e);try{root.setPointerCapture(e.pointerId)}catch(_){}IN.on=false;IN.x=IN.z=IN.a=IN.e=0;lastV=null;
  if(ptr.size==1){Object.assign(VW,VT);drag={x:e.clientX,y:e.clientY,v:Object.assign({},VT),p:suelo(e.clientX,e.clientY,VT),mv:false,dedo:e.pointerType==='touch',orb:e.button===1||e.button===2||e.shiftKey||e.altKey}}   // botón derecho/medio o Mayús: girar con cualquier zoom
  if(ptr.size==2){const[a,b]=[...ptr.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,g:Math.atan2(b.y-a.y,b.x-a.x),mx:(a.x+b.x)/2,my:(a.y+b.y)/2,ang:0,dd:0,dy:0,mv:0,modo:null,rot:false};drag=null}}
-function move(e){if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+// el dedo se aplica en loop() una vez por cuadro, donde iba a esa hora (c_toque.js): sin esto en el iPhone la cámara avanzaba a saltos
+let tq=false;function move(e){if(!ptr.has(e.pointerId))return;if(!window.TOQ){ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});return mueve()}TOQ.pon(e);tq=true}
+function toques(now){if(!tq)return;ptr.forEach((_,id)=>{const p=TOQ.en(id,now);if(p)ptr.set(id,p)});mueve();tq=ptr.size>0&&TOQ.falta(now)}
+function mueve(){const q0=ptr.values().next().value;if(!q0)return;
  if(pinch&&ptr.size>=2){pellizco(...ptr.values());return}
- if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.mv&&Math.hypot(dx,dy)>(drag.dedo?14:8))drag.mv=true;   // el dedo tiembla más que el mouse
+ if(drag){const dx=q0.x-drag.x,dy=q0.y-drag.y;if(!drag.mv&&Math.hypot(dx,dy)>(drag.dedo?14:8))drag.mv=true;   // el dedo tiembla más que el mouse
   if(drag.mv&&(drag.orb||VT.k<=1.001)){VT.a=drag.v.a-dx*.009;VT.e=Math.max(.6,Math.min(ELA,drag.v.e+dy*.004));mide()}   // sin zoom (o botón derecho): girar e inclinar
-  else if(drag.mv&&drag.p){const q=suelo(e.clientX,e.clientY,drag.v);if(q){VT.x=drag.v.x-(q.x-drag.p.x);VT.z=drag.v.z-(q.z-drag.p.z);clampT();mide()}}}}
+  else if(drag.mv&&drag.p){const q=suelo(q0.x,q0.y,drag.v);if(q){VT.x=drag.v.x-(q.x-drag.p.x);VT.z=drag.v.z-(q.z-drag.p.z);clampT();mide()}}}}
 // dos dedos, paso a paso: primero se decide el gesto (como en un mapa) para que no se mezclen.
 // Subirlos o bajarlos juntos, lado a lado, inclina; si no, pellizcar acerca, moverlos juntos arrastra y girarlos gira
 // (el giro solo empieza pasado un ángulo claro, así acercar no tuerce la mesa). El punto entre los dedos se queda bajo los dedos.
@@ -112,7 +115,7 @@ function pellizco(a,b){const P=pinch,d=Math.hypot(a.x-b.x,a.y-b.y)||1,g=Math.ata
  else if(P.modo=='mapa'){if(!P.rot&&Math.abs(P.ang)>.26)P.rot=true;const g0=suelo(P.mx,P.my,VT);VT.k=Math.max(1,Math.min(KMAX,VT.k*Math.exp(dd)));if(P.rot)VT.a+=dg;   // como Google Maps: el tablero gira con los dedos
   const g1=suelo(mx,my,VT);if(g0&&g1){VT.x+=g0.x-g1.x;VT.z+=g0.z-g1.z}clampT();if(VT.k<=1.001){VT.k=1;VT.x=VT.z=0}}
  P.d=d;P.g=g;P.mx=mx;P.my=my;if(P.modo)mide()}
-function up(e){if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);
+function up(e){if(!ptr.has(e.pointerId))return;if(window.TOQ){const f=TOQ.fin(e.pointerId);if(f&&(drag||pinch)){ptr.set(e.pointerId,f);mueve()}TOQ.quita(e.pointerId)}ptr.delete(e.pointerId);
  if(ptr.size==1&&pinch){const[q]=[...ptr.values()];drag={x:q.x,y:q.y,v:Object.assign({},VT),p:suelo(q.x,q.y,VT),mv:true,dedo:true,orb:false}}   // al soltar un dedo, el otro sigue desde donde está, sin saltar
  if(ptr.size<2)pinch=null;if(!ptr.size){const fr=lastV&&performance.now()-lastV.t<90;IN.on=fr&&ALTO();if(IN.on){const L=.004;IN.a=Math.max(-L,Math.min(L,IN.a));IN.e=Math.max(-L/2,Math.min(L/2,IN.e))}}if(!ptr.size&&drag){const d=drag;drag=null;if(!d.mv)tap(e.clientX,e.clientY,d.dedo)}}
 // tocar cerca de un lugar válido lo elige: el más cercano en pantalla (los puntitos flotan sobre la esquina)
@@ -247,7 +250,7 @@ addEventListener('co-cal',shSz);
 // sombra al animar: la isla Alta son ~700k triángulos; volver a pintar su sombra cada cuadro trababa el celular. Mientras algo se mueve, a 10/s en celular y 25/s en PC; al terminar, una vez más
 let shT=0,shF=0;const SHI=matchMedia('(pointer:coarse)').matches?100:40;
 let gT=0,gN=0;function guarda(now){if(now-gT<1000)return;gT=now;if(!window.FPS||!FPS.lento||coCal()!=='ultra'){gN=0;return}gN=FPS.lento()?gN+1:0;if(gN<4)return;gN=0;window.coBaja=true;dispatchEvent(new Event('co-cal'));if(window.h3toast)h3toast('Calidad: Alto');if(typeof render=='function')render()}
-function loop(now){requestAnimationFrame(loop);const dt=Math.min(100,now-(lastNow||now));lastNow=now;if(!shown||!IS)return;guarda(now);
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(100,now-(lastNow||now));lastNow=now;if(!shown||!IS)return;toques(now);guarda(now);
  const hc=document.documentElement.classList;if(shR&&cv.parentNode!==root){if(hc.contains('h3on')||hc.contains('sala3d'))return;root.prepend(cv);szOk=false}
  if(innerWidth!==W||Math.max(innerHeight,root&&root.clientHeight||0)!==H||!szOk){W=innerWidth;H=Math.max(innerHeight,root&&root.clientHeight||0);R.setSize(W,H,false);szOk=true;FC.k=FD.k=''}
  camStep(dt,now);if(window.CO3Z&&CO3Z.on){CO3Z.paso(dt,now);dirty=Math.max(dirty,1)}step(now);if(window.CO3T&&CO3T.paso)CO3T.paso(now);ola(now);if(window.CO3PU)CO3PU.paso(CA,H,VW.k);if(window.MPJ&&MPJ.on&&G0){MPJ.paso(now,G0.phase=='play'&&G0.actor>=0?seatDe(G0.actor):-1);MPJ.fin(G0.phase=='final'&&G0.win>=0?seatDe(G0.win):-1)}
