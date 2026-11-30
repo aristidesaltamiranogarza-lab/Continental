@@ -346,3 +346,8 @@ html.co-bus .co-tag.on{border-color:color-mix(in srgb,var(--c) 55%,#3a2a1e)}
 .co-mat.bk .co-das{margin-bottom:12px}
 /* sin flotar: cartas quietas */
 .co-mat .co-tfl{animation:none}.co-mat .co-ch::before{display:none}
+/* cambio 2D/3D: la que entra ya está debajo (sin hueco oscuro) y la que sale se funde encima; el plano se abre hacia la cámara que baja */
+.co2d-capa.sale,.co3-capa.sale{z-index:5}.co2d-capa.on.xf,.co3-capa.on.xf{animation:none}
+.co2d-capa.sale.xs2{animation:co-xs2 .36s cubic-bezier(.5,0,.75,0) both}.co3-capa.sale.xs3{animation:co-xs3 .36s ease-in both}
+@keyframes co-xs2{to{opacity:0;transform:scale(1.07);filter:blur(1.5px)}}@keyframes co-xs3{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.co2d-capa.sale.xs2,.co3-capa.sale.xs3{animation:co-xs3 .2s both}}
