@@ -52,5 +52,6 @@ if(/[?&]fps\b/.test(location.search))addEventListener('DOMContentLoaded',()=>set
 window.FPS={modo(m){if(m){modo=m;try{localStorage.setItem('fps_modo',m)}catch(e){}}return modo},ver:setVer,
  lento(f){return nAct>90&&1000/mAct<(f||50)},   // cuadros activos promedian menos de f FPS (Ultra de Colonos baja a Alto)
  lentoCero(){nAct=0;mAct=1000/60},
- ritmo:()=>({hz:+(1000/est).toFixed(0),div})};
+ ritmo:()=>({hz:+(1000/est).toFixed(0),div}),
+ quieto:ms=>performance.now()-ultIn>(ms||1500)};   // nadie toca desde hace ms: para trabajo pesado que puede esperar
 })();

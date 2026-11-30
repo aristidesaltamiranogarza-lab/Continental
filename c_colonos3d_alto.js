@@ -60,5 +60,11 @@ function pon(IS,G,cb){if(!on()||!IS||!G||IS.alto)return false;const claves=()=>{
   T.mat={k:km,color:{setScalar(v){km.color.setScalar(v);C.setScalar(v);ref.forEach(([x,a,n])=>{for(let j=a;j<a+n;j++)x.setColorAt(j,C);x.instanceColor.needsUpdate=true})}}}});
  IS.alto=im;sync(IS);if(window.CO3V)CO3V.pon(IS);if(window.CO3L)CO3L.pon(IS,G);return true}
 function sync(IS){if(!IS||!IS.alto)return;IS.alto.forEach(m=>{m.userData.seg.forEach(({Ts,R,L,a})=>{const n=L.length;Ts.forEach((T,t)=>{T.g.updateMatrix();M2.multiplyMatrices(T.g.matrix,R[t]);for(let j=0;j<n;j++)m.setMatrixAt(a+t*n+j,M.multiplyMatrices(M2,L[j]))})});m.instanceMatrix.needsUpdate=true})}
-window.CO3A={on,pon,sync,baja};
+// LOD (c_lod.js): de lejos, cada adorno con ~1/4 de sus triángulos (error 2.5%) (mismo look: solo otro índice). Eran 60% de la GPU de la isla y de su sombra.
+// lod(IS,on) cada cuadro: cambia cuando toca o cuando llega un índice simple; true si cambió algo (repintar sombra)
+const RX=new WeakMap();let nuevo=false;   // por posición (las copias del viento la comparten): F el índice original, L el simple
+function lod(IS,on){if(!window.LOD||!IS||!IS.alto)return false;if(on===IS.lodOn&&!nuevo)return false;IS.lodOn=on;nuevo=false;let ya=false;
+ IS.alto.forEach(m=>{const g=m.geometry,p=g.attributes.position;if(!p)return;let x=RX.get(p);if(!x){RX.set(p,x={F:g.index,L:null});LOD.pide(g,{r:.2,e:.025}).then(ix=>{x.L=ix;if(ix)nuevo=true})}
+  const ix=on&&x.L?x.L:x.F;if(g.index!==ix){g.setIndex(ix);ya=true}});return ya}
+window.CO3A={on,pon,sync,baja,lod};
 })();
