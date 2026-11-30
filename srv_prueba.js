@@ -29,10 +29,10 @@ function mdPrueba(R,MG,mesa,dz){MG.start(R);const G=R.G,C=MG.CAT,toma=f=>{const 
   for(let j=0;j<3+k%3;j++){const x=toma(c=>c.t=='m');if(x!=null)G.bank[k].push(x)}});
  if(mesa){const h=G.hands[0];['cobro','ladron','casa','dino'].forEach(n=>{const x=toma(c=>c.k==n);if(x!=null)h.push(x)});const r=toma(c=>c.t=='r'&&c.cs=='any');if(r!=null)h.push(r)}
  if(dz>0){const h=G.hands[0];while(h.length<7+dz&&G.deck.length)h.push(G.deck.pop());G.step='disc'}}
-// ?g=colonos: Colonos contra bots (?n 3–6) · &fase=main: los bots ya pusieron todo el inicio (también por ti), es tu turno y tienes cartas para construir
+// ?g=colonos: Colonos contra bots (?n 3–6) · &fase=main: los bots ya pusieron todo el inicio (también por ti), es tu turno y tienes cartas para construir; &dev=1 te da una carta de desarrollo de cada una
 function coPrueba(R,M,q){R.opts={n:R.players.length};M.start(R);const G=R.G;if(!q.get("fase"))return;let k=0;
  while(G.st=="setup"&&k++<60){const a=G.sq[G.si],d=M.bot(R,a);if(!d)break;M.act(R,R.players[a].tok,d.m)}
- G.turn=0;G.st="main";G.played=false;G.res[0]=[3,3,2,3,3];G.offers=[];G.und=[]}
+ G.turn=0;G.st="main";G.played=false;G.res[0]=[3,3,2,3,3];G.offers=[];G.und=[];if(q.get("rob")){G.ret="main";G.st="robber"};if(q.get("dev"))G.dev[0]=Object.keys(require("./colonos_data.js").DEV).map(c=>({c,t:-1}))}
 module.exports=(req,res,q,{rooms,GAMES,mkP,rnd,cr,bump})=>{
  const ip=req.socket.remoteAddress||'';if(!/^(::1|127\.|::ffff:127\.)/.test(ip)){res.writeHead(404);return res.end()}
  const c=rnd(5),t=cr.randomBytes(12).toString('hex'),n=Math.max(2,Math.min(q.get('g')==='uno'?8:q.get('g')==='colonos'?6:5,+q.get('n')||5));

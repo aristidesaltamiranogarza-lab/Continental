@@ -132,7 +132,8 @@ function descarte(){const g=G(),k=me();if(g.st!='discard'||!g.dis||g.dis[k]==nul
  <button class="ui-btn" ${t===n?'':'disabled'} onclick="COU.a({t:'discard',r:COU.dis})">Descartar</button></div>`}
 function cartaSheet(){if(!pk)return '';const g=G(),k=me(),c=pk.c,x=(g.dev[k]||[]).find(d=>d.c===c&&d.t!==g.tc),canP=c!='v'&&x&&!g.played&&mine()&&(g.st=='roll'||g.st=='main');
  const need=c=='a'?2:c=='m'?1:0,ready=pk.r.length===need;
- return `<div class="ui-scrim" onclick="COU.dev(null)"></div><div class="co-dvs ui-card"><div class="co-dvb${devIlu(c,1)}--dc:${DEVC[c]}"><span>${DEVN[c]}</span></div><p>${DEVT[c]}</p>
+ const por=c=='v'||canP||!mine()?'':!x?'Se juega desde tu siguiente turno.':g.played?'Ya jugaste una carta este turno.':'';   // por qué no aparece Jugar
+ return `<div class="ui-scrim" onclick="COU.dev(null)"></div><div class="co-dvs ui-card"><div class="co-dvb${devIlu(c,1)}--dc:${DEVC[c]}"><span>${DEVN[c]}</span></div><p>${DEVT[c]}</p>${por?`<p><b>${por}</b></p>`:''}
  ${canP&&need?`<div class="co-ls">${[0,1,2,3,4].map(i=>`<button class="co-ch${pk.r.includes(i)?' on':''}" style="--bg:${CBG[i]};--bd:${CBD[i]}" onclick="COU.pr(${i})">${rico(i)}${pk.r.filter(r=>r===i).length>1?'<b>2</b>':''}</button>`).join('')}</div>`:''}
  <div class="co-mb"><button class="ui-btn sec" onclick="COU.dev(null)">Cerrar</button>${canP?`<button class="ui-btn" ${ready?'':'disabled'} onclick="COU.juega()">Jugar</button>`:''}</div></div>`}
 function final(){const g=G(),w=g.win,ks=g.players.map((p,k)=>k).sort((a,b)=>g.vp[b]-g.vp[a]),mx=Math.max(1,...g.stats.dice);

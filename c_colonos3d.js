@@ -36,13 +36,13 @@ const seatDe=k=>{const n=G0.players.length;return me0>=0?((k-me0)%n+n)%n:k+1};  
 const wx=p=>(p.x-IS.c[0])*HS,wz=p=>(p.y-IS.c[1])*HS;
 function arma(G){const key=G.hx.map(h=>h.q+','+h.r+','+h.t+','+h.n).join(';')+'|'+G.ports.map(p=>p.e+':'+p.r).join(',')+'|'+nSeats();if(key===bkey)return;bkey=key;islaN=key;orb=false;
  if(window.MPJ)MPJ.suelta();if(tbl){SC.remove(tbl);if(IS)IS.tierra.forEach(T=>T&&T.g.children[0].geometry.dispose())}
- tbl=new THREE.Group();SC.add(tbl);IS=K.isla(G);IS.g.scale.setScalar(HS);tbl.add(IS.g);IS.tierra.forEach(T=>{if(T){T.x0=T.g.position.x;T.base=1}});if(window.CO3A)CO3A.pon(IS,G,()=>{if(IS&&G0&&CO3A.pon(IS,G0))dirty=4});
+ tbl=new THREE.Group();SC.add(tbl);IS=K.isla(G);IS.g.scale.setScalar(HS);tbl.add(IS.g);IS.tierra.forEach(T=>{if(T){T.x0=T.g.position.x;T.base=1}});if(window.CO3A){const re=()=>{if(IS&&G0&&CO3A.pon(IS,G0,re))dirty=4};CO3A.pon(IS,G,re)}
  const ax=Math.max(...IS.box.map(p=>Math.abs(p[0])))*HS,az=Math.max(...IS.box.map(p=>Math.abs(p[1])))*HS;hx=Math.max(4.2,ax+.75);hz=Math.max(hx+1,az+1.5);
  mesa=K.mesa(hx,hz,nSeats());tbl.add(mesa.g);if(window.CO3T)CO3T.pon(IS,mesa,G,()=>{dirty=4});if(window.CO3B)CO3B.pon(IS,hz,HS);
  BOXI=[];IS.box.forEach(p=>BOXI.push(v3(p[0]*HS,0,p[1]*HS),v3(p[0]*HS,YT+.25,p[1]*HS)));casaModo();
  const sc=sun.shadow.camera,m=Math.max(ax,az)+1.1;   // solo la isla con su marco y puertos: más resolución útil (A8)
  Object.assign(sc,{left:-m,right:m,top:m,bottom:-m,near:1,far:60});sc.updateProjectionMatrix();
- piezas.forEach(p=>p.parent&&p.parent.remove(p));piezas.clear();rob=null;robAt=-1;spKey='';spG=null;dados.length=0;anim.length=0;pzN=0;FC.k='';dirty=6;
+ piezas.forEach(p=>p.parent&&p.parent.remove(p));piezas.clear();rob=null;robAt=-1;spKey='';spG=null;dados.length=0;anim.forEach(a=>{const o=a.o;if(a.ty=='isla'){o.position.y=0;o.scale.y=1}if(a.ty=='ficha'){o.visible=true;o.position.y=a.y1}});anim.length=0;pzN=0;FC.k='';dirty=6;
  VT.x=VT.z=VT.a=0;VT.k=1;Object.assign(VW,VT)}
 // k: tamaño de las personas (el de la casa)
 function casaModo(){if(!mesa)return;mesa.escala((fz||CS())*((window.FONDO&&FONDO.MII)||1));
@@ -104,7 +104,7 @@ function pellizco(a,b){const P=pinch,d=Math.hypot(a.x-b.x,a.y-b.y)||1,g=Math.ata
   if(Math.abs(P.dy)>22&&Math.abs(P.dd)<.1&&Math.abs(P.ang)<.14&&Math.abs(a.x-b.x)>Math.abs(a.y-b.y)*1.2)P.modo='inc';
   else if(Math.abs(P.dd)>.05||Math.abs(P.ang)>.14||P.mv>24)P.modo='mapa'}
  if(P.modo=='inc')VT.e=Math.max(.6,Math.min(ELA,VT.e+ddy*.005));
- else if(P.modo=='mapa'){if(!P.rot&&Math.abs(P.ang)>.26)P.rot=true;const g0=suelo(P.mx,P.my,VT);VT.k=Math.max(1,Math.min(KMAX,VT.k*Math.exp(dd)));if(P.rot)VT.a-=dg;
+ else if(P.modo=='mapa'){if(!P.rot&&Math.abs(P.ang)>.26)P.rot=true;const g0=suelo(P.mx,P.my,VT);VT.k=Math.max(1,Math.min(KMAX,VT.k*Math.exp(dd)));if(P.rot)VT.a+=dg;   // como Google Maps: el tablero gira con los dedos
   const g1=suelo(mx,my,VT);if(g0&&g1){VT.x+=g0.x-g1.x;VT.z+=g0.z-g1.z}clampT();if(VT.k<=1.001){VT.k=1;VT.x=VT.z=0}}
  P.d=d;P.g=g;P.mx=mx;P.my=my;if(P.modo)mide()}
 function up(e){if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);
@@ -239,6 +239,8 @@ function step(now){if(window.CO3J)CO3J.step(now);for(let i=anim.length-1;i>=0;i-
 function shSz(){if(!sun)return;const n=window.coUltra&&coUltra()&&!matchMedia('(pointer:coarse)').matches?2048:1024;if(sun.shadow.mapSize.x===n)return;sun.shadow.mapSize.setScalar(n);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}dirty=Math.max(dirty,2)}
 addEventListener('co-cal',shSz);
 // Ultra que no aguanta: 4 s seguidos con menos de 50 FPS activos → Alto en esta partida (no se guarda)
+// sombra al animar: la isla Alta son ~700k triángulos; volver a pintar su sombra cada cuadro trababa el celular. Mientras algo se mueve, a 15/s en celular y 25/s en PC; al terminar, una vez más
+let shT=0,shF=0;const SHI=matchMedia('(pointer:coarse)').matches?66:40;
 let gT=0,gN=0;function guarda(now){if(now-gT<1000)return;gT=now;if(!window.FPS||!FPS.lento||coCal()!=='ultra'){gN=0;return}gN=FPS.lento()?gN+1:0;if(gN<4)return;gN=0;window.coBaja=true;dispatchEvent(new Event('co-cal'));if(window.h3toast)h3toast('Calidad: Alto');if(typeof render=='function')render()}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(100,now-(lastNow||now));lastNow=now;if(!shown||!IS)return;guarda(now);
  const hc=document.documentElement.classList;if(shR&&cv.parentNode!==root){if(hc.contains('h3on')||hc.contains('sala3d'))return;root.prepend(cv);szOk=false}
@@ -246,7 +248,8 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(100,now-(lastNo
  camStep(dt,now);if(window.CO3Z&&CO3Z.on){CO3Z.paso(dt,now);dirty=Math.max(dirty,1)}step(now);if(window.CO3T&&CO3T.paso)CO3T.paso(now);ola(now);if(window.CO3PU)CO3PU.paso(CA,H,VW.k);if(window.MPJ&&MPJ.on&&G0){MPJ.paso(now,G0.phase=='play'&&G0.actor>=0?seatDe(G0.actor):-1);MPJ.fin(G0.phase=='final'&&G0.win>=0?seatDe(G0.win):-1)}
  const RT=Math.max(hx,hz)+.6,fs=shR&&window.FONDO?FONDO.pinta(R,CA,'colonos',{r:RT,rt:RT/CS(),pr:1.25}):0;if(fs!==fz){fz=fs;casaModo()}
  if(!fs){R.setRenderTarget(null);R.autoClear=false;R.clear()}else if(window.CO3X&&CO3X.on()){const c=scr(v3(0,YT,0)),e=scr(v3(hx,YT,0));CO3X.fondo(R,c.x/W,1-c.y/H,Math.hypot(e.x-c.x,e.y-c.y)/H)}
- const au=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;if(dirty>0||anim.length||rollS){R.shadowMap.needsUpdate=true;if(dirty>0)dirty--}
+ const au=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;const mv=rollS||anim.some(a=>a.ty!=='polvo'&&a.ty!=='dest');if(dirty>0||mv&&now-shT>=SHI){R.shadowMap.needsUpdate=true;shT=now;if(dirty>0)dirty--}if(mv)shF=1;else if(shF){shF=0;dirty=Math.max(dirty,1)}
+ if(window.CO3P&&CO3P.lote)CO3P.lote(SC);
  if(window.CO3O)CO3O.paso(tbl,piezas,rob,YT,ALTO());const tmA=window.CO3X?CO3X.tono(R):R.toneMapping;R.render(SC,CA);R.toneMapping=tmA;R.shadowMap.autoUpdate=au}
 // ---------- API (la de CO2) ----------
 // el kit de Blender (CO3G) llega después: cambia la geometría de cada loseta en su lugar

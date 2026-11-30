@@ -24,6 +24,6 @@ function carga(){if(TOPE||!window.CGLB)return Promise.resolve(false);
  return P||(P=CGLB.cargador().then(Ld=>Ld.loadAsync(URL)).then(gl=>{gl.scene.updateMatrixWorld(true);
   gl.scene.traverse(o=>{if(!o.isMesh)return;const nm=(o.name||'').replace(/^co_/,'').replace(/_\d+$/,''),pa=o.parent&&o.parent.name&&o.parent.name.replace(/^co_/,''),k=G[nm]?null:(COLD.TER.includes(nm)?nm:COLD.TER.includes(pa)?pa:null);
    if(k){const ud=(o.userData&&o.userData.alto!=null?o.userData:o.parent&&o.parent.userData)||{};G[k]=toma(o,ud.alto||.46)}});
-  return Object.keys(G).length>0}).catch(e=>{console.warn('Colonos kit:',e);return false}))}
+  return Object.keys(G).length>0}).catch(e=>{console.warn('Colonos kit:',e);P=null;return false}))}   // P=null: la siguiente carga() lo vuelve a pedir
 window.CO3G={carga,geo,listo:()=>Object.keys(G).length>0};
 })();

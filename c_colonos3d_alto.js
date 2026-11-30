@@ -30,7 +30,9 @@ function lee(tipo,gl){gl.scene.updateMatrixWorld(true);let ter=null;const ms=[];
  canon(o);const k=o.geometry.uuid+'|'+o.material.uuid;let e=por.get(k);if(!e)por.set(k,e={geo:o.geometry,mat:o.material,L:[],nm:o.name+" "+(o.geometry.name||"")});e.L.push(B.clone().multiply(o.matrixWorld))});
  const r=[...por.values()];r.top=(hi>-1e9?hi:REF)+dy;r.bot=(lo<1e9?lo:REF)+dy;return r}
 function baja(key){const [tipo,v]=key.split(':');return P[key]||(P[key]=CGLB.cargador().then(Ld=>Ld.loadAsync('modelos/colonos/alto/'+tipo+(v>1?'_'+v:'')+'.glb?v='+V)).then(gl=>{const r=lee(tipo,gl);if(r)T0[key]=r;return !!r})
- .catch(e=>{console.warn('Colonos alto '+key+':',e);return false}))}
+ .catch(e=>{console.warn('Colonos alto '+key+':',e);delete P[key];return false}))}   // el fallo no se guarda: la siguiente vuelta lo pide otra vez
+// red mala en el celular: si algo no bajó, se vuelve a intentar (2.5 s, 5 s, ... hasta 6 veces); antes se quedaba sin losetas hasta recargar
+let RE=0;const otra=(r,cb)=>{if(!cb)return;if(r.every(Boolean)){RE=0;cb()}else if(RE<6)setTimeout(cb,2500*++RE)};
 let D0=null;
 const FLOTA=.08;   // la ficha flota sobre lo más alto del terreno (sin pie); su sombra la despega
 function disco(top){   // tapa gruesa de r .3 cuya cara queda .02+FLOTA sobre top
@@ -40,9 +42,9 @@ function disco(top){   // tapa gruesa de r .3 cuya cara queda .02+FLOTA sobre to
  const n=g.attributes.position.count,col=new Float32Array(n*3);for(let i=0;i<n;i++){col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b}g.setAttribute('color',new THREE.BufferAttribute(col,3));ps.forEach(q=>q.dispose());return g}
 const M=new THREE.Matrix4(),M2=new THREE.Matrix4(),C=new THREE.Color();
 function pon(IS,G,cb){if(!on()||!IS||!G||IS.alto)return false;const claves=()=>{const {v,r}=reparte(G,NV.j),key=i=>COLD.TER[G.hx[i].t]+':'+v[i];return {v,r,key,falta:[...new Set(G.hx.map((h,i)=>COLD.TER[h.t]&&key(i)).filter(Boolean))].filter(t=>!T0[t])}};
- if(!(NV&&NV.ok)){nv().then(j=>{NV={ok:1,j};return Promise.all(claves().falta.map(baja))}).then(r=>{if(r.every(Boolean)&&cb)cb()});return false}
+ if(!(NV&&NV.ok)){nv().then(j=>{NV={ok:1,j};return Promise.all(claves().falta.map(baja))}).then(r=>otra(r,cb));return false}
  const {r,key,falta}=claves();
- if(falta.length){Promise.all(falta.map(baja)).then(r=>{if(r.every(Boolean)&&cb)cb()});return false}
+ if(falta.length){Promise.all(falta.map(baja)).then(r=>otra(r,cb));return false}
  const lista={},giro=new Map();   // por tipo y variante: losetas; giro de cada loseta
  IS.tierra.forEach((T,i)=>{const h=G.hx[i],k=T&&h&&COLD.TER[h.t]&&key(i);if(k){(lista[k]||(lista[k]=[])).push(T);giro.set(T,new THREE.Matrix4().makeRotationY(r[i]*Math.PI/3))}});
  const im=[],grp=new Map();   // ovejas, horno, mina y desierto quedan solos: c_colonos3d_vida.js los anima por loseta
