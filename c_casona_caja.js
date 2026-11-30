@@ -59,11 +59,19 @@ function piso(id){if(FS[id])return FS[id];const H=window.CASA3D;if(!H||!window.C
 const HM=.15,PISO_FUERA=/_piso_(pasto|calle|banqueta|laja)$/;
 // R5: en una esquina el lambrín del 'h' llega a la cara del lambrín del 'v' (antes salía 2 cm y su tapa horneada hacía una franja oscura) y el del 'v' a la del 'h'
 const EXT={'':HM,lam:HM+.03,rod:HM+.05},T_EXT={'':-HM,lam:-(HM+.01),rod:-(HM+.05)},L_EXT={'':-HM,lam:-(HM+.03),rod:-(HM+.05)},E_EXT={h:EXT,v:L_EXT};
+// - el canto de la losa (*_entrepiso, R3) tenía su cara de adentro en el plano del forro del cubo de la escalera (muro de la orilla): parpadeaba
+//   en el hueco; esa cara se mete 1 cm en el muro. Y la tapa del forro del cubo (y 0) estaba al ras del piso del descanso: baja 3 mm.
+function canto(o){const g=o.geometry,P=g.attributes.position,s=o.scale.x||1,d=.01/s,e=.003/s,u=f=>{const v=[];for(let i=0;i<P.count;i++){const x=f(i);if(!v.some(w=>Math.abs(w-x)<e))v.push(x)}return v.sort((p,q)=>p-q)},X=u(i=>P.getX(i)),Z=u(i=>P.getZ(i));if(X.length<4||Z.length<4)return;
+ for(let i=0;i<P.count;i++){let x=P.getX(i),z=P.getZ(i);if(Math.abs(x-X[1])<e)x-=d;else if(Math.abs(x-X[X.length-2])<e)x+=d;if(Math.abs(z-Z[1])<e)z-=d;else if(Math.abs(z-Z[Z.length-2])<e)z+=d;P.setX(i,x);P.setZ(i,z)}
+ P.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere()}
+function cuboBaja(o){const g=o.geometry,P=g.attributes.position,s=o.scale.y||1,y0=o.position.y;for(let i=0;i<P.count;i++){const y=y0+P.getY(i)*s;if(Math.abs(y)<.0015)P.setY(i,(y-.003-y0)/s)}
+ P.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere()}
 function juntas(R){const W=[];
  R.traverse(o=>{if(!o.isMesh)return;const m=/_muro_(b?)([hv])\d+_\d+(?:_(lam|rod))?$/.exec(o.name);
   if(m){const bb=new THREE.Box3().setFromBufferAttribute(o.geometry.attributes.position),e=m[2],A=e==='h'?'x':'z',Cc=e==='h'?'z':'x';
    W.push({o,b:!!m[1],e,s:m[3]||'',A,Cc,a0:bb.min[A],a1:bb.max[A],c:(bb.min[Cc]+bb.max[Cc])/2});return}
-  const dy=PISO_FUERA.test(o.name)?.02:/_losa_borde$/.test(o.name)?-.01:0;if(dy){o.position.y+=dy;o.updateMatrix()}});
+  if(/_entrepiso$/.test(o.name))canto(o);else if(/_escalera_cubo$/.test(o.name))cuboBaja(o);
+ const dy=PISO_FUERA.test(o.name)?.02:/_losa_borde$/.test(o.name)?-.01:0;if(dy){o.position.y+=dy;o.updateMatrix()}});
  const base=W.filter(w=>!w.s);
  W.forEach(w=>{const g=w.o.geometry,P=g.attributes.position,N=g.attributes.normal;if(!N)return;const ia=w.A==='x'?0:2,ic=2-ia;
   // planos de las tapas (vértices con normal a lo largo del tramo) → a dónde van; luego se mueven TODOS los vértices de ese plano (también las orillas de los lados)
@@ -142,6 +150,6 @@ function muestra(H,S,OB,g,x,z,fe){const G=new THREE.Group();G.position.set(x,0,z
 // al entrar a la casa con ?casa=caja, directo a la planta baja de la maqueta
 function arranque(){const H=window.CASA3D;if(H&&H.on&&H.on()&&H.R&&H.R()&&H.yo&&H.yo()&&H.piso&&H.piso()==='pb'&&window.casaPiso){casaPiso('c0');return}setTimeout(arranque,100)}
 const M={};Object.keys(NV).forEach(id=>{M[id]={ok:()=>ON&&!!(window.CASA3D&&CASA3D.mesa&&window.CGLB&&window.MARC),piso:()=>piso(id)}});
-window.CAJA={on:ON,NV,listos:{},piso,M,juntas};
+window.CAJA={on:ON,NV,listos:{},piso,M,juntas,HB};
 if(ON)setTimeout(arranque,0);   // la casa vieja ya no se dibuja (c_casa3d.js): cuanto antes se pide la planta baja de la casona
 })();
