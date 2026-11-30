@@ -12,9 +12,20 @@ function tope(t){if(modo==='max')return 0;const act=t-ultIn<IDLE||!!document.poi
 // medidor
 let ver=false,box=null,nCu=0,tCpu=0,t1=0,luces=0,tLuz=0,ren=null;
 let est=1000/60,acc=0,tN=0,tEj=0,mAct=1000/60,nAct=0;   // mAct: promedio de los cuadros con jugador activo (FPS.lento)   // tope por refrescos de pantalla (cada 2 a 60 Hz): parejo aunque las marcas de tiempo bailen
-function tick(t){pend=0;const d=tN?t-tN:est;tN=t;if(d>4&&d<40)est+=(d-est)*.1;const iv=tope(t);
- if(iv){acc+=Math.max(1,Math.round(d/est));if(acc<Math.max(1,Math.round(iv/est))){pend=nRAF(tick);return}acc=0}
- if(iv<=1000/60+1&&tEj&&t-tEj<250){mAct+=(t-tEj-mAct)*.02;nAct++}tEj=t;
+// ritmo parejo: si los cuadros no caben en un refresco (PC de 144 Hz con cuadros de 9 ms, celular de 120 Hz a 60 con cuadros de 18 ms) quedan
+// alternados 1-2 o 2-3 refrescos y la cámara da tirones aunque el medidor marque muchos FPS. div = refrescos por cuadro mientras juegas: sube
+// cuando 5 de 40 cuadros llegan tarde y cada 6 s (más si falla) prueba bajar uno. Nunca menos de 30 FPS. est solo aprende de cuadros a tiempo.
+let div=1,vN=0,vMal=0,tDiv=0,esp=6000,prb=0,up=0;
+function ritmo(t,want){const de=t-tEj;if(!tEj||de>250){vN=vMal=0;return}vN++;if(de>(want+.5)*est)vMal++;if(vN<40&&!(prb&&vMal>=4))return;
+ const tope30=Math.max(1,Math.floor(1000/30/est+.2));
+ if(vMal>=(prb?4:5)&&want<tope30){div=want+1;tDiv=t;if(prb)esp=Math.min(60000,esp*2);prb=0}
+ else if(!vMal&&div>1&&t-tDiv>esp){div--;tDiv=t;prb=1}else if(prb&&vMal<2)prb=0;
+ vN=vMal=0}
+function tick(t){pend=0;const d=tN?t-tN:est;tN=t;if(d>4&&d<40){if(d<est*1.4){est+=(d-est)*.1;up=0}else if(++up>40){est=d;up=0}}
+ const iv=tope(t),act=iv<=1000/60+1,base=iv?Math.max(1,Math.round(iv/est)):1,want=act&&modo!=='max'?Math.max(base,div):base;
+ if(want>1){acc+=Math.max(1,Math.round(d/est));if(acc<want){pend=nRAF(tick);return}acc=0}
+ if(act&&modo!=='max')ritmo(t,want);else vN=vMal=0;
+ if(act&&tEj&&t-tEj<250){mAct+=(t-tEj-mAct)*.02;nAct++}tEj=t;
  const q=cola;cola=new Map();const c0=ver?performance.now():0;
  if(ver){ren=window.CASA3D&&CASA3D.R&&CASA3D.R();if(ren){ren.info.autoReset=false;ren.info.reset()}}
  q.forEach(f=>{try{f(t)}catch(e){console.error(e)}});
@@ -27,7 +38,7 @@ function med(t,cpu){nCu++;tCpu+=cpu;if(t-t1<1000)return;
  if(t-tLuz>3000&&window.CASA3D&&CASA3D.sc){tLuz=t;luces=0;let s=0;const sc=CASA3D.sc();sc&&sc.traverse(o=>{if(o.isLight&&o.visible&&o.intensity>0){luces++;if(o.castShadow)s++}});luces+=' ('+s+' con sombra)'}
  const i=ren&&ren.info,cv=ren&&ren.domElement;
  box.textContent=[
-  'FPS '+fps.toFixed(0)+'  JS '+ms.toFixed(1)+' ms  '+(modo==='max'?'sin tope':(t-ultIn<IDLE?'activo':'en reposo')),
+  'FPS '+fps.toFixed(0)+(div>1?' (1 de '+div+')':'')+'  JS '+ms.toFixed(1)+' ms  '+(modo==='max'?'sin tope':(t-ultIn<IDLE?'activo':'en reposo')),
   i?'Dibujos '+i.render.calls+'  Triángulos '+(i.render.triangles/1000).toFixed(0)+'k':'',
   i?'Geometrías '+i.memory.geometries+'  Texturas '+i.memory.textures+'  Shaders '+(i.programs?i.programs.length:0):'',
   'Luces '+luces,
@@ -40,5 +51,6 @@ addEventListener('keydown',e=>{if(e.key==='F4'){e.preventDefault();setVer(!ver)}
 if(/[?&]fps\b/.test(location.search))addEventListener('DOMContentLoaded',()=>setVer(true));
 window.FPS={modo(m){if(m){modo=m;try{localStorage.setItem('fps_modo',m)}catch(e){}}return modo},ver:setVer,
  lento(f){return nAct>90&&1000/mAct<(f||50)},   // cuadros activos promedian menos de f FPS (Ultra de Colonos baja a Alto)
- lentoCero(){nAct=0;mAct=1000/60}};
+ lentoCero(){nAct=0;mAct=1000/60},
+ ritmo:()=>({hz:+(1000/est).toFixed(0),div})};
 })();
