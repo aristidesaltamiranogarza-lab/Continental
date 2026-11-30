@@ -32,9 +32,21 @@ html[data-tema=noche] #cort .co-logo{background:rgba(255,240,220,.08)}
 #cort .co-logo svg{width:34px;height:34px}
 #cort .co-dim{position:relative;display:flex;padding:6px;border-radius:999px;background:rgba(255,250,240,.55);font:800 clamp(22px,5vmin,30px)/1 var(--ui-font,system-ui)}
 html[data-tema=noche] #cort .co-dim{background:rgba(255,240,220,.08)}
-#cort .co-dim b{position:relative;z-index:1;width:2.6em;padding:.45em 0;text-align:center;transition:color .3s}
-#cort .co-dim i{position:absolute;left:6px;top:6px;bottom:6px;width:2.6em;border-radius:999px;background:var(--co-acc);transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
-#cort .co-dim.d3 i{transform:translateX(100%)}#cort .co-dim.d3 b+b,#cort .co-dim:not(.d3) b:first-child{color:#FFF8EE}
+#cort .co-dim{--w:2.6em}#cort .co-dim.n4{--w:3.3em;font-size:clamp(16px,3.8vmin,23px)}
+#cort .co-dim b{position:relative;z-index:1;width:var(--w);padding:.45em 0;text-align:center;transition:color .3s}
+#cort .co-dim i{position:absolute;left:6px;top:6px;bottom:6px;width:var(--w);border-radius:999px;background:var(--co-acc);transition:transform .5s cubic-bezier(.3,1.5,.5,1)}
+#cort .co-dim b.on{color:#FFF8EE}
+#cort .co-dim.fx2.va b.on,#cort .co-dim.fx3.va b.on{animation:co-pop .55s .38s cubic-bezier(.3,1.7,.5,1) both}
+#cort .co-dim.fx2.va i{animation:co-ring .8s .42s ease-out both}
+#cort .co-dim.fx3.va i{animation:co-ring2 1s .42s ease-out both}
+#cort .co-dim.fx3::after{content:'';position:absolute;inset:0;border-radius:999px;pointer-events:none;z-index:2;background:linear-gradient(105deg,transparent 42%,rgba(255,250,235,.7) 50%,transparent 58%) 160% 0/260% 100% no-repeat;opacity:0}
+#cort .co-dim.fx3.va{animation:co-alza .7s .36s cubic-bezier(.3,1.5,.5,1) both}#cort .co-dim.fx3.va::after{animation:co-brillo .75s .5s ease-in-out both}
+@keyframes co-pop{40%{transform:scale(1.2)}to{transform:none}}
+@keyframes co-ring{from{box-shadow:0 0 0 0 rgba(201,107,60,.7)}to{box-shadow:0 0 0 16px rgba(201,107,60,0)}}
+@keyframes co-ring2{from{box-shadow:0 0 0 0 rgba(255,214,150,.85),0 0 0 0 rgba(201,107,60,.6)}to{box-shadow:0 0 0 26px rgba(255,214,150,0),0 0 0 44px rgba(201,107,60,0)}}
+@keyframes co-alza{45%{transform:scale(1.08)}to{transform:none}}
+@keyframes co-brillo{from{opacity:1;background-position:160% 0}to{opacity:1;background-position:-60% 0}}
+@media (prefers-reduced-motion:reduce){#cort .co-dim *,#cort .co-dim,#cort .co-dim::after{animation:none!important}}
 @keyframes coLetra{from{transform:translateY(-120%) rotate(-14deg);opacity:0}}
 @keyframes coLat{40%{transform:scale(1.08)}}
 @keyframes coSal{40%{translate:0 -9px}}
@@ -71,7 +83,7 @@ function prepara(){
   cas.querySelectorAll('.bd').forEach(g=>g.classList.toggle('no',g.dataset.k!==pend.a&&g.dataset.k!==pend.de));
   cas.querySelector('.pj').style.transform=`translate(60px,${o.y}px)`;
   el.style.transition='none';el.style.clipPath='none';el.style.opacity='1';el.style.transform=`translateY(${sube?-101:101}%)`}
- else{modo={k:'iris'};cas.innerHTML=pend&&pend.dim?`<div class="co-dim${pend.a3?'':' d3'}"><i></i><b>2D</b><b>3D</b></div>`:`<span class="co-logo">${I('casa')}</span>`;if(pend&&pend.dim)modo.dim=pend.a3;
+ else{modo={k:'iris'};cas.innerHTML=pend&&pend.dim?`<div class="co-dim n${pend.ops.length} fx${pend.fx}"><i style="transform:translateX(${pend.de*100}%)"></i>${pend.ops.map((t,i)=>`<b class="${i===pend.de?'on':''}">${t}</b>`).join('')}</div>`:`<span class="co-logo">${I('casa')}</span>`;if(pend&&pend.dim)modo.dim=pend;
   el.style.transition='none';el.style.transform='none';el.style.opacity='1';el.style.clipPath='circle(0% at 50% 50%)'}
  pend=null;el.classList.remove('ver','sale');el.classList.add('on');void el.offsetWidth}
 
@@ -83,12 +95,12 @@ function cubre(ms){arma();prepara();
   if(modo&&modo.k==='piso'){const a=NIV[modo.a],pj=cas.querySelector('.pj');nom.innerHTML=letras(a.n);
    setTimeout(()=>{pj.classList.add('va');pj.style.transform=`translate(60px,${a.y}px)`;const d=cas.querySelector(`.bd[data-k="${modo.a}"]`);if(d)d.classList.remove('no')},120);
    prog(.08)}
-  if(modo&&modo.dim!=null){const d=cas.querySelector('.co-dim');setTimeout(()=>d&&d.classList.toggle('d3',modo&&modo.dim),90)}
+  if(modo&&modo.dim!=null){const d=cas.querySelector('.co-dim'),p=modo.dim;setTimeout(()=>{if(!d)return;d.querySelector('i').style.transform=`translateX(${p.a*100}%)`;d.querySelectorAll('b').forEach((b,i)=>b.classList.toggle('on',i===p.a));d.classList.add('va')},90)}
   return espera(ms*.45+20)}).then(()=>{tCub=performance.now()})}
 
 function abre(ms){if(!el||!el.classList.contains('on'))return espera(ms+20);
  const m=modo||{k:'iris'};let pre=Promise.resolve();
- if(m.dim!=null){const falta=300-(performance.now()-tCub);if(falta>0)pre=espera(falta)}
+ if(m.dim!=null){const falta=[300,300,520,760][m.dim.fx]-(performance.now()-tCub);if(falta>0)pre=espera(falta)}
  if(m.k==='piso'){prog(1);const falta=760-(performance.now()-tCub);if(falta>0)pre=espera(falta)}   // que se alcance a leer el viaje
  return pre.then(()=>{el.classList.add('sale');return espera(RM?0:140)}).then(()=>{
   if(RM){el.style.transition=`opacity ${ms}ms`;el.style.opacity='0'}
@@ -105,7 +117,10 @@ function prog(v,reint){if(!modo||modo.k!=='piso'||!cas)return;const l=cas.queryS
 let paso=false;
 addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('.ui-dim'),b=d&&(d.hasAttribute('onclick')?d:e.target.closest('[onclick]'));if(!b||!d.contains(b)||paso||!window.CCAM)return;   // selector de varios (p. ej. Colonos 2D/Medio/Alto): el botón tocado, no el contenedor
  const a3=!!(b.querySelector('b')||{}).classList?.contains('on'),oc=b.getAttribute('onclick')||'';if(a3&&/casaToggle/.test(oc))return;
- e.preventDefault();e.stopImmediatePropagation();pend={dim:true,a3};
+ // de cuál a cuál: botón de dos (2D|3D) o selector de varios (Colonos 2D|Medio|Alto|Ultra); Alto y Ultra con más fiesta (fx 2 y 3)
+ const bs=b!==d?[...d.querySelectorAll('button')]:null,ops=bs?bs.map(x=>x.textContent.trim()):['2D','3D'],de=bs?bs.findIndex(x=>x.classList.contains('on')):a3?1:0,a=bs?bs.indexOf(b):1-de;if(de===a)return;
+ const fx=/^ultra$/i.test(ops[a])?3:/^alto$/i.test(ops[a])?2:a>0?1:0;
+ e.preventDefault();e.stopImmediatePropagation();pend={dim:true,ops,de:Math.max(0,de),a,fx};
  CCAM.fade(1,260).then(()=>{paso=true;try{b.isConnected?b.click():new Function(oc)()}catch(er){console.error('[cort] dim',er)}paso=false;return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))}).then(()=>CCAM.fade(0,380))},true);
 
 // tras armar el piso, sigue tapado hasta que lleguen sus modelos (CGLB) y los cuadros vayan parejos: que no se trabe ya visible
