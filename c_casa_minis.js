@@ -1,4 +1,4 @@
-// Maquetas sobre las mesas de la casa (en vez de las cartitas): Mérida en Venta, YuCATÁN, Continental, Uno, Monopoly Deal y Rummy.
+// Maquetas sobre las mesas de la casa (en vez de las cartitas): Mérida en Venta, YuCATÁN, Colonos, Continental, Uno, Monopoly Deal y Rummy.
 // Todo con InstancedMesh y geometrías/materiales compartidos: ~8 draw calls por mesa. MINI.pon(G, juego, alturaDeLaMesa, hit) → true si puso algo.
 (function(){
 const T=()=>window.THREE,TAU=Math.PI*2;let K=null;
@@ -280,6 +280,37 @@ function rummy(P){const THREE=T(),rn=rnd(5),L=[],k=kit(),q=Math.PI/4,TW=.17,TL=.
  const ar=new THREE.Mesh(new THREE.LatheGeometry([[0,.026],[.052,.032],[.046,.06],[0,.1],[0,.2],[.03,.215],[.007,.15],[0,.15]].map(v2),14),mat(0xe0b060,.9));
  [gl,ar].forEach(m=>{m.position.set(hx,0,hz);P.add(m)});ar.renderOrder=-1;
  vaso(P,.18,-1.38,0xf1e6cf,.09)}
-window.MINI={pon(G,g,y,hit){const f={merida,haciendas:yucatan,continental,uno,monopolydeal,rummy}[g];if(!f||!T())return false;const P=new (T().Group)();P.position.y=y;P.rotation.y={merida:.18,haciendas:-.12}[g]||0;f(P);
+// Colonos: la isla de la partida en miniatura (bosque, cerro, pasto, campo, monte, desierto), fichas de número, poblados, caminos, ladrón y dados
+const CX=[[0,-2,0],[1,-2,2],[2,-2,3],[-1,-1,1],[0,-1,3],[1,-1,4],[2,-1,0],[-2,0,2],[-1,0,0],[0,0,5],[1,0,1],[2,0,3],[-2,1,4],[-1,1,3],[0,1,2],[1,1,0],[-2,2,1],[-1,2,2],[0,2,4]],
+ CCOL=['#4f7d43','#b8643d','#9cc466','#e0b54a','#8e939b','#dcc795'];
+function colonos(P){P.scale.setScalar(.85);const THREE=T(),k=kit(),R=(4*HS+.12)/.866,h0=.05,ty=h0+.075,rn=rnd(5);
+ const pos=([q,r])=>[Math.sqrt(3)*HS*(q+r/2),1.5*HS*r],cor=(i,c)=>{const[x,z]=pos(CX[i]),a=c*Math.PI/3;return[x+HS*Math.sin(a),z+HS*Math.cos(a)]};
+ const fr=new THREE.Mesh(new THREE.CylinderGeometry(R+.09,R+.12,.04,6),mat(0x5a3a22,.5));fr.rotation.y=Math.PI/6;fr.position.y=.02;fr.castShadow=fr.receiveShadow=true;P.add(fr);
+ const sea=new THREE.Mesh(new THREE.CylinderGeometry(R,R,h0,6),mat(0x2f86b0,.25,{metalness:.1}));sea.rotation.y=Math.PI/6;sea.position.y=h0/2+.005;sea.receiveShadow=true;P.add(sea);
+ inst(new THREE.CylinderGeometry(HS*.98,HS*.98,.05,6),mat(0xe8d6a8,.85),CX.map(t=>{const[x,z]=pos(t);return[x,h0+.025,z]}),P);
+ const tg=new THREE.CylinderGeometry(HS*.88,HS*.92,.035,6);tg.translate(0,.0175,0);
+ inst(tg,mat(0xffffff,.85),CX.map(t=>{const[x,z]=pos(t);return[x,h0+.04,z,0,1,CCOL[t[2]]]}),P);
+ const F=[[],[],[],[],[],[]],spot=(x,z,rad)=>{const a=rn()*TAU,d=.09+Math.sqrt(rn())*(rad-.09);return[x+Math.cos(a)*d,z+Math.sin(a)*d]},ch=[];
+ CX.forEach(t=>{const[x,z]=pos(t),y=ty,c=t[2];if(c!=5)ch.push([x,y+.008,z]);
+  if(c==0)for(let n=0;n<6;n++){const[a,b]=spot(x,z,.22),s=.8+rn()*.5;F[0].push([a,y,b,rn()*TAU,[s,s*(.9+rn()*.3),s]])}   // pinos
+  if(c==1)for(let n=0;n<3;n++){const[a,b]=spot(x,z,.2);F[1].push([a,y,b,rn()*TAU,[.07,.04+rn()*.03,.06]])}   // lomas de barro
+  if(c==2)for(let n=0;n<4;n++){const[a,b]=spot(x,z,.21);F[2].push([a,y,b,rn()*TAU,1])}   // ovejas
+  if(c==3)for(let rw=-2;rw<=2;rw++)for(let q=-2;q<=2;q++){const a=x+q*.07+rw*.02,b=z+rw*.075;if(Math.abs(rw)+Math.abs(q)>3||(Math.abs(a-x)<.08&&Math.abs(b-z)<.08))continue;F[3].push([a,y,b,rn()*TAU,[1,.8+rn()*.4,1]])}   // trigo
+  if(c==4)for(let n=0;n<4;n++){const[a,b]=spot(x,z,.2),s=.05+rn()*.05;F[4].push([a,y+s*.3,b,rn()*TAU,[s,s*.9,s*1.1],null,rn(),rn()])}});   // piedra
+ const pine=new THREE.ConeGeometry(.038,.12,6);pine.translate(0,.09,0);inst(pine,mat(0x2f5e34,.8),F[0],P);
+ const tr=new THREE.CylinderGeometry(.008,.01,.04,5);tr.translate(0,.02,0);inst(tr,mat(0x5b3a22,.9),F[0],P);
+ const loma=new THREE.SphereGeometry(1,10,6,0,TAU,0,Math.PI/2);inst(loma,mat(0x9e4f2e,.95),F[1],P);
+ const lana=new THREE.SphereGeometry(.03,10,8);lana.scale(1.3,.9,1);lana.translate(0,.03,0);inst(lana,mat(0xf6f2e8,.95),F[2],P);
+ const cab=new THREE.SphereGeometry(.013,8,6);cab.translate(.04,.035,0);inst(cab,mat(0x2b2621,.8),F[2],P);
+ const esp=new THREE.CylinderGeometry(.007,.01,.1,5);esp.translate(0,.05,0);inst(esp,mat(0xd9a93a,.7),F[3],P);
+ inst(new THREE.IcosahedronGeometry(1,0),mat(0x7b8088,.95,{flatShading:true}),F[4],P);
+ inst(new THREE.CylinderGeometry(.075,.075,.016,20),mat(0xf3e6c8,.7),ch,P);   // fichas de número
+ const pc=['#c0392b','#2563eb','#f4f1e8','#e07b1a'],yv=ty+.002,hx=[],rd=[];
+ [[8,0,0,1],[5,3,1,0],[13,2,2,0],[2,4,3,1],[15,1,0,0],[10,5,1,1]].forEach(([i,c,p,big])=>{const[x,z]=cor(i,c);hx.push([x,yv,z,rn()*TAU,big?[1.6,1.35,1.3]:1.1,pc[p]]);
+  const[a,b]=cor(i,(c+1)%6);rd.push([(x+a)/2,yv,(z+b)/2,Math.atan2(a-x,b-z),[.045,.03,HS*.62],pc[p]]);if(big){const[e,f]=cor(i,(c+5)%6);rd.push([(x+e)/2,yv,(z+f)/2,Math.atan2(e-x,f-z),[.045,.03,HS*.62],pc[p]])}});
+ inst(k.house,k.pl,hx,P);const road=new THREE.BoxGeometry(1,1,1);road.translate(0,.5,0);inst(road,k.pl,rd,P);
+ const[dx,dz]=pos(CX[9]);inst(k.pawn,mat(0x2b2b2e,.5),[[dx,ty,dz,0,.9]],P);   // ladrón en el desierto
+ inst(k.die,k.dieM,[[R+.06,.06,-.95,.7,.12],[R-.05,.06,-1.18,2,.12,null,Math.PI/2]],P)}
+window.MINI={pon(G,g,y,hit){const f={merida,haciendas:yucatan,colonos,continental,uno,monopolydeal,rummy}[g];if(!f||!T())return false;const P=new (T().Group)();P.position.y=y;P.rotation.y={merida:.18,haciendas:-.12,colonos:.1}[g]||0;f(P);
  P.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&hit)o.userData.hit=hit});G.add(P);return true}};
 })();

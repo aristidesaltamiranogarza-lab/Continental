@@ -84,8 +84,8 @@ function miniCard(key,bg,fg,txt,border){return ctex('mc'+key,128,180,(g,w,h)=>{g
  g.fillStyle=fg;g.font='bold 64px "Segoe UI",Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,w/2,h/2+4)})}
 const DECO={continental:[['c1','#fff','#151515','♠'],['c2','#fff','#c62828','♥'],['c3','#fff','#c62828','♦'],['c4','#fff','#151515','♣'],['c5','#c0302f','#fff','♠']],
  uno:[['u1','#e53935','#fff','7'],['u2','#fbc02d','#fff','+2'],['u3','#43a047','#fff','⊘'],['u4','#1e88e5','#fff','4'],['u5','#1c1c1c','#fdd835','UNO']],
- monopolydeal:[['m1','#8bc34a','#fff','$5'],['m2','#e53935','#fff','🏠'],['m3','#1e88e5','#fff','$2'],['m4','#fbc02d','#333','$1'],['m5','#7b1fa2','#fff','🏨']],
- merida:[['r1','#d63a3a','#fff','🏠'],['r2','#f4f1e8','#333','$400'],['r3','#22b3c4','#fff','🚌'],['r4','#f2c230','#333','🎲'],['r5','#2e9e57','#fff','🏨']],
+ monopolydeal:[['m1','#8bc34a','#fff','$5'],['m2','#e53935','#fff','$3'],['m3','#1e88e5','#fff','$2'],['m4','#fbc02d','#333','$1'],['m5','#7b1fa2','#fff','$4']],
+ merida:[['r1','#d63a3a','#fff','$200'],['r2','#f4f1e8','#333','$400'],['r3','#22b3c4','#fff','$150'],['r4','#f2c230','#333','$50'],['r5','#2e9e57','#fff','$300']],
  colonos:[['k1','#5E8C4F','#fff','6'],['k2','#C8744A','#fff','8'],['k3','#A9CB6F','#333','5'],['k4','#E3B651','#333','9'],['k5','#9298A2','#fff','10']],
  rummy:[['k1','#f3ead2','#c62828','7'],['k2','#f3ead2','#1e5aa8','12'],['k3','#f3ead2','#1a1a1a','3'],['k4','#f3ead2','#e07a10','9'],['k5','#f3ead2','#2e7d32','★']]};
 
@@ -203,15 +203,17 @@ function buildDoor(t){const G=new THREE.Group();G.position.set(HX,0,t.z);G.rotat
  t.ring=ring;t.chairs=[];G.traverse(o=>{if(o.userData.hit)hits.push(o)})}
 function buildTable(t){if(t.door)return buildDoor(t);const G=new THREE.Group();G.position.set(t.x,0,t.z);SC.add(G);t.G=G;const hit={t:'table',g:t.g},wood=std(0x4a2814,.45);
  const fe=ctex('felt'+t.g,256,256,(g,w,h)=>{const gr=g.createRadialGradient(128,128,10,128,128,128);gr.addColorStop(0,t.felt[0]);gr.addColorStop(1,t.felt[1]);g.fillStyle=gr;g.fillRect(0,0,w,h)});
- const usaM=!!(window.MESA&&MESA.casa&&MESA.juegos[t.g]);if(!usaM){const top=cyl(t.r,t.r,.14,std(0xffffff,.95,{map:fe}),0,TH,0,G,64);top.userData.hit=hit;
+ const usaM=!!(window.MESA&&MESA.casa&&MESA.juegos[t.g]);let fa=0;try{fa=faDe(t)}catch(e){}const rc=!usaM&&t.g==='colonos'&&window.CMCOL?CMCOL.pon(t,G,TH,hit,fa):null;   // Colonos: su mesa rectangular, como en la partida (c_casa_mesacol.js)
+ if(!usaM&&!rc){const top=cyl(t.r,t.r,.14,std(0xffffff,.95,{map:fe}),0,TH,0,G,64);top.userData.hit=hit;
  const rim=new THREE.Mesh(new THREE.TorusGeometry(t.r,.13,12,64),new THREE.MeshPhysicalMaterial({color:0x6e3b1b,roughness:.38,clearcoat:.7}));rim.rotation.x=Math.PI/2;rim.position.y=TH+.06;rim.castShadow=true;G.add(rim);rim.userData.hit=hit;}
- t.pie=[cyl(.25,.35,TH-.1,wood,0,(TH-.1)/2,0,G),cyl(1,1.1,.1,wood,0,.05,0,G)];   // el pie se queda cuando un juego pone su mesa encima (c_casa_fondo.js)
+ t.pie=rc?[]:[cyl(.25,.35,TH-.1,wood,0,(TH-.1)/2,0,G),cyl(1,1.1,.1,wood,0,.05,0,G)];   // el pie se queda cuando un juego pone su mesa encima (c_casa_fondo.js)
  const d0=G.children.length;   // cartitas encima
  if(!(window.MINI&&MINI.pon(G,t.g,TH+.07,hit)))(DECO[t.g]||[]).forEach(([k,bg,fg,tx],i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.55,.77),new THREE.MeshStandardMaterial({map:miniCard(k,bg,fg,tx),roughness:.6,transparent:true}));
   const a=i/5*Math.PI*2+.4,d=i==4?0:1.1;m.rotation.set(-Math.PI/2,0,a*1.7);m.position.set(Math.cos(a)*d,TH+.08+i*.002,Math.sin(a)*d);m.receiveShadow=true;G.add(m)});
  t.deco=G.children.slice(d0);
  // sillas alrededor (cuando alguien está jugando en esa mesa, su Mii ocupa la silla)
  t.chairs=[];if(usaM){t.hit=hit;t.hits=hits;mesaJ(t,4,0);t.chairs.forEach(c=>OB.push({x:t.x+c.userData.off.x,z:t.z+c.userData.off.z,r:.6}))}   // la mesa del juego (c_mesa3d.js), igual a la de la partida
+ else if(rc)rc.chairs.forEach(c=>{t.chairs.push(c);OB.push({x:t.x+c.userData.off.x,z:t.z+c.userData.off.z,r:.6})});
  else for(let i=0;i<4;i++){const a=i/4*Math.PI*2+Math.PI/4,cx=Math.cos(a)*(t.r+.9),cz=Math.sin(a)*(t.r+.9),nu=!!(window.MESA&&MESA.sillaSola),ch=nu?MESA.sillaSola():new THREE.Group();ch.position.set(cx,nu?1.55:0,cz);ch.rotation.y=Math.atan2(-cx,-cz);G.add(ch);   // silla de escala fija (c_mesa3d.js)
   if(!nu){box(1,.12,1,wood,0,.9,0,ch);box(1,1.3,.12,wood,0,1.6,-.45,ch);[[-.42,-.42],[.42,-.42],[-.42,.42],[.42,.42]].forEach(([x,z])=>cyl(.05,.05,.9,wood,x,.45,z,ch,8))}
   t.chairs.push(ch);OB.push({x:t.x+cx,z:t.z+cz,r:.6})}
@@ -279,7 +281,7 @@ Object.values(FLS).forEach(f=>(f===FL?TB:f.TB||[]).forEach(t=>{if(!t.chairs||sal
  if(want.size)pideAv();
  seated.forEach((s,k)=>{const w=want.get(k);if(!w||(!s.av&&conAv(w))){if(s.av){AV.quita(s.g);if(s.ch&&s.ch.parent)s.ch.parent.remove(s.ch)}else disposeG(s.g);s.t.chairs[s.j].visible=true;seated.delete(k)}});
  want.forEach((w,k)=>{if(seated.has(k)||!conAv(w))return;const c=w.t.chairs[w.j],fs=w.t.fl===FL?SC:w.t.fl.SC,ya=conAv(w),g=ya?AV.crearYa(w.av):mkG(w.n,1);c.visible=false;const co=cp(c);   // el Mii trae su silla; el personaje va en una silla como las de la mesa del juego (c_mesa3d.js), donde sus piernas cuelgan
-  const ry=Math.atan2(-co.x,-co.z);let ch=null;
+  const ry=c.userData.ry??Math.atan2(-co.x,-co.z);let ch=null;
   if(ya&&window.MESA&&MESA.sillaSola){AV.sentar(g,true);AV.pose(g,w.pop?'Reposo':'AgarreFrente',0);ch=MESA.sillaSola();ch.add(g);g.position.set(0,-1.27,-.25);ch.rotation.y=ry;ch.position.set(w.t.x+co.x,1.55,w.t.z+co.z);if(fs)fs.add(ch)}
   else{if(fs)fs.add(g);g.rotation.y=ry;if(ya){AV.sentar(g,true);AV.pose(g,w.pop?'Reposo':'AgarreFrente',0);g.position.set(w.t.x+co.x-.2*Math.sin(ry),.24,w.t.z+co.z-.2*Math.cos(ry))}
   else g.position.set(w.t.x+co.x,1.55,w.t.z+co.z)}
