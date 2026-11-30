@@ -153,7 +153,7 @@ function tap(x,y){if(!spots||!G0)return;const g=D.geo(G0.hx),[wx,wy]=toW(x,y),k=
 // ---------- API ----------
 const CO2=window.CO2={onTap:null,pzSvg,
  show(on){if(on&&!root)mk();if(!root)return;if(on===shown)return;shown=on;
-  if(on){root.classList.remove('sale');root.classList.add('on');root.style.display=''}
+  if(on){root.classList.remove('sale','xf');root.classList.add('on');root.style.display=''}
   else{root.classList.add('sale');root.classList.remove('on');setTimeout(()=>{if(!shown){root.style.display='none';bkey='';prev=null;gT.innerHTML='';gP.innerHTML='';gS.innerHTML=''}},380)}},
  sync(G,me,o){if(!root)mk();G0=G;me0=me;const key=G.hx.map(h=>h.q+','+h.r+','+h.t).join(';')+'|'+G.ports.map(p=>p.e+':'+p.r).join(',');
   if(key!==bkey){bkey=key;prev=null;tiles(G);vw.k=1;vw.x=0;vw.y=0;apply()}pieces(G,me,o||{})},

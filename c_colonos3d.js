@@ -272,7 +272,7 @@ function kit(){if(!IS||IS.alto||!G0||!window.CO3G)return;IS.tierra.forEach((T,i)
 const CO3=window.CO3={
  usa:()=>{const c=typeof V!='undefined'&&V&&V.code;if(c&&c!==sala0){sala0=c;quiere=!(lsG('casa_3d')==='0'||window.CALIDAD==='ligero')}return quiere&&ok},   // cada sala nueva sigue a la casa (plano 2D → 2D)
  show(on){if(on&&!init()){CO2.show(true);return}if(!root||on===shown)return;shown=on;
-  if(on){root.classList.remove('sale');root.classList.add('on');root.style.display='';szOk=false;dirty=6;vuelo()}
+  if(on){root.classList.remove('sale','xf');root.classList.add('on');root.style.display='';szOk=false;dirty=6;vuelo()}
   else{root.classList.add('sale');root.classList.remove('on');if(window.MPJ)MPJ.suelta();setTimeout(()=>{if(!shown)root.style.display='none'},380);arr=false;VT.e=EL}},
  sync(G,me,o){if(!init())return CO2.sync(G,me,o);G0=G;me0=me;if(!W){W=innerWidth;H=innerHeight}const nu=bkey;arma(G);pzSync(G,me);if(bkey!==nu)sale(G);if(window.CO3B)CO3B.sync(G);spSync(G,me,o||{});if(window.CO3PU)CO3PU.pon(IS,G,me);gente();place(VW);dirty=Math.max(dirty,2)},
  fit(i){const ok=(i.ob||[]).map(r=>r.join(',')).join('|');if(i.t===ins.t&&i.r===ins.r&&i.b===ins.b&&i.l===ins.l&&ok===ins.ok)return;ins=i;ins.ok=ok;FC.k=FD.k=''},
@@ -297,5 +297,5 @@ window.coCal=()=>{const q=CALQ||lsG('co_cal'),r=q==='medio'||q==='alto'||q==='ul
 window.coUltra=()=>coCal()==='ultra'&&!RMo();
 window.COB=()=>CO3.usa()?CO3:CO2;
 let cambia=0;const capa=d=>document.querySelector(d?'.co3-capa':'.co2d-capa');
-window.co3Toggle=()=>{if(cambia)return;const a=CO3.usa();cambia=1;{cambia=0;quiere=!a;lsS('co_3d',quiere?'1':'0');const sa=capa(a);if(sa)sa.classList.add(a?'xs3':'xs2');(a?CO3:CO2).show(false);const b=CO3.usa();(b?CO3:CO2).show(true);const en=capa(b);if(en){en.classList.add('xf');setTimeout(()=>en.classList.remove('xf'),700)}if(sa)setTimeout(()=>sa.classList.remove('xs2','xs3'),420);if(typeof render=='function')render()}};
+window.co3Toggle=()=>{if(cambia)return;const a=CO3.usa();cambia=1;{cambia=0;quiere=!a;lsS('co_3d',quiere?'1':'0');const sa=capa(a);if(sa)sa.classList.add(a?'xs3':'xs2');(a?CO3:CO2).show(false);const b=CO3.usa();(b?CO3:CO2).show(true);const en=capa(b);if(en)en.classList.add('xf');if(sa)setTimeout(()=>sa.classList.remove('xs2','xs3'),420);if(typeof render=='function')render()}};
 })();
