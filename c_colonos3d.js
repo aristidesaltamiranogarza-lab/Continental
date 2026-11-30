@@ -42,17 +42,22 @@ function arma(G){const key=G.hx.map(h=>h.q+','+h.r+','+h.t+','+h.n).join(';')+'|
  BOXI=[];IS.box.forEach(p=>BOXI.push(v3(p[0]*HS,0,p[1]*HS),v3(p[0]*HS,YT+.25,p[1]*HS)));casaModo();
  const sc=sun.shadow.camera,m=Math.max(ax,az)+1.1;   // solo la isla con su marco y puertos: más resolución útil (A8)
  Object.assign(sc,{left:-m,right:m,top:m,bottom:-m,near:1,far:60});sc.updateProjectionMatrix();
- piezas.forEach(p=>p.parent&&p.parent.remove(p));piezas.clear();rob=null;robAt=-1;spKey='';spG=null;dados.length=0;anim.forEach(a=>{const o=a.o;if(a.ty=='isla'){o.position.y=0;o.scale.y=1}if(a.ty=='ficha'){o.visible=true;o.position.y=a.y1}});anim.length=0;pzN=0;FC.k='';dirty=6;
+ piezas.forEach(p=>p.parent&&p.parent.remove(p));piezas.clear();rob=null;robAt=-1;spKey='';spG=null;dados.length=0;anim.forEach(a=>{const o=a.o;if(a.ty=='isla'){o.position.y=0;o.scale.y=1}if(a.ty=='ficha'){o.visible=true;o.position.y=a.y1}});anim.length=0;pzN=0;FC.k=FD.k='';dirty=6;
  VT.x=VT.z=VT.a=0;VT.k=1;Object.assign(VW,VT)}
 // k: tamaño de las personas (el de la casa)
 function casaModo(){if(!mesa)return;mesa.escala((fz||CS())*((window.FONDO&&FONDO.MII)||1));
- BOX=BOXI;FC.k='';dirty=4}
+ BOX=BOXI;FC.k=FD.k='';dirty=4}
 // ---------- cámara: encaja la isla en el hueco que deja la interfaz ----------
+const FD={k:'',m:new Map()};
 function fit(e,ya){ya=ya||0;const key=W+'x'+H+'|'+ins.t+','+ins.r+','+ins.b+','+ins.l+'|'+e.toFixed(3)+'|'+ya.toFixed(3)+'|'+bkey.length+'|'+(ins.ok||'');if(FC.k===key)return FC;
  const aw=Math.max(80,W-ins.l-ins.r),ah=Math.max(80,H-ins.t-ins.b),fx=ins.l+aw/2,fy=ins.t+ah/2;CA.aspect=W/Math.max(1,H);CA.clearViewOffset();
  // la distancia no depende del giro (la mayor de 12 giros): girar ya no acerca y aleja la isla
  const ext=(y,d)=>{CA.position.set(Math.sin(y)*Math.cos(e)*d,Math.sin(e)*d,Math.cos(y)*Math.cos(e)*d);CA.lookAt(0,0,0);CA.updateMatrixWorld();let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;BOX.forEach(p=>{TMP.copy(p).project(CA);x0=Math.min(x0,TMP.x);x1=Math.max(x1,TMP.x);y0=Math.min(y0,TMP.y);y1=Math.max(y1,TMP.y)});return [x0,x1,y0,y1]};
- let d=0,cx=0,cy=0;for(let j=0;j<12;j++){let dj=16;for(let it=0;it<6;it++){const b=ext(j*PI/6,dj);dj*=Math.max((b[1]-b[0])*W/2/aw,(b[3]-b[2])*H/2/ah)*1.02}d=Math.max(d,dj)}
+ // la distancia solo depende de la inclinación: se calcula en una rejilla de e (paso .02) y se interpola. Antes eran 72 proyecciones de la isla en cada cuadro al girar o inclinar: tirones al mover la cámara
+ const DK=key.split('|').filter((_,i)=>i!=2&&i!=3).join('|');if(FD.k!==DK){FD.k=DK;FD.m.clear()}
+ const dE=E=>{const q=Math.round(E*50);let v=FD.m.get(q);if(v==null){v=0;const e1=q/50,ex=(y,dd)=>{CA.position.set(Math.sin(y)*Math.cos(e1)*dd,Math.sin(e1)*dd,Math.cos(y)*Math.cos(e1)*dd);CA.lookAt(0,0,0);CA.updateMatrixWorld();let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;BOX.forEach(p=>{TMP.copy(p).project(CA);x0=Math.min(x0,TMP.x);x1=Math.max(x1,TMP.x);y0=Math.min(y0,TMP.y);y1=Math.max(y1,TMP.y)});return [x0,x1,y0,y1]};
+  for(let j=0;j<12;j++){let dj=16;for(let it=0;it<6;it++){const b=ex(j*PI/6,dj);dj*=Math.max((b[1]-b[0])*W/2/aw,(b[3]-b[2])*H/2/ah)*1.02}v=Math.max(v,dj)}FD.m.set(q,v)}return v};
+ const e0=Math.floor(e*50)/50,fr=(e-e0)*50;let d=dE(e0)*(1-fr)+(fr>1e-6?dE(e0+.02)*fr:0),cx=0,cy=0;
  {const b=ext(ya,d);cx=(b[0]+b[1])/2;cy=(b[2]+b[3])/2}
  let ox=fx-(W/2+cx*W/2),oy=fy-(H/2-cy*H/2);if(ins.ob&&ins.ob.length){const r=libraRef(key.split('|').filter((_,i)=>i!=2&&i!=3).join('|'));if(r){d/=r.s;const c=caja(proy(e,ya,d));ox=r.X-c.mx;oy=r.Y-c.my}}
  return Object.assign(FC,{k:key,d,ox,oy})}
@@ -244,7 +249,7 @@ let shT=0,shF=0;const SHI=matchMedia('(pointer:coarse)').matches?100:40;
 let gT=0,gN=0;function guarda(now){if(now-gT<1000)return;gT=now;if(!window.FPS||!FPS.lento||coCal()!=='ultra'){gN=0;return}gN=FPS.lento()?gN+1:0;if(gN<4)return;gN=0;window.coBaja=true;dispatchEvent(new Event('co-cal'));if(window.h3toast)h3toast('Calidad: Alto');if(typeof render=='function')render()}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(100,now-(lastNow||now));lastNow=now;if(!shown||!IS)return;guarda(now);
  const hc=document.documentElement.classList;if(shR&&cv.parentNode!==root){if(hc.contains('h3on')||hc.contains('sala3d'))return;root.prepend(cv);szOk=false}
- if(innerWidth!==W||Math.max(innerHeight,root&&root.clientHeight||0)!==H||!szOk){W=innerWidth;H=Math.max(innerHeight,root&&root.clientHeight||0);R.setSize(W,H,false);szOk=true;FC.k=''}
+ if(innerWidth!==W||Math.max(innerHeight,root&&root.clientHeight||0)!==H||!szOk){W=innerWidth;H=Math.max(innerHeight,root&&root.clientHeight||0);R.setSize(W,H,false);szOk=true;FC.k=FD.k=''}
  camStep(dt,now);if(window.CO3Z&&CO3Z.on){CO3Z.paso(dt,now);dirty=Math.max(dirty,1)}step(now);if(window.CO3T&&CO3T.paso)CO3T.paso(now);ola(now);if(window.CO3PU)CO3PU.paso(CA,H,VW.k);if(window.MPJ&&MPJ.on&&G0){MPJ.paso(now,G0.phase=='play'&&G0.actor>=0?seatDe(G0.actor):-1);MPJ.fin(G0.phase=='final'&&G0.win>=0?seatDe(G0.win):-1)}
  const RT=Math.max(hx,hz)+.6,fs=shR&&window.FONDO?FONDO.pinta(R,CA,'colonos',{r:RT,rt:RT/CS(),pr:1.25}):0;if(fs!==fz){fz=fs;casaModo()}
  if(!fs){R.setRenderTarget(null);R.autoClear=false;R.clear()}else if(window.CO3X&&CO3X.on()){const c=scr(v3(0,YT,0)),e=scr(v3(hx,YT,0));CO3X.fondo(R,c.x/W,1-c.y/H,Math.hypot(e.x-c.x,e.y-c.y)/H)}
@@ -260,7 +265,7 @@ const CO3=window.CO3={
   if(on){root.classList.remove('sale');root.classList.add('on');root.style.display='';szOk=false;dirty=6}
   else{root.classList.add('sale');root.classList.remove('on');if(window.MPJ)MPJ.suelta();setTimeout(()=>{if(!shown)root.style.display='none'},380);arr=false;VT.e=EL}},
  sync(G,me,o){if(!init())return CO2.sync(G,me,o);G0=G;me0=me;if(!W){W=innerWidth;H=innerHeight}const nu=bkey;arma(G);pzSync(G,me);if(bkey!==nu)sale(G);if(window.CO3B)CO3B.sync(G);spSync(G,me,o||{});if(window.CO3PU)CO3PU.pon(IS,G,me);gente();place(VW);dirty=Math.max(dirty,2)},
- fit(i){const ok=(i.ob||[]).map(r=>r.join(',')).join('|');if(i.t===ins.t&&i.r===ins.r&&i.b===ins.b&&i.l===ins.l&&ok===ins.ok)return;ins=i;ins.ok=ok;FC.k=''},
+ fit(i){const ok=(i.ob||[]).map(r=>r.join(',')).join('|');if(i.t===ins.t&&i.r===ins.r&&i.b===ins.b&&i.l===ins.l&&ok===ins.ok)return;ins=i;ins.ok=ok;FC.k=FD.k=''},
  cal(q){const a=coCal();if(q!=='2d'){lsS('co_cal',q);if(q==='ultra'){window.coBaja=false;if(window.FPS&&FPS.lentoCero)FPS.lentoCero()}if((a==='medio')!==(q==='medio'))bkey='';if(a!==q)dispatchEvent(new Event('co-cal'))}if((q==='2d')===CO3.usa())return co3Toggle();if(G0)CO3.sync(G0,me0);if(typeof render=='function')render()},
  pos(t,id){if(!G0||!IS)return null;const g=D.geo(G0.hx),p=t=='h'?g.H[id]:t=='e'?g.E[id]:g.V[id];return p?scr(v3(wx(p),YT,wz(p))):null},
  mid(){return IS?scr(v3(0,YT,0)):CO2.mid()},
