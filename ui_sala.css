@@ -253,5 +253,5 @@ html.sala2d #chat{z-index:26;bottom:calc(var(--sl-h,0px) + 12px)}
 .sl-gen:empty{display:none}
 
 /* en la sala el chat es la ventana de la casa (c_casa_chat.js): el botón de game.js solo la abre */
-html.sala3d #chat #cp,html.sala2d #chat #cp{display:none!important}
-html.sala3d .cc,html.sala2d .cc{z-index:27}
+html.sala3d #chat #cp,html.sala2d #chat #cp,html.ccmesa #chat #cp{display:none!important}
+html.sala3d .cc,html.sala2d .cc,html.ccmesa .cc{z-index:27}

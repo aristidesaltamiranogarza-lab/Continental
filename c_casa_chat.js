@@ -7,7 +7,7 @@ const VIDA=12000,MAX=60,$=id=>document.getElementById(id),I=n=>window.UI?UI.ico(
 const COL=['#B5482A','#2F6FB0','#2E7D4F','#8E4FB0','#9A6A1E','#22807F','#B03A6A'],col=s=>{let h=0;for(const ch of String(s||''))h=(h*31+ch.codePointAt(0))|0;return COL[Math.abs(h)%COL.length]};   // mismos colores que CHUD
 const es=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let W=null,ab=false,t0=null,nu=0,canal='casa';const hist=[];
-const sala=()=>/sala[23]d/.test(document.documentElement.className);   // sala de espera (c_sala.js): mismos mensajes que el chat de game.js
+const sala=()=>/sala[23]d|ccmesa/.test(document.documentElement.className);   // sala de espera (c_sala.js): mismos mensajes que el chat de game.js
 function mk(){if(W&&W.isConnected)return W;const lay=$('h3lay');
  W=document.createElement('div');W.id='ccWin';W.className='ui cc';
  W.innerHTML=`<div class="cc-say"><input class="ui-in" maxlength="80" placeholder="Di algo…" aria-label="Mensaje" enterkeyhint="send" autocomplete="off" spellcheck="false"><button class="ui-rb on" aria-label="Enviar">${I('enviar')}</button></div><div class="cc-list ui-desl" role="log" aria-live="polite" aria-label="Chat de la casa"></div>`;
