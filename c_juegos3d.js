@@ -88,7 +88,9 @@ function bgMark(){const g=myTurn('bg'),zs=BG.zs;Object.values(zs).forEach(z=>{z.
  if(sel==null&&g.bar[g.p.indexOf(J.me)]&&g.mv.length)sel=25;   // en la barra: ya está elegida
  if(sel!=null&&!g.mv.some(m=>m[0]===sel))sel=null;
  if(sel==null)g.mv.forEach(m=>{const z=zs[m[0]];if(z){z.material.color.set(0x8fd0ff);z.material.opacity=.22}});
- else{zs[sel].material.color.set(0xffd54a);zs[sel].material.opacity=.35;[...g.mv,...(g.mv2||[])].filter(m=>m[0]===sel).forEach(m=>{const z=zs[m[2]];if(!z)return;z.material.color.set(0x6dff8a);z.material.opacity=.38})}}
+ else{zs[sel].material.color.set(0xffd54a);zs[sel].material.opacity=.35;g.mv.filter(m=>m[0]===sel).forEach(m=>{const z=zs[m[2]];if(!z)return;z.material.color.set(0x6dff8a);z.material.opacity=.38});
+  // sumando dados (g.mv2 = [desde, hasta, dados]): en azul, salvo que un solo dado ya llegue ahí
+  (g.mv2||[]).filter(m=>m[0]===sel&&!g.mv.some(x=>x[0]===sel&&x[2]===m[1])).forEach(m=>{const z=zs[m[1]];if(!z)return;z.material.color.set(0x5aa8ff);z.material.opacity=.38})}}
 // ---------- tocar los modelos ----------
 const send=(t,m)=>{q=Object.assign({t},m);err=''};
 function tap(h){if(!J)return;
@@ -96,12 +98,12 @@ function tap(h){if(!J)return;
  const g=myTurn('bg');if(!g)return JG3.open('bg');const p=h.p,me=g.p.indexOf(J.me);
  // jugada a p desde f: un dado o la suma de varios (g.mv2)
  const ir=f=>{const m=g.mv.find(x=>x[0]===f&&x[2]===p);if(m){send('bg',{op:'move',id:g.id,from:f,die:m[1]});return 1}
-  const c=(g.mv2||[]).find(x=>x[0]===f&&x[2]===p);if(c){send('bg',{op:'moves',id:g.id,from:f,dice:c[2]});return 1}};
+  const c=(g.mv2||[]).find(x=>x[0]===f&&x[1]===p);if(c){send('bg',{op:'moves',id:g.id,from:f,dice:c[2]});return 1}};
  if(g.bar[me]&&sel==null)sel=25;
  if(sel!=null&&sel!==p&&ir(sel)){sel=null;sfx('place');return}
  if(g.mv.some(x=>x[0]===p)&&!g.bar[me]){sel=sel===p?null:p;sfx('card');bgMark();return}
  // tocar directo el destino: si solo una ficha puede llegar ahí, se mueve sin elegirla antes
- const fs=[...new Set([...g.mv,...(g.mv2||[])].filter(x=>x[2]===p).map(x=>x[0]))];
+ const fs=[...new Set([...g.mv.filter(x=>x[2]===p),...(g.mv2||[]).filter(x=>x[1]===p)].map(x=>x[0]))];
  if(fs.length==1&&ir(fs[0])){sel=null;sfx('place');return}
  sel=g.bar[me]?25:null;bgMark()}
 // ---------- ventana ----------
