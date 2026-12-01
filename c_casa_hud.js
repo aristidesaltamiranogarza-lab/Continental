@@ -44,8 +44,8 @@ const P={
   return sheet('Ajustes',`<div class="uh-name">${av(c.name)}<label><span class="ui-lbl">Tu nombre</span><input id="uiName" class="ui-in" maxlength="14" value="${es(c.name)}" oninput="pname=this.value;casaName()" autocomplete="nickname" spellcheck="false"></label></div>${window.MIPJ?`<button class="ui-btn sec full uh-pj" onclick="CHUD.close();MIPJ.abrir()">${I('persona')} Mi personaje</button>`:''}${window.BIJ&&BIJ.jugando()?`<button class="ui-btn sec full uh-pj" onclick="CHUD.close();BIJ.act('salir')">${I('salir')} Salir del Billar</button>`:''}
   ${window.BIEN?`<span class="ui-lbl">Calidad</span>${seg([['ligero','2D'],['medio','Medio'],['completo','Completo']],q,'cal')}<small class="ui-sub uh-hint">${QH[q]||''}</small>`:''}
   <span class="ui-lbl">Tema</span>${seg([['auto','Automático'],['dia','Día'],['noche','Noche']],UI.tema(),'tema')}
-  ${mus!=null&&window.musSlider?`<span class="ui-lbl">Música</span>${musSlider()}`:''}
-  <div class="uh-sws"><div class="ui-row"><span>${I('sonido')}Sonidos</span>${sw(snd,'CHUD.snd(this.checked)','Sonidos')}</div>
+  <span class="ui-lbl">Sonido</span>${AJ.sonido()}
+  <div class="uh-sws">
   ${window.BROMA&&BROMA.dueno()?`<div class="ui-row"><span>${I('persona')}Broma de la cabeza</span>${sw(BROMA.on(),'BROMA.set(this.checked)','Broma de la cabeza')}</div>`:''}
   ${c.canFp?`<div class="ui-row"><span>${I('ojo')}Primera persona${c.touchy?'':' <small class="ui-sub">(V)</small>'}</span>${sw(c.fp,'CHUD.fp()','Primera persona')}</div>`:''}</div>
   <div class="uh-2"><button class="ui-btn sec" onclick="CHUD.tog('ayuda')">${I('ayuda')}Cómo se juega</button><button class="ui-btn sec" onclick="CHUD.salir()">${I('salir')}${window.PTDA?'Inicio':'Salir de la casa'}</button></div>`,'der')},

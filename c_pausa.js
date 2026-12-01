@@ -1,12 +1,11 @@
 // PAUSA: el anfitrión pausa la partida y decide si un bot juega por quien no está (server.js: t 'pausa' y 'ausbot'; V.pz, V.sb).
-// PAUSA.menu(): filas para el menú de cada juego (GHUD.ajustes, M2D, Mérida). Aviso "En pausa" al centro para todos, con Seguir para el host.
+// PAUSA.menu(): sección Partida del menú (la pone AJ.bloque). Aviso "En pausa" al centro para todos, con Seguir para el host.
 (function(){
 const vale=()=>typeof V!='undefined'&&V&&V.G&&V.G.phase!='final'&&!V.watch;
-const sw=(on,fn,l)=>`<label class="ui-sw"><input type="checkbox"${on?' checked':''} onchange="${fn}" aria-label="${l}"><i></i></label>`;
 async function manda(m){if(typeof send!='function')return;await send(m);if(typeof render=='function')render();ver()}
-function menu(){if(!vale()||!V.host)return '';
- return `<div class="ui-row"><span>Pausar partida</span>${sw(V.pz,'PAUSA.pausa(this.checked)','Pausar partida')}</div>`
-  +`<div class="ui-row"><span>Bot por quien no está</span>${sw(!V.sb,'PAUSA.bots(this.checked)','Bot por quien no está')}</div>`}
+function menu(){if(!vale()||!V.host)return '';const sb=!V.sb,I=n=>window.UI?UI.ico(n):'';
+ return `<span class="ui-lbl">Anfitrión</span><button class="ui-btn sec full" onclick="PAUSA.pausa(${V.pz?0:1})">${I(V.pz?'jugar':'pausa')}${V.pz?'Seguir jugando':'Pausar partida'}</button>`
+  +`<div class="aj-bot"><span>Bot si alguien no está</span><div class="ui-seg" role="group"><button type="button" class="${sb?'on':''}" aria-pressed="${sb}" onclick="PAUSA.bots(1)">Sí</button><button type="button" class="${sb?'':'on'}" aria-pressed="${!sb}" onclick="PAUSA.bots(0)">No</button></div></div>`}
 // aviso: nodo propio fuera de render() para que no se reinicie la animación
 let el=null,on=false;
 function css(){if(document.getElementById('pzCss'))return;const s=document.createElement('style');s.id='pzCss';s.textContent=`

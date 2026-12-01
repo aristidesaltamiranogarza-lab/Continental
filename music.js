@@ -117,7 +117,7 @@ const SONGS={
 // ---------- reproducción ----------
 function init(){if(typeof AC=='undefined'||!AC)return false;if(ctx===AC)return true;   // AC nuevo (el viejo se atoró): rehacer todo sobre el nuevo
  if(ctx){cur=null;noise=null;for(const k in buf)delete buf[k]}ctx=AC;
- master=ctx.createGain();master.gain.value=gainOf(vol);master.connect(ctx.destination);bus=ctx.createGain();const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;lp.Q.value=.5;bus.connect(lp);lp.connect(master);
+ master=ctx.createGain();master.gain.value=gainOf(vol);master.connect(window.AJ?AJ.real(ctx):ctx.destination);   // la música no pasa por el volumen de efectos (c_ajustes.js)bus=ctx.createGain();const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;lp.Q.value=.5;bus.connect(lp);lp.connect(master);
  // reverb suave
  const sr=ctx.sampleRate,n=sr*1.8|0,ir=ctx.createBuffer(2,n,sr);for(let c=0;c<2;c++){const a=ir.getChannelData(c);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,3)}
  const cv=ctx.createConvolver(),wet=ctx.createGain();cv.buffer=ir;wet.gain.value=.22;bus.connect(cv);cv.connect(wet);wet.connect(master);return true}
@@ -133,7 +133,7 @@ window.musSync=function(){if(!init())return;let w=want();if(window.MP3)try{if(MP
 // musVol(v): sin render() (si no, el slider se rehace a media arrastrada); los sliders .ui-vol se ponen al día solos
 window.musVol=function(v){v=Math.max(0,Math.min(1,+v||0));const was=vol>0;vol=v;if(v>0)volU=v;try{localStorage.setItem('cont_musv',v)}catch(e){}
  if(init()){master.gain.setTargetAtTime(gainOf(v),ctx.currentTime,.04);if(was!==(v>0))musSync()}
- const p=Math.round(v*100);document.querySelectorAll('.ui-vol').forEach(e=>{e.classList.toggle('off',!p);e.style.setProperty('--v',p+'%');const i=e.querySelector('input'),b=e.querySelector('b');if(i&&document.activeElement!==i)i.value=p;if(b)b.textContent=p})};
+ const p=Math.round(v*100);document.querySelectorAll('.ui-vol:not(.sfx)').forEach(e=>{e.classList.toggle('off',!p);e.style.setProperty('--v',p+'%');const i=e.querySelector('input'),b=e.querySelector('b');if(i&&document.activeElement!==i)i.value=p;if(b)b.textContent=p})};
 window.musV=()=>vol;
 window.musMute=()=>musVol(vol>0?0:volU);
 window.musCyc=function(){musVol(PRE[(lvl()+1)%4]);render()};

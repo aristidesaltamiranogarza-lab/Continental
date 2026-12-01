@@ -66,15 +66,15 @@ function jug(){const P=V.players||[];return P.map((p,k)=>`<div class="ui-row m2d
 function pestanas(o,G){const rg=(o.rules||'').replace(/^\s*<details[^>]*>\s*<summary>[^<]*<\/summary>/,'').replace(/<\/details>\s*$/,'');
  const T=[G&&G.log&&G.log.length?['lg','Historial',()=>logv()]:null,['pl','Jugadores',()=>jug()],rg.trim()?['rg','Reglas',()=>rg]:null].filter(Boolean),t=T.find(x=>x[0]===tab);
  return `<div class="ui-dim m2d-tabs" role="tablist">${T.map(([k,n])=>`<button type="button" role="tab" aria-selected="${k===tab}" class="${k===tab?'on':''}" onclick="M2D.tab('${k}')">${n}</button>`).join('')}</div>${t?`<div class="m2d-tbd ui-desl" role="tabpanel">${t[2]()}</div>`:''}`}
+const chatAb=()=>typeof chatOpen!='undefined'&&!!chatOpen;
 function menuHtml(o){const G=V.G;return `<div class="ui-scrim ligero" onclick="M2D.menu(0)"></div><div class="ui-sheet der m2d-menu"><div class="ui-hd"><b class="ui-h">Partida</b><button class="ui-x" onclick="M2D.menu(0)" aria-label="Cerrar">${ico('x')}</button></div><div class="ui-bd">
- ${window.PAUSA?PAUSA.menu():''}${o.menu||''}${window.UI&&UI.temaSw?`<div class="ui-row"><span>Modo oscuro</span>${UI.temaSw()}</div>`:''}<div class="ui-row"><span>Sonidos</span><label class="ui-sw"><input type="checkbox" ${mute?'':'checked'} onchange="mute=!this.checked;render()"><i></i></label></div>
- ${typeof musUI=='function'?`<div class="ui-row m2d-mus">${musUI()}</div>`:''}
+ ${AJ.bloque(o.menu)}
  ${pestanas(o,G)}
  ${V.host?`<button class="ui-btn sec full" onclick="if(confirm('¿Cerrar la sala?')){send({t:'close'});leave()}">${ico('x')}Cerrar sala</button>`:''}</div></div>`}
 // o: {cls,estilo,redonda,domo,top,der,seats,centro,capa,hint,mine,yo,acc,ord,mano,menu,rules}; redonda: mesa circular con los asientos en su borde (Uno, Continental, Monopoly Deal); domo: acostado en celular la mesa crece y su borde cercano queda detrás de tu mano, como en 3D (Continental, Monopoly Deal)
 function mesa(o){emotes();const g=V.me>=0&&V.G&&V.G.phase!='final';if(!g)emAb=false;
  return `<div class="m2d ${o.cls||''}${o.redonda?' m2d-redonda':''}${o.domo?' m2d-domo':''}" style="${o.estilo||''}">
- <div class="m2d-top">${o.top||''}<span class="m2d-sp"></span>${g?`<button class="ui-rb m2d-gb m2d-cb${emAb?' on':''}" onclick="M2D.gestos()" aria-label="Gestos y chat" aria-expanded="${emAb}">${ico('gesto')}<span class="m2d-cn">${(document.getElementById('cn')||{}).textContent.trim()||''}</span></button>`:''}${o.der||''}${window.GENTE?GENTE.boton():''}<button class="ui-rb" onclick="M2D.menu()" aria-label="Menú">${ico('menu')}</button>
+ <div class="m2d-top">${o.top||''}<span class="m2d-sp"></span>${g?`<button class="ui-rb m2d-gb m2d-cb${emAb||chatAb()?' on':''}" onclick="M2D.cb()" aria-label="Chat y gestos" aria-expanded="${emAb||chatAb()}">${ico('chat')}<span class="m2d-cn">${(document.getElementById('cn')||{}).textContent.trim()||''}</span></button>`:''}${o.der||''}${window.GENTE?GENTE.boton():''}<button class="ui-rb" onclick="M2D.menu()" aria-label="Menú">${ico('menu')}</button>
  ${emAb?`<div class="m2d-gestos" role="menu">${EMS.map((e,i)=>`<button role="menuitem" onclick="M2D.gesto(${i})" aria-label="Gesto ${i+1}">${e}</button>`).join('')}<button role="menuitem" class="m2d-gchat" onclick="M2D.gestos();chatTog()" aria-label="Chat">${ico('chat')}<span>Chat</span><span class="m2d-cn">${(document.getElementById('cn')||{}).textContent.trim()||''}</span></button></div>`:''}</div>
  <div class="m2d-zona">${o.redonda?'<div class="m2d-ronda">':''}<div class="m2d-felt">${o.centro||''}</div>${(o.seats||[]).join('')}${o.redonda?'</div>':''}${o.capa||''}</div>
  <div class="m2d-yo">${o.hint!=null?`<div class="m2d-bar">${o.yo||''}<div class="m2d-hint${o.mine?' mine':''}">${o.hint}</div>${o.acc||''}${o.ord||''}</div>`:''}${o.mano||''}</div>
@@ -83,6 +83,7 @@ function mesa(o){emotes();const g=V.me>=0&&V.G&&V.G.phase!='final';if(!g)emAb=fa
 function fieltro(j){const m=window.MESA_J&&MESA_J[j],c=(m&&m.col())||['#5d656f','#1d2126'];return `--m2d-fieltro:${c[0]};--m2d-fieltro2:${c[1]}`}
 const M2D=window.M2D={retrato,fieltro,reac,gesto,rivales,asiento,yo,abanico,fila,bb,mesa,suelta:null,teclas:null,
  gestos(){emAb=!emAb;if(typeof sfx=='function')sfx('tick');render()},
+ cb(){if(chatAb()){chatTog();emAb=false;render()}else M2D.gestos()},   // con el chat abierto, el mismo botón lo cierra
  menu(v){const a=abierto;abierto=v==null?!abierto:!!v;if(abierto&&!a)tab='';render()},   // al abrir, pestañas cerradas
  tab(t){tab=tab===t?'':t;render()}};
 // ---------- soltar una carta de tu mano en el centro (.m2d-drop) para jugarla ----------

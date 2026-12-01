@@ -35,11 +35,7 @@ const seg=(L,cur,fn)=>`<div class="ui-seg full" role="group">${L.map(([v,t])=>`<
 const sw=(on,fn,l)=>`<label class="ui-sw"><input type="checkbox"${on?' checked':''} onchange="${fn}" aria-label="${l}"><i></i></label>`;
 const row=(ic,t,ctl)=>`<div class="ui-row"><span>${ic?I(ic):''}${t}</span>${ctl}</div>`;
 // pestaña Ajustes: tema, música y sonidos de siempre + filas del juego (rows) + botones (btns)
-function ajustes(rows,btns){const mus=typeof musName=='function'?musName():null,snd=!(typeof mute!='undefined'&&mute);
- return `<div class="ui-row"><span>Modo oscuro</span>${UI.temaSw()}</div>
- ${mus!=null&&window.musSlider?`<span class="ui-lbl">Música</span>${musSlider()}`:''}
- <div class="gj-sws">${row('sonido','Sonidos',sw(snd,'GHUD.snd(this.checked)','Sonidos'))}${window.PAUSA?PAUSA.menu():''}${rows||''}</div>
- ${jug()}${btns?`<div class="gj-btns">${btns}</div>`:''}`}
+function ajustes(rows,btns){return `${AJ.bloque(rows)}${jug()}${btns?`<div class="gj-btns">${btns}</div>`:''}`}
 // anfitrión a media partida: puede sacar a cualquiera (se fue y no vuelve, o traba el juego). Va en Ajustes de todos los juegos
 const es=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function jug(){const v=typeof V!='undefined'&&V;if(!v||!v.host||!v.G||v.G.phase=='final')return '';const ps=v.players.map((p,i)=>Object.assign({i},p)).filter(p=>!p.out&&p.i!==v.me);if(!ps.length)return '';

@@ -31,7 +31,7 @@ chat:'<path d="M5 18.5V7.5A2.5 2.5 0 0 1 7.5 5h9A2.5 2.5 0 0 1 19 7.5v6a2.5 2.5 
  sol:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
  luna:'<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>',
  calidad:'<path d="M4 18l5-6 4 4 3-3 4 5"/><rect x="3" y="4" width="18" height="16" rx="3"/>',
- jugar:'<path d="M8 5.5v13l10.5-6.5z"/>',
+ jugar:'<path d="M8 5.5v13l10.5-6.5z"/>',pausa:'<path d="M9 5.5v13M15 5.5v13"/>',
  llave:'<circle cx="8" cy="15" r="3.5"/><path d="M10.5 12.5L19 4M16 7l2.5 2.5"/>',
  enviar:'<path d="M4 12l16-7-6 15-2.5-6z"/>',
  teclado:'<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M7.5 14h9"/>',

@@ -166,12 +166,12 @@ function deed(i){const G=V.G,s=B[i],o=G.own[i],h=G.hs[i],m=me();let head,body=''
 const modal=(h,close)=>`<div class="mu-modal" onclick="if(event.target===this)${close}"><div class="mu-mw">${h}</div></div>`;
 function menuBox(){const m3ok=!!(window.M3&&M3.ok()),sn=stageName(),G=V.G,seg=(L)=>`<div class="mu-seg">${L.map(([on,c,t,dis])=>`<button class="${on?'on':''}" onclick="${c}"${dis?' disabled':''}>${t}</button>`).join('')}</div>`;
  return `<div class="mu-card mu-menu"><header><b class="mu-h">Opciones</b><button class="mu-x" onclick="MRU.menu(0)" aria-label="Cerrar">${SV.x}</button></header>
+  ${window.PAUSA&&PAUSA.menu()?`<div class="ui aj mu-pz">${PAUSA.menu()}</div>`:''}
   <div class="mu-opt"><span>Vista</span>${seg([[sn=='3d',"MRU.mode('3d')",'3D',!m3ok],[sn=='2d',"MRU.mode('2d')",'2D']])}</div>
-  <div class="mu-opt"><span>Modo oscuro</span>${window.UI.temaSw()}</div>
+  <div class="mu-opt"><span>Tema</span>${seg(AJ.TEMAS.map(([k,n])=>[window.UI.tema()==k,`AJ.tema('${k}')`,n]))}</div>
   <div class="mu-opt"><span>Seguir la ficha que se mueve</span>${seg([[follow,'MRU.follow(1)','Sí'],[!follow,'MRU.follow(0)','No']])}</div>
-  <div class="mu-opt"><span>Sonidos</span>${seg([[!mute,'mute=false;render()',MIC.h('sonido')+' Sí'],[mute,'mute=true;render()',MIC.h('mudo')+' No']])}</div>
-  ${typeof musUI=='function'?`<div class="mu-opt"><span>Música</span>${musUI()}</div>`:''}
-  ${window.PAUSA?PAUSA.menu():''}${window.GHUD?GHUD.jug():''}<div class="mu-acts">${window.GENTE?`<button class="mu-b" onclick="MRU.menu(0);GENTE.tog(1)">Conectados · ${GENTE.n()}</button>`:''}${V.watch?`<button class="mu-b" onclick="leave()">Dejar de mirar</button>`:playing()&&G.phase=='play'?`<button class="mu-b danger" onclick="if(confirm('¿Abandonar la partida? Tus propiedades regresan al banco.'))MRU.a('quit')">Abandonar partida</button>`:`<button class="mu-b" onclick="leave()">Salir de la sala</button>`}</div></div>`}
+  <div class="mu-vols ui">${AJ.sonido()}</div>
+  ${window.GHUD?GHUD.jug():''}<div class="mu-acts">${window.GENTE?`<button class="mu-b" onclick="MRU.menu(0);GENTE.tog(1)">Conectados · ${GENTE.n()}</button>`:''}${V.watch?`<button class="mu-b" onclick="leave()">Dejar de mirar</button>`:playing()&&G.phase=='play'?`<button class="mu-b danger" onclick="if(confirm('¿Abandonar la partida? Tus propiedades regresan al banco.'))MRU.a('quit')">Abandonar partida</button>`:`<button class="mu-b" onclick="leave()">Salir de la sala</button>`}</div></div>`}
 function hud(){const w=wide();if(msg!==msgSeen){msgSeen=msg;msgT=Date.now();if(msg)setTimeout(()=>{if(active())render()},4700)}
  const sn=stageName();if(!hintT&&lsg('mr_hint_'+sn,'')!=='1'){hintT=Date.now();lss('mr_hint_'+sn,'1');setTimeout(()=>{if(active())render()},6100)}
  const hint=Date.now()-hintT<6000?`<div class="mu-toast mu-hint2">${sn=='3d'?'Un dedo: mover · Dos dedos: girar y acercar · Doble toque: centrar':'Pellizca para acercar · arrastra para mover · toca una casilla'}</div>`:'';
