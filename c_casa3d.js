@@ -23,7 +23,7 @@ TB.forEach(t=>t.r=t.door?1:2.2);         // door: en vez de mesa es una puerta e
 let OB=[];                               // obstáculos redondos (sillas, muebles): {x,z,r}
 // pisos (c_sotano.js, c_casa_alta.js, c_casa_terraza.js): cada piso trae su escena (SC), mesas (TB), obstáculos (OB), cosas que se tocan (hits), límites para caminar (bx) y para la cámara (cb)
 // y escaleras (links). Solo se dibuja el piso donde estás; el sótano se arma la primera vez que bajas. to: la puerta te lleva a ese piso
-const PB={id:'pb',bx:[-HX+1,HX-1,ZB+1.2,ZF-1],cb:[-HX,HX,ZB,ZF],links:[],spawn:f=>f==='alta'||f==='ter'?{x:HX-11.4,z:2.8,yaw:-Math.PI/2}:{x:HX-2.6,z:-8,yaw:-Math.PI/2}};let FL=PB,LK=[],fBusy=false;
+const PB={id:'pb',bx:[-HX+1,HX-1,ZB+1.2,ZF-1],cb:[-HX,HX,ZB,ZF],links:[],spawn:f=>f==='alta'||f==='ter'?{x:HX-11.4,z:2.8,yaw:-Math.PI/2}:{x:HX-2.6,z:-8,yaw:-Math.PI/2}};let FL=PB,LK=[],fBusy=false,lkLibre=true;
 const FM={sot:'SOT',alta:'ALTA',ter:'TERR'},fmod=id=>window[FM[id]]||(window.CAJA&&CAJA.M[id]),FLS={pb:PB};   // módulo de cada piso y los que ya se armaron
 const canGo=id=>id==='pb'||!!(fmod(id)&&fmod(id).ok()),fpOn=()=>!!(window.CAV&&CAV.on()),segOn=()=>!fpOn()&&!!(window.CSEG&&CSEG.on());
 // sube a la GPU las texturas del piso mientras la pantalla está en negro (si no, se suben al primer cuadro y se traba)
@@ -52,7 +52,7 @@ function precarga(sc){if(!sc||!R)return;const t0=performance.now(),ts=new Set();
  const c=R.compileAsync?R.compileAsync(sc,CA).catch(()=>{}):Promise.resolve();return Promise.race([c,new Promise(r=>setTimeout(r,8000))]).then(tex)}
 function goFloor(id,then){if(fBusy||id===FL.id||!canGo(id))return false;fBusy=true;tgt=tgtG=tgtL=null;keys.clear();sel=null;closed=null;sfx('card');
  // ya en negro: se arma el piso (la primera vez), se pasa todo a su escena y se compilan sus materiales antes de que se vea
- const sw=()=>{const nf=id==='pb'?PB:fmod(id).piso();if(!nf)return render();FLS[nf.id]=nf;const from=FL.id;tgt=tgtG=tgtL=null;keys.clear();if(FL===PB)Object.assign(PB,{SC,TB,OB,hits});FL=nf;({SC,TB,OB,hits}=nf);LK=nf.links||[];if(window.CGLB)CGLB.piso(nf.id);
+ const sw=()=>{const nf=id==='pb'?PB:fmod(id).piso();if(!nf)return render();FLS[nf.id]=nf;const from=FL.id;tgt=tgtG=tgtL=null;keys.clear();if(FL===PB)Object.assign(PB,{SC,TB,OB,hits});FL=nf;({SC,TB,OB,hits}=nf);LK=nf.links||[];lkLibre=false;if(window.CGLB)CGLB.piso(nf.id);
   [me&&me.g,mark,...[...others.values()].map(a=>a&&a.g)].forEach(o=>{if(o)SC.add(o)});const s=nf.spawn(from);if(me){me.pos.set(s.x,0,s.z);solve(me.pos);me.yaw=me.g.rotation.y=s.yaw;me.g.position.set(me.pos.x,GY(me.g),me.pos.z)}   // sin Mii todavía (o un avatar que aún carga) no truena el cambio de piso
   Object.assign(VT,{ox:0,oz:0,k:nf.k||1,a:fpOn()?s.yaw-Math.PI:0,t:0});VW.a=VT.a;snap();rstate();try{R.compile(SC,CA);subeTex(SC)}catch(e){}if(window.ETQ)ETQ.hov(null);if(then)then();render()};
  if(!window.CCAM){sw();fBusy=false;return true}
@@ -316,7 +316,7 @@ function walk(dt,now){if(window.SENT&&SENT.paso(me,keys.size||(window.JOY&&JOY.o
  // ¿cerca de la mesa que picaste? abre su ventanita (solo si la elegiste con clic o Ir a…; si te alejas se olvida)
  let near=null;TB.forEach(x=>{const dd=Math.hypot(p.x-x.x,p.z-x.z);x.near=dd<x.r+2.3&&!(x.to&&canGo(x.to));if(x.near&&!near)near=x.g;x.ring.material.opacity+=((x.near?.75:0)-x.ring.material.opacity)*.12});
  // caminar hasta una puerta que lleva a otro piso (o a la escalera) = cambiar de piso
- if(mv>.001&&!fBusy){const d=TB.find(x=>x.to&&canGo(x.to)&&Math.hypot(p.x-x.x,p.z-x.z)<x.r+1.05)||LK.find(l=>Math.hypot(p.x-l.x,p.z-l.z)<l.r);if(d&&goFloor(d.to))return}
+ if(mv>.001&&!fBusy){const d0=TB.find(x=>x.to&&canGo(x.to)&&Math.hypot(p.x-x.x,p.z-x.z)<x.r+1.05);const enL=l=>Math.hypot(p.x-l.x,p.z-l.z)<l.r||l.bb&&p.x>l.bb[0]&&p.x<l.bb[1]&&p.z>l.bb[2]&&p.z<l.bb[3],l2=LK.find(enL);if(!l2)lkLibre=true;const d=d0||(lkLibre&&l2);if(d&&goFloor(d.to))return}   // escalera: su círculo o la huella de sus escalones; al llegar, primero hay que salir de ella
  if(closed&&closed!==near)closed=null;if(picked&&!tgtG&&near!==picked)picked=null;const want=near&&near===picked&&near!==closed?near:null;if(want!==sel){sel=want;if(sel){sfx('tick');if(document.pointerLockElement)document.exitPointerLock()}render()}}
 // los demás: van a velocidad pareja de donde se ven hacia la última posición del servidor, tardando lo que tarda en llegar la siguiente
 // (antes corrían al punto y se quedaban quietos hasta la otra muestra: se veían trabados)

@@ -19,7 +19,8 @@ function piso(id){if(FS[id])return FS[id];const H=window.CASA3D;if(!H||!window.C
  S.add(new THREE.HemisphereLight(0xfff4e0,0x8a7a6a,id==='cm1'?1.3:1.7));const L=new THREE.DirectionalLight(0xffffff,id==='cm1'?.6:1.4);L.position.set(-10,20,12);S.add(L);
  const sp={x:0,z:0},se={x:0,z:0,ok:0},bx=[-17.6,17.6,-12.6,16.6];
  const hb=!!(HB[id]&&window.CMAT)&&HB[id];
- const F={id,SC:S,TB,OB,hits,links,WL,bx,k:1,ext:id!=='cm1',spawn:from=>from in NV&&se.ok?{x:se.x,z:se.z,yaw:Math.PI/2}:{x:sp.x,z:sp.z,yaw:-Math.PI/2},step:()=>{const c=H.cam&&H.cam(),p=H.yo&&H.yo();if(window.TRAMA&&TRAMA.on())TRAMA.paso(LIN,c,p);else MARC.corte(LIN,window.CAV&&CAV.on()&&p?{position:p}:c,p);/* R13: en primera persona no se corta nada */if(window.NIVC){NIVC.tapas(LIN);NIVC.paso(F.niv,c)}if(F.cua)CUA.paso(c,p,id);
+ const lejos=()=>{let c=null,m=1e9;links.forEach(l=>{const d=Math.hypot(se.x-l.x,se.z-l.z);if(d<m){m=d;c=l}});if(!c||m<.01)return{x:se.x,z:se.z,yaw:Math.PI/2};const dx=(se.x-c.x)/m,dz=(se.z-c.z)/m;return{x:se.x+dx*1.6,z:se.z+dz*1.6,yaw:Math.atan2(dx,dz)}};   // al subir o bajar llegas un poco más adelante, de espaldas a la escalera
+ const F={id,SC:S,TB,OB,hits,links,WL,bx,k:1,ext:id!=='cm1',spawn:from=>from in NV&&se.ok?lejos():{x:sp.x,z:sp.z,yaw:-Math.PI/2},step:()=>{const c=H.cam&&H.cam(),p=H.yo&&H.yo();if(window.TRAMA&&TRAMA.on())TRAMA.paso(LIN,c,p);else MARC.corte(LIN,window.CAV&&CAV.on()&&p?{position:p}:c,p);/* R13: en primera persona no se corta nada */if(window.NIVC){NIVC.tapas(LIN);NIVC.paso(F.niv,c)}if(F.cua)CUA.paso(c,p,id);
   if(F.copas)CMAT.paso(F.copas,p,c);if(F.casco)F.casco.paso(p);if(F.fuera)F.fuera.paso(c,p);if(F.sot)F.sot.step();if(F.perros)PERROS.step(performance.now(),0,'c1');if(F.gata){const n=performance.now();GATA.paso(F.gata,n,Math.min(50,n-(F.tg||n)));F.tg=n}}};
  F.cb=[bx[0]-.4,bx[1]+.4,bx[2]-.4,bx[3]+.4];
  const MAT={},mat=m=>{const n=(m&&m.name)||'x';return MAT[n]||(MAT[n]=new THREE.MeshLambertMaterial({color:m&&m.color?m.color.clone():0xcccccc}))};
@@ -37,6 +38,7 @@ function piso(id){if(FS[id])return FS[id];const H=window.CASA3D;if(!H||!window.C
   if(window.CUA&&CUA.casona&&CUA.casona(id,D.WL,D.caja,D)){CUA.abre(R);F.cua=1}   // paso 10: no dibuja los cuartos cerrados que no se ven
   for(const k of ['sube','baja']){const e=D.escaleras[k],to=e&&PISO[e.to];if(!to)continue;
    const l={x:e.x,z:e.z,r:e.r,ax:e.ax,az:e.az,to};links.push(l);
+   const bb=new THREE.Box3();D.escalones[k].forEach(o=>bb.expandByObject(o));if(!bb.isEmpty())l.bb=[bb.min.x+.15,bb.max.x-.15,bb.min.z+.15,bb.max.z-.15];
    D.escalones[k].forEach(o=>{o.userData.hit={t:'link',l};hits.push(o)})}
   D.mesas.forEach(m=>{const fe=FEL[m.fam]||FEL.k;if(F.sot&&F.sot.hechas[m.g])return;
    if(typeof GM!=='undefined'&&GM[m.g]){const t={g:m.g,x:m.x,z:m.z,r:2.2,felt:fe,aire:m.aire};TB.push(t);H.mesa(t,S,hits,OB);if(F.sot&&F.sot.viste)F.sot.viste(t)}
