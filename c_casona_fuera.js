@@ -22,6 +22,7 @@ function cuartos(r){if(QU.has(r))return QU.get(r);r.updateMatrixWorld(true);cons
  r.traverse(o=>{const m=/^cuarto_(.+?)_n?\d+$/.exec(o.name),u=o.userData||{};if(!m||!u.w||!u.d||m[1]==='escalera')return;o.getWorldPosition(p);
   C.push([p.x-u.w/2+A.m,p.x+u.w/2-A.m,p.z-u.d/2+A.m,p.z+u.d/2-A.m,p.y-.2,p.y+(u.h||5.5)])});
  const q=C.length?(x,y,z)=>C.some(c=>x>c[0]&&x<c[1]&&z>c[2]&&z<c[3]&&y>c[4]&&y<c[5]):null;QU.set(r,q);return q}
+function sinEsc(r,si){const l=[];if(si)r.traverse(o=>{if(o.isMesh&&o.visible&&/_escalera/.test(o.name)){o.visible=false;l.push(o)}});return l}
 function pon(F){const id=F.id,nv=id in Y;if(!window.CGLB)return null;   // el sótano (sin copias) solo usa la regla del cubo de la escalera
  const AB=[],AR=[];F.SC.traverse(o=>{if(/_abajo/.test(o.name)&&o.visible)AB.push(o);if(/_escalera_arriba/.test(o.name))AR.push(o)});   // _arriba: el cubo de la escalera de arriba visto por el hueco
  const capas=!nv?[]:ORDEN.filter(k=>k!==id).map(k=>({k,arriba:Y[k]>Y[id],junto:id==='c2'&&k==='c1',G:null,pedido:0}));   // junto: desde la azotea la planta alta va con sus cuartos (sin ellos, por puertas y huecos se veía negro)
@@ -29,6 +30,8 @@ function pon(F){const id=F.id,nv=id in Y;if(!window.CGLB)return null;   // el s�
  // Regla única (CASONA.md R14): ABAJO (desde la planta alta y la azotea) siempre la copia real: jardín, patio y calle, no las piezas *_abajo*.
  // ARRIBA: se ve si tu Mii y la cámara están fuera de la casa, o si la cámara está debajo de su piso (primera persona, zoom muy cerca: es el techo).
  // Con la cámara alta adentro, nunca (tapaba a tu Mii). Si un nivel no se ve, los de encima tampoco. Al cambiar se disuelve (PATV.ver).
+ // la escalera de abajo vista por el hueco: este nivel trae su propio tramo y cubo hasta el piso de abajo; la de la copia caía en el mismo lugar y parpadeaba
+ let ESC=false;F.SC.traverse(o=>{if(/_escalera_baja$/.test(o.name))ESC=true});const DEB=nv?ORDEN.filter(k=>Y[k]<Y[id]).sort((a,b)=>Y[b]-Y[a])[0]:null;   // solo el nivel justo abajo: más abajo nadie más dibuja su tramo
  let cf=false,yAR=null,bAR=false;const bajo={};
  function paso(c,p){let abajo=false,arriba=false,corte=false,quiere=null;
   if(c)cf=fuera(c.position.x,c.position.z,cf?-.6:.6);   // histéresis: entrar o salir .6 m para cambiar
@@ -38,7 +41,7 @@ function pon(F){const id=F.id,nv=id in Y;if(!window.CGLB)return null;   // el s�
     ver=!corte&&(afuera||bajo[L.k]);if(!ver)corte=true;if(quiere==null)quiere=ver;
     if(window.PATV&&PATV.suelo)PATV.suelo(L.k,afuera?-1e9:y-.31)}
    else if(window.PATV&&PATV.suelo)PATV.suelo(L.k,-1e9);   // el corte es uno por nivel para todas las escenas: el que dejó la planta baja (5.5) borraba la planta alta vista desde la azotea   // dentro: lo que cuelga bajo su piso se encimaba con el techo de abajo
-   if(ver&&!L.G){if(!L.pedido){L.pedido=1;carga(L.k).then(r=>{if(!r)return;L.G=window.JUNTA?JUNTA.de(r,L.arriba||L.junto?null:cuartos(r)):r.clone();   // copia juntada por material (menos llamadas de dibujo)
+   if(ver&&!L.G){if(!L.pedido){L.pedido=1;carga(L.k).then(r=>{if(!r)return;const esc=sinEsc(r,ESC&&L.k===DEB);L.G=window.JUNTA?JUNTA.de(r,L.arriba||L.junto?null:cuartos(r)):r.clone();esc.forEach(o=>o.visible=true);   // copia juntada por material (menos llamadas de dibujo)
    L.G.position.y=Y[L.k]-Y[id];L.G.visible=false;L.G.name='casona-fuera-'+L.k;F.SC.add(L.G)})}return}
    if(!L.G)return;const v=window.PATV&&PATV.ver?PATV.ver(L.k,L.G,ver):+(L.G.visible=ver);
    if(L.arriba){if(v>0)arriba=true}else if(v>=1)abajo=true});
