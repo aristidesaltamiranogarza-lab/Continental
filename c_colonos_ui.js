@@ -58,12 +58,14 @@ function tray(){const g=G(),k=me(),r=g.res[k]||[0,0,0,0,0],lf=D.left(g,k);
  return `<div class="co-tray">`+['c','p','u','d'].map((w,j)=>{const cost=D.COST[w],h=r.slice();const dots=cost.map((x,i)=>Array(x).fill(i)).flat().map(i=>{const ok=h[i]-->0;return rico(i,0,ok?null:.3)}).join('');
   const ok=canB(w);
   return `<button class="co-tb${sel===w?' on':''}${ok?' si':' no'}${ve===w?' ve':''}" style="--d:${80+j*50}ms" onclick="COU.tray('${w}')" aria-label="${{c:'Camino',p:'Poblado',u:'Ciudad',d:'Carta'}[w]}" ${ok||sel===w?'':'aria-disabled="true"'}>${pzs(w,k)}<span class="co-cost">${dots}</span></button>`}).join('')+'</div>'}
+// tirada automática: si no hay carta que jugar antes de tirar, tira sola tras un momento (una vez por turno)
+let autoTc=-1;function autoT(g){if(autoTc===g.tc)return;const k=me(),x=(g.dev[k]||[]).some(d=>d.c!='v'&&d.t!==g.tc);if(x&&!g.played)return;autoTc=g.tc;setTimeout(()=>{const h=G();if(h&&h.tc===g.tc&&h.st=='roll'&&mine())COU.a({t:'roll'})},700)}
 function myOffer(){const g=G();return (g.offers||[]).find(o=>o.from===me())}
 // el botón principal y lo que va junto (comerciar, deshacer, cancelar)
 function acciones(){const g=G(),k=me(),st=g.st,sp=spots();let main='',sec='';
  if(g.phase!=='play'||k<0)return '';
  if(gh)main=`<button class="ui-btn co-main go" onclick="COU.ok()">${CHK}${gh.w=='h'?'Mover':'Poner'}</button>`;
- else if(mine()&&st=='roll')main=`<button class="ui-btn co-main go" onclick="COU.a({t:'roll'})">${dieI()}Tirar</button>`;
+ else if(mine()&&st=='roll'&&(autoT(g),1))main=`<button class="ui-btn co-main go" onclick="COU.a({t:'roll'})">${dieI()}Tirar</button>`;
  else if(mine()&&st=='main')main=`<button class="ui-btn co-main" onclick="COU.fin()">Terminar</button>`;
  else if(mine()&&st=='sbp')main=`<button class="ui-btn co-main" onclick="COU.a({t:'end'})">Listo</button>`;
  else if(mine()&&st=='roads')main=`<button class="ui-btn co-main sec" onclick="COU.a({t:'skip'})">Saltar</button>`;
