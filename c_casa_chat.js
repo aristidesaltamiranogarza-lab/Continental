@@ -8,7 +8,7 @@ const COL=['#B5482A','#2F6FB0','#2E7D4F','#8E4FB0','#9A6A1E','#22807F','#B03A6A'
 const es=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let W=null,ab=false,t0=null,nu=0,canal='casa';const hist=[];
 const sala=()=>/sala[23]d|ccmesa/.test(document.documentElement.className);   // sala de espera (c_sala.js): mismos mensajes que el chat de game.js
-function mk(){if(W&&W.isConnected)return W;const lay=$('h3lay');
+function mk(){if(W&&W.isConnected)return W;let lay=$('h3lay');
  W=document.createElement('div');W.id='ccWin';W.className='ui cc';
  W.innerHTML=`<div class="cc-say"><input class="ui-in" maxlength="80" placeholder="Di algo…" aria-label="Mensaje" enterkeyhint="send" autocomplete="off" spellcheck="false"><button class="ui-rb on" aria-label="Enviar">${I('enviar')}</button></div><div class="cc-list ui-desl" role="log" aria-live="polite" aria-label="Chat de la casa"></div>`;
  document.body.appendChild(W);const ve=()=>{W.hidden=!(sala()||(lay=lay||$('h3lay'))&&lay.style.display!=='none');if(W.hidden)cerrar()};ve();const mo=new MutationObserver(ve);mo.observe(document.documentElement,{attributes:true,attributeFilter:['class']});if(lay)mo.observe(lay,{attributes:true,attributeFilter:['style']});
@@ -28,7 +28,7 @@ function add(n,t,me,c,o){o=o||{};const ch=o.canal||'casa';if(ch!==canal){canal=c
  const m={n,t,me:!!me,c:c||col(n),ts:o.viejo?0:Date.now()},ya=W&&W.isConnected;hist.push(m);if(hist.length>MAX)hist.shift();if(ya)pon(m);else mk();   // al montarse ya pone todo hist
 if(me||o.viejo)return;if(typeof sfx=='function')sfx('msg');
  if(document.hidden){if(t0==null)t0=document.title;document.title='('+(++nu)+') '+t0}}   // en otra pestaña: "(2) …" en el título
-function abrir(){const w=mk();if(!w)return;if(document.pointerLockElement)document.exitPointerLock();
+function abrir(){const w=mk();if(!w||w.hidden)return;if(document.pointerLockElement)document.exitPointerLock();
  ab=true;w.classList.add('ab');w.querySelector('.cc-list').scrollTop=0;const i=w.querySelector('input');try{i.focus({preventScroll:true})}catch(e){i.focus()}
  if(window.CHUD&&CHUD.leido)CHUD.leido();if(sala()&&typeof chatUp=='function')chatUp()}
 function cerrar(){if(!W||!ab)return;ab=false;W.classList.remove('ab');const i=W.querySelector('input');if(document.activeElement===i)i.blur();viva()}
