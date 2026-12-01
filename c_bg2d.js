@@ -6,7 +6,9 @@
 (function(){
 let el=null,cv=null,sv=null,capa=null,dl=null,bt=null,pls=null,F=[[],[]],lay=null,est=0,t0=0,sale=0,kd='',arr=null,nd='';
 const A=()=>window.BGA,ES=s=>typeof esc=='function'?esc(s):String(s);
-const quiere=()=>!!(window.JGM&&JGM.on('bg')&&window.BGX&&BGX.es2d()&&BGX.g());
+// en la casa: sentado y con 2D elegido; desde el Plano 2D (BGL): siempre que haya partida
+const plano=()=>!!(window.BGL&&BGL.on());
+const quiere=()=>{if(!window.BGX)return false;const G=BGX.g();if(plano())return !!G&&(G.st=='play'||G.st=='end');return !!(window.JGM&&JGM.on('bg')&&BGX.es2d()&&G)};
 // ---------- medidas en pantalla ----------
 function medir(){const B=A(),vw=innerWidth,vh=innerHeight,G=BGX.g(),s=G&&BGX.yo(G)==1?-1:1,bw=B.X1-B.X0,bh=B.Z1-B.Z0;
  const vert=vh>vw*1.05;let k,L;
@@ -78,7 +80,7 @@ function suelta(p){const a=arr;arr=null;if(a.f)a.f.classList.remove('lleva');if(
 // ---------- cada cuadro ----------
 function paso(){const q=quiere();if(q&&!el)arma();else if(!q&&el)quita();if(el&&!el.isConnected)document.body.appendChild(el);if(el){const L=medir();if(!lay||L.w!==lay.w||L.h!==lay.h||L.s!==lay.s){el.classList.add('fijo');sync();const e=el;setTimeout(()=>e.classList.remove('fijo'),60)}}}   // girar el teléfono: las fichas no se deslizan
 // tapa: el 2D cubre todo y la casa puede dejar de dibujarse (no mientras está la cortina de un cambio de piso: espera cuadros 3D)
-let cu=null,cuT=0;function tapa(){if(!el)return false;const n=performance.now();cu=cu||document.getElementById('cort');if(cu&&cu.classList.contains('on'))cuT=n;return n-t0>420&&n-cuT>1500}
+let cu=null,cuT=0;function tapa(){if(!el||plano())return false;const n=performance.now();cu=cu||document.getElementById('cort');if(cu&&cu.classList.contains('on'))cuT=n;return n-t0>420&&n-cuT>1500}
 window.BG2={sync,paso,tapa};
 if(window.BGX)BGX.avisa(sync);
 })();

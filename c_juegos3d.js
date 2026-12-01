@@ -65,7 +65,7 @@ function talavera(g,w,h){const n=4,t=w/n;g.fillStyle='#f4efe2';g.fillRect(0,0,w,
 // al empezar una partida te lleva a tu lado del tablero (como las mesas de los demás juegos); en Backgammon el segundo jugador, enfrente
 // si el piso aún no se carga (recargaste la página), el de siempre: el Backgammon en la planta alta (c1 en la casona) y el Conecta 4 en la terraza
 const PISO0={bg:['c1','alta'],c4:['c2','ter']};
-function sentar(t,g){open=t;const H=window.CASA3D;if(H&&H.ir)return H.ir(FLG[t]||PISO0[t][window.CAJA&&CAJA.on?0:1],t,t=='bg'&&g.p.indexOf(J.me)==1?-1:1)}
+function sentar(t,g){open=t;if(window.BGL&&BGL.on())return true;const H=window.CASA3D;if(H&&H.ir)return H.ir(FLG[t]||PISO0[t][window.CAJA&&CAJA.on?0:1],t,t=='bg'&&g.p.indexOf(J.me)==1?-1:1)}
 function sync(j,e){if(e)err=e;if(!j)return false;const k=JSON.stringify(j);if(k===snap)return !!e;const o=J;J=j;snap=k;
  if(o){['c4','bg'].forEach(t=>{const a=mine(t),b=o[t+'s'].find(x=>a&&x.id===a.id);
   if(a&&!b&&a.st=='inv'&&a.p[1]===J.me){open=t;sfx('go')}else if(a&&a.st=='play'&&(!b||b.st=='inv')){sfx('go');sentar(t,a)}

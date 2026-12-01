@@ -8,12 +8,12 @@
 // c_lobby_home.js lo pone en LOBBY.home si PLANO2D.ok(). Se carga después de c_gente.js y c_casa_mesa.js. Estilos: ui_lobby.css (sección pl-).
 (function(){
 const NIV=[['c2','Azotea'],['c1','Planta alta'],['c0','Planta baja'],['cm1','Sótano']];
-const MK={poker:'pk',blackjack:'bj'};   // mesa del GLB -> clave del inicio (CAS de c_lobby.js)
+const MK={poker:'pk',blackjack:'bj',backgammon:'bg'};   // mesa del GLB -> clave del inicio (CAS de c_lobby.js)
 // nombre de cada cuarto en el plano (los que no están, sin letrero: corredores, escalera, vacíos)
 const LBL={calle:'Calle',salon:'Sala',zaguan:'Zaguán',comedor:'Comedor',patio:'Patio',traspatio:'Jardín',bano:'Baño',libre:'Estancia',cocina:'Cocina',
  despensa:'Despensa',servicio:'Servicio',cantina:'Cantina',casino:'Casino',billar:'Billar',cava:'Cava',oscuro:'Ruleta',biblioteca:'Biblioteca',
  antesala:'Antesala',tableros:'Tableros',tucuarto:'Tu cuarto',musica:'Música',pergola:'Pérgola',azotea:'Azotea',mirador:'Mirador',tendedero:'Tendedero'};
-const NOMB={domino:'Dominó',loteria:'Lotería',cubilete:'Cubilete',backgammon:'Backgammon',conecta4:'Conecta 4',ruleta:'Ruleta'};   // mesas sin sala en 2D
+const NOMB={bg:'Backgammon',domino:'Dominó',loteria:'Lotería',cubilete:'Cubilete',backgammon:'Backgammon',conecta4:'Conecta 4',ruleta:'Ruleta'};   // mesas sin sala en 2D
 const es=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let piso='',sel='',D=null,ult='',ROT=false,entraT=0;
 // marco común de todas las hojas (el lote entero): así la escalera y el patio caen en el mismo lugar en cada piso
@@ -22,9 +22,9 @@ const vis=()=>!!document.querySelector('.pl-box');   // el plano está en pantal
 const U=()=>window.LOBBY&&LOBBY.u;
 const P=()=>window.PLANO_C;
 function busca(g){const C=P();if(!C)return null;for(const f in C){const m=C[f].mesas.find(m=>m.g===g||MK[m.g]===g);if(m)return Object.assign({f},m)}return null}
-// qué hace cada mesa: 'sala' (juego con salas: panel de CMESA), 'cas' (Póker/Blackjack 2D), 'bil' (Billar 2D) o '' (adorno)
+// qué hace cada mesa: 'sala' (juego con salas: panel de CMESA), 'cas' (Póker/Blackjack 2D), 'bil' (Billar 2D), 'bg' (Backgammon 2D, BGL) o '' (adorno)
 function tipo(g){const u=U();if(!u)return '';const k=MK[g]||g;
- if(k==='billar')return u.b2d()?'bil':'';if(u.CAS[k])return u.c2d()?'cas':'';return u.lista().includes(k)?'sala':''}
+ if(k==='billar')return u.b2d()?'bil':'';if(k==='bg')return window.BGL&&BGL.ok()?'bg':'';if(u.CAS[k])return u.c2d()?'cas':'';return u.lista().includes(k)?'sala':''}
 const salas=()=>(D&&D.r)||[];
 function ctx(g){const R=salas().filter(r=>r.g===g),G=GM[g]||{};
  return {g,G,name:U().nom(g),desc:'',pl:R.filter(r=>r.st=='play').reduce((a,r)=>a+r.n,0),op:R.filter(r=>r.st=='lobby'),pr:R.filter(r=>r.st=='play'&&r.w),
@@ -33,7 +33,7 @@ function ctx(g){const R=salas().filter(r=>r.g===g),G=GM[g]||{};
 // ---------- dibujo: SVG en metros (viewBox = lo que abarca el nivel) y encima, en %, lo que se toca o tiene letra ----------
 const f2=v=>Math.round(v*100)/100;
 const sillas=(m,n)=>Array.from({length:n},(_,i)=>{const a=Math.PI/2+i*2*Math.PI/n,d=m.r+.55;return {x:m.x+Math.cos(a)*d,z:m.z+Math.sin(a)*d,a}});
-const nSil=g=>{const G=GM[MK[g]||g];return Math.max(2,Math.min(6,G&&G.max||(g==='billar'?2:4)))};
+const nSil=g=>{const G=GM[MK[g]||g];return Math.max(2,Math.min(6,G&&G.max||(g==='billar'||g==='backgammon'?2:4)))};
 function suelo(a){if(a.c==='calle')return 'calle';if(a.c==='cuarto')return 'madera';if(a.c==='void')return 'vacio';if(a.c==='earth')return 'tierra';
  return /patio|traspatio/.test(a.n)?'jardin':'loseta'}
 function svg(L,rot,f){const [x0,z0,w,d]=fr(),o=[],alto=f==='c1'||f==='c2';
@@ -103,7 +103,7 @@ function genteSync(at){const C=P(),Ps=(D&&D.p||[]).filter(p=>C[p.f]&&isFinite(p.
 // ---------- tarjetas de juegos: todas las mesas que se juegan en 2D, con lo que pasa ahí o, si nada, en qué piso están ----------
 const PNOM={cm1:'Sótano',c0:'Planta baja',c1:'Planta alta',c2:'Azotea'};
 const pisito=f=>`<i class="pl-piso" aria-hidden="true">${['c2','c1','c0','cm1'].map(k=>`<i${k===f?' class="on"':''}></i>`).join('')}</i>`;
-function juegos(){const C=P(),u=U(),ord=u.lista().concat(['pk','bj','billar']),L=[];
+function juegos(){const C=P(),u=U(),ord=u.lista().concat(['pk','bj','billar','bg']),L=[];
  for(const f in C)C[f].mesas.forEach(m=>{if(tipo(m.g))L.push(Object.assign({f},m))});
  L.sort((a,b)=>ord.indexOf(MK[a.g]||a.g)-ord.indexOf(MK[b.g]||b.g));
  return L.map(m=>{const k=MK[m.g]||m.g,R=salas().filter(r=>r.g===k),op=R.find(r=>r.st==='lobby'),pl=R.filter(r=>r.st==='play').reduce((a,r)=>a+r.n,0);
@@ -112,7 +112,7 @@ function juegos(){const C=P(),u=U(),ord=u.lista().concat(['pk','bj','billar']),L
 // ---------- el botón grande: lo que tiene sentido hacer en la mesa elegida ----------
 const I=n=>window.UI?UI.ico(n):'';
 function accion(){if(!sel)return '';const t=tipo(sel),k=MK[sel]||sel,R=salas().filter(r=>r.g===k),op=R.find(r=>r.st==='lobby'),pr=R.find(r=>r.st==='play'&&r.w),G=GM[k]||{};
- let b;if(t==='bil'||t==='cas')b=`<button class="ui-btn pl-go" onclick="PLANO2D.mesa()">${I('jugar')}Ir a la mesa</button>`;
+ let b;if(t==='bil'||t==='cas'||t==='bg')b=`<button class="ui-btn pl-go" onclick="PLANO2D.mesa()">${I('jugar')}Ir a la mesa</button>`;
  else if(op)b=`<button class="ui-btn pl-go" onclick="PLANO2D.une('${es(op.c)}')">${I('jugar')}Unirme con ${es(op.host)}</button>`;
  else if(pr)b=`<button class="ui-btn pl-go" onclick="PLANO2D.mira('${es(pr.w)}')">${I('ojo')}Mirar</button><button class="ui-btn sec pl-go2" onclick="PLANO2D.crea()">Otra mesa</button>`;
  else b=`<button class="ui-btn pl-go" onclick="PLANO2D.crea()">${I('jugar')}Jugar ${es(nomM(k))}</button>`;
@@ -161,7 +161,7 @@ function ir(g){const m=busca(g);if(!m)return;snd();
  if(piso!==m.f){if(window.PZOOM)PZOOM.cero();ZOOM=false;piso=m.f;PPILA.ir(m.f,()=>{if(sel===g&&piso===m.f){ZOOM=true;sync()}})}else cambiaZoom(true);
  render()}
 function lejos(){snd();cambiaZoom(false);render()}
-function mesa2(){const t=tipo(sel),k=MK[sel]||sel;if(t==='bil')B2D.abre();else if(t==='cas')C2D.abre(k)}
+function mesa2(){const t=tipo(sel),k=MK[sel]||sel;if(t==='bg')BGL.abre();else if(t==='bil')B2D.abre();else if(t==='cas')C2D.abre(k)}
 function crea(){if(!sel)return;pgame=MK[sel]||sel;if(window.CMESA)CMESA.cerrar();mk('listo')}
 function une(c){snd();code=c;joinR()}
 function mira(w){snd();watchR(w)}

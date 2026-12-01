@@ -81,7 +81,7 @@ function nota(G){const p=prev;prev=G?{id:G.id,rn:G.rn,bar:G.bar.slice(),off:G.of
 const T0={},edad=k=>{const n=performance.now();if(!T0[k])T0[k]=n;return n-T0[k]},dl=k=>`animation-delay:-${edad(k)|0}ms`;
 const chip=k=>`<i class="bgx-ck ${k?'k1':'k0'}"></i>`;
 function placa(G,k,on,yo_){const P=pl(G.p[k]),fuera=P&&P.aw;return `<span class="ui-pill bgx-pl${on?' on':''}${yo_?' yo':''}">${chip(k)}<b>${yo_?'Tú':es(nombre(G.p[k]))}</b>${fuera?'<small class="bgx-aw">fuera</small>':`<small title="Casillas que faltan">${pip(G,k)}</small>`}</span>`}
-function hud(){const G=g();if(!G)return '';const mi=yo(G),op=1-mi,my=miTurno(G),a=o=>`JG3.a('bg','${o}')`,dos=vis=='2d';let b='';
+function hud(){const G=g();if(!G)return '';const mi=yo(G),op=1-mi,my=miTurno(G),a=o=>`JG3.a('bg','${o}')`,dos=(vis=='2d'||!!(window.BGL&&BGL.on()));let b='';
  const sc=G.sc||{},s0=sc[G.p[mi]]||0,s1=sc[G.p[op]]||0,P=pl(G.p[op]);
  if(G.st=='play'){if(my&&!pend&&!dos){if(G.tm.length)b+=`<button class="ui-btn sec" onclick="${a('undo')}">Deshacer</button>`;if(listo(G))b+=`<button class="ui-btn go bgx-ok" style="${dl('ok'+G.rn+'.'+G.tm.length)}" onclick="${a('ok')}">Listo</button>`}
   if(P&&P.aw==2)b+=`<button class="ui-btn sec" onclick="JG3.a('bg','claim')">Cobrar partida</button>`}
@@ -92,7 +92,7 @@ function hud(){const G=g();if(!G)return '';const mi=yo(G),op=1-mi,my=miTurno(G),
  const fin=G.st=='end'?`<div class="ui ui-card bgx-fin${G.w===mi?' gana':''}" style="${dl('fin'+G.id)}"><b>${G.w===mi?'Ganaste':'Ganó '+es(nombre(G.p[op]))}</b><small>${G.why=='rindió'?(G.w===mi?'Se rindió':'Te rendiste'):G.why=='se fue'?'Se fue de la mesa':G.x==3?'Backgammon · 3 puntos':G.x==2?'Gammon · 2 puntos':'1 punto'}</small>${s0+s1?`<span class="bgx-mar">${s0} – ${s1}</span>`:''}</div>`:'';
  const preg=pide?`<div class="ui-scrim ligero" onclick="BGX.pide(0)"></div><div class="ui ui-card bgx-preg"><b>¿Te levantas?</b><small>Cuenta como rendirte</small><div class="bj-bb"><button class="ui-btn" onclick="BGX.pide(0);JGM.salir('bg',1)">Rendirme</button><button class="ui-btn sec" onclick="BGX.pide(0)">Seguir</button></div></div>`:'';
  const ya=document.querySelector('.bgx-top')?' ya':'',yb=document.querySelector('.bgx-bar')?' ya':'';const top=dos?'':`<div class="ui bj-top jgm-top bgx-top${ya}">${placa(G,mi,G.st=='play'&&G.turn==mi,1)}${placa(G,op,G.st=='play'&&G.turn==op,0)}${s0+s1&&G.st=='play'?`<span class="ui-pill bgx-sc">${s0} – ${s1}</span>`:''}</div>`;
- return `${top}<div class="ui bgx-der">${UI.dim(!dos,'BGX.vista()')}<button class="ui-rb" onclick="BGX.salir()" title="Levantarse" aria-label="Levantarse">${I('salir')}</button></div>
+ return `${top}<div class="ui bgx-der">${window.BGL&&BGL.on()?'':UI.dim(!dos,'BGX.vista()')}<button class="ui-rb" onclick="BGX.salir()" title="Levantarse" aria-label="Levantarse">${I('salir')}</button></div>
   ${aviso?`<div class="ui ui-pill bgx-aviso" style="${dl(aviso+G.rn)}">${aviso}</div>`:''}
   ${e?GHUD.toast(es(e),performance.now()-errT,1):''}${fin}${preg}
   ${!b?'':`<div class="ui bj-bar jgm-bar bgx-bar${yb}" role="group" aria-label="Jugadas"><div class="bj-bb">${b}</div></div>`}`}
@@ -102,5 +102,5 @@ function botones(){const G=g();if(!G||G.st!='play'||!miTurno(G)||pend)return '';
 function salir(){const G=g();if(G&&G.st=='play'){pide=1;cambio();return}JGM.salir('bg',1)}
 function vista(v){vis=v||(vis=='3d'?'2d':'3d');try{localStorage.setItem('bg_vista',vis)}catch(e){}if(typeof sfx=='function')sfx('tick');cambio()}
 window.BGX={g,crudo,yo,miTurno,listo,pip,marks,tap,suelta,slots,dados,nota,hud,botones,salir,vista,son,nombre,pl,
- es2d:()=>vis=='2d',sel:()=>sel,pend:()=>!!pend,pide:v=>{pide=v;cambio()},avisa:f=>{const o=avisa;avisa=()=>{o();f()}},limpia:()=>{sel=null;pend=null}};
+ es2d:()=>vis=='2d'||!!(window.BGL&&BGL.on()),sel:()=>sel,pend:()=>!!pend,pide:v=>{pide=v;cambio()},avisa:f=>{const o=avisa;avisa=()=>{o();f()}},limpia:()=>{sel=null;pend=null}};
 })();
