@@ -171,3 +171,27 @@ span.gic{display:inline-block}span.gic svg{width:100%;height:100%;display:block}
 .uh-aviso.va{pointer-events:none;animation:uhVa .3s cubic-bezier(.3,1.4,.5,1) forwards}
 @keyframes uhVa{0%{transform:translateX(-50%) scale(1)}35%{transform:translateX(-50%) scale(1.07)}100%{opacity:0;transform:translateX(-50%) translateY(-26px) scale(.9)}}
 @media (prefers-reduced-motion:reduce){.uh-aviso.va{animation:none;opacity:0}}
+/* chat de la casa (c_casa_chat.js, CCHAT): ventana arriba a la izquierda como en los juegos en línea. Los mensajes nuevos salen solos
+   y se desvanecen; abierta lleva fondo, la caja para escribir arriba y lo más nuevo justo debajo */
+.cc{position:fixed;z-index:13;left:calc(6px + env(safe-area-inset-left,0px));top:calc(64px + env(safe-area-inset-top,0px));width:min(356px,calc(100vw - 12px));padding:8px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;isolation:isolate;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+.cc.vivo,.cc.ab{opacity:1;visibility:visible;transition:opacity .2s}
+.cc.ab{pointer-events:auto}
+.cc::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--ui-sheet);border:1px solid var(--ui-line);border-radius:var(--ui-r);box-shadow:var(--ui-shadow);opacity:0;transform:scale(.9);transform-origin:top left;transition:opacity .14s,transform .14s ease-in}
+.cc.ab::before{opacity:1;transform:none;transition:opacity .2s,transform .4s cubic-bezier(.3,1.4,.5,1)}
+.cc-say{display:none;gap:8px;align-items:center}
+.cc.ab .cc-say{display:flex;animation:ccIn .36s cubic-bezier(.3,1.4,.5,1) both}
+.cc-say .ui-in{flex:1;min-width:0;height:44px}
+.cc-list{display:flex;flex-direction:column;align-items:flex-start;gap:6px;overflow:hidden}
+.cc.ab .cc-list{overflow-y:auto;max-height:min(46vh,320px);gap:2px}
+.cc-m{max-width:100%;box-sizing:border-box;padding:5px 12px;border-radius:16px;background:var(--ui-panel);border:1px solid var(--ui-line);color:var(--ui-text);font:700 14px/1.35 var(--ui-font);overflow-wrap:anywhere;animation:ccIn .42s cubic-bezier(.3,1.4,.5,1) both;transition:opacity .6s,transform .6s}
+.cc-m b{font-weight:800;color:var(--c);color:color-mix(in srgb,var(--c) 62%,var(--ui-text))}
+.cc.vivo:not(.ab) .cc-m:not(.vj){pointer-events:auto;cursor:pointer}
+.cc:not(.ab) .cc-m:nth-child(n+5){display:none}
+.cc:not(.ab) .cc-m.vj{opacity:0;transform:translateY(-6px) scale(.96)}
+.cc:not(.ab) .cc-m:active{scale:.96}
+.cc.ab .cc-m{background:none;border-color:transparent;padding:4px 6px;animation:none}
+@media (hover:hover){.cc:not(.ab) .cc-m:hover{translate:0 -2px}}
+.cc[hidden]{display:none}
+@media (orientation:landscape) and (max-height:500px){.cc{width:min(340px,42vw)}.cc:not(.ab) .cc-m:nth-child(n+4){display:none}.cc.ab .cc-list{max-height:calc(100vh - 150px)}}
+@keyframes ccIn{from{opacity:0;transform:translateY(-10px) scale(.94)}}
+@media (prefers-reduced-motion:reduce){.cc,.cc *,.cc::before{animation:none!important;transition:none!important}}

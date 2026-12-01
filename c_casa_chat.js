@@ -1,0 +1,36 @@
+// c_casa_chat.js — CCHAT: el chat de la casa como en los juegos en línea. Ventana arriba a la izquierda, bajo la pastilla del piso:
+// cada mensaje aparece solo y se desvanece a los 12 s (se ven 4 a la vez). Al tocarlo, con Enter o con el botón del chat se abre con
+// la caja para escribir ARRIBA (el teclado del celular tapa la parte de abajo) y lo más nuevo justo debajo de ella; al enviar se cierra.
+// Va en <body> encima de los letreros de las mesas y se oculta junto con #h3lay (c_casa3d.js lo apaga fuera de la casa). CHUD.msg le pasa cada mensaje. Estilos: ui_casa.css (.cc).
+(function(){
+const VIDA=12000,MAX=60,$=id=>document.getElementById(id),I=n=>window.UI?UI.ico(n):'';
+const es=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let W=null,ab=false,t0=null,nu=0;const hist=[];
+function mk(){if(W&&W.isConnected)return W;const lay=$('h3lay');if(!lay)return null;
+ W=document.createElement('div');W.id='ccWin';W.className='ui cc';
+ W.innerHTML=`<div class="cc-say"><input class="ui-in" maxlength="80" placeholder="Di algo…" aria-label="Mensaje" enterkeyhint="send" autocomplete="off" spellcheck="false"><button class="ui-rb on" aria-label="Enviar">${I('enviar')}</button></div><div class="cc-list ui-desl" role="log" aria-live="polite" aria-label="Chat de la casa"></div>`;
+ document.body.appendChild(W);const ve=()=>{W.hidden=lay.style.display==='none';if(W.hidden)cerrar()};ve();new MutationObserver(ve).observe(lay,{attributes:true,attributeFilter:['style']});
+ const inp=W.querySelector('input');
+ inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();send()}else if(e.key==='Escape'){e.preventDefault();cerrar()}});
+ W.querySelector('.cc-say button').onclick=send;
+ W.querySelector('.cc-list').addEventListener('click',()=>{if(!ab)abrir()});
+ hist.forEach(pon);
+ return W}
+function pon(m){const w=mk();if(!w)return;const l=w.querySelector('.cc-list'),d=document.createElement('div');
+ d.className='cc-m'+(m.me?' me':'');d.style.setProperty('--c',m.c||'var(--ui-icon)');d.innerHTML=`<b>${es(m.n)}</b> ${es(m.t)}`;
+ l.prepend(d);while(l.children.length>MAX)l.lastChild.remove();
+ const r=VIDA-(Date.now()-m.ts);if(r<=0)d.classList.add('vj');else setTimeout(()=>{d.classList.add('vj');viva()},r);
+ viva();l.scrollTop=0}
+const viva=()=>{if(W)W.classList.toggle('vivo',!!W.querySelector('.cc-m:not(.vj)'))};
+function add(n,t,me,c){const m={n,t,me:!!me,c,ts:Date.now()},ya=W&&W.isConnected;hist.push(m);if(hist.length>MAX)hist.shift();if(ya)pon(m);else mk();   // al montarse ya pone todo hist
+ if(me)return;if(typeof sfx=='function')sfx('msg');
+ if(document.hidden){if(t0==null)t0=document.title;document.title='('+(++nu)+') '+t0}}   // en otra pestaña: "(2) …" en el título
+function abrir(){const w=mk();if(!w)return;if(document.pointerLockElement)document.exitPointerLock();
+ ab=true;w.classList.add('ab');w.querySelector('.cc-list').scrollTop=0;const i=w.querySelector('input');try{i.focus({preventScroll:true})}catch(e){i.focus()}
+ if(window.CHUD&&CHUD.leido)CHUD.leido()}
+function cerrar(){if(!W||!ab)return;ab=false;W.classList.remove('ab');const i=W.querySelector('input');if(document.activeElement===i)i.blur();viva()}
+function send(){const i=W&&W.querySelector('input'),t=i&&i.value.trim().slice(0,80);if(t){i.value='';if(typeof casaSay=='function')casaSay(t)}cerrar()}
+document.addEventListener('pointerdown',e=>{if(!ab||!W)return;const t=e.target;if(W.contains(t)||(t.closest&&t.closest('#uiChatB')))return;cerrar()},true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&t0!=null){document.title=t0;t0=null;nu=0}});
+window.CCHAT={add,abrir,cerrar,ab:()=>ab,tog:()=>ab?cerrar():abrir()};
+})();

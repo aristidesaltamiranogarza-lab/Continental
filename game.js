@@ -6,7 +6,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const FX=document.createElement('div');FX.id='fx';document.body.appendChild(FX);
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function sfx(k){if(mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();
- if(cardSfx(k))return;const f={bad:[[170,.18,'sawtooth']],tick:[[660,.08]],go:[[880,.25]],card:[[420,.06,'triangle']],win:[[523,.12],[659,.12],[784,.12],[1047,.35]]}[k];let t=AC.currentTime;
+ if(cardSfx(k))return;const f={bad:[[170,.18,'sawtooth']],tick:[[660,.08]],msg:[[740,.07],[988,.12]],go:[[880,.25]],card:[[420,.06,'triangle']],win:[[523,.12],[659,.12],[784,.12],[1047,.35]]}[k];let t=AC.currentTime;
  f.forEach(([hz,d,ty])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty||'sine';o.frequency.value=hz;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d);t+=d})}catch(e){}}
 // el audio se apaga solo cuando el sistema lo suspende (llamada, otra app, pantalla apagada, audífonos) y no siempre lo regresa:
 // se reanuda con cualquier toque (en iPhone cuenta touchend/click, no pointerdown), al volver a la pestaña y cada 2 s

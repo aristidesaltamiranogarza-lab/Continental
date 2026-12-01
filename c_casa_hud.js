@@ -31,7 +31,7 @@ function br(c){const k=!c.touchy,m=mesa();if(m){const ar=m.vista()==='arriba',t=
 function br0(c){const k=!c.touchy,fl=c.fp?'Volver a tercera persona':'Primera persona';
  return `<div class="ui uh-br">${c.canFp?`<button class="ui-rb${c.fp?' on':''}" onclick="CHUD.fp()" aria-label="${fl}" aria-pressed="${c.fp}" title="${fl}${k?' (V)':''}">${I(c.fp?'persona':'ojo')}</button>`:''}
  <span class="uh-row"><button class="ui-rb mid${open=='gestos'?' on':''}" onclick="CHUD.tog('gestos')" aria-label="Gestos" aria-expanded="${open=='gestos'}" title="Gestos${k?' (G)':''}">${I('gesto')}${k?'<kbd>G</kbd>':''}</button>
- <button class="ui-rb big" onclick="CHUD.tog('chat')" aria-label="Chat${unread?', '+unread+' mensajes nuevos':''}" aria-expanded="${open=='chat'}" title="Chat${k?' (Enter)':''}">${I('chat')}<span class="ui-badge" id="uiChatN">${unread||''}</span>${k?'<kbd>Enter</kbd>':''}</button></span></div>`}
+ <button id="uiChatB" class="ui-rb big" onclick="CHUD.tog('chat')" aria-label="Chat${unread?', '+unread+' mensajes nuevos':''}" aria-expanded="${open=='chat'||!!(window.CCHAT&&CCHAT.ab())}" title="Chat${k?' (Enter)':''}">${I('chat')}<span class="ui-badge" id="uiChatN">${unread||''}</span>${k?'<kbd>Enter</kbd>':''}</button></span></div>`}
 function ctlCard(){const r=(k,t)=>`<div class="uh-k"><span>${k.map(x=>`<kbd>${x}</kbd>`).join('')}</span>${t}</div>`;
  return `<div class="ui ui-card uh-ctl" role="note" aria-label="Controles"><div class="ui-hd"><b>Controles</b><button class="ui-x uh-xs" onclick="CHUD.ctlX()" aria-label="Cerrar controles">${I('x')}</button></div>
  ${r(['W','A','S','D'],'caminar')}${r(['Arrastra'],'girar')}${r(['V'],'primera persona')}</div>`}
@@ -74,19 +74,21 @@ function html(c){ctx=c;if(c.busy&&open)open=null;
 function baja(){const l=$('uiMsgs');if(l)l.scrollTop=l.scrollHeight}
 
 // ---------- acciones ----------
-function tog(p){open=open===p?null:p;if(open&&document.pointerLockElement)document.exitPointerLock();   // en primera persona: soltar el ratón para poder elegir
+function tog(p){if(p==='chat'&&window.CCHAT){open=null;rr();CCHAT.tog();tick();return}   // chat de la casa: ventana de c_casa_chat.js
+ open=open===p?null:p;if(open&&document.pointerLockElement)document.exitPointerLock();   // en primera persona: soltar el ratón para poder elegir
  if(open=='chat'){unread=0}tick();rr();if(open=='chat'&&!ctx.touchy){const i=$('uiSay');if(i)i.focus()}}
 function close(){if(!open)return;open=null;rr()}
 function msg(n,t,mine){msgs.push({n,t,me:!!mine});if(msgs.length>60)msgs.shift();
+ if(window.CCHAT){CCHAT.add(n,t,mine,col(n));if(!mine&&!CCHAT.ab()){unread++;const b=$('uiChatN');if(b)b.textContent=unread}return}
  if(open=='chat'){const l=$('uiMsgs');if(l){if(msgs.length==1)l.innerHTML='';l.insertAdjacentHTML('beforeend',mm(msgs[msgs.length-1]));baja()}}
  else if(!mine){unread++;const b=$('uiChatN');if(b)b.textContent=unread}}
 function send(){const i=$('uiSay'),t=i&&i.value.trim().slice(0,80);if(!t)return;i.value='';if(typeof casaSay=='function')casaSay(t);i.focus()}
-function key(k){if(k=='escape'){if(!open)return false;close();return true}
+function key(k){if(k=='escape'){if(window.CCHAT&&CCHAT.ab()){CCHAT.cerrar();return true}if(!open)return false;close();return true}
  if(ctx.busy)return false;
- if(k=='enter'){if(open!='chat')tog('chat');const i=$('uiSay');if(i)i.focus();return true}
+ if(k=='enter'){if(window.CCHAT){if(open){open=null;rr()}CCHAT.abrir();return true}if(open!='chat')tog('chat');const i=$('uiSay');if(i)i.focus();return true}
  if(k=='g'){tog('gestos');return true}
  return false}
-window.CHUD={html,msg,key,tog,close,send,av,isOpen:()=>open,
+window.CHUD={html,msg,key,tog,close,send,av,isOpen:()=>open,leido:()=>{unread=0;const b=$('uiChatN');if(b)b.textContent=''},
  pisos:()=>{open=null;if(window.CIR)CIR.tog();else rr()},
  fp:()=>{const m=mesa();if(m)return m.ver();if(typeof casaFp=='function')casaFp()},mesa,
  nom:t=>{const n=$('uhNom');if(n)n.textContent=t||'Bailes'},
