@@ -92,6 +92,8 @@ document.body.appendChild(CH);let chatOpen=false;
 const CCJ=['uno','continental','monopolydeal','merida','colonos','ruleta','rummy'];   // mesas que usan la ventana de chat de la casa (todas)
 const enSala=()=>!!window.CCHAT&&!!S&&!!V&&(/sala[23]d/.test(document.documentElement.className)||CCJ.includes(V.game));   // en la sala de espera el chat es la ventana de c_casa_chat.js
 let fwdTs=-1;
+addEventListener('keydown',e=>{if(e.key!=='Enter'||e.altKey||e.ctrlKey||e.metaKey||!window.CCHAT)return;const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;   // Enter solo abre el chat (en la casa y en todas las mesas)
+ e.preventDefault();e.stopImmediatePropagation();CCHAT.abrir();if(typeof chatUp=='function')chatUp()},true);
 function chatTog(){if(enSala()){CCHAT.tog();chatUp();return}chatOpen=!chatOpen;CH.classList.toggle('open',chatOpen);chatUp();if(chatOpen)document.getElementById('ci').focus()}
 function chatUp(){const ch=(V&&V.chat)||[],l=document.getElementById('cl');CH.style.display=S&&V?'block':'none';document.documentElement.classList.toggle('ccmesa',enSala());if(!V)return;
  l.innerHTML=ch.map(m=>`<div>${m.k>=0?chip(m.k):''}<b>${esc(m.name)}:</b> ${esc(m.t)}</div>`).join('');

@@ -83,7 +83,7 @@ function mesa(o){emotes();const g=V.me>=0&&V.G&&V.G.phase!='final';if(!g)emAb=fa
 function fieltro(j){const m=window.MESA_J&&MESA_J[j],c=(m&&m.col())||['#5d656f','#1d2126'];return `--m2d-fieltro:${c[0]};--m2d-fieltro2:${c[1]}`}
 const M2D=window.M2D={retrato,fieltro,reac,gesto,rivales,asiento,yo,abanico,fila,bb,mesa,suelta:null,teclas:null,
  gestos(){emAb=!emAb;if(typeof sfx=='function')sfx('tick');render()},
- cb(){if(chatAb()){chatTog();emAb=false;render()}else M2D.gestos()},   // con el chat abierto, el mismo botón lo cierra
+ cb(){chatTog();emAb=false;render()},   // abre o cierra el chat directo (los gestos siguen en las teclas 1–8)
  menu(v){const a=abierto;abierto=v==null?!abierto:!!v;if(abierto&&!a)tab='';render()},   // al abrir, pestañas cerradas
  tab(t){tab=tab===t?'':t;render()}};
 // ---------- soltar una carta de tu mano en el centro (.m2d-drop) para jugarla ----------
