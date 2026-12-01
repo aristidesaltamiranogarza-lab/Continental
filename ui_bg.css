@@ -1,0 +1,107 @@
+/* Backgammon de la casa: interfaz de la partida (BGX, c_bg.js) y tablero 2D (BG2, c_bg2d.js). Estilo Cálida: tokens de ui.css. */
+/* ---------- fichas chiquitas de las pastillas ---------- */
+.bgx-ck{display:inline-block;width:18px;height:18px;border-radius:50%;flex:none;box-shadow:0 1px 2px rgba(0,0,0,.4),inset 0 0 0 1px rgba(0,0,0,.18)}
+.bgx-ck.k0{background:radial-gradient(circle at 35% 30%,#fffaf0,#f1e6cf 50%,#c9b087)}
+.bgx-ck.k1{background:radial-gradient(circle at 35% 30%,#62544d,#2b2320 55%,#110c0a)}
+/* ---------- pastillas de arriba (3D) ---------- */
+.bgx-top .bgx-pl{gap:8px;transition:box-shadow .3s,border-color .3s}
+.bgx-pl b{font-weight:800;max-width:8em;overflow:hidden;text-overflow:ellipsis}
+.bgx-pl small{color:var(--ui-sub);font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
+.bgx-pl.on{border-color:var(--ui-accent);box-shadow:0 0 0 2px var(--ui-accent),var(--ui-shadow)}
+.bgx-pl .bgx-aw{color:var(--ui-accent)}
+.bgx-sc{font-weight:800;font-variant-numeric:tabular-nums}
+/* en horizontal bajito (21:9 acostado) las pastillas van en columna a la izquierda y los botones a la derecha: el tablero usa todo el alto */
+@media (orientation:landscape) and (max-height:520px){
+ .bgx-top{flex-direction:column;align-items:flex-start;top:calc(64px + env(safe-area-inset-top,0px))}
+ .bgx-bar{left:auto;right:calc(14px + env(safe-area-inset-right,0px));transform:none;bottom:auto;top:calc(124px + env(safe-area-inset-top,0px))}
+ .bgx-bar .bj-bb{flex-direction:column;align-items:stretch}
+}
+/* 2D/3D y Levantarse arriba a la derecha */
+.bgx-der{position:fixed;z-index:12;pointer-events:auto;right:calc(14px + env(safe-area-inset-right,0px));top:calc(68px + env(safe-area-inset-top,0px));display:flex;gap:8px;align-items:center;animation:jgmIn .5s cubic-bezier(.3,1.4,.5,1) both}
+.bgx-der .ui-rb{width:44px;height:44px}
+/* avisos breves al centro: quién empieza, sin jugadas */
+.bgx-aviso{position:fixed;z-index:13;left:50%;top:40%;translate:-50% -50%;height:48px;padding:0 22px;font-weight:800;font-size:17px;pointer-events:none;white-space:nowrap;animation:bgxAv 2.6s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes bgxAv{0%{opacity:0;scale:.6}14%{opacity:1;scale:1}82%{opacity:1;scale:1}100%{opacity:0;scale:.96}}
+.bgx-ok{animation:bgxOk .55s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes bgxOk{from{opacity:0;scale:.5}to{opacity:1;scale:1}}
+/* final y pregunta de levantarse */
+.bgx-fin,.bgx-preg{position:fixed;z-index:14;left:50%;top:42%;translate:-50% -50%;display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 30px;border-radius:var(--ui-r);background:var(--ui-sheet);border:1px solid var(--ui-line);box-shadow:var(--ui-shadow);color:var(--ui-text)}
+.bgx-fin{pointer-events:none;animation:bgxFin .7s cubic-bezier(.3,1.4,.5,1) both}
+.bgx-preg{z-index:32;pointer-events:auto;animation:bgxFin .45s cubic-bezier(.3,1.4,.5,1) both}
+.bgx-preg .bj-bb{margin-top:10px}
+.bgx-fin b,.bgx-preg b{font-size:24px;font-weight:800}
+.bgx-fin.gana b{color:var(--ui-accent)}
+.bgx-fin small,.bgx-preg small{color:var(--ui-sub);font-weight:700;font-size:14px}
+.bgx-mar{font-size:22px;font-weight:800;margin-top:6px;font-variant-numeric:tabular-nums}
+@keyframes bgxFin{from{opacity:0;scale:.6}to{opacity:1;scale:1}}
+/* ---------- tablero 2D ---------- */
+.bg2{position:fixed;inset:0;z-index:11;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.bg2-fondo{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 45%,color-mix(in srgb,var(--ui-sheet) 88%,var(--ui-accent)),var(--ui-sheet) 70%)}
+html[data-tema=noche] .bg2-fondo{background:radial-gradient(120% 90% at 50% 45%,#3a2618,#1c120c 75%)}
+.bg2-mesa{position:absolute;border-radius:14px;box-shadow:0 18px 40px rgba(40,20,8,.45),0 2px 6px rgba(0,0,0,.3)}
+.bg2-cv,.bg2-sv,.bg2-capa,.bg2-dl,.bg2-dd{position:absolute;left:0;top:0;width:100%;height:100%}
+.bg2-cv{border-radius:14px}
+.bg2-sv,.bg2-dl{pointer-events:none}
+.bg2-capa,.bg2-dd{pointer-events:none}
+.bg2-gl{fill:url(#bg2g);animation:bg2Gl 1.3s ease-in-out infinite alternate}
+.bg2-gl.dos{opacity:.7}
+.bg2-gh{fill:rgba(255,236,190,.12);stroke:#ffe2a0;stroke-width:2;stroke-dasharray:5 4;animation:bg2Gl 1.3s ease-in-out infinite alternate}
+@keyframes bg2Gl{from{opacity:.55}to{opacity:1}}
+/* fichas: div que se desliza; la cara va en <i> (escala sin pelear con la posición) */
+.bg2-f{position:absolute;left:0;top:0;transition:transform .42s cubic-bezier(.3,1.25,.5,1);will-change:transform}
+.bg2-f>i{position:absolute;inset:0;border-radius:50%;transition:scale .2s cubic-bezier(.3,1.4,.5,1),box-shadow .2s}
+.bg2-f.k0>i{background:radial-gradient(circle at 36% 30%,#fffbf2,#f1e6cf 45%,#cfb78d 100%);box-shadow:0 2px 3px rgba(40,20,5,.45),inset 0 0 0 1px rgba(120,86,40,.35)}
+.bg2-f.k1>i{background:radial-gradient(circle at 36% 30%,#6a5c54,#2b2320 50%,#0f0b09 100%);box-shadow:0 2px 3px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.08)}
+.bg2-f>i::after{content:'';position:absolute;inset:22%;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(120,86,40,.28),0 0 0 1px rgba(255,255,255,.25)}
+.bg2-f.k1>i::after{box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.07)}
+.bg2-f.de>i{border-radius:3px}
+.bg2-f.de>i::after{display:none}
+.bg2-f.mov>i{box-shadow:0 0 0 2.5px #ffe2a0,0 0 12px rgba(255,214,130,.7);animation:bg2Mov 1.3s ease-in-out infinite alternate}
+.bg2-f.sel>i{scale:1.14;box-shadow:0 0 0 3px #ffd27a,0 8px 14px rgba(0,0,0,.45)}
+.bg2-f.sel{z-index:60!important}
+.bg2-f.lleva{transition:none;z-index:80!important}
+.bg2-f.lleva>i{scale:1.2;box-shadow:0 0 0 3px #ffd27a,0 14px 22px rgba(0,0,0,.45)}
+@keyframes bg2Mov{from{box-shadow:0 0 0 2px rgba(255,226,160,.6),0 0 6px rgba(255,214,130,.3)}to{box-shadow:0 0 0 3px #ffe2a0,0 0 14px rgba(255,214,130,.75)}}
+.bg2-dl b{position:absolute;left:0;top:0;translate:-50% -50%;z-index:70;font:800 13px var(--ui-font);color:#fff8ee;background:rgba(40,22,10,.72);padding:1px 6px;border-radius:999px}
+/* dados: ruedan desde la orilla de quien tira */
+.bg2-d{position:absolute;width:var(--sz);height:var(--sz);box-sizing:border-box;padding:calc(var(--sz)*.13);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center;border-radius:20%;
+ background:linear-gradient(145deg,#fffaf0,#efe4cc);box-shadow:0 4px 8px rgba(30,15,5,.45),inset 0 -2px 0 rgba(120,86,40,.25);transition:opacity .3s,filter .3s;z-index:90}
+.bg2-d i{width:62%;height:62%;border-radius:50%}
+.bg2-d i.p{background:radial-gradient(circle at 35% 35%,#6a2414,#2a0d06)}
+.bg2-d.usado{opacity:.42;filter:saturate(.5)}
+.bg2-d.rueda{animation:bg2Rueda .85s cubic-bezier(.25,1.2,.45,1) both}
+@keyframes bg2Rueda{0%{translate:var(--rx) var(--ry);rotate:var(--rr);scale:.7;opacity:0}15%{opacity:1}60%{rotate:calc(var(--rr)*-.08);scale:1.08}80%{scale:.97}100%{translate:0 0;rotate:0deg;scale:1}}
+/* Deshacer / Listo sobre tu mitad izquierda */
+.bg2-bt{position:absolute;left:0;top:0;display:flex;gap:8px;z-index:95;pointer-events:auto}
+.bg2-bt .ui-btn{box-shadow:var(--ui-shadow);white-space:nowrap}
+/* placas de los jugadores: a la izquierda del tablero (horizontal) o arriba y abajo (vertical) */
+.bg2-pl{position:absolute;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 10px;border-radius:999px;background:var(--ui-panel);border:1px solid var(--ui-line);box-shadow:var(--ui-shadow);color:var(--ui-text);
+ max-width:170px;box-sizing:border-box;transition:box-shadow .3s,border-color .3s}
+.bg2-pl .bgx-ck{width:24px;height:24px}
+.bg2-pl span{display:flex;flex-direction:column;min-width:0;line-height:1.15}
+.bg2-pl b{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bg2-pl small{color:var(--ui-sub);font-weight:700;font-size:12px;font-variant-numeric:tabular-nums}
+.bg2-pl em{font-style:normal;font-weight:800;font-size:18px;margin-left:auto;padding-left:4px}
+.bg2-pl.on{border-color:var(--ui-accent);box-shadow:0 0 0 2px var(--ui-accent),var(--ui-shadow)}
+.bg2-pls .el{left:calc(14px + env(safe-area-inset-left,0px));top:calc(68px + env(safe-area-inset-top,0px))}
+.bg2-pls .yo{left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+.bg2-pls.vert .yo{bottom:auto;top:var(--py)}
+/* entrada y salida (nivel de la portada): el fondo se funde, el tablero cae con resorte y las placas llegan después */
+.bg2.entra .bg2-fondo{animation:bg2Fo .35s ease-out both}
+.bg2.entra .bg2-mesa{animation:bg2Me .6s cubic-bezier(.3,1.4,.5,1) .05s both}
+.bg2.entra .bg2-pl{animation:bg2Pl .5s cubic-bezier(.3,1.4,.5,1) both}
+.bg2.entra .bg2-pl.el{animation-delay:.16s}
+.bg2.entra .bg2-pl.yo{animation-delay:.24s}
+.bg2.sale{pointer-events:none}
+.bg2.sale .bg2-fondo{animation:bg2Fo .25s ease-in reverse both}
+.bg2.sale .bg2-mesa{animation:bg2Sa .22s ease-in both}
+.bg2.sale .bg2-pl{animation:bg2Fo .18s ease-in reverse both}
+@keyframes bg2Fo{from{opacity:0}to{opacity:1}}
+@keyframes bg2Me{from{opacity:0;scale:.86;translate:0 24px}to{opacity:1;scale:1;translate:0 0}}
+@keyframes bg2Sa{to{opacity:0;scale:.94}}
+@keyframes bg2Pl{from{opacity:0;translate:-30px 0}to{opacity:1;translate:0 0}}
+@media (hover:hover){.bg2-bt .ui-btn:hover{translate:0 -2px}}
+@media (prefers-reduced-motion:reduce){.bg2 *,.bgx-aviso,.bgx-fin,.bgx-ok,.bgx-der{animation:none!important;transition:none!important}}
+/* en vertical angosto, 2D/3D y Levantarse ocupan la fila de arriba: las pastillas van debajo */
+@media (orientation:portrait) and (max-width:620px){.bgx-top{top:calc(122px + env(safe-area-inset-top,0px))}}
+.bg2.fijo .bg2-f{transition:none}

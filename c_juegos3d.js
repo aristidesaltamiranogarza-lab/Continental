@@ -4,7 +4,7 @@ function JG3ico(k){return window.SALA&&SALA.ico?'<span class="gic">'+SALA.ico(k)
 // Reglas en g_casajuegos.js (viajan en /casa como b.jg). c_casa3d.js llama a JG3.build / out / sync / tap / hud / step / close.
 (function(){
 const TAU=Math.PI*2,K=window.C3D,C4P={x:-9.5,z:6},BGP={x:8.5,z:6.5};
-const FLG={};let E=null,J=null,snap='',q=null,err='',open=null,C4=null,BG=null,sel=null,first=true;const disc=new Map(),signs={};
+const FLG={};let E=null,J=null,snap='',q=null,err='',open=null,C4=null,BG=null,sel=null,first=true;const disc=new Map(),signs={};let volver=0,volT=0;
 const v3=(x,y,z)=>new E.THREE.Vector3(x,y,z),nmk=k=>{const p=J&&J.pl.find(p=>p.k===k);return esc(p?p.n:'Alguien')};
 const mine=t=>J&&J[t+'s'].find(x=>x.p.includes(J.me)&&x.st!='gone')||null;
 const shown=t=>mine(t)||J&&J[t+'s'].find(x=>x.st=='play')||null;
@@ -18,7 +18,7 @@ function build(e){if(!K||!K.mkC4)return;if(!E)E=e;const {SC,hits,OB,std}=e,cyl=(
  if(o!='c4'&&!BG){FLG.bg=e.fl||'pb';
  // Backgammon: mesita baja, sin asientos (se juega de pie y se rodea libre)
  const ct=std(0x4a2c18,.5),{x:tx,z:tz}=BGP;box(4,.14,2.9,ct,tx,1.02,tz);[[-1.8,-1.25],[1.8,-1.25],[-1.8,1.25],[1.8,1.25]].forEach(([a,b])=>box(.14,.95,.14,ct,tx+a,.48,tz+b));
- BG=K.mkBG(SC,v3(tx,1.09,tz));hits.push(...BG.hits);OB.push({x:tx-1,z:tz,r:1.7},{x:tx+1,z:tz,r:1.7})}
+ BG=window.BG3?BG3.mk(e,{x:tx,y:1.09,z:tz}):null;OB.push({x:tx-1,z:tz,r:1.7},{x:tx+1,z:tz,r:1.7})}
  if(!signs.c4)[['c4',JG3ico('c4'),'Conecta 4'],['bg',JG3ico('bg'),'Backgammon']].forEach(([t,ic,n])=>{const s=document.createElement('div');s.className='ui ui-fx ui-glass h3sign';s.dataset.g=t;s.innerHTML=`<b>${n}</b><small>sin partidas</small>`;s.onclick=()=>JG3.open(t);signs[t]=s});
  if(J){c4sync();bgSync()}}
 // ---------- el Conecta 4 de la casa: tablero de juguete a escala (unidades del tablero: una casilla = 1; S lo encoge) ----------
@@ -63,55 +63,33 @@ function talavera(g,w,h){const n=4,t=w/n;g.fillStyle='#f4efe2';g.fillRect(0,0,w,
  g.strokeStyle='#1f4a9e';g.lineWidth=10;g.beginPath();g.arc(w/2,h/2,w/2-5,0,TAU);g.stroke()}
 // ---------- estado ----------
 // al empezar una partida te lleva a tu lado del tablero (como las mesas de los demás juegos); en Backgammon el segundo jugador, enfrente
-function sentar(t,g){open=t;const H=window.CASA3D;if(H&&H.ir)H.ir(FLG[t],t,t=='bg'&&g.p.indexOf(J.me)==1?-1:1)}
+// si el piso aún no se carga (recargaste la página), el de siempre: el Backgammon en la planta alta (c1 en la casona) y el Conecta 4 en la terraza
+const PISO0={bg:['c1','alta'],c4:['c2','ter']};
+function sentar(t,g){open=t;const H=window.CASA3D;if(H&&H.ir)return H.ir(FLG[t]||PISO0[t][window.CAJA&&CAJA.on?0:1],t,t=='bg'&&g.p.indexOf(J.me)==1?-1:1)}
 function sync(j,e){if(e)err=e;if(!j)return false;const k=JSON.stringify(j);if(k===snap)return !!e;const o=J;J=j;snap=k;
  if(o){['c4','bg'].forEach(t=>{const a=mine(t),b=o[t+'s'].find(x=>a&&x.id===a.id);
   if(a&&!b&&a.st=='inv'&&a.p[1]===J.me){open=t;sfx('go')}else if(a&&a.st=='play'&&(!b||b.st=='inv')){sfx('go');sentar(t,a)}
   else if(a&&b&&a.st=='end'&&b.st=='play')sfx(a.w===a.p.indexOf(J.me)?'win':'tick');else if(a&&b&&a.turn!==b.turn&&a.turn==a.p.indexOf(J.me))sfx('go')})}
+ if(!o){const a=mine('bg');if(a&&a.st=='play')volver=20}   // volviste (recargaste la página) con una partida en curso: de regreso a tu lado
  c4sync();bgSync();first=false;return true}
 function c4sync(){if(!C4)return;const g=shown('c4'),win=new Set(g&&g.line||[]);if((g?g.id:0)!==C4.id){disc.forEach(m=>C4.g.remove(m));disc.clear();C4.id=g?g.id:0}
  for(let x=0;x<42;x++){const v=g?g.b[x]:0;let m=disc.get(x);if(!v){if(m){C4.g.remove(m);disc.delete(x)}continue}
   if(!m){m=new E.THREE.Mesh(C4.DG=C4.DG||new E.THREE.CylinderGeometry(.4,.4,.2,32),new E.THREE.MeshStandardMaterial({color:v==1?0xe53935:0xf9c623,roughness:.32}));
    m.rotation.x=Math.PI/2;m.castShadow=true;const y1=.7+Math.floor(x/7);m.position.set(x%7-3,y1,0);m.userData.y1=y1;if(x===g.last&&!first){m.userData.t0=performance.now();m.position.y=7.4;sfx('place')}C4.g.add(m);disc.set(x,m)}
   m.userData.win=win.has(x)}}
-function bgSync(){if(!BG)return;const g=shown('bg'),{bgX,bgZ,bgDir,BGD,BGPW,diceFaces,pipTex}=K,put=(m,x,y,z)=>{m.userData.to=v3(x,y,z)};
- [0,1].forEach(p=>{let n=0;const ck=BG.ck[p],s=p?-1:1;
-  if(g){for(let i=0;i<24;i++){const c=g.pts[i]*s;for(let k=0;k<c;k++){const ly=Math.floor(k/5),kk=k%5;put(ck[n++],bgX(i),.17+ly*.05,bgZ(i)+bgDir(i)*(BGPW*.45+kk*BGPW*.88+ly*BGPW*.44))}}
-   for(let k=0;k<g.bar[p];k++)put(ck[n++],0,.22,(p?1:-1)*(.18+k*BGPW*.88));
-   for(let k=0;k<g.off[p];k++)put(ck[n++],BG.tray,.19+k*.047,(p?-1:1)*BGD*.3)}
-  while(n<15)put(ck[n++],BG.tray,.19+(n-1)*.047,(p?-1:1)*BGD*.3)});
- BG.dice.forEach((d,j)=>{d.visible=!!(g&&g.st=='play');if(!d.visible)return;const v=g.dice[j]||1,dbl=g.dice[0]==g.dice[1],used=dbl?(4-g.left.length)>=2*(j+1):!g.left.includes(v);
-  diceFaces(v).forEach((f,n)=>{const m=d.material[n];m.map=pipTex(f);m.color.setScalar(used?.45:1);m.needsUpdate=true});d.userData.to=v3((g.turn?-1:1)*K.BGW/4+(j?.12:-.12),.23,j?.1:-.1)});
- if(g&&g.rn!==BG.rn){BG.rn=g.rn;BG.dice.forEach(d=>d.userData.t0=performance.now());if(!first)sfx('shuf')}
- bgMark()}
-function bgMark(){const g=myTurn('bg'),zs=BG.zs;Object.values(zs).forEach(z=>{z.material.opacity=0});if(!g)return sel=null;
- if(sel==null&&g.bar[g.p.indexOf(J.me)]&&g.mv.length)sel=25;   // en la barra: ya está elegida
- if(sel!=null&&!g.mv.some(m=>m[0]===sel))sel=null;
- if(sel==null)g.mv.forEach(m=>{const z=zs[m[0]];if(z){z.material.color.set(0x8fd0ff);z.material.opacity=.22}});
- else{zs[sel].material.color.set(0xffd54a);zs[sel].material.opacity=.35;g.mv.filter(m=>m[0]===sel).forEach(m=>{const z=zs[m[2]];if(!z)return;z.material.color.set(0x6dff8a);z.material.opacity=.38});
-  // sumando dados (g.mv2 = [desde, hasta, dados]): en azul, salvo que un solo dado ya llegue ahí
-  (g.mv2||[]).filter(m=>m[0]===sel&&!g.mv.some(x=>x[0]===sel&&x[2]===m[1])).forEach(m=>{const z=zs[m[1]];if(!z)return;z.material.color.set(0x5aa8ff);z.material.opacity=.38})}}
+// Backgammon: tablero 3D (c_bg3d.js), 2D (c_bg2d.js) y sonidos (BGX.nota); el estado lo arma c_bg.js
+function bgSync(){if(window.BGX)BGX.nota(mine('bg'));if(BG)BG3.sync();if(window.BG2)BG2.sync()}
 // ---------- tocar los modelos ----------
 const send=(t,m)=>{q=Object.assign({t},m);err=''};
 function tap(h){if(!J)return;
  if(h.t=='c4'){const g=myTurn('c4');if(g){send('c4',{op:'drop',id:g.id,c:h.c});return}return JG3.open('c4')}
- const g=myTurn('bg');if(!g)return JG3.open('bg');const p=h.p,me=g.p.indexOf(J.me);
- // jugada a p desde f: un dado o la suma de varios (g.mv2)
- const ir=f=>{const m=g.mv.find(x=>x[0]===f&&x[2]===p);if(m){send('bg',{op:'move',id:g.id,from:f,die:m[1]});return 1}
-  const c=(g.mv2||[]).find(x=>x[0]===f&&x[1]===p);if(c){send('bg',{op:'moves',id:g.id,from:f,dice:c[2]});return 1}};
- if(g.bar[me]&&sel==null)sel=25;
- if(sel!=null&&sel!==p&&ir(sel)){sel=null;sfx('place');return}
- if(g.mv.some(x=>x[0]===p)&&!g.bar[me]){sel=sel===p?null:p;sfx('card');bgMark();return}
- // tocar directo el destino: si solo una ficha puede llegar ahí, se mueve sin elegirla antes
- const fs=[...new Set([...g.mv.filter(x=>x[2]===p),...(g.mv2||[]).filter(x=>x[1]===p)].map(x=>x[0]))];
- if(fs.length==1&&ir(fs[0])){sel=null;sfx('place');return}
- sel=g.bar[me]?25:null;bgMark()}
+ if(!mine('bg')||mine('bg').st!='play')return JG3.open('bg');if(open!=='bg'){open='bg';render()}BGX.tap(h.p)}   // tocar el tablero con tu partida en curso te sienta
 // ---------- ventana ----------
 function hud(busy){if(!open||busy||!J)return '';if(window.JGM&&JGM.on(open))return JGM.hud(open);const t=open,N=t=='c4'?'Conecta 4':'Backgammon',g=mine(t),mi=g?g.p.indexOf(J.me):-1,op=g?g.p[1-mi]:-1;
  const chip=k=>t=='c4'?`<i class="c4m ${k?'y':'r'}"></i>`:`<i class="c4m" style="background:${k?'radial-gradient(circle at 35% 30%,#666,#26262b 60%)':'radial-gradient(circle at 35% 30%,#fff,#e8dcc0 60%)'}"></i>`;
  const a=(op2,x)=>`JG3.a('${t}','${op2}'${x!=null?','+x:''})`;let b='';
  if(!g){const L=J[t+'s'],ks=J.pl.filter(p=>p.k!==J.me&&!p.bot),bz=k=>L.some(x=>x.st!='end'&&x.p.includes(k));
-  b=`<div class="h3d">${t=='c4'?'Junta 4 fichas de tu color en línea.':'Saca tus 15 fichas antes que tu rival. Los dados se tiran solos.'} ¿A quién retas?</div>
+  b=`<div class="h3d">${t=='c4'?'Junta 4 fichas de tu color en línea.':'Saca tus 15 fichas antes que tu rival.'} ¿A quién retas?</div>
    <div class="h3b">${ks.map(p=>`<button class="ui-btn sec" onclick="${a('inv',p.k)}"${bz(p.k)?' disabled':''}>${esc(p.n)}${bz(p.k)?' · jugando':''}</button>`).join('')}<button class="ui-btn" onclick="${a('inv',-2)}">Contra un bot</button></div>`}
  else if(g.st=='inv')b=mi==0?`<div class="h3d">Esperando a que <b>${nmk(op)}</b> acepte…</div><div class="h3b"><button class="ui-btn sec" onclick="${a('end')}">Cancelar</button></div>`
   :`<div class="h3d"><b>${nmk(op)}</b> te reta a ${N}</div><div class="h3b"><button class="ui-btn" onclick="${a('acc')}">Jugar</button><button class="ui-btn sec" onclick="${a('end')}">Ahora no</button></div>`;
@@ -128,12 +106,12 @@ function step(now,toPx,W,fl){const here=t=>(t=='c4'?C4:BG)&&FLG[t]===(fl||'pb');
  if(here('c4')){disc.forEach(m=>{const u=m.userData;if(u.t0){const k=Math.min(1,(now-u.t0)/650);m.position.y=u.y1+(7.4-u.y1)*(1-K.bounce(k));if(k>=1)u.t0=0}
   m.material.emissive.setHex(u.win?0xffffff:0);m.material.emissiveIntensity=u.win?.18+.18*Math.sin(now/140):0});
  const hv=myTurn('c4');C4.cols.forEach(m=>{m.material.opacity=hv?.06:0})}
- if(here('bg')){[...BG.ck[0],...BG.ck[1]].forEach(m=>{const t=m.userData.to;if(t)m.position.lerp(t,.18)});
- BG.dice.forEach(d=>{const t=d.userData.to;if(!t)return;const k=d.userData.t0?Math.min(1,(now-d.userData.t0)/650):1;d.position.copy(t);d.position.y+=Math.sin(k*Math.PI)*.35;d.rotation.set((1-k)*9,(1-k)*7,(1-k)*5);if(k>=1)d.userData.t0=0})}
+ if(here('bg'))BG3.paso(now);if(window.BG2)BG2.paso(now);
+ if(volver&&now>volT){volT=now+1500;volver--;const a=mine('bg');if(!a||a.st!='play'||window.JGM&&JGM.on('bg'))volver=0;else if(sentar('bg',a))volver=0}
  [['c4',C4P,3.1],['bg',BGP,2.6]].forEach(([t,p,y])=>{const s=signs[t];if(!s)return;if(!here(t)){s.style.display='none';return}if(!s.isConnected){const app=document.getElementById('app');if(!app)return;app.appendChild(s)}
   const [x,yy,vis]=toPx(v3(p.x,y,p.z));s.style.display=vis?'':'none';s.style.transform=`translate(${Math.max(70,Math.min(W-70,x))}px,${yy}px) translate(-50%,-100%)`;
   const g=J&&shown(t),sub=g&&g.st=='play'?nmk(g.p[0])+' vs '+nmk(g.p[1]):'sin partidas',sm=s.querySelector('small');if(sm.textContent!==sub)sm.textContent=sub});if(window.JGM)JGM.paso(now,fl)}
-window.JG3={P:{c4:C4P,bg:BGP},FLG,J:()=>J,mine,err:()=>err,abierto:()=>open,build,sync,tap,hud,step,out:()=>{const o=q;q=null;return o},
+window.JG3={P:{c4:C4P,bg:BGP},FLG,J:()=>J,mine,send:(t,m)=>{send(t,m)},err:()=>err,abierto:()=>open,build,sync,tap,hud,step,out:()=>{const o=q;q=null;return o},
  a:(t,op,k)=>{const g=mine(t);send(t,op=='inv'?{op,k}:{op,id:g&&g.id});sfx('tick')},
  open:t=>{open=t;err='';if(window.CUB3&&CUB3.isOpen())CUB3.close();if(typeof casaClose=='function')casaClose();else render()},
  close:silent=>{if(!open)return;open=null;if(!silent){sfx('tick');render()}}};

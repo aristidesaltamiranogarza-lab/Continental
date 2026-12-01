@@ -15,7 +15,7 @@ function dados(g){const L=g.left.slice(),d=g.dice[0]==g.dice[1]?[g.dice[0],g.dic
  return d.map(v=>{const k=L.indexOf(v);if(k>=0){L.splice(k,1);return `<b>${v}</b>`}return `<span style="opacity:.4">${v}</span>`}).join(' ')}
 // casillas que le faltan a cada quien para sacar todo
 const pip=(g,p)=>g.bar[p]*25+g.pts.reduce((t,v,i)=>t+(p?(v<0?-v*(24-i):0):(v>0?v*(i+1):0)),0);
-function hud(t){const g=partida(t),J=JG3.J();if(!g||!J)return '';const mi=g.p.indexOf(J.me),op=g.p[1-mi],nm=k=>{const p=J.pl.find(p=>p.k===k);return es(p?p.n:'Alguien')};
+function hud(t){if(t=='bg'&&window.BGX)return BGX.hud();const g=partida(t),J=JG3.J();if(!g||!J)return '';const mi=g.p.indexOf(J.me),op=g.p[1-mi],nm=k=>{const p=J.pl.find(p=>p.k===k);return es(p?p.n:'Alguien')};
  const my=g.st=='play'&&g.turn==mi,a=(o,x)=>`JG3.a('${t}','${o}'${x!=null?','+x:''})`;let turno,b='';
  if(g.st=='play'){const dc=t=='bg'?dados(g):'';
   turno=my?`${chip(t,mi)} Tu turno${dc?' · '+dc:''}`:`${chip(t,1-mi)} ${nm(op)}${dc?' · '+dc:''}`;
@@ -30,7 +30,8 @@ function hud(t){const g=partida(t),J=JG3.J();if(!g||!J)return '';const mi=g.p.in
   ${e?GHUD.toast(es(e),performance.now()-errT,1):''}
   <div class="ui bj-bar jgm-bar${ya}" role="group" aria-label="Jugadas"><div class="bj-bb">${b}</div></div>`}
 // Levantarse: a media partida pregunta si te rindes; terminada, cierra
-function salir(t){const g=partida(t);if(g&&g.st=='play'){if(!confirm('¿Te levantas? Cuenta como rendirte.'))return;JG3.a(t,'end')}else if(g)JG3.a(t,'end');JG3.close()}
+// ya: ya se preguntó (Backgammon pregunta en su propia tarjeta)
+function salir(t,ya){const g=partida(t);if(g&&g.st=='play'){if(!ya&&!confirm('¿Te levantas? Cuenta como rendirte.'))return;JG3.a(t,'end')}else if(g)JG3.a(t,'end');if(t=='bg'&&window.BGX)BGX.limpia();JG3.close()}
 // cámara: del lado de tu silla mirando el tablero; se mezcla desde donde estaba
 function paso(now,fl){const t=['c4','bg'].find(on)||null,H=window.CASA3D,C=H&&H.cam&&H.cam();
  document.documentElement.classList.toggle('jgsit',!!t);
@@ -38,9 +39,10 @@ function paso(now,fl){const t=['c4','bg'].find(on)||null,H=window.CASA3D,C=H&&H.
  if(!t||!C)return;const yo=H.yo&&H.yo();if(yo){if(ancla&&Math.hypot(yo.x-ancla.ux,yo.z-ancla.uz)>1)ancla=null;   // un salto (te llevaron a tu lado): se vuelve a anclar
   if(!ancla)ancla={x:yo.x,z:yo.z};ancla.ux=yo.x;ancla.uz=yo.z;if(Math.hypot(yo.x-ancla.x,yo.z-ancla.z)>LEJOS){JG3.close();return}}
  const P=JG3.P[t],K=CAM[t],g=partida(t),J=JG3.J(),lado=t=='bg'&&g&&J&&g.p.indexOf(J.me)==1?-1:1;
- const to=new THREE.Vector3(P.x,K.y+K.alto,P.z+lado*K.atras),mira=new THREE.Vector3(P.x,K.y,P.z);
- if(!p0){p0=C.position.clone();q0=C.quaternion.clone();t0=now}
- const k=ease(Math.min(1,(now-t0)/BLEND)),M=MC||(MC=new THREE.PerspectiveCamera());M.position.copy(to);M.lookAt(mira);
+ if(!p0){p0=C.position.clone();q0=C.quaternion.clone();t0=now}const k=ease(Math.min(1,(now-t0)/BLEND));
+ // Backgammon: la toma que deja ver el tablero entero entre la interfaz de arriba y la de abajo (c_bg3d.js)
+ if(t=='bg'&&window.BG3&&BG3.on()){const m=BG3.toma(C,innerWidth,innerHeight,lado);C.position.lerpVectors(p0,m.pos,k);C.quaternion.slerpQuaternions(q0,m.q,k);C.updateMatrixWorld();return}
+ const to=new THREE.Vector3(P.x,K.y+K.alto,P.z+lado*K.atras),mira=new THREE.Vector3(P.x,K.y,P.z),M=MC||(MC=new THREE.PerspectiveCamera());M.position.copy(to);M.lookAt(mira);
  C.position.lerpVectors(p0,to,k);C.quaternion.slerpQuaternions(q0,M.quaternion,k);
  C.updateMatrixWorld()}
 window.JGM={on,hud,paso,salir};

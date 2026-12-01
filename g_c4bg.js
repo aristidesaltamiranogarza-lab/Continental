@@ -43,24 +43,38 @@ function bgCombos(g,p){const out=[],seen=new Set(g.mv.map(m=>m[0]+'>'+m[2]));
   if(d2.length>1){const k=from+'>'+m[2];if(!seen.has(k)){seen.add(k);out.push([from,m[2],d2])}}if(m[2]!==-1&&c2.left.length)rec(c2,from,m[2],d2,bgLegal(c2,p))}};
  for(const f of new Set(g.mv.map(m=>m[0])))rec(bgCl(g),f,f,[],g.mv);return out}
 function bgSet(g,p){g.mv=bgLegal(g,p);g.mv2=g.mv.length?bgCombos(g,p):[]}
-function bgRoll(g){const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);g.dice=[a,b];g.left=a==b?[a,a,a,a]:[a,b];g.rn=(g.rn||0)+1;bgSet(g,g.turn)}
+const d6=()=>1+Math.floor(Math.random()*6),oculto=(g,k,v)=>Object.defineProperty(g,k,{value:v,writable:true,configurable:true,enumerable:false});
+// cada turno guarda cómo empezó (g.us, oculto: no viaja) para Deshacer; g.tm = jugadas de este turno, g.pm = las del turno anterior
+function bgTurno(g){g.tm=[];oculto(g,'us',[]);oculto(g,'np',0);bgSet(g,g.turn)}
+function bgRoll(g){const a=d6(),b=d6();g.dice=[a,b];g.left=a==b?[a,a,a,a]:[a,b];g.rn=(g.rn||0)+1;g.ab=null;bgTurno(g)}
+// tirada inicial: cada quien tira un dado; empieza el mayor y juega esos dos (g.ab = [dado de p0, dado de p1])
+function bgAbre(g){let a,b;do{a=d6();b=d6()}while(a==b);g.ab=[a,b];g.turn=a>b?0:1;g.dice=[a,b];g.left=[a,b];g.rn=(g.rn||0)+1;bgTurno(g)}
+// ya usó lo que podía: espera "Listo" (o Deshacer)
+const bgListo=g=>g.st=='play'&&g.tm.length>0&&(!g.left.length||!g.mv.length);
 // 1 normal, 2 gammon (el rival no sacó ninguna), 3 backgammon (además le quedan fichas en la barra o en tu casa)
 function bgGam(g,w){const o=1-w,so=o?-1:1;if(g.off[o])return 1;return g.bar[o]||g.pts.some((v,i)=>v*so>0&&(w?i>=18:i<=5))?3:2}
+// marcador entre los dos (sc: {jugador: puntos}) que sigue en la revancha
+function bgFin(g,w,x,why){g.st='end';g.w=w;g.x=x;if(why)g.why=why;g.left=[];g.mv=[];g.mv2=[];g.sc=Object.assign({},g.sc);g.sc[g.p[w]]=(g.sc[g.p[w]]||0)+x}
 function bg(R,i,m){const G=R.G;if(i<0)return 'Solo los jugadores pueden jugar Backgammon.';const L=G.bgs=G.bgs||[],op=m.op,g=L.find(x=>x.id===m.id);
  const busy=k=>L.some(x=>x.st!='end'&&x.p.includes(k));
  if(op=='inv'){const k=m.k;if(!(k>=0&&k<G.players.length)||k==i||R.players[k].out)return 'Ese jugador no puede jugar.';
   if(busy(i))return 'Ya tienes una partida de Backgammon abierta.';if(busy(k))return G.players[k].name+' ya está en otra partida de Backgammon.';
-  G.bgs=L.filter(x=>!x.p.includes(i)&&!x.p.includes(k));G.bgs.push({id:G.bgn=(G.bgn||0)+1,p:[i,k],st:'inv',w:-1,pts:bgStart(),bar:[0,0],off:[0,0],turn:0,dice:[0,0],left:[],mv:[],last:null});return}
+  const vie=L.find(x=>x.st=='end'&&x.p.includes(i)&&x.p.includes(k));
+  G.bgs=L.filter(x=>!x.p.includes(i)&&!x.p.includes(k));G.bgs.push({id:G.bgn=(G.bgn||0)+1,p:[i,k],st:'inv',w:-1,pts:bgStart(),bar:[0,0],off:[0,0],turn:0,dice:[0,0],left:[],mv:[],mv2:[],tm:[],pm:[],last:null,sc:vie&&vie.sc?Object.assign({},vie.sc):{}});return}
  if(!g||!g.p.includes(i))return 'Esa partida de Backgammon ya no existe.';const me=g.p.indexOf(i);
- if(op=='acc'){if(g.st!='inv'||me!=1)return;g.st='play';bgRoll(g);return}
- if(op=='end'){if(g.st=='play'){g.st='end';g.w=1-me;g.why='rindió';return}G.bgs=L.filter(x=>x!==g);return}
+ if(op=='acc'){if(g.st!='inv'||me!=1)return;g.st='play';bgAbre(g);return}
+ if(op=='end'){if(g.st=='play'){bgFin(g,1-me,1,'rindió');return}G.bgs=L.filter(x=>x!==g);return}
  if(g.st!='play')return 'La partida no está en juego.';if(g.turn!=me)return 'Es el turno de '+G.players[g.p[g.turn]].name+'.';
- const next=()=>{g.turn=1-g.turn;bgRoll(g)};
- if(op=='pass'){if(g.mv.length)return 'Todavía tienes jugadas posibles.';next();return}
+ // ok: termina el turno (también "pasar" cuando no hay jugadas)
+ if(op=='ok'||op=='pass'){if(g.mv.length&&g.left.length)return 'Todavía tienes jugadas posibles.';g.pm=g.tm.map(x=>x.concat(me));g.turn=1-g.turn;bgRoll(g);return}
+ if(op=='undo'){const s=g.us&&g.us.pop();if(!s)return;Object.assign(g,s);g.tm=g.tm.slice(0,-1);bgSet(g,me);return}
  if(op=='move'){const mv=g.mv.find(x=>x[0]===m.from&&x[1]===m.die);if(!mv)return 'Esa jugada no se puede.';
-  bgApply(g,me,...mv);g.last=[mv[0],mv[2],me];if(g.off[me]==15){g.st='end';g.w=me;g.x=bgGam(g,me);g.left=[];g.mv=[];g.mv2=[];return}
-  bgSet(g,me);if(!g.left.length||!g.mv.length)next();return}
+  g.us.push({pts:g.pts.slice(),bar:g.bar.slice(),off:g.off.slice(),left:g.left.slice()});const golpe=mv[2]>=0&&g.pts[mv[2]]*(me?-1:1)==-1;
+  bgApply(g,me,...mv);g.last=[mv[0],mv[2],me];g.tm.push([mv[0],mv[2],golpe?1:0]);if(g.off[me]==15){bgFin(g,me,bgGam(g,me));return}
+  bgSet(g,me);return}
  if(op=='moves'){const c=g.mv2&&g.mv2.find(x=>x[0]===m.from&&Array.isArray(m.dice)&&x[2].join()==m.dice.join());if(!c)return 'Esa jugada no se puede.';
-  let cur=c[0];for(const d of c[2]){const r=bg(R,i,{op:'move',id:g.id,from:cur,die:d});if(r||g.st!='play'||g.turn!=me)return r;cur=g.last[1]}return}
+  let cur=c[0];for(const d of c[2]){const r=bg(R,i,{op:'move',id:g.id,from:cur,die:d});if(r||g.st!='play')return r;cur=g.last[1]}return}
  return 'Acción desconocida.'}
-module.exports={c4,bg};Object.defineProperty(module.exports,"R",{value:{bgLegal,bgApply,bgCl}});   // R: para el bot (no se reparte en g_continental)
+// sin jugadas: se ven los dados un momento y el turno pasa solo
+function bgAuto(R,g,now){if(g.st!='play'||g.mv.length||g.tm.length)return;if(!g.np){oculto(g,'np',now);return}if(now-g.np>1900)bg(R,g.p[g.turn],{op:'ok',id:g.id})}
+module.exports={c4,bg};Object.defineProperty(module.exports,"R",{value:{bgLegal,bgApply,bgCl,bgListo,bgAuto}});   // R: para el bot y g_casajuegos (no se reparte en g_continental)
