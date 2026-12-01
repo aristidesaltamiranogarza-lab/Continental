@@ -82,7 +82,7 @@ html[data-game] .m2d #hand .c.nw{animation:m2in .5s cubic-bezier(.2,.9,.3,1.25)}
 .m2d-bb.uno{background:#ffd23f;color:#3a2416;font-size:17px;border-color:transparent}
 /* menú y final */
 .m2d-menu details{margin:8px 0}.m2d-menu summary{cursor:pointer;font-weight:800;padding:8px 0}
-.m2d-tabs{display:flex;width:100%;margin:12px 0 6px;cursor:default}.m2d-tabs button{all:unset;flex:1;display:flex;align-items:center;justify-content:center;padding:0 8px;border-radius:999px;color:var(--ui-sub);cursor:pointer;transition:background .2s,color .2s}
+.m2d-tabs{display:flex;width:100%;margin:12px 0 6px;cursor:default}.m2d-tabs button{all:unset;flex:1;display:flex;align-items:center;justify-content:center;padding:0 8px;border-radius:999px;color:var(--ui-sub);cursor:pointer}
 .m2d-tabs button.on{background:var(--ui-accent);color:var(--ui-on)}.m2d-tabs button:focus-visible{outline:2px solid var(--ui-accent);outline-offset:1px}
 .m2d-tbd{max-height:40vh;overflow:auto;padding:4px 2px 8px;}@keyframes m2d-tbd{from{opacity:0;transform:translateY(-6px)}}
 .m2d-menu .ui-row .ui-dim{flex:none}
@@ -294,3 +294,6 @@ html[data-game] .m2d-ca.arm{z-index:15}
 .m2d-tbd .log{background:none;border:0;padding:0 4px;margin:0;font:inherit;color:var(--ui-text)}.m2d-tbd .log div{padding:5px 0}
 .m2d-gestos .m2d-gchat{grid-column:1/-1;width:auto;height:44px;display:flex;align-items:center;justify-content:center;gap:8px;position:relative;font:700 15px var(--ui-font);color:var(--ui-text)}
 .m2d-gchat .m2d-cn{position:static;margin-left:2px}
+
+/* pestañas del menú: sin animación de entrada ni transición al cambiar */
+.ui-sheet.ui-entra .ui-bd>.m2d-tabs,.ui-sheet.ui-entra .ui-bd>.m2d-tbd{animation:none}
