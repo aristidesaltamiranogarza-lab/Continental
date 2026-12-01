@@ -89,7 +89,7 @@ function copyT(t){const ok=()=>banner('Código copiado ✓');const fb=()=>{const
 const CH=document.createElement('div');CH.id='chat';
 CH.innerHTML=`<div id="cp"><div id="cl"></div><div id="cf"><input id="ci" maxlength="300" placeholder="Escribe un mensaje…" onkeydown="if(event.key==='Enter')chatSend()"><button class="b sm2" onclick="chatSend()">Enviar</button></div></div><button id="cb" onclick="chatTog()" aria-label="Chat">${window.UI&&UI.ico?UI.ico('chat'):'Chat'}<span id="cn"></span></button>`;
 document.body.appendChild(CH);let chatOpen=false;
-const CCJ=['uno','continental','monopolydeal'];   // mesas que ya usan la ventana de chat de la casa
+const CCJ=['uno','continental','monopolydeal','merida','colonos','ruleta','rummy'];   // mesas que usan la ventana de chat de la casa (todas)
 const enSala=()=>!!window.CCHAT&&!!S&&!!V&&(/sala[23]d/.test(document.documentElement.className)||CCJ.includes(V.game));   // en la sala de espera el chat es la ventana de c_casa_chat.js
 let fwdTs=-1;
 function chatTog(){if(enSala()){CCHAT.tog();chatUp();return}chatOpen=!chatOpen;CH.classList.toggle('open',chatOpen);chatUp();if(chatOpen)document.getElementById('ci').focus()}
