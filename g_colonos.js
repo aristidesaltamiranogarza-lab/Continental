@@ -58,7 +58,7 @@ function produce(G,s){const g=geo(G),owed=G.players.map(()=>[0,0,0,0,0]);
  for(let r=0;r<5;r++){const need=owed.reduce((a,o)=>a+o[r],0);if(!need)continue;const who=owed.map((o,k)=>o[r]?k:-1).filter(k=>k>=0);
   if(need>G.bank[r]&&who.length>1){owed.forEach(o=>o[r]=0);continue}owed.forEach(o=>{o[r]=Math.min(o[r],G.bank[r])})}
  owed.forEach((o,k)=>{const n=tot(o);if(!n)return;add(G.res[k],o);sub(G.bank,o);got[k]=o;G.stats.prod[k]+=n});G.got=got}
-function roll(G,k){const a=1+Math.random()*6|0,b=1+Math.random()*6|0,s=a+b;G.dice=[a,b];G.stats.dice[s]++;sinDeshacer(G);G.got=null;lg(G,k,'tira',{s});
+function roll(G,k){const a=G.siete?3:1+Math.random()*6|0,b=G.siete?4:1+Math.random()*6|0,s=a+b;G.dice=[a,b];G.stats.dice[s]++;sinDeshacer(G);G.got=null;lg(G,k,'tira',{s});
  if(s!==7){produce(G,s);G.st='main';return}
  hk(G,'siete');G.ret='main';const dis={};G.res.forEach((r,j)=>{const n=tot(r);if(n>G.o.hl&&!G.out[j])dis[j]=Math.floor(n/2)});
  if(Object.keys(dis).length){G.dis=dis;G.st='discard'}else G.st='robber'}

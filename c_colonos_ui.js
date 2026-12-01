@@ -82,7 +82,7 @@ function hint(){const g=G(),st=g.st,k=me();if(g.phase!=='play')return '';
  if(st=='discard'&&g.dis&&g.dis[k]==null)return 'Esperando descartes';
  if(!mine())return '';
  if(st=='setup')return gh?'':g.sv<0?'Pon tu poblado':'Pon tu camino';
- if(st=='robber')return gh?'':'Mueve el ladrón';if(st=='steal')return 'Elige a quién robar';if(st=='roads')return gh?'':'Camino gratis';
+ if(st=='robber')return gh?'':'Mueve el ladrón';if(st=='steal')return mine()?'':'Elige a quién robar';if(st=='roads')return gh?'':'Camino gratis';
  if(sel&&!gh)return {c:'Elige dónde va el camino',p:'Elige dónde va el poblado',u:'Elige qué poblado crece'}[sel]||'';return ''}
 // últimas jugadas como íconos (arriba, sin registro que abrir)
 function tira(){const g=G(),L=(g.log||[]).filter(x=>['tira','pone','compra','juega','roba','trato','banco','ladron'].includes(x.t)).slice(-5);
@@ -130,6 +130,9 @@ function descarte(){const g=G(),k=me();if(g.st!='discard'||!g.dis||g.dis[k]==nul
  return `<div class="co-dis ui-card"><div class="co-dt"><svg class="co-ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"/><circle class="v" cx="18" cy="18" r="15" style="stroke-dasharray:${(t/n*94.2).toFixed(1)} 94.2"/></svg><b>${t}/${n}</b></div>
  <div class="co-ls">${dis.map((x,i)=>x?`<button class="co-ch" style="--bg:${CBG[i]};--bd:${CBD[i]}" onclick="COU.dd(${i})">${rico(i)}<b>${x}</b></button>`:'').join('')||'<span class="co-sub">Toca tus cartas</span>'}</div>
  <button class="ui-btn" ${t===n?'':'disabled'} onclick="COU.a({t:'discard',r:COU.dis})">Descartar</button></div>`}
+// a quién robar: tarjeta al centro con un botón por rival (antes solo se iluminaban sus etiquetas y parecía que el juego seguía)
+function robo(){const g=G();if(!mine()||g.st!='steal')return '';
+ return `<div class="co-dvs co-robo ui-card"><p><b>¿A quién le robas?</b></p><div class="co-mb">${(g.cand||[]).map(j=>`<button class="ui-btn" style="box-shadow:inset 4px 0 0 ${pc(j)}" onclick="COU.seat(${j})">${nm(j)}</button>`).join('')}</div></div>`}
 function cartaSheet(){if(!pk)return '';const g=G(),k=me(),c=pk.c,x=(g.dev[k]||[]).find(d=>d.c===c&&d.t!==g.tc),canP=c!='v'&&x&&!g.played&&mine()&&(g.st=='roll'||g.st=='main');
  const need=c=='a'?2:c=='m'?1:0,ready=pk.r.length===need;
  const por=c=='v'||canP||!mine()?'':!x?'Se juega desde tu siguiente turno.':g.played?'Ya jugaste una carta este turno.':'';   // por qué no aparece Jugar
@@ -150,7 +153,7 @@ function mesa(){const g=G(),k=me(),n=g.players.length,ks=[];
  const h=hint(),sp=spots();
  const capa=`<div class="co-ui${sp?' pick':''}"><div class="co-riv">${ks.map((x,j)=>`<div class="co-in" style="--d:${j*60}ms">${tag(x)}</div>`).join('')}</div>
  ${k>=0?mano()+`<div class="co-der">${tray()}${acciones()}</div>`:''}
- ${h?`<div class="co-hint ui-pill" role="status">${h}</div>`:''}${ofertas()}${mio()}${tapete()}${descarte()}${cartaSheet()}</div>`;
+ ${h?`<div class="co-hint ui-pill" role="status">${h}</div>`:''}${ofertas()}${mio()}${tapete()}${descarte()}${cartaSheet()}${robo()}</div>`;
  return M2D.mesa({cls:'co2d',estilo:edl(),top:tira(),der:der(),capa,rules:GM.colonos.rules,menu:vista()})}
 // vista del tablero: 2D (Ligero), Medio (kit) o Alto (isla horneada)
 const calSeg=()=>{const q=CO3.usa()?coCal():'2d';return `<div class="ui-dim co-cal" role="group" aria-label="Vista del tablero">${[['2d','2D'],['medio','Medio'],['alto','Alto'],['ultra','Ultra']].map(([k,t])=>`<button type="button" class="${q===k?'on':''}" aria-pressed="${q===k}" onclick="CO3.cal('${k}')">${t}</button>`).join('')}</div>`};
