@@ -89,10 +89,13 @@ function copyT(t){const ok=()=>banner('Código copiado ✓');const fb=()=>{const
 const CH=document.createElement('div');CH.id='chat';
 CH.innerHTML=`<div id="cp"><div id="cl"></div><div id="cf"><input id="ci" maxlength="300" placeholder="Escribe un mensaje…" onkeydown="if(event.key==='Enter')chatSend()"><button class="b sm2" onclick="chatSend()">Enviar</button></div></div><button id="cb" onclick="chatTog()" aria-label="Chat">${window.UI&&UI.ico?UI.ico('chat'):'Chat'}<span id="cn"></span></button>`;
 document.body.appendChild(CH);let chatOpen=false;
-function chatTog(){chatOpen=!chatOpen;CH.classList.toggle('open',chatOpen);chatUp();if(chatOpen)document.getElementById('ci').focus()}
+const enSala=()=>!!window.CCHAT&&/sala[23]d/.test(document.documentElement.className);   // en la sala de espera el chat es la ventana de c_casa_chat.js
+let fwdTs=-1;
+function chatTog(){if(enSala()){CCHAT.tog();chatUp();return}chatOpen=!chatOpen;CH.classList.toggle('open',chatOpen);chatUp();if(chatOpen)document.getElementById('ci').focus()}
 function chatUp(){const ch=(V&&V.chat)||[],l=document.getElementById('cl');CH.style.display=S&&V?'block':'none';if(!V)return;
  l.innerHTML=ch.map(m=>`<div>${m.k>=0?chip(m.k):''}<b>${esc(m.name)}:</b> ${esc(m.t)}</div>`).join('');
- const nw=ch.length?ch[ch.length-1].ts:0;if(lastTs>=0&&nw>lastTs&&ch[ch.length-1].k!==V.me)sfx('tick');lastTs=nw;
+ const nw=ch.length?ch[ch.length-1].ts:0;const sl=enSala();if(lastTs>=0&&nw>lastTs&&ch[ch.length-1].k!==V.me&&!sl)sfx('tick');lastTs=nw;
+ if(sl){const vj=fwdTs<0;ch.forEach(m=>{if(m.ts>fwdTs)CCHAT.add(m.name,m.t,m.k===V.me,null,{canal:'sala:'+S.c,viejo:vj})});fwdTs=nw;if(CCHAT.ab())seenTs=nw}else fwdTs=-1;
  if(chatOpen){seenTs=nw;l.scrollTop=l.scrollHeight}
  const u=ch.filter(m=>m.ts>seenTs&&m.k!==V.me).length;document.getElementById('cn').textContent=u?' '+u:'';document.querySelectorAll('.m2d-cn').forEach(e=>e.textContent=u||'')}
 function chatSend(){const i=document.getElementById('ci'),t=i.value.trim();if(!t||!S)return;i.value='';i.focus();api('act',{c:S.c,t:S.t,m:{t:'chat',text:t}}).then(d=>{if(d&&d.err){i.value=t;bad(d.err==='Acción desconocida.'?'El servidor no tiene el chat: reinícialo (Ctrl+C y node server.js).':d.err)}}).catch(()=>{i.value=t;bad('Sin conexión.')})}

@@ -251,3 +251,7 @@ html.sala2d #chat{z-index:26;bottom:calc(var(--sl-h,0px) + 12px)}
 /* conectados en "Invita a tu gente" (GENTE.invitables) */
 .sl-gen{align-self:stretch;display:flex;flex-direction:column;gap:8px;text-align:left;margin:4px 0 10px}
 .sl-gen:empty{display:none}
+
+/* en la sala el chat es la ventana de la casa (c_casa_chat.js): el botón de game.js solo la abre */
+html.sala3d #chat #cp,html.sala2d #chat #cp{display:none!important}
+html.sala3d .cc,html.sala2d .cc{z-index:27}
