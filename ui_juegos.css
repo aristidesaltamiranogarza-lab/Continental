@@ -299,6 +299,7 @@ html.g2dui #app tr:last-child th,html.g2dui #app tr:last-child td{color:var(--ui
 html:not(.mrui) #tombtn{top:auto;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);border:1px solid transparent;background:#d6453a;color:#fff;box-shadow:var(--ui-shadow);animation:none}
 #tombtn .ui-ico{width:28px;height:28px}
 #tombtn:active{transform:scale(.96);box-shadow:var(--ui-shadow)}
+html.coui:not(.mrui) #tombtn{bottom:calc(env(safe-area-inset-bottom,0px) + 210px)}   /* Colonos: arriba de la mano y sus construcciones */
 /* vista de arriba: solo la mesa (sin etiquetas de jugadores) */
 html.c3top #app .gj-seat{display:none}
 
@@ -430,3 +431,11 @@ html.jgsit .h3sign{display:none!important}
 @keyframes jgmIn{from{opacity:0;transform:translateY(-14px) scale(.9)}}
 @media (prefers-reduced-motion:reduce){.jgm-top>*,.jgm-bar .ui-btn{animation:none!important}}
 html.jgsit .uh-ctl,html.jgsit #joy{display:none!important}   /* jugando: te levantas con su botón, no caminando */
+
+/* Póker ligero en horizontal: mesa a la derecha y decisiones a la izquierda. */
+@media (max-height:520px) and (min-aspect-ratio:4/3){
+ html.c2don .pk2{inset:calc(10px + env(safe-area-inset-top,0px)) calc(10px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) auto;width:52%;transform:none}
+ html.c2don:has(.pk2) .bj-bar{left:23%;width:43%;max-width:43%}
+ html.c2don:has(.pk2) .bj-top{max-width:43%;flex-wrap:wrap}
+ html.c2don .pk-ojo{top:calc(76px + env(safe-area-inset-top,0px));bottom:auto}
+}
