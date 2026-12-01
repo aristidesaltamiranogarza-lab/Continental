@@ -16,9 +16,8 @@ function build(e){if(!K||!K.mkC4)return;if(!E)E=e;const {SC,hits,OB,std}=e,cyl=(
  // Conecta 4 de juguete en una mesita de talavera con dos bancos de herrería (mkC4 abajo)
  const cols=[];C4=mkC4(e,cols);C4.cols=cols;hits.push(...cols)}
  if(o!='c4'&&!BG){FLG.bg=e.fl||'pb';
- // Backgammon: mesita baja con dos puf
+ // Backgammon: mesita baja, sin asientos (se juega de pie y se rodea libre)
  const ct=std(0x4a2c18,.5),{x:tx,z:tz}=BGP;box(4,.14,2.9,ct,tx,1.02,tz);[[-1.8,-1.25],[1.8,-1.25],[-1.8,1.25],[1.8,1.25]].forEach(([a,b])=>box(.14,.95,.14,ct,tx+a,.48,tz+b));
- [-1,1].forEach(s=>{cyl(.75,.8,.9,std(0x7a2a2a,.85),tx+s*2.9,.45,tz,null,24);OB.push({x:tx+s*2.9,z:tz,r:.9})});
  BG=K.mkBG(SC,v3(tx,1.09,tz));hits.push(...BG.hits);OB.push({x:tx-1,z:tz,r:1.7},{x:tx+1,z:tz,r:1.7})}
  if(!signs.c4)[['c4',JG3ico('c4'),'Conecta 4'],['bg',JG3ico('bg'),'Backgammon']].forEach(([t,ic,n])=>{const s=document.createElement('div');s.className='ui ui-fx ui-glass h3sign';s.dataset.g=t;s.innerHTML=`<b>${n}</b><small>sin partidas</small>`;s.onclick=()=>JG3.open(t);signs[t]=s});
  if(J){c4sync();bgSync()}}
@@ -63,9 +62,11 @@ function talavera(g,w,h){const n=4,t=w/n;g.fillStyle='#f4efe2';g.fillRect(0,0,w,
   g.strokeStyle='rgba(60,60,80,.25)';g.lineWidth=1.5;g.strokeRect(x,y,t,t)}
  g.strokeStyle='#1f4a9e';g.lineWidth=10;g.beginPath();g.arc(w/2,h/2,w/2-5,0,TAU);g.stroke()}
 // ---------- estado ----------
+// al empezar una partida te lleva a tu lado del tablero (como las mesas de los demás juegos); en Backgammon el segundo jugador, enfrente
+function sentar(t,g){open=t;const H=window.CASA3D;if(H&&H.ir)H.ir(FLG[t],t,t=='bg'&&g.p.indexOf(J.me)==1?-1:1)}
 function sync(j,e){if(e)err=e;if(!j)return false;const k=JSON.stringify(j);if(k===snap)return !!e;const o=J;J=j;snap=k;
  if(o){['c4','bg'].forEach(t=>{const a=mine(t),b=o[t+'s'].find(x=>a&&x.id===a.id);
-  if(a&&!b&&a.st=='inv'&&a.p[1]===J.me){open=t;sfx('go')}else if(a&&b&&b.st=='inv'&&a.st=='play')sfx('go');
+  if(a&&!b&&a.st=='inv'&&a.p[1]===J.me){open=t;sfx('go')}else if(a&&a.st=='play'&&(!b||b.st=='inv')){sfx('go');sentar(t,a)}
   else if(a&&b&&a.st=='end'&&b.st=='play')sfx(a.w===a.p.indexOf(J.me)?'win':'tick');else if(a&&b&&a.turn!==b.turn&&a.turn==a.p.indexOf(J.me))sfx('go')})}
  c4sync();bgSync();first=false;return true}
 function c4sync(){if(!C4)return;const g=shown('c4'),win=new Set(g&&g.line||[]);if((g?g.id:0)!==C4.id){disc.forEach(m=>C4.g.remove(m));disc.clear();C4.id=g?g.id:0}
@@ -84,6 +85,7 @@ function bgSync(){if(!BG)return;const g=shown('bg'),{bgX,bgZ,bgDir,BGD,BGPW,dice
  if(g&&g.rn!==BG.rn){BG.rn=g.rn;BG.dice.forEach(d=>d.userData.t0=performance.now());if(!first)sfx('shuf')}
  bgMark()}
 function bgMark(){const g=myTurn('bg'),zs=BG.zs;Object.values(zs).forEach(z=>{z.material.opacity=0});if(!g)return sel=null;
+ if(sel==null&&g.bar[g.p.indexOf(J.me)]&&g.mv.length)sel=25;   // en la barra: ya está elegida
  if(sel!=null&&!g.mv.some(m=>m[0]===sel))sel=null;
  if(sel==null)g.mv.forEach(m=>{const z=zs[m[0]];if(z){z.material.color.set(0x8fd0ff);z.material.opacity=.22}});
  else{zs[sel].material.color.set(0xffd54a);zs[sel].material.opacity=.35;[...g.mv,...(g.mv2||[])].filter(m=>m[0]===sel).forEach(m=>{const z=zs[m[2]];if(!z)return;z.material.color.set(0x6dff8a);z.material.opacity=.38})}}
@@ -91,9 +93,17 @@ function bgMark(){const g=myTurn('bg'),zs=BG.zs;Object.values(zs).forEach(z=>{z.
 const send=(t,m)=>{q=Object.assign({t},m);err=''};
 function tap(h){if(!J)return;
  if(h.t=='c4'){const g=myTurn('c4');if(g){send('c4',{op:'drop',id:g.id,c:h.c});return}return JG3.open('c4')}
- const g=myTurn('bg');if(!g)return JG3.open('bg');const p=h.p;
- if(sel!=null){const m=g.mv.find(x=>x[0]===sel&&x[2]===p),m2=!m&&(g.mv2||[]).find(x=>x[0]===sel&&x[2]===p);if(m2){send('bg',{op:'moves',id:g.id,from:m2[0],dice:m2[2]});sel=null;sfx('place');return}if(m){send('bg',{op:'move',id:g.id,from:m[0],die:m[1]});sel=null;sfx('place');return}}
- if(g.mv.some(x=>x[0]===p)){sel=sel===p?null:p;sfx('card')}else if(g.bar[g.p.indexOf(J.me)]&&g.mv.length){sel=25;sfx('card')}else sel=null;bgMark()}
+ const g=myTurn('bg');if(!g)return JG3.open('bg');const p=h.p,me=g.p.indexOf(J.me);
+ // jugada a p desde f: un dado o la suma de varios (g.mv2)
+ const ir=f=>{const m=g.mv.find(x=>x[0]===f&&x[2]===p);if(m){send('bg',{op:'move',id:g.id,from:f,die:m[1]});return 1}
+  const c=(g.mv2||[]).find(x=>x[0]===f&&x[2]===p);if(c){send('bg',{op:'moves',id:g.id,from:f,dice:c[2]});return 1}};
+ if(g.bar[me]&&sel==null)sel=25;
+ if(sel!=null&&sel!==p&&ir(sel)){sel=null;sfx('place');return}
+ if(g.mv.some(x=>x[0]===p)&&!g.bar[me]){sel=sel===p?null:p;sfx('card');bgMark();return}
+ // tocar directo el destino: si solo una ficha puede llegar ahí, se mueve sin elegirla antes
+ const fs=[...new Set([...g.mv,...(g.mv2||[])].filter(x=>x[2]===p).map(x=>x[0]))];
+ if(fs.length==1&&ir(fs[0])){sel=null;sfx('place');return}
+ sel=g.bar[me]?25:null;bgMark()}
 // ---------- ventana ----------
 function hud(busy){if(!open||busy||!J)return '';if(window.JGM&&JGM.on(open))return JGM.hud(open);const t=open,N=t=='c4'?'Conecta 4':'Backgammon',g=mine(t),mi=g?g.p.indexOf(J.me):-1,op=g?g.p[1-mi]:-1;
  const chip=k=>t=='c4'?`<i class="c4m ${k?'y':'r'}"></i>`:`<i class="c4m" style="background:${k?'radial-gradient(circle at 35% 30%,#666,#26262b 60%)':'radial-gradient(circle at 35% 30%,#fff,#e8dcc0 60%)'}"></i>`;

@@ -44,6 +44,8 @@ function bgCombos(g,p){const out=[],seen=new Set(g.mv.map(m=>m[0]+'>'+m[2]));
  for(const f of new Set(g.mv.map(m=>m[0])))rec(bgCl(g),f,f,[],g.mv);return out}
 function bgSet(g,p){g.mv=bgLegal(g,p);g.mv2=g.mv.length?bgCombos(g,p):[]}
 function bgRoll(g){const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);g.dice=[a,b];g.left=a==b?[a,a,a,a]:[a,b];g.rn=(g.rn||0)+1;bgSet(g,g.turn)}
+// 1 normal, 2 gammon (el rival no sacó ninguna), 3 backgammon (además le quedan fichas en la barra o en tu casa)
+function bgGam(g,w){const o=1-w,so=o?-1:1;if(g.off[o])return 1;return g.bar[o]||g.pts.some((v,i)=>v*so>0&&(w?i>=18:i<=5))?3:2}
 function bg(R,i,m){const G=R.G;if(i<0)return 'Solo los jugadores pueden jugar Backgammon.';const L=G.bgs=G.bgs||[],op=m.op,g=L.find(x=>x.id===m.id);
  const busy=k=>L.some(x=>x.st!='end'&&x.p.includes(k));
  if(op=='inv'){const k=m.k;if(!(k>=0&&k<G.players.length)||k==i||R.players[k].out)return 'Ese jugador no puede jugar.';
@@ -56,9 +58,9 @@ function bg(R,i,m){const G=R.G;if(i<0)return 'Solo los jugadores pueden jugar Ba
  const next=()=>{g.turn=1-g.turn;bgRoll(g)};
  if(op=='pass'){if(g.mv.length)return 'Todavía tienes jugadas posibles.';next();return}
  if(op=='move'){const mv=g.mv.find(x=>x[0]===m.from&&x[1]===m.die);if(!mv)return 'Esa jugada no se puede.';
-  bgApply(g,me,...mv);g.last=[mv[0],mv[2],me];if(g.off[me]==15){g.st='end';g.w=me;g.left=[];g.mv=[];g.mv2=[];return}
+  bgApply(g,me,...mv);g.last=[mv[0],mv[2],me];if(g.off[me]==15){g.st='end';g.w=me;g.x=bgGam(g,me);g.left=[];g.mv=[];g.mv2=[];return}
   bgSet(g,me);if(!g.left.length||!g.mv.length)next();return}
  if(op=='moves'){const c=g.mv2&&g.mv2.find(x=>x[0]===m.from&&Array.isArray(m.dice)&&x[2].join()==m.dice.join());if(!c)return 'Esa jugada no se puede.';
   let cur=c[0];for(const d of c[2]){const r=bg(R,i,{op:'move',id:g.id,from:cur,die:d});if(r||g.st!='play'||g.turn!=me)return r;cur=g.last[1]}return}
  return 'Acción desconocida.'}
-module.exports={c4,bg};
+module.exports={c4,bg};Object.defineProperty(module.exports,"R",{value:{bgLegal,bgApply,bgCl}});   // R: para el bot (no se reparte en g_continental)

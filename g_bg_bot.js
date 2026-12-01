@@ -9,6 +9,10 @@ function riesgo(c,p,i){const o=1-p,so=o?-1:1;if(c.bar[o])return 1;
  for(let j=0;j<24;j++)if(c.pts[j]*so>0){const d=o?i-j:j-i;if(d>0&&d<=12)return d<=6?1:.4}return 0}
 function score(c,p){const s=p?-1:1,o=1-p;let v=-pip(c,p)+pip(c,o)*.5+c.off[p]*14+c.bar[o]*12-c.bar[p]*12;
  for(let i=0;i<24;i++){const n=c.pts[i]*s;if(n>=2)v+=(p?i>=18:i<=5)?5:2;else if(n==1)v-=9*riesgo(c,p,i)}return v}
-function pick(g,p){let best=null,bv=-Infinity;
- for(const m of g.mv){const v=score(apply(g,p,m[0],m[2]),p)+Math.random()*.5;if(v>bv){bv=v;best=m}}return best}
+// planea el turno completo (todas las secuencias legales de los dados que quedan) y devuelve la primera jugada de la mejor
+const {bgLegal,bgApply,bgCl}=require('./g_c4bg.js').R;
+function pick(g,p){if(!g.mv.length)return null;const key=c=>c.pts.join()+'|'+c.bar+'|'+c.off,vis=new Set();let best=null,bv=-Infinity,n=0;
+ const go=(c,first)=>{const L=bgLegal(c,p);if(!L.length||!c.left.length||n>4000){const v=score(c,p)+Math.random()*.3;if(v>bv){bv=v;best=first}return}
+  for(const m of L){const c2=bgCl(c);bgApply(c2,p,...m);const k=key(c2)+'|'+c2.left;if(vis.has(k))continue;vis.add(k);n++;go(c2,first||m)}};
+ go(bgCl(g),null);return best&&g.mv.find(m=>m[0]===best[0]&&m[1]===best[1])||g.mv[0]}
 module.exports={pick};

@@ -10,15 +10,20 @@ const ease=k=>1-Math.pow(1-k,3);
 function partida(t){const g=JG3.mine(t);return g&&(g.st=='play'||g.st=='end')?g:null}
 function on(t){const H=window.CASA3D;return !!(t&&JG3.abierto()===t&&partida(t)&&H&&H.piso&&JG3.FLG[t]===H.piso())}
 const chip=(t,k)=>t=='c4'?`<i class="c4m ${k?'y':'r'}"></i>`:`<i class="c4m" style="background:${k?'radial-gradient(circle at 35% 30%,#666,#26262b 60%)':'radial-gradient(circle at 35% 30%,#fff,#e8dcc0 60%)'}"></i>`;
+// dados: los que quedan por jugar enteros, los ya usados tenues
+function dados(g){const L=g.left.slice(),d=g.dice[0]==g.dice[1]?[g.dice[0],g.dice[0],g.dice[0],g.dice[0]]:g.dice.slice();
+ return d.map(v=>{const k=L.indexOf(v);if(k>=0){L.splice(k,1);return `<b>${v}</b>`}return `<span style="opacity:.4">${v}</span>`}).join(' ')}
+// casillas que le faltan a cada quien para sacar todo
+const pip=(g,p)=>g.bar[p]*25+g.pts.reduce((t,v,i)=>t+(p?(v<0?-v*(24-i):0):(v>0?v*(i+1):0)),0);
 function hud(t){const g=partida(t),J=JG3.J();if(!g||!J)return '';const mi=g.p.indexOf(J.me),op=g.p[1-mi],nm=k=>{const p=J.pl.find(p=>p.k===k);return es(p?p.n:'Alguien')};
  const my=g.st=='play'&&g.turn==mi,a=(o,x)=>`JG3.a('${t}','${o}'${x!=null?','+x:''})`;let turno,b='';
- if(g.st=='play'){const dc=t=='bg'?(g.dice[0]==g.dice[1]?`${g.dice[0]} y ${g.dice[0]}`:g.dice.join(' y ')):'';
+ if(g.st=='play'){const dc=t=='bg'?dados(g):'';
   turno=my?`${chip(t,mi)} Tu turno${dc?' · '+dc:''}`:`${chip(t,1-mi)} ${nm(op)}${dc?' · '+dc:''}`;
   if(t=='bg'&&my&&!g.mv.length)b+=`<button class="ui-btn go" onclick="${a('pass')}">Pasar turno</button>`;
   b+=`<button class="ui-btn ghost" onclick="if(confirm('¿Rendirte?'))${a('end')}">Rendirse</button>`}
- else{turno=g.w==2?'Empate':g.w==mi?'<b>Ganaste</b>':`Ganó ${nm(op)}`;
+ else{const gx=t=='bg'&&!g.why&&g.x>1?(g.x==3?' · backgammon':' · gammon'):'';turno=g.w==2?'Empate':g.w==mi?`<b>Ganaste${gx}</b>`:`Ganó ${nm(op)}${gx}`;
   b=`<button class="ui-btn" onclick="${a('inv',op)}">Revancha</button><button class="ui-btn sec" onclick="JGM.salir('${t}')">Salir</button>`}
- const mar=t=='bg'?`<span class="ui-pill bj-f"><small>Fuera</small><b>${g.off[mi]} · ${g.off[1-mi]}</b></span>`:'';
+ const mar=t=='bg'?`<span class="ui-pill bj-f"><small>Fuera</small><b>${g.off[mi]} · ${g.off[1-mi]}</b></span><span class="ui-pill bj-f"><small>Faltan</small><b>${pip(g,mi)} · ${pip(g,1-mi)}</b></span>`:'';
  const ya=document.querySelector('.jgm-top')?' ya':'',e=JG3.err();if(e&&e!==errV){errV=e;errT=performance.now()}
  return `<div class="ui bj-top jgm-top${ya}">${mar}<span class="ui-pill gj-turn${my?' me':''}"><span>${turno}</span></span>
   <button class="ui-rb" onclick="JGM.salir('${t}')" title="Levantarse" aria-label="Levantarse">${I('salir')}</button></div>
@@ -30,7 +35,8 @@ function salir(t){const g=partida(t);if(g&&g.st=='play'){if(!confirm('¿Te levan
 function paso(now,fl){const t=['c4','bg'].find(on)||null,H=window.CASA3D,C=H&&H.cam&&H.cam();
  document.documentElement.classList.toggle('jgsit',!!t);
  if(t!==cur){cur=t;p0=null;ancla=null;}
- if(!t||!C)return;const yo=H.yo&&H.yo();if(yo){if(!ancla)ancla={x:yo.x,z:yo.z};else if(Math.hypot(yo.x-ancla.x,yo.z-ancla.z)>LEJOS){JG3.close();return}}
+ if(!t||!C)return;const yo=H.yo&&H.yo();if(yo){if(ancla&&Math.hypot(yo.x-ancla.ux,yo.z-ancla.uz)>1)ancla=null;   // un salto (te llevaron a tu lado): se vuelve a anclar
+  if(!ancla)ancla={x:yo.x,z:yo.z};ancla.ux=yo.x;ancla.uz=yo.z;if(Math.hypot(yo.x-ancla.x,yo.z-ancla.z)>LEJOS){JG3.close();return}}
  const P=JG3.P[t],K=CAM[t],g=partida(t),J=JG3.J(),lado=t=='bg'&&g&&J&&g.p.indexOf(J.me)==1?-1:1;
  const to=new THREE.Vector3(P.x,K.y+K.alto,P.z+lado*K.atras),mira=new THREE.Vector3(P.x,K.y,P.z);
  if(!p0){p0=C.position.clone();q0=C.quaternion.clone();t0=now}
