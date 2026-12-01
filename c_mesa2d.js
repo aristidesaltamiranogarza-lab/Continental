@@ -12,7 +12,7 @@ let t0=0;const libre=f=>setTimeout(function g(){if(window.FPS&&FPS.quieto&&!FPS.
 async function sigue(){if(ocupado)return;let q=cola.shift();if(!q){if(luego.length&&!sigue.e){sigue.e=1;libre(()=>{sigue.e=0;const x=luego.shift();if(x){cola.push(x);sigue()}})}return}
  ocupado=true;const [c,v]=q.split('|');
  try{const C=window.CIMG,vr=C?await C.ver(/c_av2d|c_avatar\.js|c_mesa2d/):'';let u=C?await C.saca('retrato',vr,q,'url'):null;   // ya dibujado en otra partida: CIMG
-  if(!u){const cv=await AV2D.retrato(c,{tam:160,plano:v?'cara':'busto',giro:v?.2:.35,fondo:null,...(v?AV2D.CARAS[v]:{})});u=await new Promise(ok=>cv.toBlob(b=>ok(b?URL.createObjectURL(b):cv.toDataURL('image/png')),'image/png'));if(C)C.pon('retrato',vr,q,cv,300)}PT.set(q,u);pon(c);if(!v)CARAS.forEach(x=>pide(c,x))}catch(e){PT.set(q,'')}
+  if(!u){const cv=await AV2D.retrato(c,{tam:160,plano:'cara',giro:0,fondo:null,...(v?AV2D.CARAS[v]:{})});u=await new Promise(ok=>cv.toBlob(b=>ok(b?URL.createObjectURL(b):cv.toDataURL('image/png')),'image/png'));if(C)C.pon('retrato',vr,q,cv,300)}PT.set(q,u);pon(c);if(!v)CARAS.forEach(x=>pide(c,x))}catch(e){PT.set(q,'')}
  ocupado=false;setTimeout(sigue,40)}
 // la imagen que toca a un asiento: su reacción si está vigente y ya dibujada; f fuerza una cara (pantalla final)
 function img(k,c,f){const r=REAC[k],v=f||(r&&r.hasta>Date.now()?r.t:'');return (v&&PT.get(c+'|'+v))||PT.get(c)||''}
