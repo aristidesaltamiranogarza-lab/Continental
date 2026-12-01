@@ -15,14 +15,14 @@ PISOS.forEach(p=>{const h=PHL[p.id];p.i='<svg class="pic" viewBox="0 0 24 24" ar
 // casona (?casa=caja, CASONA.md paso 4): los cuatro niveles; tocar el nombre del nivel te lleva a su escalera
 const PISOS_C=[
  {id:'c2',n:'Azotea',g:['rummy','conecta4']},
- {id:'c1',n:'Planta alta',g:['merida','colonos','backgammon']},
+ {id:'c1',n:'Planta alta',g:['merida','colonos','backgammon','ajedrez']},
  {id:'c0',n:'Planta baja',g:['continental','monopolydeal','uno']},
  {id:'cm1',n:'Sótano',g:['cubilete','poker','blackjack','billar','ruleta']}];
 PISOS_C.forEach((p,i)=>p.i=PISOS[i].i);
 const CAS=()=>!!(window.CAJA&&CAJA.on),LISTA=()=>CAS()?PISOS_C:PISOS;
-const NOMC={cubilete:['cub','Cubilete'],conecta4:['c4','Conecta 4'],backgammon:['bg','Backgammon'],poker:['poker','Póker'],blackjack:['blackjack','Blackjack'],billar:['billar','Billar'],ruleta:['ruleta','Ruleta Rusa']};
+const NOMC={cubilete:['cub','Cubilete'],conecta4:['c4','Conecta 4'],backgammon:['bg','Backgammon'],ajedrez:['aj','Ajedrez'],poker:['poker','Póker'],blackjack:['blackjack','Blackjack'],billar:['billar','Billar'],ruleta:['ruleta','Ruleta Rusa']};
 const ICO=k=>window.SALA&&SALA.ico?SALA.ico(k):`<img class="gic" src="iconos/${k}.png" alt="">`;
-const SUELTOS={cub:[ICO('cub'),'Cubilete'],c4:[ICO('c4'),'Conecta 4'],bg:[ICO('bg'),'Backgammon'],poker:[ICO('poker'),'Póker']};
+const SUELTOS={cub:[ICO('cub'),'Cubilete'],c4:[ICO('c4'),'Conecta 4'],bg:[ICO('bg'),'Backgammon'],aj:[ICO('aj'),'Ajedrez'],poker:[ICO('poker'),'Póker']};
 const es=s=>typeof esc=='function'?esc(s):String(s);
 function info(g){const H=window.CASA3D;
  if(g=='cub'){if(!window.CUB3)return null;const n=CUB3.n();return {e:ICO('cub'),t:'Cubilete',s:n?n+(CUB3.play()?' jugando':' en la mesa'):'sin partidas',on:n>0}}

@@ -3,24 +3,26 @@ function JG3ico(k){return window.SALA&&SALA.ico?'<span class="gic">'+SALA.ico(k)
 // Conecta 4 y Backgammon sueltos en la Casa 3D: los mismos modelos del cuarto del Continental (C3D.mkC4 / C3D.mkBG), sin salas.
 // Reglas en g_casajuegos.js (viajan en /casa como b.jg). c_casa3d.js llama a JG3.build / out / sync / tap / hud / step / close.
 (function(){
-const TAU=Math.PI*2,K=window.C3D,C4P={x:-9.5,z:6},BGP={x:8.5,z:6.5};
-const FLG={};let E=null,J=null,snap='',q=null,err='',open=null,C4=null,BG=null,sel=null,first=true;const disc=new Map(),signs={};let volver=0,volT=0;
+const TAU=Math.PI*2,K=window.C3D,C4P={x:-9.5,z:6},BGP={x:8.5,z:6.5},AJP={x:0,z:0};
+const FLG={};let E=null,J=null,snap='',q=null,err='',open=null,C4=null,BG=null,AJ=null,sel=null,first=true;const disc=new Map(),signs={};let volver=0,volT=0;
 const v3=(x,y,z)=>new E.THREE.Vector3(x,y,z),nmk=k=>{const p=J&&J.pl.find(p=>p.k===k);return esc(p?p.n:'Alguien')};
 const mine=t=>J&&J[t+'s'].find(x=>x.p.includes(J.me)&&x.st!='gone')||null;
 const shown=t=>mine(t)||J&&J[t+'s'].find(x=>x.st=='play')||null;
 const myTurn=t=>{const g=mine(t);return g&&g.st=='play'&&g.turn==g.p.indexOf(J.me)?g:null};
 // e.only: arma solo 'c4' o 'bg' (cada uno vive en su piso, e.fl: el Conecta 4 en la terraza y el Backgammon en la planta alta); e.at: dónde
 function build(e){if(!K||!K.mkC4)return;if(!E)E=e;const {SC,hits,OB,std}=e,cyl=(a,b,h,m,x,y,z,p,n)=>e.cyl(a,b,h,m,x,y,z,p||SC,n),box=(w,h,d,m,x,y,z,p)=>e.box(w,h,d,m,x,y,z,p||SC),o=e.only;
- if(e.at)Object.assign(o=='bg'?BGP:C4P,e.at);
- if(o!='bg'&&!C4){FLG.c4=e.fl||'pb';
+ if(e.at)Object.assign(o=='bg'?BGP:o=='aj'?AJP:C4P,e.at);
+ // Ajedrez: su mesa con sillas (c_aj3d.js); solo cuando se pide (e.only 'aj')
+ if(o=='aj'&&!AJ&&window.AJ3){FLG.aj=e.fl||'pb';AJ=AJ3.mk(e,AJP)}
+ if((!o||o=='c4')&&!C4){FLG.c4=e.fl||'pb';
  // Conecta 4 de juguete en una mesita de talavera con dos bancos de herrería (mkC4 abajo)
  const cols=[];C4=mkC4(e,cols);C4.cols=cols;hits.push(...cols)}
- if(o!='c4'&&!BG){FLG.bg=e.fl||'pb';
+ if((!o||o=='bg')&&!BG){FLG.bg=e.fl||'pb';
  // Backgammon: mesita baja, sin asientos (se juega de pie y se rodea libre)
  const ct=std(0x4a2c18,.5),{x:tx,z:tz}=BGP;box(4,.14,2.9,ct,tx,1.02,tz);[[-1.8,-1.25],[1.8,-1.25],[-1.8,1.25],[1.8,1.25]].forEach(([a,b])=>box(.14,.95,.14,ct,tx+a,.48,tz+b));
  BG=window.BG3?BG3.mk(e,{x:tx,y:1.09,z:tz}):null;OB.push({x:tx-1,z:tz,r:1.7},{x:tx+1,z:tz,r:1.7})}
- if(!signs.c4)[['c4',JG3ico('c4'),'Conecta 4'],['bg',JG3ico('bg'),'Backgammon']].forEach(([t,ic,n])=>{const s=document.createElement('div');s.className='ui ui-fx ui-glass h3sign';s.dataset.g=t;s.innerHTML=`<b>${n}</b><small>sin partidas</small>`;s.onclick=()=>JG3.open(t);signs[t]=s});
- if(J){c4sync();bgSync()}}
+ [['c4',JG3ico('c4'),'Conecta 4'],['bg',JG3ico('bg'),'Backgammon'],['aj',JG3ico('aj'),'Ajedrez']].forEach(([t,ic,n])=>{if(signs[t])return;const s=document.createElement('div');s.className='ui ui-fx ui-glass h3sign';s.dataset.g=t;s.innerHTML=`<b>${n}</b><small>sin partidas</small>`;s.onclick=()=>JG3.open(t);signs[t]=s});
+ if(J){c4sync();bgSync();ajSync()}}
 // ---------- el Conecta 4 de la casa: tablero de juguete a escala (unidades del tablero: una casilla = 1; S lo encoge) ----------
 function mkC4(e,cols){const THREE=e.THREE,{SC,OB,std}=e,S=.16,TY=1.3,P=new THREE.Group(),g=new THREE.Group();P.position.set(C4P.x,TY,C4P.z);SC.add(P);
  const blue=new THREE.MeshPhysicalMaterial({color:0x1d5ad0,roughness:.3,clearcoat:.8,clearcoatRoughness:.2}),dk=std(0x16449e,.4),M=(geo,m,x,y,z,p)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;(p||g).add(o);return o};
@@ -64,14 +66,16 @@ function talavera(g,w,h){const n=4,t=w/n;g.fillStyle='#f4efe2';g.fillRect(0,0,w,
 // ---------- estado ----------
 // al empezar una partida te lleva a tu lado del tablero (como las mesas de los demás juegos); en Backgammon el segundo jugador, enfrente
 // si el piso aún no se carga (recargaste la página), el de siempre: el Backgammon en la planta alta (c1 en la casona) y el Conecta 4 en la terraza
-const PISO0={bg:['c1','alta'],c4:['c2','ter']};
-function sentar(t,g){open=t;if(window.BGL&&BGL.on())return true;const H=window.CASA3D;if(H&&H.ir)return H.ir(FLG[t]||PISO0[t][window.CAJA&&CAJA.on?0:1],t,t=='bg'&&g.p.indexOf(J.me)==1?-1:1)}
+const PISO0={bg:['c1','alta'],c4:['c2','ter'],aj:['c1','alta']};
+function sentar(t,g){open=t;if(window.BGL&&BGL.on())return true;const H=window.CASA3D;if(H&&H.ir)return H.ir(FLG[t]||PISO0[t][window.CAJA&&CAJA.on?0:1],t,lado(t,g))}
+// de qué lado de la mesa te toca: Backgammon el segundo jugador enfrente; Ajedrez las negras enfrente
+function lado(t,g){const i=g.p.indexOf(J.me);return t=='bg'&&i==1||t=='aj'&&i!==g.wi?-1:1}
 function sync(j,e){if(e)err=e;if(!j)return false;const k=JSON.stringify(j);if(k===snap)return !!e;const o=J;J=j;snap=k;
- if(o){['c4','bg'].forEach(t=>{const a=mine(t),b=o[t+'s'].find(x=>a&&x.id===a.id);
+ if(o){['c4','bg','aj'].forEach(t=>{const a=mine(t),b=o[t+'s'].find(x=>a&&x.id===a.id);
   if(a&&!b&&a.st=='inv'&&a.p[1]===J.me){open=t;sfx('go')}else if(a&&a.st=='play'&&(!b||b.st=='inv')){sfx('go');sentar(t,a)}
   else if(a&&b&&a.st=='end'&&b.st=='play')sfx(a.w===a.p.indexOf(J.me)?'win':'tick');else if(a&&b&&a.turn!==b.turn&&a.turn==a.p.indexOf(J.me))sfx('go')})}
- if(!o){const a=mine('bg');if(a&&a.st=='play')volver=20}   // volviste (recargaste la página) con una partida en curso: de regreso a tu lado
- c4sync();bgSync();first=false;return true}
+ if(!o){const a=mine('bg')||mine('aj');if(a&&a.st=='play')volver=20}   // volviste (recargaste la página) con una partida en curso: de regreso a tu lado
+ c4sync();bgSync();ajSync();first=false;return true}
 function c4sync(){if(!C4)return;const g=shown('c4'),win=new Set(g&&g.line||[]);if((g?g.id:0)!==C4.id){disc.forEach(m=>C4.g.remove(m));disc.clear();C4.id=g?g.id:0}
  for(let x=0;x<42;x++){const v=g?g.b[x]:0;let m=disc.get(x);if(!v){if(m){C4.g.remove(m);disc.delete(x)}continue}
   if(!m){m=new E.THREE.Mesh(C4.DG=C4.DG||new E.THREE.CylinderGeometry(.4,.4,.2,32),new E.THREE.MeshStandardMaterial({color:v==1?0xe53935:0xf9c623,roughness:.32}));
@@ -79,22 +83,26 @@ function c4sync(){if(!C4)return;const g=shown('c4'),win=new Set(g&&g.line||[]);i
   m.userData.win=win.has(x)}}
 // Backgammon: tablero 3D (c_bg3d.js), 2D (c_bg2d.js) y sonidos (BGX.nota); el estado lo arma c_bg.js
 function bgSync(){if(window.BGX)BGX.nota(mine('bg'));if(BG)BG3.sync();if(window.BG2)BG2.sync()}
+// Ajedrez: tablero 3D (c_aj3d.js), 2D (c_aj2d.js) y sonidos (AJX.nota); el estado lo arma c_aj.js
+function ajSync(){if(window.AJX)AJX.nota(mine('aj'));if(AJ)AJ3.sync();if(window.AJ2)AJ2.sync()}
 // ---------- tocar los modelos ----------
 const send=(t,m)=>{q=Object.assign({t},m);err=''};
 function tap(h){if(!J)return;
  if(h.t=='c4'){const g=myTurn('c4');if(g){send('c4',{op:'drop',id:g.id,c:h.c});return}return JG3.open('c4')}
+ if(h.t=='aj'){const a=mine('aj');if(!a||a.st!='play')return JG3.open('aj');if(open!=='aj'){open='aj';render()}AJX.tap(h.sq);return}
  if(!mine('bg')||mine('bg').st!='play')return JG3.open('bg');if(open!=='bg'){open='bg';render()}BGX.tap(h.p)}   // tocar el tablero con tu partida en curso te sienta
 // ---------- ventana ----------
-function hud(busy){if(!open||busy||!J)return '';if(window.JGM&&JGM.on(open))return JGM.hud(open);const t=open,N=t=='c4'?'Conecta 4':'Backgammon',g=mine(t),mi=g?g.p.indexOf(J.me):-1,op=g?g.p[1-mi]:-1;
- const chip=k=>t=='c4'?`<i class="c4m ${k?'y':'r'}"></i>`:`<i class="c4m" style="background:${k?'radial-gradient(circle at 35% 30%,#666,#26262b 60%)':'radial-gradient(circle at 35% 30%,#fff,#e8dcc0 60%)'}"></i>`;
+function hud(busy){if(!open||busy||!J)return '';if(window.JGM&&JGM.on(open))return JGM.hud(open);const t=open,N=t=='c4'?'Conecta 4':t=='aj'?'Ajedrez':'Backgammon',g=mine(t),mi=g?g.p.indexOf(J.me):-1,op=g?g.p[1-mi]:-1;
+ const chip=k=>t=='aj'&&window.AJA?`<i class="ajx-ck" style="width:20px;height:20px;vertical-align:-4px">${AJA.svg(6,g&&k!==g.wi?1:0)}</i>`:t=='c4'?`<i class="c4m ${k?'y':'r'}"></i>`:`<i class="c4m" style="background:${k?'radial-gradient(circle at 35% 30%,#666,#26262b 60%)':'radial-gradient(circle at 35% 30%,#fff,#e8dcc0 60%)'}"></i>`;
  const a=(op2,x)=>`JG3.a('${t}','${op2}'${x!=null?','+x:''})`;let b='';
  if(!g){const L=J[t+'s'],ks=J.pl.filter(p=>p.k!==J.me&&!p.bot),bz=k=>L.some(x=>x.st!='end'&&x.p.includes(k));
-  b=`<div class="h3d">${t=='c4'?'Junta 4 fichas de tu color en línea.':'Saca tus 15 fichas antes que tu rival.'} ¿A quién retas?</div>
+  b=`<div class="h3d">${t=='c4'?'Junta 4 fichas de tu color en línea.':t=='aj'?'Dale jaque mate al rey rival.':'Saca tus 15 fichas antes que tu rival.'} ¿A quién retas?</div>${t=='aj'&&window.AJX?AJX.opciones():''}
    <div class="h3b">${ks.map(p=>`<button class="ui-btn sec" onclick="${a('inv',p.k)}"${bz(p.k)?' disabled':''}>${esc(p.n)}${bz(p.k)?' · jugando':''}</button>`).join('')}<button class="ui-btn" onclick="${a('inv',-2)}">Contra un bot</button></div>`}
  else if(g.st=='inv')b=mi==0?`<div class="h3d">Esperando a que <b>${nmk(op)}</b> acepte…</div><div class="h3b"><button class="ui-btn sec" onclick="${a('end')}">Cancelar</button></div>`
   :`<div class="h3d"><b>${nmk(op)}</b> te reta a ${N}</div><div class="h3b"><button class="ui-btn" onclick="${a('acc')}">Jugar</button><button class="ui-btn sec" onclick="${a('end')}">Ahora no</button></div>`;
  else{const my=g.st=='play'&&g.turn==mi;let st;
   if(g.st=='play'){if(t=='c4')st=my?`${chip(mi)} <b>¡Tu turno!</b> Toca una columna del tablero`:`Turno de ${nmk(op)}…`;
+   else if(t=='aj')st=my?`${chip(mi)} <b>¡Tu turno!</b> Toca la mesa para sentarte`:`Turno de ${nmk(op)}…`;
    else{const dc=g.dice[0]==g.dice[1]?`${g.dice[0]}·${g.dice[0]} (dobles)`:g.dice.join(' y ');st=my?(g.mv.length?`${chip(mi)} <b>¡Tu turno!</b> Dados: ${dc}. Toca una ficha y luego a dónde moverla`:`Dados: ${dc}. No tienes jugadas`):`Turno de ${nmk(op)}… (dados: ${dc})`}}
   else st=g.w==2?'Empate: se llenó el tablero':g.w==mi?(g.why?`${nmk(op)} se rindió: ¡ganaste!`:'<b>¡Ganaste!</b>'):(g.why?'Te rendiste':`Ganó <b>${nmk(op)}</b>`);
   b=`<div class="h3d">${st}</div>${t=='c4'&&window.C42D?C42D.html(g,mi,my):''}<div class="h3n">${chip(0)} ${nmk(g.p[0])}${t=='bg'?` (${g.off[0]}/15)`:''} vs ${chip(1)} ${nmk(g.p[1])}${t=='bg'?` (${g.off[1]}/15)`:''}</div>
@@ -102,17 +110,17 @@ function hud(busy){if(!open||busy||!J)return '';if(window.JGM&&JGM.on(open))retu
  return GHUD.win(`${JG3ico(t)} ${N}`,b+(err?`<div class="h3m">${esc(err)}</div>`:''),'JG3.close()')}
 // ---------- animación y letreros ----------
 // fl: el piso donde estás (solo se anima y se ve el letrero del juego de ese piso)
-function step(now,toPx,W,fl){const here=t=>(t=='c4'?C4:BG)&&FLG[t]===(fl||'pb');
+function step(now,toPx,W,fl){const here=t=>(t=='c4'?C4:t=='aj'?AJ:BG)&&FLG[t]===(fl||'pb');
  if(here('c4')){disc.forEach(m=>{const u=m.userData;if(u.t0){const k=Math.min(1,(now-u.t0)/650);m.position.y=u.y1+(7.4-u.y1)*(1-K.bounce(k));if(k>=1)u.t0=0}
   m.material.emissive.setHex(u.win?0xffffff:0);m.material.emissiveIntensity=u.win?.18+.18*Math.sin(now/140):0});
  const hv=myTurn('c4');C4.cols.forEach(m=>{m.material.opacity=hv?.06:0})}
- if(here('bg'))BG3.paso(now);if(window.BG2)BG2.paso(now);
- if(volver&&now>volT){volT=now+1500;volver--;const a=mine('bg');if(!a||a.st!='play'||window.JGM&&JGM.on('bg'))volver=0;else if(sentar('bg',a))volver=0}
- [['c4',C4P,3.1],['bg',BGP,2.6]].forEach(([t,p,y])=>{const s=signs[t];if(!s)return;if(!here(t)){s.style.display='none';return}if(!s.isConnected){const app=document.getElementById('app');if(!app)return;app.appendChild(s)}
+ if(here('bg'))BG3.paso(now);if(window.BG2)BG2.paso(now);if(here('aj'))AJ3.paso(now);if(window.AJ2)AJ2.paso(now);
+ if(volver&&now>volT){volT=now+1500;volver--;const t=mine('bg')&&mine('bg').st=='play'?'bg':'aj',a=mine(t);if(!a||a.st!='play'||window.JGM&&JGM.on(t))volver=0;else if(sentar(t,a))volver=0}
+ [['c4',C4P,3.1],['bg',BGP,2.6],['aj',AJP,2.4]].forEach(([t,p,y])=>{const s=signs[t];if(!s)return;if(!here(t)){s.style.display='none';return}if(!s.isConnected){const app=document.getElementById('app');if(!app)return;app.appendChild(s)}
   const [x,yy,vis]=toPx(v3(p.x,y,p.z));s.style.display=vis?'':'none';s.style.transform=`translate(${Math.max(70,Math.min(W-70,x))}px,${yy}px) translate(-50%,-100%)`;
   const g=J&&shown(t),sub=g&&g.st=='play'?nmk(g.p[0])+' vs '+nmk(g.p[1]):'sin partidas',sm=s.querySelector('small');if(sm.textContent!==sub)sm.textContent=sub});if(window.JGM)JGM.paso(now,fl)}
-window.JG3={P:{c4:C4P,bg:BGP},FLG,J:()=>J,mine,send:(t,m)=>{send(t,m)},err:()=>err,abierto:()=>open,build,sync,tap,hud,step,out:()=>{const o=q;q=null;return o},
- a:(t,op,k)=>{const g=mine(t);send(t,op=='inv'?{op,k}:{op,id:g&&g.id});sfx('tick')},
+window.JG3={P:{c4:C4P,bg:BGP,aj:AJP},FLG,J:()=>J,mine,send:(t,m)=>{send(t,m)},err:()=>err,abierto:()=>open,build,sync,tap,hud,step,out:()=>{const o=q;q=null;return o},
+ a:(t,op,k)=>{const g=mine(t);send(t,op=='inv'?Object.assign({op,k},t=='aj'&&window.AJX?AJX.op():{}):{op,id:g&&g.id});sfx('tick')},
  open:t=>{open=t;err='';if(window.CUB3&&CUB3.isOpen())CUB3.close();if(typeof casaClose=='function')casaClose();else render()},
  close:silent=>{if(!open)return;open=null;if(!silent){sfx('tick');render()}}};
 })();

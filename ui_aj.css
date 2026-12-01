@@ -1,0 +1,116 @@
+/* Ajedrez de la casa: interfaz de la partida (AJX, c_aj.js) y tablero 2D (AJ2, c_aj2d.js). Estilo Cálida: tokens de ui.css. */
+/* ---------- siluetas de las piezas (c_aj_arte.js) ---------- */
+.aj-pz{display:block;overflow:visible}
+.aj-pz path.d{fill:none;stroke:#4a3622}
+.aj-pz circle.d{fill:#3a2a1c;stroke:none}
+.aj-pz.pzn path.d{stroke:#8c7464}
+.aj-pz.pzn circle.d{fill:#b9a08c}
+/* ---------- placas: rey del color, nombre, comidas y reloj ---------- */
+.ajx-pl{gap:8px;transition:box-shadow .3s,border-color .3s}
+.ajx-ck{display:inline-flex;width:26px;height:26px;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.ajx-ck svg{width:100%;height:100%}
+.ajx-nm{display:flex;flex-direction:column;min-width:0;line-height:1.1}
+.ajx-nm b{font-weight:800;max-width:8.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ajx-cm{display:flex;align-items:center;min-height:15px}
+.ajx-cm svg{width:15px;height:15px;margin-right:-5px;flex:none}
+.ajx-cm em{font-style:normal;font-weight:800;font-size:12px;color:var(--ui-sub);margin-left:8px;font-variant-numeric:tabular-nums}
+.ajx-aw{color:var(--ui-accent);font-weight:700;font-size:12px}
+.ajx-rl{font-weight:800;font-size:16px;font-variant-numeric:tabular-nums;padding:3px 9px;border-radius:999px;background:var(--ui-chip);margin-left:2px;transition:background .3s,color .3s}
+.ajx-pl.on{border-color:var(--ui-accent);box-shadow:0 0 0 2px var(--ui-accent),var(--ui-shadow)}
+.ajx-pl.on .ajx-rl{background:var(--ui-accent);color:var(--ui-on)}
+.ajx-rl.poco{background:#c62f22;color:#fff8ee;animation:ajxPoco 1s ease-in-out infinite}
+@keyframes ajxPoco{50%{scale:1.08}}
+.ajx-top .ajx-pl{height:48px}
+.ajx-sc{font-weight:800;font-variant-numeric:tabular-nums}
+/* 2D/3D y Levantarse arriba a la derecha */
+.ajx-der{position:fixed;z-index:14;pointer-events:auto;right:calc(14px + env(safe-area-inset-right,0px));top:calc(68px + env(safe-area-inset-top,0px));display:flex;gap:8px;align-items:center;animation:jgmIn .5s cubic-bezier(.3,1.4,.5,1) both}
+.ajx-der .ui-rb{width:44px;height:44px}
+/* en horizontal bajito (21:9 acostado) las placas van en columna a la izquierda y los botones a la derecha */
+@media (orientation:landscape) and (max-height:520px){
+ .ajx-top{flex-direction:column;align-items:flex-start;top:calc(64px + env(safe-area-inset-top,0px))}
+ .ajx-bar{left:auto;right:calc(14px + env(safe-area-inset-right,0px));transform:none;bottom:auto;top:calc(124px + env(safe-area-inset-top,0px))}
+ .ajx-bar .bj-bb{flex-direction:column;align-items:stretch}
+}
+@media (orientation:portrait) and (max-width:620px){.ajx-top{top:calc(122px + env(safe-area-inset-top,0px))}}
+/* en 2D (horizontal), los botones a la derecha del tablero */
+@media (orientation:landscape){.ajx-bar.dos{left:auto;right:calc(14px + env(safe-area-inset-right,0px));transform:none;bottom:auto;top:50%;translate:0 -50%}.ajx-bar.dos .bj-bb{flex-direction:column;align-items:stretch}}
+.ajx-bar{z-index:14}
+/* avisos breves al centro: con qué color juegas, jaque */
+.ajx-aviso{position:fixed;z-index:15;left:50%;top:40%;translate:-50% -50%;height:48px;padding:0 24px;font-weight:800;font-size:18px;pointer-events:none;white-space:nowrap;animation:ajxAv 2.6s cubic-bezier(.3,1.4,.5,1) both}
+.ajx-aviso.jq{background:#c62f22;color:#fff8ee;border-color:transparent}
+@keyframes ajxAv{0%{opacity:0;scale:.6}14%{opacity:1;scale:1}82%{opacity:1;scale:1}100%{opacity:0;scale:.96}}
+.ajx-esp{position:fixed;z-index:15;left:50%;top:calc(126px + env(safe-area-inset-top,0px));translate:-50% 0;height:40px;padding:0 18px;font-weight:700;color:var(--ui-sub);pointer-events:none;animation:ajxIn .45s cubic-bezier(.3,1.4,.5,1) both}
+/* tarjetas: final, ofertas del rival, coronar y pregunta de levantarse */
+.ajx-fin,.ajx-of,.ajx-promo,.ajx-preg{position:fixed;z-index:16;left:50%;top:42%;translate:-50% -50%;display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 28px;border-radius:var(--ui-r);background:var(--ui-sheet);border:1px solid var(--ui-line);box-shadow:var(--ui-shadow);color:var(--ui-text);text-align:center}
+.ajx-fin{pointer-events:none;animation:ajxIn .7s cubic-bezier(.3,1.4,.5,1) both,ajxVa .5s ease-in 5s both}   /* a los 5 s se va: se ve cómo quedó el tablero */
+@keyframes ajxVa{to{opacity:0;scale:.9;translate:-50% -60%}}
+.ajx-fin .ajx-ck{width:44px;height:44px;margin-bottom:2px;animation:ajxRey .9s cubic-bezier(.3,1.6,.5,1) .15s both}
+.ajx-of{top:30%;pointer-events:auto;animation:ajxIn .5s cubic-bezier(.3,1.4,.5,1) both}
+.ajx-of .bj-bb,.ajx-preg .bj-bb{margin-top:10px}
+.ajx-preg{z-index:32;pointer-events:auto;animation:ajxIn .45s cubic-bezier(.3,1.4,.5,1) both}
+.ajx-promo{z-index:32;pointer-events:auto;animation:ajxIn .4s cubic-bezier(.3,1.4,.5,1) both;padding:14px 18px}
+.ajx-fin b,.ajx-preg b{font-size:24px;font-weight:800}
+.ajx-of b,.ajx-promo b{font-size:18px;font-weight:800}
+.ajx-fin.gana b{color:var(--ui-accent)}
+.ajx-fin small,.ajx-preg small{color:var(--ui-sub);font-weight:700;font-size:14px}
+.ajx-mar{font-size:22px;font-weight:800;margin-top:6px;font-variant-numeric:tabular-nums}
+.ajx-pr{display:flex;gap:8px;margin-top:8px}
+.ajx-pb{width:64px;height:64px;border-radius:18px;border:1px solid var(--ui-line);background:var(--ui-chip);padding:6px;cursor:pointer;animation:ajxIn .45s cubic-bezier(.3,1.6,.5,1) both;transition:translate .15s,scale .12s,background .2s}
+.ajx-pb svg{width:100%;height:100%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+.ajx-pb:active{scale:.93}
+@media (hover:hover){.ajx-pb:hover{translate:0 -3px;background:color-mix(in srgb,var(--ui-accent) 18%,transparent)}}
+@keyframes ajxIn{from{opacity:0;scale:.6}to{opacity:1;scale:1}}
+@keyframes ajxRey{from{opacity:0;translate:0 -18px;rotate:-14deg}to{opacity:1;translate:0 0;rotate:0deg}}
+/* ---------- tablero 2D ---------- */
+.aj2{position:fixed;inset:0;z-index:11;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.aj2-fondo{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 45%,color-mix(in srgb,var(--ui-sheet) 86%,var(--ui-accent)),var(--ui-sheet) 70%)}
+html[data-tema=noche] .aj2-fondo{background:radial-gradient(120% 90% at 50% 45%,#3a2618,#1c120c 75%)}
+.aj2-mesa{position:absolute;border-radius:12px;box-shadow:0 18px 40px rgba(40,20,8,.45),0 2px 6px rgba(0,0,0,.3)}
+.aj2-cv,.aj2-mk,.aj2-capa{position:absolute;left:0;top:0;width:100%;height:100%}
+.aj2-cv{border-radius:12px}
+.aj2-mk,.aj2-capa{pointer-events:none}
+.aj2-mk i{position:absolute;left:0;top:0;width:var(--sq);height:var(--sq)}
+.aj2-ult{background:rgba(255,200,90,.42)}
+.aj2-sel{background:rgba(255,222,130,.5);box-shadow:inset 0 0 0 3px rgba(255,206,100,.95)}
+.aj2-rey{background:radial-gradient(circle,rgba(235,45,30,.95) 0,rgba(235,45,30,.55) 38%,rgba(235,45,30,0) 72%);animation:aj2Rey 1s ease-in-out infinite alternate}
+@keyframes aj2Rey{from{opacity:.65}to{opacity:1}}
+.aj2-dot::after,.aj2-x::after{content:'';position:absolute;border-radius:50%;animation:aj2Dot .25s cubic-bezier(.3,1.6,.5,1) both}
+.aj2-dot::after{inset:34%;background:rgba(30,16,6,.5)}
+.aj2-x::after{inset:5%;box-sizing:border-box;border:calc(var(--sq)*.085) solid rgba(30,16,6,.48)}
+@keyframes aj2Dot{from{scale:.3;opacity:0}to{scale:1;opacity:1}}
+/* piezas: div que se desliza; el dibujo va en el svg (escala sin pelear con la posición) */
+.aj2-p{position:absolute;left:0;top:0;width:var(--sq);height:var(--sq);transition:transform .32s cubic-bezier(.3,1.12,.5,1),opacity .35s;will-change:transform;z-index:2}
+.aj2-p svg{width:100%;height:100%;padding:5%;box-sizing:border-box;filter:drop-shadow(0 2px 1.5px rgba(30,15,5,.45));transition:scale .18s cubic-bezier(.3,1.4,.5,1)}
+.aj2-p.fuera{opacity:0;z-index:1}
+.aj2-p.lleva{transition:none;z-index:50}
+.aj2-p.lleva svg{filter:drop-shadow(0 10px 8px rgba(30,15,5,.4))}
+.aj2-p.nace svg{animation:aj2Nace .5s cubic-bezier(.3,1.7,.5,1) .2s both}
+.aj2-p.cae svg{transform-origin:50% 88%;animation:aj2Cae .75s cubic-bezier(.5,0,.6,1.3) .45s both}
+@keyframes aj2Nace{from{scale:0;opacity:0}to{scale:1;opacity:1}}
+@keyframes aj2Cae{to{rotate:84deg;opacity:.85}}
+.aj2.fijo .aj2-p,.aj2-p.fijo{transition:none}
+/* placas: a la izquierda del tablero (horizontal) o arriba y abajo (vertical) */
+.aj2-pls .ajx-pl{position:absolute;height:52px;max-width:236px;box-sizing:border-box;padding:0 10px 0 8px}
+.aj2-pls .el{left:max(calc(14px + env(safe-area-inset-left,0px)),calc(var(--bx) - 250px));top:max(var(--by),calc(68px + env(safe-area-inset-top,0px)))}   /* debajo de la pastilla del piso */
+.aj2-pls .yo2{left:max(calc(14px + env(safe-area-inset-left,0px)),calc(var(--bx) - 250px));top:calc(var(--by) + var(--bn) - 52px)}
+.aj2-pls.vert .el{left:var(--bx);top:calc(var(--by) - 62px)}
+.aj2-pls.vert .yo2{left:var(--bx);top:calc(var(--by) + var(--bn) + 10px)}
+/* entrada y salida (nivel de la portada): el fondo se funde, el tablero cae con resorte y las placas llegan después */
+.aj2.entra .aj2-fondo{animation:aj2Fo .35s ease-out both}
+.aj2.entra .aj2-mesa{animation:aj2Me .6s cubic-bezier(.3,1.4,.5,1) .05s both}
+.aj2.entra .ajx-pl{animation:aj2Pl .5s cubic-bezier(.3,1.4,.5,1) both}
+.aj2.entra .ajx-pl.el{animation-delay:.16s}
+.aj2.entra .ajx-pl.yo2{animation-delay:.24s}
+.aj2.sale{pointer-events:none}
+.aj2.sale .aj2-fondo{animation:aj2Fo .25s ease-in reverse both}
+.aj2.sale .aj2-mesa{animation:aj2Sa .22s ease-in both}
+.aj2.sale .ajx-pl{animation:aj2Fo .18s ease-in reverse both}
+@keyframes aj2Fo{from{opacity:0}to{opacity:1}}
+@keyframes aj2Me{from{opacity:0;scale:.86;translate:0 24px}to{opacity:1;scale:1;translate:0 0}}
+@keyframes aj2Sa{to{opacity:0;scale:.94}}
+@keyframes aj2Pl{from{opacity:0;translate:-30px 0}to{opacity:1;translate:0 0}}
+@media (prefers-reduced-motion:reduce){.aj2 *,.ajx-aviso,.ajx-fin,.ajx-der,.ajx-of,.ajx-promo,.ajx-pb{animation:none!important;transition:none!important}}
+/* opciones del reto: nivel del bot y reloj */
+.ajx-ops{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:center;margin:4px 0 10px}
+.ajx-ops>div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.ajx-ops small{color:var(--ui-sub);font-weight:700;font-size:12px}
