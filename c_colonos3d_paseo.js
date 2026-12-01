@@ -1,5 +1,5 @@
 // CO3Z: pasear por la isla de Colonos en miniatura con tu personaje (en cualquier partida 3D; se ofrece en el aviso de pausa).
-// Entrar: botón "Pasear" del aviso "En pausa" o tecla P. Moverse: WASD/flechas o arrastrar en la mitad izquierda; mirar: arrastrar a la derecha o el mouse.
+// Correr: Shift o el joystick estirado (clip Trota). Entrar: botón "Pasear" del aviso "En pausa" o tecla P. Moverse: WASD/flechas o arrastrar en la mitad izquierda; mirar: arrastrar a la derecha o el mouse.
 // V o el botón del ojo: primera persona. 1–8 o el botón de bailes: emotes. Salir: Esc o "Salir"; si entraste en pausa, sales solo al reanudarse.
 // c_colonos3d.js llama CO3Z.paso(dt,now) después de su cámara mientras CO3Z.on; CO3._ da SC, CA, IS.
 (()=>{'use strict';
@@ -60,18 +60,19 @@ function sale(){if(!S)return;const X=S.X,ui=S.ui;CO3Z.on=false;AV.emote(S.g,null
  ui.style.pointerEvents='none';ui.style.opacity=0;setTimeout(()=>ui.remove(),400);X.CA.near=S.near;X.CA.fov=S.fov;X.CA.updateProjectionMatrix();S=null}
 function paso(dt,now){if(!S)return;const X=S.X,k=S.k,t=dt/1000;
  let f=(k.w||k.arrowup?1:0)-(k.s||k.arrowdown?1:0),l=(k.a||k.arrowleft?1:0)-(k.d||k.arrowright?1:0);
- if(S.joy&&S.joy.dx!=null){const d=Math.hypot(S.joy.dx,S.joy.dy);if(d>8){const m=Math.min(1,d/60);f=-S.joy.dy/d*m;l=-S.joy.dx/d*m}}
- const mg=Math.min(1,Math.hypot(f,l)),run=k.shift?1.8:1;let mv=0;
+ if(S.joy&&S.joy.dx!=null){const d=Math.hypot(S.joy.dx,S.joy.dy);if(d>8){const m=Math.min(1,d/60);f=-S.joy.dy/d*m;l=-S.joy.dx/d*m}S.jr=d>85}   // joystick muy estirado = correr
+ const corre=(k.shift||!!(S.joy&&S.jr))&&!S.fp,mg=Math.min(1,Math.hypot(f,l)),run=corre?2.2:1;let mv=0;
  if(mg>.05){const fx=-Math.sin(S.yaw),fz=-Math.cos(S.yaw),dx=(fx*f+fz*l)/Math.hypot(f,l)*mg,dz=(fz*f-fx*l)/Math.hypot(f,l)*mg,st=VEL*run*t*mg,
   nx=S.pos.x+dx/mg*st,nz=S.pos.z+dz/mg*st;let y=suelo(nx,nz);if(y==null&&suelo(nx+dx/mg*.1,nz+dz/mg*.1)!=null)y=S.pos.y;   // canal entre losetas: se cruza
   if(y!=null&&y-S.pos.y<ALT*.35){mv=Math.hypot(nx-S.pos.x,nz-S.pos.z);S.pos.set(nx,S.pos.y+(y-S.pos.y)*Math.min(1,t*14),nz)}   // escalón alto (árbol, roca) = choca
   const ty=Math.atan2(dx,dz);let da=ty-S.g.rotation.y;da=Math.atan2(Math.sin(da),Math.cos(da));S.g.rotation.y+=da*Math.min(1,t*10)}
  else if(S.fp)S.g.rotation.y=S.yaw+Math.PI;
  if(mv>0)S.dc=null;   // caminar corta el baile
- S.w+=((mv>0?1:0)-S.w)*Math.min(1,t*9);S.ph+=mv*3.1*2.1/ALT;   // misma zancada que en la casa
+ S.w+=((mv>0?1:0)-S.w)*Math.min(1,t*9);S.tr=(S.tr||0)+((corre&&mv>0?1:0)-(S.tr||0))*Math.min(1,t*6);   // trote (Jog_Fwd_Loop del UAL)
+ S.ph+=mv*3.1*2.1/ALT/(1+S.tr*.55);   // misma zancada que en la casa; al trotar, zancada más larga
  const D=S.dc?AV.dur(S.dc)*1000:0;if(S.dc&&now-S.dt>D)S.dc=null;
  AV.emote(S.g,S.dc&&performance.now()-S.dt<D-300?S.dc:null);
- S.g.position.copy(S.pos);AV.mueve(S.g,{w:S.w,ph:S.ph,t:now});S.g.position.y+=-Math.abs(Math.sin(S.ph))*.1*S.w*S.s;
+ S.g.position.copy(S.pos);AV.mueve(S.g,{w:S.w,ph:S.ph,tr:S.tr,t:now});S.g.position.y+=-Math.abs(Math.sin(S.ph))*.1*S.w*S.s;
  let c,m;const fx=-Math.sin(S.yaw),fz=-Math.cos(S.yaw);
  if(S.fp){c=v(S.pos.x+fx*ALT*.12,S.pos.y+ALT*.86,S.pos.z+fz*ALT*.12);const cp=Math.cos(S.pit);m=v(c.x+fx*cp,c.y-Math.sin(S.pit),c.z+fz*cp)}
  else{const D=.32*(S.zm||1),h=S.pos.y+ALT*.8;c=v(S.pos.x+Math.sin(S.yaw)*Math.cos(S.pit)*D,h+Math.sin(S.pit)*D,S.pos.z+Math.cos(S.yaw)*Math.cos(S.pit)*D);m=v(S.pos.x,h,S.pos.z);
