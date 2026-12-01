@@ -67,7 +67,7 @@ function pestanas(o,G){const rg=(o.rules||'').replace(/^\s*<details[^>]*>\s*<sum
  const T=[G&&G.log&&G.log.length?['lg','Historial',()=>logv()]:null,['pl','Jugadores',()=>jug()],rg.trim()?['rg','Reglas',()=>rg]:null].filter(Boolean),t=T.find(x=>x[0]===tab);
  return `<div class="ui-dim m2d-tabs" role="tablist">${T.map(([k,n])=>`<button type="button" role="tab" aria-selected="${k===tab}" class="${k===tab?'on':''}" onclick="M2D.tab('${k}')">${n}</button>`).join('')}</div>${t?`<div class="m2d-tbd ui-desl" role="tabpanel">${t[2]()}</div>`:''}`}
 function menuHtml(o){const G=V.G;return `<div class="ui-scrim ligero" onclick="M2D.menu(0)"></div><div class="ui-sheet der m2d-menu"><div class="ui-hd"><b class="ui-h">Partida</b><button class="ui-x" onclick="M2D.menu(0)" aria-label="Cerrar">${ico('x')}</button></div><div class="ui-bd">
- ${o.menu||''}${window.UI&&UI.temaSw?`<div class="ui-row"><span>Modo oscuro</span>${UI.temaSw()}</div>`:''}<div class="ui-row"><span>Sonidos</span><label class="ui-sw"><input type="checkbox" ${mute?'':'checked'} onchange="mute=!this.checked;render()"><i></i></label></div>
+ ${window.PAUSA?PAUSA.menu():''}${o.menu||''}${window.UI&&UI.temaSw?`<div class="ui-row"><span>Modo oscuro</span>${UI.temaSw()}</div>`:''}<div class="ui-row"><span>Sonidos</span><label class="ui-sw"><input type="checkbox" ${mute?'':'checked'} onchange="mute=!this.checked;render()"><i></i></label></div>
  ${typeof musUI=='function'?`<div class="ui-row m2d-mus">${musUI()}</div>`:''}
  ${pestanas(o,G)}
  ${V.host?`<button class="ui-btn sec full" onclick="if(confirm('¿Cerrar la sala?')){send({t:'close'});leave()}">${ico('x')}Cerrar sala</button>`:''}</div></div>`}

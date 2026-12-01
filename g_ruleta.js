@@ -48,9 +48,10 @@ function act(R,tok,m){const G=R.G,i=R.players.findIndex(p=>p.tok==tok),t=m.t;
  return 'Esa acción no existe.'}
 // ---- reloj: las etapas con tiempo avanzan solas; si una persona se tarda IDLE_MS (o se desconecta), un bot juega por ella ----
 function step(R){const G=R.G;let n=0;while(G&&G.phase=='play'&&G.at&&Date.now()>=G.at&&n++<5){G.at=0;advance(G)}arm(R)}
+function reanuda(R,ms){const G=R.G;if(!G)return;if(G.t0)G.t0+=ms;if(G.at)G.at+=ms;arm(R)}
 function arm(R){const G=R.G;clearTimeout(R.rrT);if(!G||G.phase!='play')return;let at=G.at;
  if(!at&&!R.players[G.turn].bot)at=G.t0+IDLE_MS;if(!at)return;
- R.rrT=setTimeout(()=>{if(R.G!==G)return;step(R);if(R.poke)R.poke()},Math.max(0,at-Date.now())+30);if(R.rrT.unref)R.rrT.unref()}
+ R.rrT=setTimeout(()=>{if(R.G!==G||R.pz)return;step(R);if(R.poke)R.poke()},Math.max(0,at-Date.now())+30);if(R.rrT.unref)R.rrT.unref()}
 function auto(R,k){const G=R.G,p=R.players[k];if(!G||G.phase!='play'||!p||p.out||G.dead[k]||G.turn!==k||(G.st!='spin'&&G.st!='aim'))return false;
  if(p.bot||p.away)return true;const now=Date.now();return now-p.seen>OFF_MS||now-G.t0>=IDLE_MS}   // away: se levantó (server.js)
 function tick(R){const G=R.G;if(!G||G.phase!='play'||!R.poke)return;if(G.at&&Date.now()>=G.at+500){step(R);R.poke()}else if(!R.bt&&!R.players[G.turn].bot&&auto(R,G.turn))R.poke()}
@@ -67,4 +68,4 @@ function bot(R,k){const G=R.G;if(!auto(R,k))return null;const hum=!R.players[k].
  return {m:{t:'shoot',to},ms:Math.round(ms*1.3)}}
 function view(R,tok,me,now){const G=R.G,v=Object.assign({},G);delete v.cy;v.el=now-G.t0;v.left=G.at?Math.max(0,G.at-now):0;
  v.fx=G.fx.filter(f=>now-f.ts<8000).map(f=>Object.assign({},f,{ago:now-f.ts}));v.auto=R.players.map((p,k)=>!p.bot&&auto(R,k));return {G:v,claim:false,pend:false}}
-module.exports={id:'ruleta',name:'Ruleta Rusa',min:1,max:6,opts:OPTS,rng:RNG,start,view,act,kick,tick,auto,bot,botn:BOTN};
+module.exports={id:'ruleta',name:'Ruleta Rusa',min:1,max:6,opts:OPTS,rng:RNG,start,view,act,kick,tick,auto,reanuda,bot,botn:BOTN};

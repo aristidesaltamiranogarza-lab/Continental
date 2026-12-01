@@ -159,6 +159,8 @@ function auto(R,k){const G=R.G,p=R.players[k];if(!G||G.phase!='play'||!p||p.out|
 function arm(R){const G=R.G,H=hz(R),now=Date.now(),nd=needers(G).filter(k=>!R.players[k].bot);clearTimeout(H.t);
  nd.forEach(k=>{if(!H.need.includes(k))H.nd[k]=now});H.need=nd;if(!nd.length||!R.poke)return;
  const at=Math.min(...nd.map(k=>H.nd[k]))+IDLE_MS;H.t=setTimeout(()=>{if(R.G===G&&R.poke)R.poke()},Math.max(0,at-now)+50);if(H.t.unref)H.t.unref()}
+// pausa del host: los relojes de quien debía actuar corren desde ahora
+function reanuda(R,ms){const H=hz(R);for(const k in H.nd)H.nd[k]+=ms;arm(R)}
 function tick(R){const G=R.G;if(!G||G.phase!='play')return;if(!R.bt&&R.poke&&needers(G).some(k=>!R.players[k].bot&&auto(R,k)))R.poke()}
 function kick(R,k){const G=R.G;if(!G||G.phase!='play'||G.out[k])return;G.out[k]=1;lg(G,k,'sale');
  G.offers=G.offers.filter(o=>o.from!==k&&o.to!==k);
@@ -177,4 +179,4 @@ function view(R,tok,me,now){const G=R.G,fin=G.phase!='play',v=Object.assign({},G
 const usar=m=>{if(!MODS.some(x=>x.id===m.id))MODS.push(m)};
 const X={D,geo,tot,has,vp,needers,actor,puede};
 const B=require('./g_colonos_bot.js')(X);
-module.exports={id:'colonos',name:'Colonos',min:1,max:6,opts:OPTS,rng:RNG,start,view,act,kick,tick,auto,bot:B.bot,botn:B.botn,usar,_:X};
+module.exports={id:'colonos',name:'Colonos',min:1,max:6,opts:OPTS,rng:RNG,start,view,act,kick,tick,auto,reanuda,bot:B.bot,botn:B.botn,usar,_:X};

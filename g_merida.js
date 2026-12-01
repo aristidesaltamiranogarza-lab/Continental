@@ -171,4 +171,4 @@ function kick(R,k){quit(R,k)}
 function tick(R){const G=R.G;if(!G||(G.phase!='play'&&G.phase!='orden'))return;const now=Date.now();let ch=0;
  R.players.forEach((p,k)=>{if(!G.bk[k]&&p.out){quit(R,k);ch=1}});if(ch&&R.poke)R.poke()}
 const bot=require('./g_merida_bot.js')({B,GR,D,BAIL});
-module.exports={id:'merida',name:'Mérida en Venta',min:2,max:6,opts:OPTS,rng:{cash:[500,5000],tl:[0,120]},start,view,act,kick,tick,bot,_:{B,GR,rent,broke}};
+module.exports={id:'merida',name:'Mérida en Venta',min:2,max:6,opts:OPTS,rng:{cash:[500,5000],tl:[0,120]},start,view,act,kick,tick,bot,reanuda:(R,ms)=>{const G=R.G;if(G&&G.tEnd)G.tEnd+=ms},_:{B,GR,rent,broke}};

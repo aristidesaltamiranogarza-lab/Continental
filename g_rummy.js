@@ -41,8 +41,9 @@ function act(R,tok,m){const G=R.G,i=R.players.findIndex(p=>p.tok==tok),t=m.t;
   if(r.pass)pasa(R,i,'');else if(r.err)pasa(R,i,'mal',r.err);else juega(R,i,r);return}
  return 'Esa acción no existe.'}
 // ---- reloj: al pasar G.at (con LATE de gracia para lo que viene en camino) la mesa vuelve a como estaba y roba 1 ----
+function reanuda(R,ms){const G=R.G;if(G&&G.at){G.at+=ms;arm(R)}}
 function arm(R){const G=R.G;clearTimeout(R.rmT);if(!G||G.phase!='play'||!G.at)return;
- R.rmT=setTimeout(()=>{if(R.G===G&&!tarde(R))arm(R)},Math.max(0,G.at+LATE-Date.now())+30);if(R.rmT.unref)R.rmT.unref()}
+ R.rmT=setTimeout(()=>{if(R.G===G&&!R.pz&&!tarde(R))arm(R)},Math.max(0,G.at+LATE-Date.now())+30);if(R.rmT.unref)R.rmT.unref()}
 function tarde(R){const G=R.G;if(!G||G.phase!='play'||!G.at||Date.now()<G.at+LATE)return false;pasa(R,G.turn,'tiempo');if(R.poke)R.poke();return true}
 function tick(R){tarde(R)}
 function kick(R,k){const G=R.G;if(!G||G.phase!='play'||G.out[k])return;G.out[k]=1;lg(G,pn(G,k)+' se levantó de la mesa.');
@@ -51,4 +52,4 @@ function kick(R,k){const G=R.G;if(!G||G.phase!='play'||G.out[k])return;G.out[k]=
 function view(R,tok,me,now){const G=R.G,i=R.players.findIndex(p=>p.tok==tok),v=Object.assign({},G);delete v.bag;delete v.racks;
  v.nb=G.bag.length;v.nr=G.racks.map(r=>r.length);v.mio=i>=0?G.racks[i].slice():null;if(G.phase!='play')v.racks=G.racks;
  v.el=now-G.t0;v.left=G.at?Math.max(0,G.at-now):0;v.fx=G.fx.filter(f=>now-f.ts<8000).map(f=>Object.assign({},f,{ago:now-f.ts}));return {G:v,claim:false,pend:false}}
-module.exports={id:'rummy',name:'Rummy',min:2,max:5,opts:OPTS,rng:RNG,start,view,act,kick,tick,bot};
+module.exports={id:'rummy',name:'Rummy',min:2,max:5,opts:OPTS,rng:RNG,start,view,act,kick,tick,bot,reanuda};

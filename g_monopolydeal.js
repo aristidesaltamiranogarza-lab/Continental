@@ -148,7 +148,7 @@ function xfer(G,from,to,ids){for(const id of ids){let q=G.bank[from].indexOf(id)
 // si un set pierde su condición de completo, su casa y hotel quedan sueltos
 function gcHs(G,k){for(const c in G.hs[k])if(!cmp(G.tb[k][c],c)){const s=G.hs[k][c];[s.h,s.hh].forEach(x=>x!=null&&G.hl[k].push(x));delete G.hs[k][c]}}
 function armPA(R){const G=R.G,pa=G.pa;pa.n=(G.pn=(G.pn||0)+1);if(!G.opts.autopay){pa.dl=null;return}
- pa.dl=Date.now()+60000;const n=pa.n;setTimeout(()=>{const g=R.G;if(!g||g.phase!='play'||!g.pa||g.pa.n!==n)return;autoAll(R);chk(R);if(R.poke)R.poke()},60300)}
+ pa.dl=Date.now()+60000;const n=pa.n;setTimeout(()=>{const g=R.G;if(!g||g.phase!='play'||!g.pa||g.pa.n!==n||R.pz)return;autoAll(R);chk(R);if(R.poke)R.poke()},60300)}
 function settle(R,reset){const G=R.G,pa=G.pa;if(!pa)return;if(pa.tg.every(x=>x.st=='paid'||x.st=='no')){G.pa=null;return}if(reset)armPA(R)}
 function startPA(R,k,by,cards,amt,tgts,col){const G=R.G,tg=[];
  tgts.forEach(x=>{if(assets(G,x).length)tg.push({k:x,st:'wait',ch:0});else lg(G,x,'no tiene nada que pagar')});
@@ -201,4 +201,4 @@ const tick=R=>{const G=R.G;if(G&&G.phase=='play'&&G.pa&&G.pa.dl&&Date.now()>=G.p
 // bot (g_monopolydeal_bot.js): prueba cada jugada en una copia del estado antes de mandarla
 const bot=require('./g_monopolydeal_bot.js')({CAT,NEED,cmp,hasBase,rentAmt,autoIds,assets,others,SK,
  ok:(R,k,m)=>{const R2=Object.assign({},R,{G:JSON.parse(JSON.stringify(R.G)),poke:null});return !act0(R2,R.players[k].tok,m)}});
-module.exports={id:'monopolydeal',name:'Monopoly Deal',min:2,max:5,opts:{sets:3,autopay:false},rng:{sets:[2,4]},start,view,act,kick,tick,bot,CAT,NEED,RENT};
+module.exports={id:'monopolydeal',name:'Monopoly Deal',min:2,max:5,opts:{sets:3,autopay:false},rng:{sets:[2,4]},start,view,act,kick,tick,bot,CAT,reanuda:R=>{const G=R.G;if(G&&G.pa&&G.pa.dl)armPA(R)},NEED,RENT};
