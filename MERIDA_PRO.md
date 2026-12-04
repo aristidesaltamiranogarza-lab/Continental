@@ -53,7 +53,7 @@ Meta: que Mérida se vea, suene y se sienta como Colonos (tablero horneado en Bl
 2. [x] c_snd.js (SND.crea): motor común; Colonos (COSND) y Mérida (MSND, suena las jugadas desde G.log) lo usan.
 
 ## M5. Jugadas desde el registro — medium
-1. [ ] c_merida_fx.js (MFXJ): lee G.log como COFX y dispara cada animación (renta: billetes vuelan al dueño; compra: escritura gira a la mano; casa: cae con polvo; subasta: martillo; cárcel: rejas). Absorbe _dinero/_ritmo/_vuelta sin perder lo que ya gusta.
+1. [x] c_merida_fx.js (MFXJ): lee G.log y dispara sonido + animación de cada jugada (martillo de subasta, rejas, escritura que vuela al comprador, quiebra, trato). MDIN, showCard, MANI.buy y la casa que cae siguen donde estaban; MFXJ.prueba(nombre) para verlas.
 2. [ ] Cámara viva (MCAM) que sigue la ficha en Alto y Ultra.
 
 ## M6. 2D desde el 3D — low
@@ -81,10 +81,11 @@ M0 (hecho) → Exprés más corto + M7.1 → M4 (barato y se nota mucho) → M5 
 ## Siguiente
 "continúa el plan de monopoly" = seguir este archivo (Mérida en Venta, NO Monopoly Deal). Tomar el primer paso sin [x] del orden recomendado:
 1. (hecho 4 dic) Exprés más corto y miniatura del mapa.
-2. (hecho 4 dic) M4 sonidos. Sigue M5 (c_merida_fx.js: jugadas desde el registro).
+2. (hecho 4 dic) M4 sonidos y M5.1 jugadas. Sigue M5.2 (cámara que sigue la ficha) o M2 (piezas).
 Pasos high (M1) y arte nuevo (M3): avisar antes y pedir aprobación del look.
 
 ## Registro
 - 4 dic: plan escrito; M0 hecho (mapas 32/40/48, nombres Mérida/Yucatán/México, selector en la sala). Decidido: no usar los nombres del Monopoly original.
 - 4 dic: Exprés con rentas ×1.3 (~57% del Clásico); miniatura viva del mapa en la sala (MMINI). Sigue M4.
 - 4 dic: M4 hecho con Kenney CC0 (20 sonidos) y motor SND común. Sigue M5.
+- 4 dic: M5.1 hecho (MFXJ); arreglado hopMs que suponía 40 casillas.

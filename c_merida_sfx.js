@@ -1,6 +1,6 @@
 // c_merida_sfx.js — MSND: el sonido de Mérida en Venta sobre SND (c_snd.js). Grabaciones en modelos/merida/sonidos/ (lista.json; casi todas
 // de los paquetes CC0 de Kenney, ver SONIDOS_MERIDA.md); lo que falte se sintetiza aquí. msfx(k) traduce las claves viejas de sfx() de los
-// módulos de Mérida; MSND.log(G) suena las jugadas nuevas del registro (dados, cárcel, subasta, quiebra...), una vez cada una.
+// módulos de Mérida; las jugadas del registro las suena MFXJ (c_merida_fx.js).
 (function(){
 const {sopla,tono,madera,marimba}=SND.h;
 const SINT={
@@ -28,14 +28,7 @@ const SINT={
  turno(t){marimba(t,293.66,.22,.5);marimba(t+.13,392,.2,.6)},
  gana(t){[523.25,659.25,783.99,1046.5].forEach((f,i)=>marimba(t+i*.12,f,.24,.6));[523.25,659.25,783.99].forEach(f=>tono(t+.55,f,1.6,.1,'triangle'))}};
 const S=window.MSND=SND.crea('modelos/merida/sonidos/',SINT);
-// claves viejas de sfx() → nombres de Mérida
-const VIEJO={tick:'toque',place:'casa',go:'compra',card:'carta',win:'gana',bad:'error'};
+// claves viejas de sfx() → nombres de Mérida (go = bandera nueva: la compra ya suena desde el registro)
+const VIEJO={tick:'toque',place:'casa',go:'_',card:'carta',win:'gana',bad:'error'};
 window.msfx=k=>S.p(VIEJO[k]||k);
-// jugadas del registro: la primera que coincida
-const REG=[[/^tiró|^sacó \d|orden de salida/,'dados'],[/se va a la cárcel|dobles 3 veces/,'carcel'],[/sale de la cárcel|salir de la cárcel|tercer intento/,'sale_carcel'],
- [/^¡Subasta de/,'subasta'],[/ganó la subasta/,'martillo'],[/^quebró/,'quiebra'],[/^hipotecó|^deshipotecó/,'hipoteca'],[/aceptó el trato/,'trato'],[/^barajó/,'mezcla'],
- [/puso hotel/,'hotel'],[/cobra|se lleva el bote/,'cobra'],[/^paga |^pagó/,'renta']];
-let ult=-1;
-S.log=function(G){if(!G||!G.log||!G.log.length)return;const n=G.log[G.log.length-1].n;if(ult<0||n<ult){ult=n;return}   // al entrar no suena lo viejo
- let d=0;G.log.forEach(e=>{if(e.n<=ult)return;const r=REG.find(([x])=>x.test(e.t));if(r)setTimeout(()=>S.p(r[1]),90*d++)});ult=n};
 })();
