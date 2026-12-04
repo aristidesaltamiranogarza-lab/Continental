@@ -16,13 +16,13 @@ from mathutils import Vector
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SAL = os.path.join(RAIZ, 'modelos', 'merida'); VISTA = os.path.join(RAIZ, 'blender', 'merida_vista')
 ZT = .101                 # cara del tablero (la del plano del juego)
-RAN, PRO = .03, .02       # ancho y hondo de las ranuras entre casillas
-ZC = ZT - .005            # centro hundido
+RAN, PRO = .022, .015     # ancho y hondo de las ranuras entre casillas
+ZC = ZT - .012           # centro hundido
 P3 = 330 / (2048 / 12)    # mazos en (±P3, ±P3) girados 45° (c_merida_mazo.js)
 LOGO = (3.14, .59, 38)    # medio ancho, medio alto y giro de la placa del logotipo (boardTex fija el mismo tamaño)
 # perfil del marco: (s hacia fuera desde la orilla 6.0, z)
-PERFIL = [(0, ZT - .002), (0, .125), (.012, .143), (.04, .156), (.1, .162), (.18, .158), (.235, .145), (.26, .128), (.275, .124), (.29, .132),
-          (.32, .132), (.345, .115), (.37, .08), (.39, .02), (.4, -.03), (.4, -.1), (.34, -.1)]
+PERFIL = [(0, ZT - .002), (0, .15), (.02, .18), (.07, .2), (.16, .208), (.27, .2), (.34, .182), (.37, .16), (.395, .155), (.42, .17),
+          (.47, .17), (.51, .148), (.55, .1), (.58, .03), (.6, -.03), (.6, -.1), (.52, -.1)]
 WOOD, WOOD2 = '#8f5e37', '#5e3a20'
 
 def args():
@@ -55,15 +55,15 @@ def cara_alta(n):
     """la cara con relieve (lo que se hornea): fondo de ranura, casillas, centro, placa del logo y marcos de los mazos"""
     bm = bmesh.new()
     caja_bm(bm, 0, 0, 12, 12, -.05, ZT - PRO)                                   # fondo de las ranuras
-    for cx, cy, a, b in casillas(n): caja_bm(bm, cx, cy, a - RAN, b - RAN, ZT - .06, ZT, bev=.02, seg=1)
-    caja_bm(bm, 0, 0, 9 - RAN, 9 - RAN, ZT - .06, ZC, bev=.02, seg=1)                     # centro hundido
-    hw, hh, g = LOGO; caja_bm(bm, 0, 0, 2 * hw, 2 * hh, ZT - .06, ZC + .012, rot=g, bev=.014, seg=1)   # placa del logotipo
+    for cx, cy, a, b in casillas(n): caja_bm(bm, cx, cy, a - RAN, b - RAN, ZT - .09, ZT, bev=.01, seg=2)   # ranura del ancho de la línea negra de boardTex (5 px): la sombra queda debajo
+    caja_bm(bm, 0, 0, 9 - RAN, 9 - RAN, ZT - .09, ZC, bev=.01, seg=2)                     # centro hundido
+    hw, hh, g = LOGO; caja_bm(bm, 0, 0, 2 * hw, 2 * hh, ZT - .09, ZC + .02, rot=g, bev=.03, seg=3)   # placa del logotipo
     for s in (-1, 1):                                                           # marcos de los mazos (y su ventana)
         x, y = s * P3, -s * P3; W, H, t = 1.55 + .16, 1.0 + .16, .05     # carta 1.55×1 (CW×CD de c_merida_mazo.js)
         for (ox, oy, sx, sy) in ((0, H / 2 - t / 2, W, t), (0, -H / 2 + t / 2, W, t), (W / 2 - t / 2, 0, t, H), (-W / 2 + t / 2, 0, t, H)):
             c, sn = math.cos(math.radians(45)), math.sin(math.radians(45))
             rx, ry = ox * c - oy * sn, ox * sn + oy * c
-            caja_bm(bm, x + rx, y + ry, sx, sy, ZC - .02, ZC + .01, rot=45, bev=.012, seg=1)
+            caja_bm(bm, x + rx, y + ry, sx, sy, ZC - .03, ZC + .015, rot=45, bev=.018, seg=2)
     o = obj_bm(bm, 'cara_alta')   # plano: el sombreado suave tuerce las normales que se hornean
     return o
 
@@ -116,6 +116,20 @@ def mat_madera():
     cr = N('ShaderNodeValToRGB'); cr.color_ramp.elements[0].color = (*hx(WOOD2), 1); cr.color_ramp.elements[1].color = (*hx(WOOD), 1)
     L(mx.outputs[0], cr.inputs[0]); L(cr.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .55
     return m
+def mat_lino():
+    """cartón con acabado de lino (tramado fino en relieve), como los tableros de verdad"""
+    m = mat_liso('lino', '#ffffff'); nt = m.node_tree; b = next(x for x in nt.nodes if x.type == 'BSDF_PRINCIPLED'); N = nt.nodes.new; L = nt.links.new
+    tc = N('ShaderNodeTexCoord'); suma = None
+    for eje in ('X', 'Y'):
+        w = N('ShaderNodeTexWave'); w.bands_direction = eje; w.inputs['Scale'].default_value = 16; w.inputs['Distortion'].default_value = 1.5
+        w.inputs['Detail'].default_value = 1; L(tc.outputs['Object'], w.inputs['Vector'])
+        if suma is None: suma = w
+        else:
+            mx = N('ShaderNodeMath'); mx.operation = 'ADD'; L(suma.outputs['Fac'], mx.inputs[0]); L(w.outputs['Fac'], mx.inputs[1]); suma = mx
+    nz = N('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 90; L(tc.outputs['Object'], nz.inputs['Vector'])
+    mx2 = N('ShaderNodeMath'); mx2.operation = 'ADD'; L(suma.outputs[0], mx2.inputs[0]); L(nz.outputs['Fac'], mx2.inputs[1])
+    bp = N('ShaderNodeBump'); bp.inputs['Strength'].default_value = .35; bp.inputs['Distance'].default_value = .0015
+    L(mx2.outputs[0], bp.inputs['Height']); L(bp.outputs['Normal'], b.inputs['Normal']); return m
 def mat_liso(n, col):
     m = bpy.data.materials.new(n); nt, b = nodos(m); b.inputs['Base Color'].default_value = (*hx(col), 1); b.inputs['Roughness'].default_value = .8; return m
 def imagen(nt, n, w, h, dato=False):
@@ -165,7 +179,7 @@ def sel(activo, otros=()):
 
 def hornea_cara(n, res, m, carpeta):
     limpia(); sc = ciclos(m); t0 = time.time()
-    alta = cara_alta(n); alta.data.materials.append(mat_liso('carton', '#d8d2c0'))
+    alta = cara_alta(n); alta.data.materials.append(mat_lino())
     mo = marco(); mo.data.materials.append(mat_madera())
     baja = cara_baja(res); mb = mat_liso('baja', '#ffffff'); baja.data.materials.append(mb); nt = mb.node_tree
     bk = sc.render.bake; bk.use_selected_to_active = True; bk.cage_extrusion = .04; bk.max_ray_distance = .08; bk.margin = 4
@@ -175,8 +189,8 @@ def hornea_cara(n, res, m, carpeta):
     bpy.ops.object.bake(type='NORMAL'); nor = px(im)
     # oclusión (más chica: es suave)
     ra = max(256, res // 2); im2 = imagen(nt, 'ao', ra, ra, dato=True); sel(baja, [alta]); bpy.ops.object.bake(type='AO'); ao = px(im2)
-    ao[..., :3] = .35 + .65 * ao[..., :3]                       # que no se ennegrezca: el juego ya sombrea
-    guarda(nor, res, res, os.path.join(carpeta, f'tablero_{n}_nor.webp'), False, q=100)
+    ao[..., :3] = .5 + .5 * ao[..., :3]                         # suave: sin halos grises junto a las líneas
+    guarda(nor, res, res, os.path.join(carpeta, f'tablero_{n}_nor.webp'), False, q=85)
     guarda(ao, ra, ra, os.path.join(carpeta, f'tablero_{n}_ao.webp'), False)
     print(f'cara {n}: {time.time() - t0:.1f} s')
 
