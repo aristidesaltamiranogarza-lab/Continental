@@ -73,7 +73,7 @@ function acciones(){const g=G(),k=me(),st=g.st,sp=spots();let main='',sec='';
  if(sel||gh)sec+=`<button class="ui-rb" onclick="COU.cancel()" aria-label="Cancelar">${ico('x')}</button>`;
  if(g.undo&&!gh)sec+=`<button class="ui-rb" onclick="COU.a({t:'undo'})" aria-label="Deshacer">${UNDO}</button>`;
  const T=g.turn,canTr=st=='main'&&!g.out[k];
- if(canTr&&!gh)sec+=`<button class="ui-rb${mat?' on':''}" onclick="COU.mat()" aria-label="Comerciar">${SWAP}</button>`;
+ if(canTr)sec+=`<button class="ui-rb${mat?' on':''}" onclick="COU.mat()" aria-label="Comerciar">${SWAP}</button>`;
  return `<div class="co-acc">${sec}${main}</div>`}
 const CHK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
 const SWAP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h13l-3-3M18 8l-3 3M19 16H6l3 3M6 16l3-3"/></svg>';

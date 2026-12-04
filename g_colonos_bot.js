@@ -98,5 +98,8 @@ function bot(R,k){const G=R.G;if(!G||G.phase!='play'||G.out[k])return null;const
  // con muchas cartas, antes de terminar gasta en lo que se pueda para no perder la mitad con un 7
  if(tot(G.res[k])>G.o.hl){if(G.deck.length&&has(G.res[k],COST.d))return {m:{t:'buy'},ms:ms(800)};
   const L=D.spots(G,k,'c');if(L.length&&has(G.res[k],COST.c))return {m:{t:'build',w:'c',at:roadPick(G,k,L,true).x},ms:ms(800)}}
+ // con personas en la mesa, deja un rato para que le ofrezcan tratos (8 s desde que tiró o desde la última oferta)
+ const H=R.hz||(R.hz={});if(H.mt==null||H.mtc!==G.tc){H.mtc=G.tc;H.mt=Date.now()}
+ if(R.players.some((p,j)=>j!==k&&!p.bot&&!p.out&&!G.out[j])){const t0=Math.max(H.mt,...G.offers.map(o=>o.at||0)),w=8000-(Date.now()-t0);if(w>700)return {m:{t:'end'},ms:w}}
  return {m:{t:'end'},ms:ms(700)}}
 return {bot,botn}};
