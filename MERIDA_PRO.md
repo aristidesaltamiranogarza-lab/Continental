@@ -31,7 +31,7 @@ Meta: que Mérida se vea, suene y se sienta como Colonos (tablero horneado en Bl
 - Exprés: rentas ×1.3 (`rx` en MAPAS) → ~57% de los turnos del Clásico (mediana 101 contra 181, 1000 partidas).
 - Agregar un mapa: una línea `t:` en MAPAS (múltiplo de 4, esquinas go/jail/free/gtj en 0, L, 2L, 3L). Agregar nombres: 11 grupos de 3 en TEMAS.
 
-## M1. Tablero horneado — high (hecho 4 dic, falta aprobar captura)
+## M1. Tablero horneado — high (hecho y aprobado 4 dic; marco de nogal)
 1. [x] blender/merida_tablero.py: marco de madera con moldura, casillas en bajorrelieve (ranuras con chaflán), centro hundido. Una base por tamaño (32/40/48), no por mapa. Las esquinas ilustradas pasan a M3.3 (arte).
 2. [x] Horneado (20 s los tres tamaños): `tablero_<n>_ao.webp` (se multiplica sobre boardTex en todas las calidades) y `tablero_<n>_nor.webp` (solo Alto/Ultra); `marco.glb` + `marco.webp` igual para todos. c_merida_tablero.js (MTAB); ?mtab=no lo apaga.
 3. [x] Centro: placa en relieve bajo el logotipo (boardTex le fija el ancho: 1044 px) y marcos para los mazos; el banco (M2) va junto al mazo de Suerte.
@@ -83,7 +83,7 @@ M0 (hecho) → Exprés más corto + M7.1 → M4 (barato y se nota mucho) → M5 
 1. (hecho 4 dic) Exprés más corto y miniatura del mapa.
 2. (hecho 4 dic) M4 sonidos y M5 completo.
 3. (hecho 4 dic) M2 piezas.
-4. (hecho 4 dic) M1 tablero horneado; falta que el usuario apruebe la captura. Sigue M3 (arte: avisar).
+4. (hecho y aprobado 4 dic) M1 tablero horneado. Sigue M3 (arte: avisar).
 Pasos high (M1) y arte nuevo (M3): avisar antes y pedir aprobación del look.
 
 ## Registro
