@@ -15,7 +15,7 @@ function hops(G,k,path,jail){const n=path.length,B=MR.B;
   if(last&&B&&B[q]&&(B[q].t=='go'||B[q].t=='free'))return {d:HOP*2.4,h:2,land:.45};
   const f=sm[j];return {d:HOP*(1+1.25*f),h:1+.5*f,land:0,e:f>.05}})}
 // cuánto tarda en llegar caminando de a hasta b (para que dinero y cartas esperen); 0 si no camina
-function total(G,k,a,b){const d=(b-a+40)%40;if(!(d>0&&d<=12))return 0;const p=[];for(let j=1;j<=d;j++)p.push((a+j)%40);return hops(G,k,p).reduce((s,x)=>s+x.d,0)}
+function total(G,k,a,b){const N=MGEO.NB(),d=(b-a+N)%N;if(!(d>0&&d<=12))return 0;const p=[];for(let j=1;j<=d;j++)p.push((a+j)%N);return hops(G,k,p).reduce((s,x)=>s+x.d,0)}
 // curva del salto: sube y baja; en la caída fuerte sube rápido, se detiene arriba y baja de golpe
 const alto=(u,hp)=>{if(!hp.land)return Math.sin(u*Math.PI);if(u<.5){const v=u/.5;return 1-Math.pow(1-v,2)}if(u<.6)return 1;const v=(u-.6)/.4;return 1-v*v};
 // avance sobre el piso: en los saltos lentos arranca y frena suave para que no se vea flotando

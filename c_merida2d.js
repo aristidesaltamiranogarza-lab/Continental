@@ -7,9 +7,7 @@ const D=MR.D,B=MR.B,HOP=180,KMAX=4;
 let root,wrap,brd,diceEl,potEl,ready=false,shown=false,S0=0,ins={t:0,r:0,b:0,l:0},fol=true,raf=0,dynKey='',selI=-2,rollN=-1,G0=null,back=null,touched=false,lastTap=0;
 const vw={x:0,y:0,k:1},vt={x:0,y:0,k:1},cells=[],toks=[],shownPos=[],anim=[],ptr=new Map();
 const icon=s=>MIC.s(s);
-function cpos(i){if(i==0)return[5.25,5.25];if(i<10)return[5-i,5.25];if(i==10)return[-5.25,5.25];if(i<20)return[-5.25,5-(i-10)];
- if(i==20)return[-5.25,-5.25];if(i<30)return[-5+(i-20),-5.25];if(i==30)return[5.25,-5.25];return[5.25,-5+(i-30)]}
-const side=i=>Math.floor(i/10)%4,pct=v=>(v+6)/12*100+'%';
+const cpos=i=>MGEO.cpos(i),side=i=>MGEO.side(i),pct=v=>(v+6)/12*100+'%',NB=()=>MGEO.NB(),JL=()=>MGEO.jail(),GJ=()=>MGEO.gtj();
 const HOUSE='<svg viewBox="0 0 10 10"><path d="M1 5.2 5 1.5l4 3.7V9.3H1z" fill="#2e9e57" stroke="#0b3a1f" stroke-width=".9" stroke-linejoin="round"/><path d="M4.1 9.3V6.6h1.8v2.7" fill="#0b3a1f"/></svg>';
 const HOTEL='<svg viewBox="0 0 16 10"><path d="M1 3.4h14v5.9H1z" fill="#d32f2f" stroke="#5a0f0f" stroke-width=".9"/><path d="M.6 3.6 2.8 1h10.4l2.2 2.6z" fill="#9f1c1c" stroke="#5a0f0f" stroke-width=".9" stroke-linejoin="round"/><path d="M3 9.3V7.2a1.1 1.1 0 0 1 2.2 0v2.1M6.9 9.3V7.2a1.1 1.1 0 0 1 2.2 0v2.1M10.8 9.3V7.2a1.1 1.1 0 0 1 2.2 0v2.1" fill="#fff3e0"/></svg>';
 const ARROW='<svg viewBox="0 0 20 26"><path d="M6 1.5h8v10.5h4.6L10 24.5 1.4 12H6z" fill="var(--pc)" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>';
@@ -17,17 +15,19 @@ const PIPS={1:[[12,12]],2:[[7,7],[17,17]],3:[[6.5,6.5],[12,12],[17.5,17.5]],4:[[
 const die=n=>`<svg viewBox="0 0 24 24"><rect x="1.2" y="1.2" width="21.6" height="21.6" rx="5" fill="#fff" stroke="#18201b" stroke-width="1.6"/>${(PIPS[n]||[]).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${n==1?3:2.3}" fill="${n==1?'#d7261e':'#18201b'}"/>`).join('')}</svg>`;
 // tamaño de letra de cada nombre: que la palabra más larga quepa a lo ancho de la casilla (en unidades del tablero)
 const mc=document.createElement('canvas').getContext('2d');
-function fit(i){const s=B[i],sd=side(i),cor=i%10==0,w=(cor?1.5:sd%2?1.5:1)-(s.t=='p'&&sd%2?.3:0)-.12,base=cor?.2:.19;
+function fit(i){const s=B[i],sd=side(i),cor=MGEO.cor(i),w=(cor?1.5:sd%2?1.5:MGEO.w())-(s.t=='p'&&sd%2?.3:0)-.12,base=cor?.2:.19;
  mc.font='800 100px Archivo,system-ui,sans-serif';const ws=s.n.toUpperCase().split(' '),mx=Math.max(...ws.map(x=>mc.measureText(x).width))/100;
  let f=Math.min(base,w/(mx*1.04));const tot=mc.measureText(s.n.toUpperCase()).width/100*f;if(tot/w>(cor?2.2:3))f*=Math.sqrt(3/(tot/w));return Math.max(.08,f).toFixed(3)}
-function cellHtml(i){const s=B[i],sd=side(i),cor=i%10==0,[x,z]=cpos(i),w=cor?1.5:sd%2?1.5:1,h=cor?1.5:sd%2?1:1.5;
+function cellHtml(i){const s=B[i],sd=side(i),cor=MGEO.cor(i),[x,z]=cpos(i),q=MGEO.w(),w=cor?1.5:sd%2?1.5:q,h=cor?1.5:sd%2?q:1.5;
  return `<div class="m2c s${sd}${cor?' cor':''}${s.t=='p'?' p':''}" data-i="${i}" style="left:${pct(x-w/2)};top:${pct(z-h/2)};width:${w/12*100}%;height:${h/12*100}%">
   ${s.t=='p'?`<div class="m2bar" style="background:${D.gcol[s.g]}"></div>`:''}<div class="m2tx">${s.t!='p'?`<span class="m2ic">${icon(s)}</span>`:''}
   <span class="m2nm" style="font-size:calc(var(--u) * ${fit(i)})">${esc(s.n)}</span>${s.s?`<span class="m2sb">${esc(s.s)}</span>`:''}${s.p||s.v?`<span class="m2pr">$${s.p||s.v}</span>`:''}<span class="m2oc"></span></div><div class="m2own"></div></div>`}
-let mz=null;
+let mz=null,MK='';
+// otro mapa: casillas nuevas en el mismo tablero
+function remap(){MK=MERD.key;brd.querySelectorAll('.m2c').forEach(e=>e.remove());cells.length=0;let h='';for(let i=0;i<NB();i++)h+=cellHtml(i);brd.insertAdjacentHTML('afterbegin',h);brd.querySelectorAll('.m2c').forEach(e=>cells[+e.dataset.i]=e);dynKey='';shownPos.length=0}
 function build(){if(ready)return;ready=true;
  root=document.createElement('div');root.id='m2root';root.dataset.t='menta';
- let h='';for(let i=0;i<40;i++)h+=cellHtml(i);
+ MK=MERD.key;let h='';for(let i=0;i<NB();i++)h+=cellHtml(i);
  root.innerHTML=`<div class="m2w"><div class="m2b">${h}<div class="m2ctr">
   <div class="m2logo"><b>Mérida en Venta</b><small>la Ciudad Blanca</small></div><div class="m2dice"></div><div class="m2pot"></div></div><div class="m2tl"></div></div></div>`;
  document.body.appendChild(root);wrap=root.firstChild;brd=wrap.firstChild;diceEl=root.querySelector('.m2dice');potEl=root.querySelector('.m2pot');mz=window.MZ?MZ.m2(root.querySelector('.m2ctr')):null;
@@ -64,19 +64,19 @@ function pUp(e){const p=ptr.get(e.pointerId);ptr.delete(e.pointerId);if(ptr.size
  const now=performance.now();if(now-lastTap<320){home();lastTap=0}else lastTap=now}
 // ---- fichas ----
 function slot(k,G){const i=G.pos[k],[x,z]=cpos(i),sd=side(i);
- const same=G.players.map((_,j)=>j).filter(j=>!G.bk[j]&&G.pos[j]===i&&(i!==10||!!G.jail[j]===!!G.jail[k])),n=same.indexOf(k),c=same.length;
- if(i===10)return G.jail[k]?[x+.3+(n%2)*.38-.19,z-.3+Math.floor(n/2)*.34-.17]:[x-.5+(n%3)*.42,z+.48-Math.floor(n/3)*.4];
+ const same=G.players.map((_,j)=>j).filter(j=>!G.bk[j]&&G.pos[j]===i&&(i!==JL()||!!G.jail[j]===!!G.jail[k])),n=same.indexOf(k),c=same.length;
+ if(i===JL())return G.jail[k]?[x+.3+(n%2)*.38-.19,z-.3+Math.floor(n/2)*.34-.17]:[x-.5+(n%3)*.42,z+.48-Math.floor(n/3)*.4];
  const cols=c<2?1:2,rows=Math.ceil(c/cols),a=((n%cols)-(cols-1)/2)*.42,b=(Math.floor(n/cols)-(rows-1)/2)*.36;
- if(i%10==0)return [x+a,z+b];if(sd==0)return [x+a,z+b+.12];if(sd==2)return [x+a,z+b-.12];if(sd==1)return [x+b-.12,z+a];return [x+b+.12,z+a]}
+ if(MGEO.cor(i))return [x+a,z+b];if(sd==0)return [x+a,z+b+.12];if(sd==2)return [x+a,z+b-.12];if(sd==1)return [x+b-.12,z+a];return [x+b+.12,z+a]}
 function mkTok(k){const e=document.createElement('div');e.className='m2t';e.style.setProperty('--pc',MR.pc(k));
  e.innerHTML=`<div class="ar">${ARROW}</div><div class="tk">${MR.tk(k)}</div><em>TÚ</em>`;brd.querySelector('.m2tl').appendChild(e);return e}
 const place=(e,x,z,hop)=>{e.style.left=pct(x);e.style.top=pct(z);e.style.setProperty('--hop',hop?(-hop*S0/12)+'px':'0px')};
 function syncToks(G){G.players.forEach((_,k)=>{if(!toks[k]){toks[k]=mkTok(k);wasBk[k]=G.bk[k]?1:0;if(G.bk[k])toks[k].style.display='none';shownPos[k]=G.pos[k];const [x,z]=slot(k,G);place(toks[k],x,z,0)}
- const e=toks[k],t=G.pos[k];if(!G.bk[k]){if(wasBk[k]){const t=e.querySelector('.tk');if(t&&t.getAnimations)t.getAnimations().forEach(x=>x.cancel())}wasBk[k]=0;e.style.display=''}else if(!wasBk[k]){wasBk[k]=1;if(RM)e.style.display='none';else{react(k,'quiebra');setTimeout(()=>{if(G0&&G0.bk[k])e.style.display='none'},1400)}}e.classList.toggle('on',k===G.turn&&G.phase=='play');e.classList.toggle('me',k===V.me);e.classList.toggle('jl',!!G.jail[k]&&t===10);
- if(shownPos[k]!==t){const d=(t-shownPos[k]+40)%40,path=[];let jl=0;
+ const e=toks[k],t=G.pos[k];if(!G.bk[k]){if(wasBk[k]){const t=e.querySelector('.tk');if(t&&t.getAnimations)t.getAnimations().forEach(x=>x.cancel())}wasBk[k]=0;e.style.display=''}else if(!wasBk[k]){wasBk[k]=1;if(RM)e.style.display='none';else{react(k,'quiebra');setTimeout(()=>{if(G0&&G0.bk[k])e.style.display='none'},1400)}}e.classList.toggle('on',k===G.turn&&G.phase=='play');e.classList.toggle('me',k===V.me);e.classList.toggle('jl',!!G.jail[k]&&t===JL());
+ if(shownPos[k]!==t){const N=NB(),J=JL(),Q=GJ(),d=(t-shownPos[k]+N)%N,path=[];let jl=0;
   // a la cárcel: llega caminando a "Ve a la cárcel" o a la carta, suena la sirena y salta a la cárcel con un brinco largo
-  if(t===10&&G.jail[k]){const s0=shownPos[k],n=(G.dice[0]||0)+(G.dice[1]||0),q=(s0+n)%40;jl=1;if(n>=2&&B[q]&&(q==30||B[q].t=='s'||B[q].t=='c')){for(let j=1;j<=n;j++)path.push((s0+j)%40);jl=q==30?700:2600}path.push(10)}
-  else if(d>0&&d<=12&&!(t===10&&G.jail[k]))for(let j=1;j<=d;j++)path.push((shownPos[k]+j)%40);else path.push(t);
+  if(t===J&&G.jail[k]){const s0=shownPos[k],n=(G.dice[0]||0)+(G.dice[1]||0),q=(s0+n)%N;jl=1;if(n>=2&&B[q]&&(q==Q||B[q].t=='s'||B[q].t=='c')){for(let j=1;j<=n;j++)path.push((s0+j)%N);jl=q==Q?700:2600}path.push(J)}
+  else if(d>0&&d<=12&&!(t===J&&G.jail[k]))for(let j=1;j<=d;j++)path.push((shownPos[k]+j)%N);else path.push(t);
   shownPos[k]=t;const L=e.style;anim[k]={path,jl,hp:window.MRIT?MRIT.hops(G,k,path,!!jl):null,t0:performance.now()+(path.length==1&&jl?400:0),from:[parseFloat(L.left)/100*12-6,parseFloat(L.top)/100*12-6]};startFollow(k)}
  else if(!anim[k]){const [x,z]=slot(k,G);place(e,x,z,0)}})}
 // personalidad de las fichas: apachurrón al caer, se agacha al pagar, brinca al cobrar, gira en la Salida, se cae al quebrar
@@ -103,7 +103,7 @@ function sacude(i,a){const c=cells[i];if(!c||!c.animate)return;const b=c.querySe
 // ---- casillas que cambian: dueño, casas, hipoteca ----
 let FG0=null;
 function syncCells(G,sel){const key=JSON.stringify([G.own,G.hs,G.mg]);
- if(key!==dynKey){dynKey=key;for(let i=0;i<40;i++){const e=cells[i],o=G.own[i],h=G.hs[i];e.classList.toggle('own',o>=0);e.classList.toggle('m2mg',!!G.mg[i]);
+ if(key!==dynKey){dynKey=key;for(let i=0;i<NB();i++){const e=cells[i],o=G.own[i],h=G.hs[i];e.classList.toggle('own',o>=0);e.classList.toggle('m2mg',!!G.mg[i]);
   if(o>=0){e.style.setProperty('--oc',MR.pc(o));e.querySelector('.m2oc').innerHTML=MR.tk(o)}
   const bar=e.querySelector('.m2bar');if(bar)bar.innerHTML=h==5?HOTEL:HOUSE.repeat(h)}
   // grupo completo: marco del color del dueño; si se acaba de completar, una luz recorre el grupo
@@ -123,7 +123,7 @@ window.M2={ok:()=>true,
  react:(k,kind,a)=>{if(ready&&shown)react(k,kind,a)},
  layout(i){ins=i;const s=Math.floor(Math.min(visW(),visH())*.98);if(s!==S0){const r=S0?s/S0:1;S0=s;wrap.style.width=wrap.style.height=s+'px';brd.style.setProperty('--u',(s/12)+'px');vt.x*=r;vt.y*=r;vw.x*=r;vw.y*=r}clampV();apply();kick()},
  theme(t){if(root&&root.dataset.t!==t)root.dataset.t=t},follow(on){fol=on},
- sync(G,sel){G0=G;if(mz)mz.sync(G);syncCells(G,sel);syncToks(G);syncDice(G);potEl.textContent=G.o.pot?'Bote: '+MR.$m(G.pot):'';kick()},
+ sync(G,sel){if(ready&&MK!==MERD.key)remap();G0=G;if(mz)mz.sync(G);syncCells(G,sel);syncToks(G);syncDice(G);potEl.textContent=G.o.pot?'Bote: '+MR.$m(G.pot):'';kick()},
  cam(c){if(c=='home')home();else if(c=='zi')zoomAt(cx(),cy(),vt.k*1.4);else if(c=='zo')zoomAt(cx(),cy(),vt.k/1.4)},
  look(k){const G=G0;if(!G||G.bk[k])return;const [x,z]=slot(k,G);if(vt.k>1.5&&Math.abs(vt.x+(x/12)*S0*vt.k)<8&&Math.abs(vt.y+(z/12)*S0*vt.k)<8)home();else lookAt(x,z,Math.max(vt.k,2.4))}};
 const css=document.createElement('style');css.textContent=`

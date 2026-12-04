@@ -23,14 +23,14 @@ function mk(T){const g=new T.Group(),M=(c,e)=>new T.MeshStandardMaterial({color:
  const wg=new T.CylinderGeometry(.055,.055,.04,12),wm=M(0x111111);[[-.16,-.13],[-.16,.13],[.16,-.13],[.16,.13]].forEach(([x,z])=>{const w=new T.Mesh(wg,wm);w.rotation.x=Math.PI/2;w.position.set(x,.055,z);g.add(w)});
  return g}
 // recorrido por la orilla: de casilla en casilla, un poco hacia afuera para no chocar con las casas
-function ring(cpos,i0,n,dir){const P=[];for(let j=0;j<=n;j++){const i=((i0+j*dir)%40+40)%40,[x,z]=cpos(i),c=i%10==0;P.push(c?[x,z]:Math.abs(x)>Math.abs(z)?[x+Math.sign(x)*.28,z]:[x,z+Math.sign(z)*.28])}
+function ring(cpos,i0,n,dir){const P=[];for(let j=0;j<=n;j++){const N=MGEO.NB(),i=((i0+j*dir)%N+N)%N,[x,z]=cpos(i),c=MGEO.cor(i);P.push(c?[x,z]:Math.abs(x)>Math.abs(z)?[x+Math.sign(x)*.28,z]:[x,z+Math.sign(z)*.28])}
  const L=[0];for(let j=1;j<P.length;j++)L.push(L[j-1]+Math.hypot(P[j][0]-P[j-1][0],P[j][1]-P[j-1][1]));return {P,L,len:L[L.length-1]}}
 function at(R,s){s=Math.max(0,Math.min(R.len,s));let j=1;while(j<R.L.length-1&&R.L[j]<s)j++;const a=R.P[j-1],b=R.P[j],u=(s-R.L[j-1])/((R.L[j]-R.L[j-1])||1);
  return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,Math.atan2(b[1]-a[1],b[0]-a[0])]}
 function place(p,ang){car.position.set(p[0],.1,p[1]);let d=-ang-car.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));car.rotation.y+=d*.35}
-function go(o){if(S)fin();const T=o.THREE,q=o.q,dir=q>10?-1:1,nB=dir>0?(10-q+40)%40:(q-10+40)%40;
+function go(o){if(S)fin();const T=o.THREE,q=o.q,N=MGEO.NB(),J=MGEO.jail(),dir=q>J?-1:1,nB=dir>0?(J-q+N)%N:(q-J+N)%N;
  if(!car){car=mk(T);car.scale.setScalar(1.25)}o.SC.add(car);car.visible=true;car.scale.setScalar(1.25);
- const A=ring(o.cpos,q-dir*5,5,dir),B=ring(o.cpos,q,nB,dir),C=ring(o.cpos,10,4,dir),now=performance.now(),dA=1100,dB=Math.max(1300,Math.min(2800,B.len*190));
+ const A=ring(o.cpos,q-dir*5,5,dir),B=ring(o.cpos,q,nB,dir),C=ring(o.cpos,J,4,dir),now=performance.now(),dA=1100,dB=Math.max(1300,Math.min(2800,B.len*190));
  S={o,A,B,C,dA,dB,t0:now,ph:0,p0:o.tok.position.clone(),s0:o.tok.scale.x};car.rotation.y=-at(A,0)[2];place(at(A,0),at(A,0)[2]);sirena(dA+450+dB+900)}
 function fin(){if(!S)return;const o=S.o;o.tok.visible=true;o.tok.scale.setScalar(S.s0);o.tok.position.set(o.jail[0],.1,o.jail[1]);car.visible=false;if(car.parent)car.parent.remove(car);S=null;o.done&&o.done()}
 function step(now){if(!S)return false;const o=S.o,e=now-S.t0;

@@ -5,24 +5,19 @@
 (function(){
 if(typeof THREE==='undefined'||!window.MR){console.warn('Mérida 3D: falta Three.js o c_merida.js');return}
 const D=MR.D,B=MR.B,K=2048/12,K3=window.C3D||null,TOPT=1.5,KMIN=.7,KMAX=4.5,HOP=180,RS=1.6;
-let EL=.95,R,SC,CA,root,cv,ready=false,failed=false,shown=false,W=0,H=0,dyn,selM,ring,rollN=-1,rollT=-1e9,dynKey='',theme='',topMat,envT=null,M1,M2,raf=0,G0=null,selI=-1;
+let EL=.95,R,SC,CA,root,cv,ready=false,failed=false,shown=false,W=0,H=0,dyn,selM,ring,rollN=-1,rollT=-1e9,dynKey='',theme='',MK='',topMat,envT=null,M1,M2,raf=0,G0=null,selI=-1;
 let fol=true,back=null,touched=false,fitD=30,fitV=30,fitTop=30,lastTap=0,lastXY=[0,0],pin=null,LT={},room=null,tPrev=0,fontsOk=false,W0=0;
 const ins={t:0,r:0,b:0,l:0},toks=[],arrs=[],anim=[],shownPos=[],dice=[],faces=[],ptr=new Map(),ray=new THREE.Raycaster(),P2=new THREE.Vector2(),PL0=new THREE.Plane(new THREE.Vector3(0,1,0),-.11);
 const VW={x:0,z:0,k:1,a:0,t:EL},VT={x:0,z:0,k:1,a:0,t:EL},VK=['x','z','k','a','t'],v3=(x,y,z)=>new THREE.Vector3(x,y,z),wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const css=document.createElement('style');css.textContent=`#m3root{position:fixed;inset:0;z-index:1;display:none;background:radial-gradient(ellipse at 50% 45%,#3a2c20 0%,#140e09 75%);touch-action:none;-webkit-user-select:none;user-select:none}
 #m3root canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}`;document.head.appendChild(css);
 // ---- geometría del tablero: 12x12, esquinas de 1.5 y casillas de 1. Lado 0 abajo (z+), 1 izquierda, 2 arriba, 3 derecha ----
-function cpos(i){if(i==0)return[5.25,5.25];if(i<10)return[5-i,5.25];if(i==10)return[-5.25,5.25];if(i<20)return[-5.25,5-(i-10)];
- if(i==20)return[-5.25,-5.25];if(i<30)return[-5+(i-20),-5.25];if(i==30)return[5.25,-5.25];return[5.25,-5+(i-30)]}
-const side=i=>Math.floor(i/10)%4,INW=[[0,-1],[1,0],[0,1],[-1,0]];
-function sqAt(x,z){const a=Math.abs(x),b=Math.abs(z);if(a>6||b>6||(a<4.5&&b<4.5))return -1;
- if(z>4.5)return x>4.5?0:x<-4.5?10:Math.floor(5.5-x);if(z<-4.5)return x<-4.5?20:x>4.5?30:20+Math.floor(x+5.5);
- return x<0?10+Math.floor(5.5-z):30+Math.floor(z+5.5)}
+const cpos=i=>MGEO.cpos(i),side=i=>MGEO.side(i),sqAt=(x,z)=>MGEO.sqAt(x,z),INW=[[0,-1],[1,0],[0,1],[-1,0]],NB=()=>MGEO.NB(),JL=()=>MGEO.jail(),GJ=()=>MGEO.gtj(),TW=i=>MGEO.tw(i);
 // ---- texturas del tablero (una por tema) ----
 
 const PAL={menta:{bg:'#cde6d0',ln:'#18201b',tx:'#18201b',sb:'#33413a',c0:'#d8ecda',c1:'#c3dcc6'},oscuro:{bg:'#1f2a25',ln:'#5f7469',tx:'#e9f0eb',sb:'#a7b8ae',c0:'#28352f',c1:'#1a231f'}},TX={};
 function wrapT(g,t,mw){const w=t.split(' '),L=[];let l='';w.forEach(x=>{const y=l?l+' '+x:x;if(g.measureText(y).width>mw&&l){L.push(l);l=x}else l=y});if(l)L.push(l);return L}
-function boardTex(th){if(TX[th])return TX[th];const P=PAL[th],c=document.createElement('canvas');c.width=c.height=2048;const g=c.getContext('2d'),F='Archivo,"Segoe UI","Noto Sans",system-ui,sans-serif';
+function boardTex(th){const tk=th+'|'+D.key;if(TX[tk])return TX[tk];const P=PAL[th],c=document.createElement('canvas');c.width=c.height=2048;const g=c.getContext('2d'),F='Archivo,"Segoe UI","Noto Sans",system-ui,sans-serif';
  g.fillStyle=P.bg;g.fillRect(0,0,2048,2048);const gr=g.createRadialGradient(1024,1024,80,1024,1024,860);gr.addColorStop(0,P.c0);gr.addColorStop(1,P.c1);g.fillStyle=gr;g.fillRect(256,256,1536,1536);
  // logo en diagonal, como el de la caja
  g.save();g.translate(1024,1024);g.rotate(-38*Math.PI/180);g.textAlign='center';g.textBaseline='middle';g.font='900 108px '+F;
@@ -30,7 +25,7 @@ function boardTex(th){if(TX[th])return TX[th];const P=PAL[th],c=document.createE
  g.fillStyle='#fff';g.fillText('MÉRIDA EN VENTA',0,6);g.fillStyle=P.sb;g.font='italic 600 56px Georgia,serif';g.fillText('la Ciudad Blanca',0,165);g.restore();
  // lugar de los mazos (las pilas de cartas son de c_merida_mazo.js)
  [-1,1].forEach(s=>{g.save();g.translate(1024+s*330,1024+s*330);g.rotate(-Math.PI/4);g.strokeStyle=P.sb;g.globalAlpha=.45;g.setLineDash([22,16]);g.lineWidth=6;g.beginPath();if(g.roundRect)g.roundRect(-150,-98,300,196,22);else g.rect(-150,-98,300,196);g.stroke();g.restore()});
- for(let i=0;i<40;i++){const s=B[i],[x,z]=cpos(i),cor=i%10==0,w=(cor?1.5:1)*K,h=1.5*K;g.save();g.translate((x+6)*K,(z+6)*K);g.rotate(side(i)*Math.PI/2);
+ for(let i=0;i<NB();i++){const s=B[i],[x,z]=cpos(i),cor=MGEO.cor(i),w=TW(i)*K,h=1.5*K;g.save();g.translate((x+6)*K,(z+6)*K);g.rotate(side(i)*Math.PI/2);
   g.fillStyle=P.bg;g.fillRect(-w/2,-h/2,w,h);g.strokeStyle=P.ln;g.lineWidth=5;g.strokeRect(-w/2,-h/2,w,h);g.textAlign='center';g.textBaseline='middle';
   let y=-h/2+20;const nm=s.n.toUpperCase();
   if(s.t=='p'){g.fillStyle=D.gcol[s.g];g.fillRect(-w/2,-h/2,w,.3*K);g.strokeRect(-w/2,-h/2,w,.3*K);y+=.3*K+8}
@@ -42,7 +37,7 @@ function boardTex(th){if(TX[th])return TX[th];const P=PAL[th],c=document.createE
    {const t=-h/2+40+(L.length-.5)*fs*1.08+10,bt=s.s?h/2-62:h/2-14,z=Math.min(120,bt-t);MIC.draw(g,MIC.sq(s),0,Math.max(-14,t+z/2),z,P.tx);g.fillStyle=P.tx}if(s.s){g.fillStyle=P.sb;g.font='600 28px '+F;g.fillText(s.s,0,h/2-36)}}
   else{L.forEach((l,j)=>g.fillText(l,0,y+12+j*fs*1.08));const pr=s.p||s.v;if(pr){g.fillStyle=P.sb;g.font='700 30px '+F;g.fillText('$'+pr,0,h/2-30)}}
   g.restore()}
- const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();return TX[th]=t}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();return TX[tk]=t}
 function pipTex(v){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#fbf7ec';g.fillRect(0,0,128,128);
  const P={1:[[64,64]],2:[[34,34],[94,94]],3:[[30,30],[64,64],[98,98]],4:[[34,34],[94,34],[34,94],[94,94]],5:[[30,30],[98,30],[64,64],[30,98],[98,98]],6:[[34,28],[94,28],[34,64],[94,64],[34,100],[94,100]]};
  g.fillStyle=v==1?'#d7261e':'#1d1d1d';P[v].forEach(([x,y])=>{g.beginPath();g.arc(x,y,v==1?18:12,0,7);g.fill()});
@@ -179,18 +174,18 @@ function pUp(e){const p=ptr.get(e.pointerId);ptr.delete(e.pointerId);if(ptr.size
  const now=performance.now();if(now-lastTap<320&&Math.hypot(e.clientX-lastXY[0],e.clientY-lastXY[1])<40){home();lastTap=0}else{lastTap=now;lastXY=[e.clientX,e.clientY]}}
 // ---- fichas en su casilla (las que comparten casilla se acomodan) ----
 function slot(k,G){const i=G.pos[k],[x,z]=cpos(i),s=side(i),[ix,iz]=INW[s],tx=Math.abs(iz),tz=Math.abs(ix);
- const same=G.players.map((_,j)=>j).filter(j=>!G.bk[j]&&G.pos[j]===i&&(i!==10||!!G.jail[j]===!!G.jail[k])),n=same.indexOf(k);
- if(i===10){if(G.jail[k])return [x+.3+(n%2)*.34-.17,z-.3-Math.floor(n/2)*.3+.15];return [x-.5+(n%3)*.38,z+.5-Math.floor(n/3)*.4]}
+ const same=G.players.map((_,j)=>j).filter(j=>!G.bk[j]&&G.pos[j]===i&&(i!==JL()||!!G.jail[j]===!!G.jail[k])),n=same.indexOf(k);
+ if(i===JL()){if(G.jail[k])return [x+.3+(n%2)*.34-.17,z-.3-Math.floor(n/2)*.3+.15];return [x-.5+(n%3)*.38,z+.5-Math.floor(n/3)*.4]}
  const c=same.length<2?0:(n%2)-.5,r=Math.floor(n/2)-(Math.ceil(same.length/2)-1)/2;return [x+tx*c*.44+ix*(r*.4-.12),z+tz*c*.44+iz*(r*.4-.12)]}
 function rebuild(G){const key=JSON.stringify([G.own,G.hs,G.mg]);if(key===dynKey)return;dynKey=key;
  while(dyn.children.length)dyn.remove(dyn.children[0]);
  const H0=HS0&&!RMo()?HS0:null;HS0=G.hs.slice();HFX.length=0;
- for(let i=0;i<40;i++){const o=G.own[i];if(o<0)continue;const [x,z]=cpos(i),s=side(i),[ix,iz]=INW[s],w=i%10==0?1.5:1;
+ for(let i=0;i<NB();i++){const o=G.own[i];if(o<0)continue;const [x,z]=cpos(i),s=side(i),[ix,iz]=INW[s],w=TW(i);
   const bar=new THREE.Mesh(box(Math.abs(iz)?w*.92:.1,.04,Math.abs(ix)?w*.92:.1),std(MR.pc(o),.45,{transparent:!!G.mg[i],opacity:G.mg[i]?.35:1}));bar.position.set(x-ix*.69,.12,z-iz*.69);dyn.add(bar);
   casas(G,i,H0,x,z,s,ix,iz)}
  // grupo completo: marco del color del dueño en cada casilla; si se acaba de completar, una luz recorre el grupo
  const GR=MR.GR,now=performance.now(),FG=[];GR.forEach((L,g)=>{const o=G.own[L[0]];if(o>=0&&L.every(j=>G.own[j]===o))FG.push(g+':'+o)});
- FG.forEach(k=>{const [g,o]=k.split(':').map(Number),m=std(MR.pc(o),.45,{emissive:new THREE.Color(MR.pc(o)),emissiveIntensity:.35});GR[g].forEach(i=>{const [x,z]=cpos(i),s=side(i),[ix,iz]=INW[s],tg=Math.abs(iz)?1:0,w=1,e=.07;
+ FG.forEach(k=>{const [g,o]=k.split(':').map(Number),m=std(MR.pc(o),.45,{emissive:new THREE.Color(MR.pc(o)),emissiveIntensity:.35});GR[g].forEach(i=>{const [x,z]=cpos(i),s=side(i),[ix,iz]=INW[s],tg=Math.abs(iz)?1:0,w=MGEO.w(),e=.07;
    [[0,.75-e/2,1],[0,-.75+e/2,1],[w/2-e/2,0,0],[-w/2+e/2,0,0]].forEach(([a,b,ln])=>{const sa=ln?w:e,sb=ln?e:1.5,bx=new THREE.Mesh(box(tg?sa:sb,.02,tg?sb:sa),m);bx.position.set(x+(tg?a:b),.112,z+(tg?b:a));dyn.add(bx)})});
   if(FG0&&!FG0.includes(k)&&!RMo())GR[g].forEach((i,j)=>setTimeout(()=>blink([i],MR.pc(o),1),j*160))});
  if(FG0&&FG.some(k=>!FG0.includes(k))&&typeof sfx=='function')sfx('go');FG0=FG}
@@ -198,7 +193,7 @@ let FG0=null;
 // ---- casas que caen con rebote y polvo, se levantan al venderse y se juntan en hotel ----
 let FO=null,FT=null,HS0=null,fxg=null;const HFX=[],BL=[],RMo=()=>typeof RM!=='undefined'&&RM;
 function casas(G,i,H0,x,z,s,ix,iz){const h=G.hs[i],h0=H0?H0[i]:h;if(!h&&!h0)return;const n=h==5?1:h,n0=h0==5?1:h0,now=performance.now(),
-  tp=(N,j)=>N<2?0:(j-(N-1)/2)*.22,P=t=>[x+ix*.6+Math.abs(iz)*t,.11,z+iz*.6+Math.abs(ix)*t],
+  tp=(N,j)=>N<2?0:(j-(N-1)/2)*.22*MGEO.k(),P=t=>[x+ix*.6+Math.abs(iz)*t,.11,z+iz*.6+Math.abs(ix)*t],
   mk=(hot,t,k,o)=>{const m=house(hot),p=P(t);m.userData.sq=i;m.position.set(p[0],p[1],p[2]);m.rotation.y=s*Math.PI/2;dyn.add(m);if(k){m.visible=k!='cae'&&k!='pop'&&k!='hot';HFX.push(Object.assign({m,k,p,t0:now,d:520},o))}return m};
  if(h===h0){for(let j=0;j<n;j++)mk(h==5,tp(n,j));return}
  if(h==5){for(let j=0;j<n0;j++)mk(false,tp(n0,j),'jun',{b:P(0),d:420});mk(true,0,'hot',{t0:now+380,d:1100});return}
@@ -234,14 +229,14 @@ function sacude(i,a){const now=performance.now(),[x,z]=cpos(i);if(window.MFX)MFX
  if(a>=1)golpeH([x,.1,z]);else{if(typeof sfx=='function')sfx('place');SHK=now-700*(1-a*.6);try{if(navigator.vibrate)navigator.vibrate(30+60*a)}catch(_){}}
  dyn.children.forEach((m,j)=>{if(m.userData.sq!==i||HFX.some(e=>e.m===m))return;HFX.push({m,k:'tmb',p:[m.position.x,m.position.y,m.position.z],t0:now+j%4*40,d:600+500*a,a})})}
 // casillas que parpadean (la que falta para construir parejo)
-function blink(L,col,one){const now=performance.now();(L||[]).forEach(i=>{if(!(i>=0&&i<40))return;let m=BL.find(b=>!b.visible);
+function blink(L,col,one){const now=performance.now();(L||[]).forEach(i=>{if(!(i>=0&&i<NB()))return;let m=BL.find(b=>!b.visible);
   if(!m){m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:0xffc400,transparent:true,opacity:0,depthWrite:false}));m.rotation.x=-Math.PI/2;m.renderOrder=2;SC.add(m);BL.push(m)}
-  const [x,z]=cpos(i),s=side(i),w=i%10==0?1.5:1;m.position.set(x,.109,z);m.scale.set(s%2?1.5:w,s%2?w:1.5,1);m.material.color.set(col||0xffc400);m.userData.t0=now;m.userData.one=!!one;m.visible=true})}
+  const [x,z]=cpos(i),s=side(i),w=TW(i);m.position.set(x,.109,z);m.scale.set(s%2?1.5:w,s%2?w:1.5,1);m.material.color.set(col||0xffc400);m.userData.t0=now;m.userData.one=!!one;m.visible=true})}
 function bstep(now){BL.forEach(m=>{if(!m.visible)return;const u=(now-m.userData.t0)/1400;if(u>=1){m.visible=false;return}m.material.opacity=m.userData.one?.85*Math.sin(Math.min(1,u*1.6)*Math.PI):.8*Math.abs(Math.sin(u*Math.PI*3))})}
 // ---- modo enfoque (c_merida_enfoque.js): la cámara se acerca a una colonia vista desde fuera y viaja por el borde del tablero ----
 const smt=v=>v*v*(3-2*v),eio=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
-function perim(f){const r=(f%40+40)%40,a=Math.floor(r),u=r-a,p=cpos(a),q=cpos((a+1)%40);return [p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u]}
-function sideF(f){const m=Math.round(f/10),d=f-10*m;return Math.abs(d)<1?m-1+smt((d+1)/2):Math.floor(f/10)}   // gira suave al doblar una esquina
+function perim(f){const N=NB(),r=(f%N+N)%N,a=Math.floor(r),u=r-a,p=cpos(a),q=cpos((a+1)%N);return [p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u]}
+function sideF(f){const l=MGEO.L(),m=Math.round(f/l),d=f-l*m;return Math.abs(d)<1?m-1+smt((d+1)/2):Math.floor(f/l)}   // gira suave al doblar una esquina
 function fDist(){const t=Math.tan(CA.fov*Math.PI/360),Hf=H+Math.abs(ins.t-ins.b),wf=Math.max(80,W-ins.l-ins.r),hf=Math.max(80,H-ins.t-ins.b);
  return Math.max(3,Math.min(10,Math.max(2.4*Hf/(wf*2*t),2.3*Hf/(hf*2*t))))}
 function fPose(f,d){const a=-sideF(f)*Math.PI/2+FO.aw,[px,pz]=perim(f);return {x:px-Math.sin(a)*.3,z:pz-Math.cos(a)*.3,a,t:.62,k:fitV/d}}
@@ -249,7 +244,7 @@ function focus(i,dir){const now=performance.now();
  if(i==null||i<0){if(!FO)return;const b=Object.assign({},FO.back);b.a=VW.a+wrapA(b.a-VW.a);FT={out:1,from:Object.assign({},VW),to:b,t0:now,d:650};FO=null;return}
  if(!FO){const a0=-sideF(i)*Math.PI/2;FO={i,f:i,cf:i,aw:2*Math.PI*Math.round((VW.a-a0)/(2*Math.PI)),back:FT&&FT.out?FT.to:Object.assign({},VT)};
   FT={in:1,from:Object.assign({d:fitV/VW.k},VW),t0:now,d:750};back=null;touched=true;return}
- if(i===FO.i)return;const fw=((i-FO.i)%40+40)%40,df=dir<0?fw-40:fw;
+ if(i===FO.i)return;const N=NB(),fw=((i-FO.i)%N+N)%N,df=dir<0?fw-N:fw;
  FT={mv:1,f0:FO.cf,f1:FO.f+df,t0:now,d:Math.min(1200,480+Math.abs(df)*45)};FO.i=i;FO.f+=df}
 function fstep(now){const u=FT?Math.min(1,(now-FT.t0)/FT.d):1,e=eio(u);
  if(FT&&FT.out){const A=FT.from,Bk=FT.to;VK.forEach(q=>VT[q]=A[q]+(Bk[q]-A[q])*e);if(u>=1){FT=null;clampV()}return}
@@ -268,17 +263,18 @@ function tfx3(k,T,now){let e=TF[k];T.scale.set(1,1,1);if(!anim[k])T.position.y=.
  else if(e.k=='cobra'||e.k=='go'){const h=Math.sin(v*Math.PI);T.position.y+=h*(e.k=='go'?.7:.45);T.rotation.y+=(e.k=='go'?2:1)*Math.PI*2*(1-q*q*q)}
  else if(e.k=='quiebra'){const w=Math.min(1,v/.35),f=Math.max(0,(v-.35)/.65);T.rotation.z=w*w*Math.PI/2*.9;T.position.y-=f*f*1.2;T.scale.setScalar(Math.max(.01,1-f*.6))}}
 let mz=null;
-function sync(G,sel){G0=G;if(mz)mz.sync(G);
+function sync(G,sel){if(ready&&theme&&MK!==D.key){MK=D.key;topMat.map=boardTex(theme);topMat.needsUpdate=true;dynKey='';shownPos.length=0}   // otro mapa: tablero nuevo
+ G0=G;if(mz)mz.sync(G);
  G.players.forEach((_,k)=>{if(!toks[k]){toks[k]=piece(k);wasBk[k]=G.bk[k]?1:0;toks[k].visible=!G.bk[k];SC.add(toks[k]);arrs[k]=arrow(k);SC.add(arrs[k]);arrs[k].visible=!G.bk[k];shownPos[k]=G.pos[k];const [x,z]=slot(k,G);toks[k].position.set(x,.1,z);anim[k]=null}
   if(!G.bk[k]){wasBk[k]=0;toks[k].visible=arrs[k].visible=true}else if(!wasBk[k]){wasBk[k]=1;if(RMo())toks[k].visible=arrs[k].visible=false;else{react(k,'quiebra');setTimeout(()=>{if(G0&&G0.bk[k])toks[k].visible=arrs[k].visible=false},1500)}}const t=G.pos[k];
-  if(shownPos[k]!==t){const d=(t-shownPos[k]+40)%40,path=[];let cop=null;
+  if(shownPos[k]!==t){const N=NB(),J=JL(),Q=GJ(),d=(t-shownPos[k]+N)%N,path=[];let cop=null;
    // a la cárcel: si cayó en "Ve a la cárcel" o en una carta, primero llega caminando; luego viene la patrulla (c_merida_poli.js)
-   if(t===10&&G.jail[k]&&window.POLI){const s0=shownPos[k],n=(G.dice[0]||0)+(G.dice[1]||0),q=(s0+n)%40;cop={q:s0,w:0};if(n>=2&&B[q]&&(q==30||B[q].t=='s'||B[q].t=='c')){for(let j=1;j<=n;j++)path.push((s0+j)%40);cop={q,w:q==30?250:2300}}}
-   else if(d>0&&d<=12&&!(t===10&&G.jail[k]))for(let j=1;j<=d;j++)path.push((shownPos[k]+j)%40);else path.push(t);
+   if(t===J&&G.jail[k]&&window.POLI){const s0=shownPos[k],n=(G.dice[0]||0)+(G.dice[1]||0),q=(s0+n)%N;cop={q:s0,w:0};if(n>=2&&B[q]&&(q==Q||B[q].t=='s'||B[q].t=='c')){for(let j=1;j<=n;j++)path.push((s0+j)%N);cop={q,w:q==Q?250:2300}}}
+   else if(d>0&&d<=12&&!(t===J&&G.jail[k]))for(let j=1;j<=d;j++)path.push((shownPos[k]+j)%N);else path.push(t);
    shownPos[k]=t;anim[k]={path,cop,hp:window.MRIT?MRIT.hops(G,k,path,!!cop):null,t0:performance.now(),from:toks[k].position.clone()};if(fol&&!ptr.size&&!FO&&!FT){if(!back)back=Object.assign({},VT);touched=false;anim[k].fol=true}}
   else if(!anim[k]){const [x,z]=slot(k,G);toks[k].position.set(x,.1,z)}});
  if(G.rn!==rollN){if(rollN>=0){rollT=performance.now();dHit=0}rollN=G.rn;setDice(G.dice)}
- rebuild(G);selI=sel;selM.visible=sel>=0;if(sel>=0){const [x,z]=cpos(sel),s=side(sel),w=sel%10==0?1.5:1;selM.position.set(x,.106,z);selM.scale.set(s%2?1.5:w,s%2?w:1.5,1)}}
+ rebuild(G);selI=sel;selM.visible=sel>=0;if(sel>=0){const [x,z]=cpos(sel),s=side(sel),w=TW(sel);selM.position.set(x,.106,z);selM.scale.set(s%2?1.5:w,s%2?w:1.5,1)}}
 function setDice(v){dice.forEach((d,j)=>{const n=v[j]||1,m=d.material;d.visible=!j||!!v[1]||!v[0];m[2]=faces[n];m[3]=faces[7-n];const o=[1,2,3,4,5,6].filter(x=>x!==n&&x!==7-n);m[0]=faces[o[0]];m[1]=faces[7-o[0]];m[4]=faces[o[1]];m[5]=faces[7-o[1]]})}
 // ---- dados con peso: entran girando, rebotan tres veces cada vez más bajo (golpe y sacudida leve en el primero) y caen ya en su cara;
 // en dobles sale un aro del color del jugador ----

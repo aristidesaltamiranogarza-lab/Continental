@@ -28,7 +28,7 @@ function act(t){const w=why(cur,t);if(w){snd('bad');if(w.bl&&w.bl.length)blinkL(
 // ---- moverse entre tus colonias ----
 function to(i,d){if(i===cur)return;cur=i;snd('tick');const st=H.stage();if(H.is3d()&&st&&st.focus)st.focus(i,d);paint();lay()}
 function go(d){const L=list(),n=L.length;if(n<2)return;to(L[((L.indexOf(cur)+d)%n+n)%n],d)}
-function jump(i){if(G().own[i]!==H.me()){snd('bad');blinkL([i]);return}to(i,(i-cur+40)%40<=20?1:-1)}
+function jump(i){if(G().own[i]!==H.me()){snd('bad');blinkL([i]);return}to(i,(i-cur+MGEO.NB())%MGEO.NB()<=MGEO.NB()/2?1:-1)}
 const arrow=s=>go((s=='r')===H.is3d()?-1:1);   // en 3D la siguiente colonia del tablero queda a la izquierda
 // ---- pantalla ----
 function mk(){el=document.createElement('div');el.id='mufoc';el.className='mf';el.setAttribute('role','dialog');el.setAttribute('aria-label','Construir');

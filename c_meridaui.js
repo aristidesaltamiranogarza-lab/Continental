@@ -240,7 +240,7 @@ function cardEnd(ms){if(!cfx)return;const e=cfx.e;clearTimeout(e._t);e._t=setTim
 function yourTurn(){if(!active())return;const e=document.createElement('div');e.className='mu-yt';e.innerHTML=`<div>${tok(me(),'lg')}<b>¡Te toca!</b></div>`;e.style.cssText=`top:${ins.t}px;bottom:${ins.b}px;right:${ins.r}px`;
  document.body.appendChild(e);setTimeout(()=>e.remove(),1900);try{if(navigator.vibrate)navigator.vibrate([90,60,90])}catch(_){}}
 // ---- enganche con game.js ----
-GM.merida.body=function(){if(!active())return origBody();
+GM.merida.body=function(){if(V.G&&window.MERD)MERD.use(V.G.o);if(!active())return origBody();
  const sc=document.getElementById('musc');keep.sc=sc?sc.scrollTop:keep.sc;const pl=document.getElementById('mupls');keep.pl=pl?pl.scrollLeft:null;
  const ae=document.activeElement;keep.f=ae&&ae.id&&/^mu/.test(ae.id)?{id:ae.id,s:ae.selectionStart,e:ae.selectionEnd}:null;
  try{ok=true;return hud()}catch(e){console.warn('Mérida UI:',e);ok=false;return origBody()}};

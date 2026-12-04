@@ -1,11 +1,14 @@
 // Mérida en Venta: juego original de compra y renta con colonias de Mérida. 2 a 6 jugadores; bots en g_merida_bot.js. Gana el último que no quiebra.
 // Tablero y cartas en merida_data.js. Estados del turno (G.st): roll (tirar) · buy (comprar o no) · end (terminar turno).
 // Encima del turno pueden ir capas que lo bloquean: G.auc (subasta), G.debts (deudas en fila: la primera la resuelve su deudor).
-const D=require('./merida_data.js'),B=D.board,NB=B.length,JAIL=D.jail,BAIL=D.bail,AUC_MS=12000,AWAY_MS=180000;
+const D=require('./merida_data.js'),B=D.board,BAIL=D.bail,AUC_MS=12000,AWAY_MS=180000;
 // reglas opcionales: dbl x2 renta con grupo completo · pot bote de vacaciones · auc subasta · jr sin renta si el dueño está en la cárcel
 // mort hipotecas · even construcción pareja · cash dinero inicial · qa abandono → subasta de sus propiedades
-const OPTS={dbl:false,pot:false,auc:true,jr:false,mort:true,even:true,cash:1500,qa:false,tl:0};   // tl: minutos de partida (0 = sin límite)
-const GR=[],RR=[],UU=[];B.forEach((s,i)=>{if(s.t=='p')(GR[s.g]=GR[s.g]||[]).push(i);if(s.t=='r')RR.push(i);if(s.t=='u')UU.push(i)});
+const OPTS={mapa:'clasico',tema:'merida',dbl:false,pot:false,auc:true,jr:false,mort:true,even:true,cash:1500,qa:false,tl:0};   // tl: minutos de partida (0 = sin límite)
+const GR=D.GR,RR=[],UU=[];let NB=0,JAIL=10;
+// el mapa de la partida (G.o.mapa / G.o.tema) se arma antes de cada entrada; los arreglos son los mismos, solo cambia su contenido
+function U(G){const o=G&&G.o||G||{};D.use(o);if(NB===B.length&&U.k===D.key)return;U.k=D.key;NB=B.length;JAIL=D.jail;RR.length=UU.length=0;B.forEach((s,i)=>{if(s.t=='r')RR.push(i);if(s.t=='u')UU.push(i)})}
+U({});
 const JF={s:D.cards.s.findIndex(c=>c.jf),c:D.cards.c.findIndex(c=>c.jf)};
 function shuf(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 // las cartas usadas van a un descarte; cuando la pila se acaba se baraja el descarte (G.sh cuenta las barajadas para la animación)
@@ -14,7 +17,7 @@ function reshuf(G,k,d){if(G.dk[d].length||!G.dp||!G.dp[d].length)return;G.dk[d]=
 const lg=(G,k,t)=>{(G.log=G.log||[]).push({k,t,n:G.ln=(G.ln||0)+1});if(G.log.length>14)G.log.shift()};
 const $=v=>'$'+v,pn=(G,k)=>k>=0?G.players[k].name:'el banco',alive=G=>G.players.map((_,k)=>k).filter(k=>!G.bk[k]);
 const after=(G,k)=>G.again&&!G.jail[k]?'roll':'end';
-function start(R){const o=Object.assign({},OPTS,R.opts),n=R.players.length;
+function start(R){const o=Object.assign({},OPTS,R.opts);U(o);const n=R.players.length;
  R.G={phase:'orden',round:0,tc:0,turn:0,ord:{g:[[...Array(n).keys()]],r:Array(n).fill(0),w:Array(n).fill(1)},players:R.players.map(p=>({id:p.id,name:p.name})),o,
   cash:Array(n).fill(o.cash),pos:Array(n).fill(0),jail:Array(n).fill(0),jfc:R.players.map(()=>[]),bk:Array(n).fill(0),
   own:Array(NB).fill(-1),hs:Array(NB).fill(0),mg:Array(NB).fill(0),dice:[0,0],rn:0,dbl:0,again:false,st:'roll',pot:0,tEnd:o.tl?Date.now()+o.tl*60000:0,
@@ -83,7 +86,7 @@ function won(G){const L=alive(G);if(L.length>1)return false;G.phase='final';G.wi
 // ---- subasta: cada puja reinicia el reloj; si nadie puja en AUC_MS, se la lleva el más alto ----
 function aucStart(R,sq){const G=R.G,a=G.auc={sq,bid:0,hi:-1,in:alive(G),t:Date.now()+AUC_MS,id:(G.aid=(G.aid||0)+1)};lg(G,-1,'¡Subasta de '+B[sq].n+'!');aucTimer(R,a)}
 function aucTimer(R,a){const G=R.G;setTimeout(()=>{if(R.G!==G||G.auc!==a)return;if(Date.now()<a.t-30)return aucTimer(R,a);aucEnd(R);if(R.poke)R.poke()},Math.max(50,a.t-Date.now()+40))}
-function aucEnd(R){const G=R.G,a=G.auc;G.auc=null;
+function aucEnd(R){U(R.G);const G=R.G,a=G.auc;G.auc=null;
  if(a.hi>=0&&!G.bk[a.hi]&&G.cash[a.hi]>=a.bid){G.cash[a.hi]-=a.bid;G.own[a.sq]=a.hi;lg(G,a.hi,'ganó la subasta: '+B[a.sq].n+' por '+$(a.bid)+' pesos')}
  else lg(G,-1,'Nadie compró '+B[a.sq].n+': sigue siendo del banco');
  while(G.aq.length&&G.own[G.aq[0]]>=0)G.aq.shift();if(G.aq.length)aucStart(R,G.aq.shift());settle(G)}
@@ -171,4 +174,5 @@ function kick(R,k){quit(R,k)}
 function tick(R){const G=R.G;if(!G||(G.phase!='play'&&G.phase!='orden'))return;const now=Date.now();let ch=0;
  R.players.forEach((p,k)=>{if(!G.bk[k]&&p.out){quit(R,k);ch=1}});if(ch&&R.poke)R.poke()}
 const bot=require('./g_merida_bot.js')({B,GR,D,BAIL});
-module.exports={id:'merida',name:'Mérida en Venta',min:2,max:6,opts:OPTS,rng:{cash:[500,5000],tl:[0,120]},start,view,act,kick,tick,bot,reanuda:(R,ms)=>{const G=R.G;if(G&&G.tEnd)G.tEnd+=ms},_:{B,GR,rent,broke}};
+const W=f=>function(R){U(R&&R.G||R&&R.opts);return f.apply(this,arguments)};
+module.exports={id:'merida',name:'Mérida en Venta',min:2,max:6,opts:OPTS,rng:{cash:[500,5000],tl:[0,120]},ops:{mapa:Object.keys(D.MAPAS),tema:Object.keys(D.TEMAS)},start,view:W(view),act:W(act),kick:W(kick),tick:W(tick),bot:W(bot),U,reanuda:(R,ms)=>{const G=R.G;if(G&&G.tEnd)G.tEnd+=ms},_:{B,GR,rent,broke}};

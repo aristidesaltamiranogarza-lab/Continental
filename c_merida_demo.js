@@ -11,14 +11,14 @@ function hotel(){const G=base(),L=props();let i=L.find(i=>G.hs[i]==4);if(i!=null
  i=L.find(i=>G.hs[i]<4);if(i==null)return;if(G.own[i]<0)G.own[i]=me();G.hs[i]=4;go();setTimeout(()=>{if(DS===G){G.hs[i]=5;go()}},1700)}
 function vende(){const G=base(),i=props().find(i=>G.hs[i]>0);if(i==null)return;G.hs[i]--;go()}
 function tira(G,a,b){G.dice=[a,b];G.rn=(G.rn|0)+1}
-function mueve(){const G=base(),k=me(),a=1+Math.random()*6|0,b=1+Math.random()*6|0;G.jail[k]=0;tira(G,a,b);G.pos[k]=(G.pos[k]+a+b)%40;go()}
+function mueve(){const G=base(),k=me(),a=1+Math.random()*6|0,b=1+Math.random()*6|0;G.jail[k]=0;tira(G,a,b);G.pos[k]=(G.pos[k]+a+b)%MGEO.NB();go()}
 // a la cárcel: desde la casilla anterior para que llegue caminando; con carta, cae en Suerte (27) y sale la carta de la cárcel
 function carcel(carta){const G=base(),k=me();G.jail[k]=0;G.pos[k]=carta?20:23;go();
  setTimeout(()=>{if(DS!==G)return;tira(G,3,4);G.pos[k]=10;G.jail[k]=1;go();if(carta)MRU.carta({d:'s',id:9,k,n:Date.now()},7*180+200)},700)}
 function carta(d){const n=MR.D.cards[d].length;MRU.carta({d,id:Math.random()*n|0,k:me(),n:Date.now()},0)}
 // caer en una colonia ajena con n casas (5 = hotel): saltos lentos al acercarse y caída que sacude (MRIT)
-function caer(n){const G=base(),k=me(),N=G.players.length,o=(k+1)%N,q=[...Array(9)].map((_,j)=>(G.pos[k]+4+j)%40).find(i=>B()[i].t=='p');if(q==null)return;
- G.jail[k]=0;G.own[q]=o;G.mg[q]=0;G.hs[q]=n;go();setTimeout(()=>{if(DS!==G)return;const d=(q-G.pos[k]+40)%40,a=Math.max(1,Math.min(6,d-1));tira(G,a,d-a);G.pos[k]=q;go()},n?1500:300)}
+function caer(n){const G=base(),k=me(),N=G.players.length,o=(k+1)%N,q=[...Array(9)].map((_,j)=>(G.pos[k]+4+j)%MGEO.NB()).find(i=>B()[i].t=='p');if(q==null)return;
+ G.jail[k]=0;G.own[q]=o;G.mg[q]=0;G.hs[q]=n;go();setTimeout(()=>{if(DS!==G)return;const d=(q-G.pos[k]+MGEO.NB())%MGEO.NB(),a=Math.max(1,Math.min(6,d-1));tira(G,a,d-a);G.pos[k]=q;go()},n?1500:300)}
 // fin de partida ganada: el resumen (MFIN) con números de ejemplo
 function fin(){const G=structuredClone(V.G),k=me(),N=G.players.length,o=(k+1)%N,L=props(),i=L.find(i=>G.own[i]===k)??L[L.length-1];
  G.phase='final';G.win=k;G.trade=null;G.auc=null;const z=()=>Array(N).fill(0);G.sx={ern:{[i]:1850},rr:z(),rp:z(),jl:z()};

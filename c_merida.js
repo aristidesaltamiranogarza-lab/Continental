@@ -2,7 +2,7 @@
 // La pantalla de juego es c_meridaui.js con c_merida2d.js / c_merida3d.js. Usa sala, chat y sonidos de game.js (send, render, sfx, banner...).
 (function(){
 const D=window.MERD;if(!D||typeof GM==='undefined'){console.warn('Mérida: falta merida_data.js');return}
-const B=D.board,GR=[];B.forEach((s,i)=>{if(s.t=='p')(GR[s.g]=GR[s.g]||[]).push(i)});
+const B=D.board,GR=D.GR;   // los arma D.use con el mapa de la partida
 
 const $m=v=>'$'+Number(v||0).toLocaleString('es-MX'),pc=k=>D.pcol[k%6],FI=D.tok.map(t=>t[1]);
 // ficha de cada asiento: la que eligió en la sala (el servidor no deja repetir); los que no eligieron (bots) toman las libres en orden
@@ -22,7 +22,10 @@ let aucEnd=0,aucId=-1,winN=-1;
 const OPN=[['auc','Subasta si nadie compra'],['even','Construcción pareja'],['mort','Hipotecas (50% del precio)'],['dbl','x2 renta con grupo completo'],['pot','Bote de vacaciones'],['jr','Sin renta si el dueño está en la cárcel'],['qa','Abandono: sus propiedades se subastan']];
 function lobby(host){fiAuto();const o=V.opts||{},t=([k,n])=>host?`<button class="b g sm2${o[k]?' on':''}" onclick="send({t:'opts',o:{${k}:${!o[k]}}})">${n}: ${o[k]?'Sí':'No'}</button>`:`<div class="top">${n}: <b>${o[k]?'Sí':'No'}</b></div>`;
  const cs=[1000,1500,2000,2500,3000].map(v=>host?`<button class="b g sm2${o.cash==v?' on':''}" onclick="send({t:'opts',o:{cash:${v}}})">${$m(v)}</button>`:'').join('');
- return `<div class="box"><b>Reglas de esta sala</b><br>${OPN.map(t).join('')}<div class="top">Dinero inicial: <b>${$m(o.cash)}</b></div>${cs}<div class="top">Duración: <b>${o.tl?o.tl+' min (gana la mayor fortuna)':'Hasta que quede uno'}</b></div>${host?[0,30,45,60].map(v=>`<button class="b g sm2${(o.tl||0)==v?' on':''}" onclick="send({t:'opts',o:{tl:${v}}})">${v?v+' min':'Sin límite'}</button>`).join(''):''}</div>`
+ // tablero: mapa (cuántas casillas) y juego de nombres, independientes
+ const sel=(k,L,v)=>Object.keys(L).map(x=>host?`<button class="b g sm2${v==x?' on':''}" onclick="send({t:'opts',o:{${k}:'${x}'}})">${L[x].n}<small style="display:block;opacity:.7">${L[x].d}</small></button>`:(v==x?`<div class="top">${L[x].n} · <b>${L[x].d}</b></div>`:'')).join('');
+ const mp=`<div class="box"><b>Tablero</b><br>${sel('mapa',D.MAPAS,o.mapa||'clasico')}<div class="top">Nombres</div>${sel('tema',D.TEMAS,o.tema||'merida')}</div>`;
+ return mp+`<div class="box"><b>Reglas de esta sala</b><br>${OPN.map(t).join('')}<div class="top">Dinero inicial: <b>${$m(o.cash)}</b></div>${cs}<div class="top">Duración: <b>${o.tl?o.tl+' min (gana la mayor fortuna)':'Hasta que quede uno'}</b></div>${host?[0,30,45,60].map(v=>`<button class="b g sm2${(o.tl||0)==v?' on':''}" onclick="send({t:'opts',o:{tl:${v}}})">${v?v+' min':'Sin límite'}</button>`).join(''):''}</div>`
   +(host?`<div class="box"><b>Bots</b><br><button class="b g sm2" ${V.players.length>=6?'disabled':''} onclick="send({t:'addbot'})">Agregar bot</button><div class="top">Juegan solos. Para quitar uno, usa «Expulsar» en la lista.</div></div><button class="b" ${V.players.length<2?'disabled':''} onclick="send({t:'start'})">Empezar partida</button><div class="top">De 2 a 6 jugadores.</div>`:'')}
 const rules=`<details><summary>Reglas</summary>Juego de compra y renta en Mérida. Gana el último que no quiebre. Todos empiezan con el dinero de la sala (normalmente $1,500) y cobran $200 cada vez que pasan por la Salida.
  En tu turno tiras dos dados y avanzas. Si caes en una propiedad sin dueño puedes comprarla; si no, se subasta (si la regla está prendida). Si tiene dueño, le pagas renta.

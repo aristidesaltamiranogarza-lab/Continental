@@ -9,7 +9,7 @@ Object.assign(HZI.D,{
  regalo:'M4 9h16v4H4zM5 13h14v8H5zM12 9v12M12 9C11 6 7 5 7 7.5S10 9 12 9c2 0 5-.5 5-1.5S13 6 12 9',
  recibo:'M6 3h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 21zM9 8h6M9 12h6M9 16h4',
  bus:'M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v12H5zM5 11h14M8 17v3M16 17v3M8 14h.01M16 14h.01M9 6h6',
- rayo:'M13 2L5 14h6l-1 8 8-12h-6z',
+ rayo:'M13 2L5 14h6l-1 8 8-12h-6z',gota:'M12 2C9 7 6 10 6 14a6 6 0 0 0 12 0c0-4-3-7-6-12z',flama:'M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 1 3 2 4 1-3 1-6 1-9z',
  hotel:'M5 21V5h14v16M3 21h18M9 9h.01M15 9h.01M9 13h.01M15 13h.01M10 21v-4h4v4',
  llave:'M5 15a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0M10.5 12.5L19 4M16 7l2.5 2.5',
  martillo:'M14 4l6 6-3 3-6-6zM12.5 8.5L4 17a1.4 1.4 0 0 0 3 3l8.5-8.5',
@@ -27,7 +27,7 @@ Object.assign(HZI.D,{
  panucho:'M3 14a9 4 0 0 0 18 0zM5 13c1-2 3-2 4-1s3 0 4-1 3 0 4 1 2 1 2 1',
  huipil:'M8 3L3 7l2 3 3-1v12h8V9l3 1 2-3-5-4c-1 2-3 2-4 2S9 5 8 3zM8 13h8M8 16h8',
  guayabera:'M8 3L3 6l2 4 3-1v12h8V9l3 1 2-4-5-3-4 4zM10 12v8M14 12v8'});
-const SQ={go:'salida',jail:'carcel',free:'playa',gtj:'policia',s:'suerte',c:'regalo',tax:'recibo',r:'bus'},UT={CFE:'rayo',JAPAY:'gota'};
+const SQ={go:'salida',jail:'carcel',free:'playa',gtj:'policia',s:'suerte',c:'regalo',tax:'recibo',r:'bus'},UT={CFE:'rayo',JAPAY:'gota',CONAGUA:'gota',Gas:'flama','Gas LP':'flama'};
 const sq=s=>s.t=='u'?UT[s.n]||'idea':SQ[s.t]||'';
 window.MIC={sq,h:(n,c)=>n?HZI.h(n,c):'',s:(s,c)=>{const n=sq(s);return n?HZI.h(n,c):''},draw:HZI.draw};
 })();

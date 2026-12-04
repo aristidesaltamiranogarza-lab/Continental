@@ -19,15 +19,17 @@ Meta: que Mérida se vea, suene y se sienta como Colonos (tablero horneado en Bl
 - Arte nuevo (cartas, escrituras, ilustraciones): preview y aprobación antes de commit.
 - Skills: casa-ui (toda UI), blender-core + blender-game-optimization + blender-texture-baking + blender-asset-qa (todo modelo y horneado), blender-export-pipelines (GLB web), threejs-animation y particle-system (FX), shader-glsl (solo si hace falta), dataviz (resumen final).
 
-## M0. Mapas de cualquier tamaño — medium
-1. [ ] merida_data.js: `MAPAS={clasico,gran,express,yucatan}`; cada mapa = lista de casillas en orden + grupos, precios y rentas propios. La cárcel, "ve a la cárcel" y la Salida se buscan en la lista.
-2. [ ] Cartas por destino con nombre (`go:'max'` = la más cara, `go:'go'`, `near:'r'`) en vez de índice.
-3. [ ] g_merida.js: el mapa se elige en `start(R)` (`opts.mapa`), se guarda en G y todo usa G.B/G.NB/G.jail.
-4. [ ] c_merida3d.js y c_merida2d.js: `cpos/side/pick/fit` para L=NB/4 por lado (las casillas se adelgazan, las esquinas no). Ruta de la ficha con `%NB`.
-5. [ ] Bots: el valor de cada grupo se calcula del mapa (no tablas fijas).
-6. [ ] tests/merida_mapas.js: 200 partidas de bots por mapa sin trabarse; duración media por mapa.
-- Mapas: **Clásico 40** (el de hoy), **Gran Mérida 48** (12 por lado como el ejemplo: más servicios, impuestos y cartas; 9 grupos), **Express 32** (8 por lado, partida de ~25 min), **Yucatán 48** (pueblos: Progreso, Izamal, Valladolid, Celestún...).
-- Termina cuando: los 4 mapas se juegan de principio a fin en 2D y 3D.
+## M0. Mapas de cualquier tamaño y juegos de nombres — medium (hecho 4 dic)
+1. [x] merida_data.js: `MAPAS` (orden de casillas) y `TEMAS` (nombres) independientes; `D.use({mapa,tema})` llena los mismos arreglos (board, gcol, hc, GR, cards). Precios y rentas de los mapas nuevos salen del precio (tabla del clásico).
+2. [x] Cartas con destino relativo (`{g:fracción,i}`, `{r:n}`) y `{n}` en el texto.
+3. [x] g_merida.js: `U(G)` antes de cada entrada; opciones `mapa`/`tema` (server.js acepta textos de `M.ops`).
+4. [x] c_merida_geo.js (MGEO) para 3D, 2D, policía, ritmo y enfoque.
+5. [x] Selector de Tablero y Nombres en la sala; `/prueba?g=merida&mapa=gran&tema=yucatan`.
+6. [x] tests/merida_mapas.js: todas las combinaciones y dos salas con mapas distintos a la vez.
+- Mapas: **Clásico 40**, **Gran Mérida 48** (12 por lado, 11 grupos, 3 servicios), **Exprés 32**.
+- Nombres (sirven en cualquier mapa): **Mérida** (colonias), **Yucatán** (pueblos y playas), **México** (ciudades). No se usan los nombres del juego original (El Muelle, Carolina del Norte...): son contenido de otro juego.
+- Falta: miniatura animada del mapa en la sala (M7); que Exprés dure de verdad menos (hoy ~210 turnos contra 245: subir el dinero de la Salida o empezar con una propiedad).
+- Agregar un mapa: una línea `t:` en MAPAS (múltiplo de 4, esquinas go/jail/free/gtj en 0, L, 2L, 3L). Agregar nombres: 11 grupos de 3 en TEMAS.
 
 ## M1. Tablero horneado — high (avisar)
 1. [ ] blender/merida_tablero.py: cartón grueso con canto, marco de madera, casillas en bajorrelieve, esquinas ilustradas (Salida en la Plaza Grande, Cárcel, Vacaciones en Progreso, Ve a la cárcel). Una base por tamaño (32/40/48), no por mapa.
