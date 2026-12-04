@@ -49,8 +49,8 @@ Meta: que Mérida se vea, suene y se sienta como Colonos (tablero horneado en Bl
 3. [ ] Esquinas del tablero (M1) con el mismo estilo.
 
 ## M4. Sonido — low (con ElevenLabs)
-1. [ ] SONIDOS_MERIDA.md: encargo con prompts (dados, ficha que da pasos, pagar/cobrar con variantes, comprar, casa, hotel, subasta y martillo, cárcel, salir de la cárcel, bancarrota, gana, carta, ambiente de plaza con trova lejana).
-2. [ ] Generalizar COSND a `SND` con un catálogo por juego; Mérida usa su lista.json.
+1. [x] SONIDOS_MERIDA.md: 20 sonidos de los paquetes CC0 de Kenney (sin ElevenLabs); subasta, quiebra y gana sintetizados.
+2. [x] c_snd.js (SND.crea): motor común; Colonos (COSND) y Mérida (MSND, suena las jugadas desde G.log) lo usan.
 
 ## M5. Jugadas desde el registro — medium
 1. [ ] c_merida_fx.js (MFXJ): lee G.log como COFX y dispara cada animación (renta: billetes vuelan al dueño; compra: escritura gira a la mano; casa: cae con polvo; subasta: martillo; cárcel: rejas). Absorbe _dinero/_ritmo/_vuelta sin perder lo que ya gusta.
@@ -81,9 +81,10 @@ M0 (hecho) → Exprés más corto + M7.1 → M4 (barato y se nota mucho) → M5 
 ## Siguiente
 "continúa el plan de monopoly" = seguir este archivo (Mérida en Venta, NO Monopoly Deal). Tomar el primer paso sin [x] del orden recomendado:
 1. (hecho 4 dic) Exprés más corto y miniatura del mapa.
-2. M4: escribir SONIDOS_MERIDA.md (prompts para ElevenLabs, como SONIDOS_COLONOS.md) y generalizar COSND. El usuario genera los audios.
+2. (hecho 4 dic) M4 sonidos. Sigue M5 (c_merida_fx.js: jugadas desde el registro).
 Pasos high (M1) y arte nuevo (M3): avisar antes y pedir aprobación del look.
 
 ## Registro
 - 4 dic: plan escrito; M0 hecho (mapas 32/40/48, nombres Mérida/Yucatán/México, selector en la sala). Decidido: no usar los nombres del Monopoly original.
 - 4 dic: Exprés con rentas ×1.3 (~57% del Clásico); miniatura viva del mapa en la sala (MMINI). Sigue M4.
+- 4 dic: M4 hecho con Kenney CC0 (20 sonidos) y motor SND común. Sigue M5.

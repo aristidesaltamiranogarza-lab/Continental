@@ -5,7 +5,7 @@
 // En 2D es un carrusel plano de cartas. c_meridaui.js llama MENF.init(H), MENF.sync() tras cada render y MENF.close(1) al salir.
 (function(){
 let H=null,el=null,on=false,cur=-1,raf=0,cnt=null,dn=null,botPx=0;
-const RMo=()=>typeof RM!=='undefined'&&RM,snd=k=>{if(typeof sfx=='function')sfx(k)},G=()=>H.G,q=s=>el.querySelector(s);
+const RMo=()=>typeof RM!=='undefined'&&RM,snd=k=>{if(typeof msfx=='function')msfx(k)},G=()=>H.G,q=s=>el.querySelector(s);
 const SVG=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const XI=()=>window.UI&&UI.ico?UI.ico('x'):SVG('<path d="M6 6l12 12M18 6L6 18"/>'),AL=SVG('<path d="M15 5l-7 7 7 7"/>'),AR=SVG('<path d="M9 5l7 7-7 7"/>');
 const hsI=h=>h==5?'<i class="mf-h ht"></i>':'<i class="mf-h"></i>'.repeat(h||0);

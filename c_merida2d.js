@@ -99,7 +99,7 @@ function step(now){let busy=false;const G=G0;
 // la ficha cayó fuerte en una colonia con casas u hotel (MRIT): las casas brincan y la casilla tiembla; entre más casas, más fuerte
 function sacude(i,a){const c=cells[i];if(!c||!c.animate)return;const b=c.querySelector('.m2bar'),q=n=>Array.from({length:7},(_,j)=>{const f=(1-j/6);return {transform:n(j%2?-1:1,f)}});
  if(b)b.animate(q((s,f)=>`translateY(${-(4+10*a)*f*(s>0?1:.3)}px) rotate(${s*(4+10*a)*f}deg)`).concat([{transform:'none'}]),{duration:600+500*a,easing:'ease-out'});
- c.animate(q((s,f)=>`translate(${s*(1+3*a)*f}px,0)`).concat([{transform:'none'}]),{duration:400+300*a});if(typeof sfx=='function')sfx('place');try{if(navigator.vibrate)navigator.vibrate(30+60*a)}catch(_){}}
+ c.animate(q((s,f)=>`translate(${s*(1+3*a)*f}px,0)`).concat([{transform:'none'}]),{duration:400+300*a});if(typeof msfx=='function')msfx('place');try{if(navigator.vibrate)navigator.vibrate(30+60*a)}catch(_){}}
 // ---- casillas que cambian: dueño, casas, hipoteca ----
 let FG0=null;
 function syncCells(G,sel){const key=JSON.stringify([G.own,G.hs,G.mg]);
@@ -108,11 +108,11 @@ function syncCells(G,sel){const key=JSON.stringify([G.own,G.hs,G.mg]);
   const bar=e.querySelector('.m2bar');if(bar)bar.innerHTML=h==5?HOTEL:HOUSE.repeat(h)}
   // grupo completo: marco del color del dueño; si se acaba de completar, una luz recorre el grupo
   const FG=[];MR.GR.forEach((L,g)=>{const o=G.own[L[0]];const f=o>=0&&L.every(j=>G.own[j]===o);L.forEach(i=>cells[i].classList.toggle('full',f));if(f)FG.push(g+':'+o)});
-  if(FG0&&!RM)FG.forEach(k=>{if(FG0.includes(k))return;const [g,o]=k.split(':').map(Number);MR.GR[g].forEach((i,j)=>cells[i].animate([{boxShadow:'inset 0 0 0 0 transparent'},{boxShadow:'inset 0 0 0 calc(var(--u)*.6) '+MR.pc(o)},{boxShadow:'inset 0 0 0 0 transparent'}],{duration:700,delay:j*160,easing:'ease-out'}));if(typeof sfx=='function')sfx('go')});
+  if(FG0&&!RM)FG.forEach(k=>{if(FG0.includes(k))return;const [g,o]=k.split(':').map(Number);MR.GR[g].forEach((i,j)=>cells[i].animate([{boxShadow:'inset 0 0 0 0 transparent'},{boxShadow:'inset 0 0 0 calc(var(--u)*.6) '+MR.pc(o)},{boxShadow:'inset 0 0 0 0 transparent'}],{duration:700,delay:j*160,easing:'ease-out'}));if(typeof msfx=='function')msfx('go')});
   FG0=FG}
  if(sel!==selI){if(selI>=0&&cells[selI])cells[selI].classList.remove('sel');selI=sel;if(sel>=0&&cells[sel])cells[sel].classList.add('sel')}}
 function syncDice(G){if(G.rn===rollN)return;const first=rollN<0;rollN=G.rn;if(!G.dice[0]){diceEl.innerHTML='';return}
- diceEl.innerHTML=die(G.dice[0])+(G.dice[1]?die(G.dice[1]):'');if(!first&&!RM){const d=G.dice[0]===G.dice[1];diceEl.style.setProperty('--dc',MR.pc(G.turn));diceEl.classList.remove('roll','dbl');void diceEl.offsetWidth;diceEl.classList.add('roll');if(d)diceEl.classList.add('dbl');if(typeof sfx=='function')setTimeout(()=>sfx('tick'),380)}}
+ diceEl.innerHTML=die(G.dice[0])+(G.dice[1]?die(G.dice[1]):'');if(!first&&!RM){const d=G.dice[0]===G.dice[1];diceEl.style.setProperty('--dc',MR.pc(G.turn));diceEl.classList.remove('roll','dbl');void diceEl.offsetWidth;diceEl.classList.add('roll');if(d)diceEl.classList.add('dbl');if(typeof msfx=='function')setTimeout(()=>msfx('dado_cae'),380)}}
 // ---- ciclo: solo corre mientras hay algo moviéndose ----
 function kick(){if(!raf&&shown)raf=requestAnimationFrame(loop)}
 function loop(now){raf=0;if(!shown||!G0)return;let busy=step(now);

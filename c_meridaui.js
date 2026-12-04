@@ -205,7 +205,7 @@ function effects(){const G=V.G,m=me(),c={cash:G.cash.slice(),turn:G.turn,tc:G.tc
 function turnInView(){const pl=document.getElementById('mupls'),e=pl&&pl.querySelector('.mu-pl.on');if(!e)return;const a=e.offsetLeft-pl.offsetLeft,b=a+e.offsetWidth;if(a<pl.scrollLeft||b>pl.scrollLeft+pl.clientWidth)pl.scrollLeft=a-12}
 function money(k,d){if(!active())return;const el=document.querySelector(`.mu-pl[data-seat="${k}"]`);if(!el)return;const r=el.getBoundingClientRect(),f=document.createElement('div');
  f.className='mu-mf '+(d>0?'up':'dn');f.textContent=(d>0?'+':'−')+$m(Math.abs(d));f.style.left=Math.max(40,Math.min(innerWidth-40,r.left+r.width/2))+'px';f.style.top=(r.bottom+2)+'px';if(window.MANI)MANI.go(k);
- document.body.appendChild(f);setTimeout(()=>f.remove(),1800);if(k===me())sfx(d>0?'go':'tick')}
+ document.body.appendChild(f);setTimeout(()=>f.remove(),1800)}
 // la carta sale de la pila del tablero, vuela al centro volteándose, se queda un momento y regresa a su pila (también la usa el menú de animaciones, c_merida_demo.js)
 const CIN=650,CHOLD=1800,COUT=520,cRM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(_){return false}};
 const pileAt=d=>{const st=stage();try{return st&&st.cardAt?st.cardAt(d):null}catch(_){return null}};
@@ -221,7 +221,7 @@ function cardFx(c){if(!active())return;const cd=D.cards[c.d]&&D.cards[c.d][c.id]
  const ic=c.d=='s'?MIC.h('suerte'):MIC.h('regalo'),t=c.d=='s'?'Suerte':'Comunidad';
  e.innerHTML=`<div class="mu-cf" role="dialog" aria-label="Carta"><div class="fc mu-back"><b>${ic}</b><span>${t}</span></div>
   <div class="fc mu-front"><h5>${ic} ${t}</h5><p>${esc(cd.t)}</p><small>${tok(c.k,'xs')} ${nm(c.k)}</small></div></div>`;
- e.style.cssText=`top:${ins.t}px;bottom:${ins.b}px;right:${ins.r}px`;e.onclick=()=>cardOff();document.body.appendChild(e);sfx('card');
+ e.style.cssText=`top:${ins.t}px;bottom:${ins.b}px;right:${ins.r}px`;e.onclick=()=>cardOff();document.body.appendChild(e);msfx('card');
  const f=e.firstChild,r=cRM()?null:pileAt(c.d);
  if(r){const p=cFrom(f,r),o={duration:CIN,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'};
   f.animate([{transform:cT(p.x,p.y,p.a,p.k,0),offset:0},{transform:cT(p.x*.35,p.y*.35-30,p.a*.35,(p.k+1)/2,90),offset:.5},{transform:cT(0,0,0,1.03,180),offset:.85},{transform:cT(0,0,0,1,180),offset:1}],o);cFaces(f,o,1)}
@@ -253,22 +253,22 @@ function off(){if(!on)return;on=false;if(window.MENF)MENF.close(1);document.docu
 setInterval(()=>{if(on&&!active())off()},400);
 let rzT=0;addEventListener('resize',()=>{if(!on)return;clearTimeout(rzT);rzT=setTimeout(()=>{bMax=0;if(active())render()},120)});
 window.MRU={carta:(cc,dl)=>showCard(cc,dl||0),stage:()=>stage(),get selected(){return sel},get insets(){return ins},
- a:(t,sq)=>{sfx('tick');send(sq!=null?{t,sq}:{t})},
- sel:i=>{if(i!=null&&i>=0&&i!==sel&&window.MENF&&MENF.can(i)){sel=-1;sfx('tick');MENF.open(i);return}{const n=i==null||i<0||i===sel?-1:i;if(sel>=0&&n!==sel&&window.MANI)MANI.out(".mu-peek","peek");sel=n}sfx("tick");render()},
- foc:i=>{if(i>=0&&window.MENF&&MENF.can(i)){sel=-1;sfx('tick');MENF.open(i);return}if(i>=0)MRU.a('build',i)},
- ficha:i=>{sel=i;sfx('tick');render()},
- tab:t=>{const o=tab;tab=wide()?t||'jug':t&&t!==tab?t:null;if(o&&!tab&&window.MANI)MANI.out('.mu-sheet','sheet');keep.sc=0;sfx('tick');render()},
- menu:o=>{if(menu&&!o&&window.MANI)MANI.out('.mu-modal','modal');menu=!!o;sfx('tick');render()},
- mode:x=>{mode=x||(stageName()=='3d'?'2d':'3d');hintT=0;lss('merida_3d',mode=='3d'?'1':'0');menu=false;topv=false;sfx('tick');render()},
- theme:t=>{theme=t=='oscuro'?'oscuro':'menta';lss('mr_theme',theme);sfx('tick');render()},
- follow:x=>{follow=x==null?!follow:!!x;lss('mr_follow',follow?'1':'0');sfx('tick');render()},
- cam:c=>{const st=stage();if(c=='top')topv=!topv;if(c=='home')topv=false;if(st)st.cam(c=='top'?(topv?'top':'untop'):c);sfx('tick');render()},
+ a:(t,sq)=>{msfx('tick');send(sq!=null?{t,sq}:{t})},
+ sel:i=>{if(i!=null&&i>=0&&i!==sel&&window.MENF&&MENF.can(i)){sel=-1;msfx('tick');MENF.open(i);return}{const n=i==null||i<0||i===sel?-1:i;if(sel>=0&&n!==sel&&window.MANI)MANI.out(".mu-peek","peek");sel=n}msfx("tick");render()},
+ foc:i=>{if(i>=0&&window.MENF&&MENF.can(i)){sel=-1;msfx('tick');MENF.open(i);return}if(i>=0)MRU.a('build',i)},
+ ficha:i=>{sel=i;msfx('tick');render()},
+ tab:t=>{const o=tab;tab=wide()?t||'jug':t&&t!==tab?t:null;if(o&&!tab&&window.MANI)MANI.out('.mu-sheet','sheet');keep.sc=0;msfx('tick');render()},
+ menu:o=>{if(menu&&!o&&window.MANI)MANI.out('.mu-modal','modal');menu=!!o;msfx('tick');render()},
+ mode:x=>{mode=x||(stageName()=='3d'?'2d':'3d');hintT=0;lss('merida_3d',mode=='3d'?'1':'0');menu=false;topv=false;msfx('tick');render()},
+ theme:t=>{theme=t=='oscuro'?'oscuro':'menta';lss('mr_theme',theme);msfx('tick');render()},
+ follow:x=>{follow=x==null?!follow:!!x;lss('mr_follow',follow?'1':'0');msfx('tick');render()},
+ cam:c=>{const st=stage();if(c=='top')topv=!topv;if(c=='home')topv=false;if(st)st.cam(c=='top'?(topv?'top':'untop'):c);msfx('tick');render()},
  demo:g=>{dG=g||null;render()},
- look:k=>{const st=stage();if(st&&st.look)st.look(k);sfx('tick')},
+ look:k=>{const st=stage();if(st&&st.look)st.look(k);msfx('tick')},
  tg:(key,i)=>{const L=TR[key],j=L.indexOf(i);if(j<0)L.push(i);else L.splice(j,1);render()},
  to:k=>{TR.to=k;TR.bp=[];TR.bj=0;TR.bc=0;render()},
  pide:(k,i)=>{if(TR.to!==k){TR.to=k;TR.bp=[];TR.bj=0;TR.bc=0}if(!TR.bp.includes(i))TR.bp.push(i);sel=-1;tab='trato';render()},n:(k,v)=>{TR[k]=Math.max(0,Math.floor(+v||0))},
- offer:async()=>{const okk=await send({t:'tprop',to:TR.to,ap:TR.ap,bp:TR.bp,ac:TR.ac,bc:TR.bc,aj:TR.aj,bj:TR.bj});if(okk){TR={to:TR.to,ap:[],bp:[],ac:0,bc:0,aj:0,bj:0};sfx('go');render()}}};
+ offer:async()=>{const okk=await send({t:'tprop',to:TR.to,ap:TR.ap,bp:TR.bp,ac:TR.ac,bc:TR.bc,aj:TR.aj,bj:TR.bj});if(okk){TR={to:TR.to,ap:[],bp:[],ac:0,bc:0,aj:0,bj:0};msfx('go');render()}}};
 // el tema de la casa (día / noche) también pinta Mérida y YuCATÁN (clase mrui)
 if(window.UI&&window.UI.on)window.UI.on(()=>{if(document.documentElement.classList.contains('mrui')&&typeof render=='function')render()});
 // ---- estilos ----

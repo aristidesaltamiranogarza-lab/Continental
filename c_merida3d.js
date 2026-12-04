@@ -188,7 +188,7 @@ function rebuild(G){const key=JSON.stringify([G.own,G.hs,G.mg]);if(key===dynKey)
  FG.forEach(k=>{const [g,o]=k.split(':').map(Number),m=std(MR.pc(o),.45,{emissive:new THREE.Color(MR.pc(o)),emissiveIntensity:.35});GR[g].forEach(i=>{const [x,z]=cpos(i),s=side(i),[ix,iz]=INW[s],tg=Math.abs(iz)?1:0,w=MGEO.w(),e=.07;
    [[0,.75-e/2,1],[0,-.75+e/2,1],[w/2-e/2,0,0],[-w/2+e/2,0,0]].forEach(([a,b,ln])=>{const sa=ln?w:e,sb=ln?e:1.5,bx=new THREE.Mesh(box(tg?sa:sb,.02,tg?sb:sa),m);bx.position.set(x+(tg?a:b),.112,z+(tg?b:a));dyn.add(bx)})});
   if(FG0&&!FG0.includes(k)&&!RMo())GR[g].forEach((i,j)=>setTimeout(()=>blink([i],MR.pc(o),1),j*160))});
- if(FG0&&FG.some(k=>!FG0.includes(k))&&typeof sfx=='function')sfx('go');FG0=FG}
+ if(FG0&&FG.some(k=>!FG0.includes(k))&&typeof msfx=='function')msfx('go');FG0=FG}
 let FG0=null;
 // ---- casas que caen con rebote y polvo, se levantan al venderse y se juntan en hotel ----
 let FO=null,FT=null,HS0=null,fxg=null;const HFX=[],BL=[],RMo=()=>typeof RM!=='undefined'&&RM;
@@ -200,7 +200,7 @@ function casas(G,i,H0,x,z,s,ix,iz){const h=G.hs[i],h0=H0?H0[i]:h;if(!h&&!h0)retu
  if(h0==5){mk(true,0,'sube');for(let j=0;j<n;j++)mk(false,tp(n,j),'cae',{t0:now+240+j*100,d:560});return}
  for(let j=0;j<n;j++){if(j<n0)mk(false,tp(n0,j),'mov',{b:P(tp(n,j)),d:280});else mk(false,tp(n,j),'cae',{t0:now+(j-n0)*120,d:560})}
  for(let j=n;j<n0;j++)mk(false,tp(n0,j),'sube')}
-const golpe=(p,k)=>{if(window.MFX)MFX.polvo(fxg,{x:p[0],z:p[2]},k);if(typeof sfx=='function')sfx('place');try{if(navigator.vibrate)navigator.vibrate(35)}catch(_){}};
+const golpe=(p,k)=>{if(window.MFX)MFX.polvo(fxg,{x:p[0],z:p[2]},k);if(typeof msfx=='function')msfx('place');try{if(navigator.vibrate)navigator.vibrate(35)}catch(_){}};
 // el hotel cae de alto y retumba: tablero que tiembla, polvo grande, golpe grave y vibración
 let SHK=0;
 function retumbo(){try{if(typeof mute!='undefined'&&mute)return;AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();const A=AC,t=A.currentTime,o=A.createOscillator(),g=A.createGain();
@@ -226,7 +226,7 @@ function hstep(now){for(let q=HFX.length-1;q>=0;q--){const e=HFX[q],m=e.m,p=e.p;
   if(fin){if(e.k=='sube'||e.k=='jun')dyn.remove(m);else{m.scale.set(1,1,1);m.rotation.z=0;m.rotation.x=0;const b=e.b||p;m.position.set(b[0],b[1],b[2])}HFX.splice(q,1)}}}
 // la ficha cayó fuerte en una colonia con casas u hotel (MRIT): las construcciones brincan y se tambalean; entre más casas, más fuerte
 function sacude(i,a){const now=performance.now(),[x,z]=cpos(i);if(window.MFX)MFX.polvo(fxg,{x,z},.3+.7*a);
- if(a>=1)golpeH([x,.1,z]);else{if(typeof sfx=='function')sfx('place');SHK=now-700*(1-a*.6);try{if(navigator.vibrate)navigator.vibrate(30+60*a)}catch(_){}}
+ if(a>=1)golpeH([x,.1,z]);else{if(typeof msfx=='function')msfx('place');SHK=now-700*(1-a*.6);try{if(navigator.vibrate)navigator.vibrate(30+60*a)}catch(_){}}
  dyn.children.forEach((m,j)=>{if(m.userData.sq!==i||HFX.some(e=>e.m===m))return;HFX.push({m,k:'tmb',p:[m.position.x,m.position.y,m.position.z],t0:now+j%4*40,d:600+500*a,a})})}
 // casillas que parpadean (la que falta para construir parejo)
 function blink(L,col,one){const now=performance.now();(L||[]).forEach(i=>{if(!(i>=0&&i<NB()))return;let m=BL.find(b=>!b.visible);

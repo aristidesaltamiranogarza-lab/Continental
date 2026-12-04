@@ -35,7 +35,7 @@ function go(o){if(S)fin();const T=o.THREE,q=o.q,N=MGEO.NB(),J=MGEO.jail(),dir=q>
 function fin(){if(!S)return;const o=S.o;o.tok.visible=true;o.tok.scale.setScalar(S.s0);o.tok.position.set(o.jail[0],.1,o.jail[1]);car.visible=false;if(car.parent)car.parent.remove(car);S=null;o.done&&o.done()}
 function step(now){if(!S)return false;const o=S.o,e=now-S.t0;
  const fl=Math.floor(now/140)%2;LR.material.emissiveIntensity=fl?2.2:.15;LB.material.emissiveIntensity=fl?.15:2.2;
- if(S.ph==0){const u=Math.min(1,e/S.dA),p=at(S.A,(1-(1-u)*(1-u))*S.A.len);place(p,p[2]);o.cam&&o.cam(p[0],p[1]);if(u>=1){S.ph=1;S.t0=now;if(typeof sfx=='function')sfx('place')}}
+ if(S.ph==0){const u=Math.min(1,e/S.dA),p=at(S.A,(1-(1-u)*(1-u))*S.A.len);place(p,p[2]);o.cam&&o.cam(p[0],p[1]);if(u>=1){S.ph=1;S.t0=now;if(typeof msfx=='function')msfx('paso')}}
  else if(S.ph==1){const u=Math.min(1,e/450),v=smt(u);o.tok.position.set(S.p0.x+(car.position.x-S.p0.x)*v,.1+Math.sin(u*Math.PI)*.45,S.p0.z+(car.position.z-S.p0.z)*v);o.tok.scale.setScalar(Math.max(.001,S.s0*(1-v)));
   if(u>=1){o.tok.visible=false;S.ph=2;S.t0=now}}
  else if(S.ph==2){const u=Math.min(1,e/S.dB),p=at(S.B,ease(u)*S.B.len);place(p,p[2]);car.position.y=.1+Math.abs(Math.sin(u*Math.PI*9))*.015;o.cam&&o.cam(p[0],p[1]);

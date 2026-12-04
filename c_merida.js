@@ -35,9 +35,9 @@ const rules=`<details><summary>Reglas</summary>Juego de compra y renta en Mérid
 function body(){return '<p style="padding:16px">No se pudo mostrar la partida. Recarga la página.</p>'}   // solo si falla la interfaz de c_meridaui.js
 // cuenta regresiva de la subasta sin esperar al servidor
 setInterval(()=>{const e=document.getElementById('mraT');if(e)e.textContent=Math.max(0,Math.ceil((aucEnd-Date.now())/1000))},250);
-function after(){const G=V.G;if(!G)return;if(G.auc){if(G.auc.id!==aucId||G.auc.left>0){aucEnd=Date.now()+G.auc.left;aucId=G.auc.id}}}
+function after(){const G=V.G;if(!G)return;if(window.MSND)MSND.log(G);if(G.auc){if(G.auc.id!==aucId||G.auc.left>0){aucEnd=Date.now()+G.auc.left;aucId=G.auc.id}}}
 window.MR={D,B,GR,pc,tk,ti,fiSel,$m,bid:v=>{v=Math.floor(+v||0);if(v<=0)return;send({t:'bid',v})}};
 GM.merida={name:'Mérida en Venta',emoji:'',max:6,rules,lobby,ficha,body,face:()=>({h:''}),fx:()=>true,after,
- win:(n,fin)=>{if(!fin||winN===n.ln)return;winN=n.ln;const w=n.win,me=w===V.me;sfx('win');banner(me?'¡Ganaste!':''+(w>=0?n.players[w].name:'')+' ganó');confetti(me?90:35)},
+ win:(n,fin)=>{if(!fin||winN===n.ln)return;winN=n.ln;const w=n.win,me=w===V.me;msfx('win');banner(me?'¡Ganaste!':''+(w>=0?n.players[w].name:'')+' ganó');confetti(me?90:35)},
  ev:e=>{if(/^ganó/.test(e.t)||/^¡Subasta/.test(e.t))banner((e.k>=0?V.G.players[e.k].name+' ':'')+e.t)}};
 })();
