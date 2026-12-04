@@ -298,10 +298,10 @@ function step(now,dt){const G=G0;if(!G)return;let moving=false;hstep(now);bstep(
   if(a&&a.cop&&!a.path.length){moving=true;if(!a.cs&&now>=a.t0+a.cop.w){a.cs=1;POLI.go({THREE,SC,tok:T,q:a.cop.q,cpos,jail:slot(k,G),
     cam:(x,z)=>{if(a.fol&&!touched){VT.x=x;VT.z=z;VT.k=Math.max(VT.k,1.7);clampV()}},done:()=>{if(anim[k]===a)anim[k]=null;if(a.fol)setTimeout(rest,900)}})}}
   else if(a){moving=true;const hp=a.hp&&a.hp[0];let t=(now-a.t0)/((hp?hp.d:HOP)*(a.fast?.3:1));
-   if(t>=1){a.path.shift();if(a.hp)a.hp.shift();if(hp&&hp.land&&!a.path.length)sacude(G.pos[k],hp.land);react(k,a.lastTo===0?'go':'sq',hp&&hp.land?1:.4);a.from=T.position.clone();a.t0=now;t=0;if(!a.path.length&&a.cop)a.t0=now;else if(!a.path.length){anim[k]=null;const [x,z]=slot(k,G);T.position.set(x,.1,z);
+   if(t>=1){a.path.shift();if(a.hp)a.hp.shift();if(hp&&hp.land&&!a.path.length)sacude(G.pos[k],hp.land);if(!a.path.length&&a.fol&&!touched&&window.MCV)MCV.aterriza(VT);react(k,a.lastTo===0?'go':'sq',hp&&hp.land?1:.4);a.from=T.position.clone();a.t0=now;t=0;if(!a.path.length&&a.cop)a.t0=now;else if(!a.path.length){anim[k]=null;const [x,z]=slot(k,G);T.position.set(x,.1,z);
      if(a.fol)setTimeout(()=>{if(back&&!touched&&!anim.some(Boolean)){Object.assign(VT,back);clampV()}back=null},900)}}
    if(anim[k]&&a.path.length){const to=a.path[0];a.lastTo=to;const last=a.path.length==1&&!a.cop,[x,z]=last?slot(k,G):cpos(to),u=Math.min(1,t),w=hp?window.MRIT.paso(u,hp):u;
-    T.position.set(a.from.x+(x-a.from.x)*w,.1+(hp?window.MRIT.alto(u,hp)*.4*hp.h:Math.sin(u*Math.PI)*.4),a.from.z+(z-a.from.z)*w);if(a.fol&&!touched){VT.x=T.position.x;VT.z=T.position.z;VT.k=Math.max(VT.k,back?Math.max(back.k,1.7):1.7);clampV()}}}
+    T.position.set(a.from.x+(x-a.from.x)*w,.1+(hp?window.MRIT.alto(u,hp)*.4*hp.h:Math.sin(u*Math.PI)*.4),a.from.z+(z-a.from.z)*w);if(a.fol&&!touched){if(window.MCV)MCV.sigue(VT,back,T.position,x,z);else{VT.x=T.position.x;VT.z=T.position.z;VT.k=Math.max(VT.k,back?Math.max(back.k,1.7):1.7)}clampV()}}}
   const on=k===G.turn&&G.phase=='play';T.rotation.y=VW.a+(on?Math.sin(now/420)*.3*amp(now):0);tfx3(k,T,now);
   const A=arrs[k],d=CA.position.distanceTo(T.position),w=Math.max(.24,Math.min(1.5,d*.017))*(on?1.3:.85);   // casi del mismo tamaño en pantalla, de cerca o de lejos; chicas para no tapar las fichas
   A.scale.set(w,w*A.userData.r,1);A.position.set(T.position.x,T.position.y+.82+(Math.sin(now/(on?170:260)+k)*.5+.5)*.22*w*amp(now),T.position.z)});

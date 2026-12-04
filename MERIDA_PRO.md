@@ -54,7 +54,7 @@ Meta: que Mérida se vea, suene y se sienta como Colonos (tablero horneado en Bl
 
 ## M5. Jugadas desde el registro — medium
 1. [x] c_merida_fx.js (MFXJ): lee G.log y dispara sonido + animación de cada jugada (martillo de subasta, rejas, escritura que vuela al comprador, quiebra, trato). MDIN, showCard, MANI.buy y la casa que cae siguen donde estaban; MFXJ.prueba(nombre) para verlas.
-2. [ ] Cámara viva (MCAM) que sigue la ficha en Alto y Ultra.
+2. [x] Cámara viva (c_merida_camviva.js MCV) al seguir la ficha: en Alto y Ultra va adelante, baja y gira a medias hacia donde avanza; acercón al caer. Medio y reducir movimiento: como antes.
 
 ## M6. 2D desde el 3D — low
 1. [ ] blender/merida_plano.py: render cenital de la base horneada → `plano_<n>.webp`; c_merida2d.js lo pone de fondo y conserva su capa de interacción.
@@ -81,7 +81,7 @@ M0 (hecho) → Exprés más corto + M7.1 → M4 (barato y se nota mucho) → M5 
 ## Siguiente
 "continúa el plan de monopoly" = seguir este archivo (Mérida en Venta, NO Monopoly Deal). Tomar el primer paso sin [x] del orden recomendado:
 1. (hecho 4 dic) Exprés más corto y miniatura del mapa.
-2. (hecho 4 dic) M4 sonidos y M5.1 jugadas. Sigue M5.2 (cámara que sigue la ficha) o M2 (piezas).
+2. (hecho 4 dic) M4 sonidos y M5 completo. Sigue M2 (piezas en Blender).
 Pasos high (M1) y arte nuevo (M3): avisar antes y pedir aprobación del look.
 
 ## Registro
@@ -89,3 +89,4 @@ Pasos high (M1) y arte nuevo (M3): avisar antes y pedir aprobación del look.
 - 4 dic: Exprés con rentas ×1.3 (~57% del Clásico); miniatura viva del mapa en la sala (MMINI). Sigue M4.
 - 4 dic: M4 hecho con Kenney CC0 (20 sonidos) y motor SND común. Sigue M5.
 - 4 dic: M5.1 hecho (MFXJ); arreglado hopMs que suponía 40 casillas.
+- 4 dic: M5.2 cámara viva (MCV). Sigue M2.
