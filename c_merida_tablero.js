@@ -4,7 +4,7 @@
 // pintando boardTex (cambian con el mapa). ?mtab=no lo apaga.
 // MTAB.pon(THREE,SC,R,topMat,listo) · MTAB.ao(g,n) (dentro de boardTex) · MTAB.n(n) (cambio de mapa)
 (function(){
-const V='2',DIR='modelos/merida/',OFF=/[?&]mtab=no\b/.test(location.search),AO={},NOR={};
+const V='3',DIR='modelos/merida/',OFF=/[?&]mtab=no\b/.test(location.search),AO={},NOR={};
 let T=null,SC=null,R=null,TM=null,LISTO=null,marco=null,nAct=0;
 const alto=()=>!window.coCal||coCal()!=='medio';
 function img(u){return new Promise((ok,no)=>{const i=new Image();i.decoding='async';i.onload=()=>ok(i);i.onerror=no;i.src=u})}

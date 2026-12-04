@@ -194,17 +194,33 @@ def hornea_cara(n, res, m, carpeta):
     guarda(ao, ra, ra, os.path.join(carpeta, f'tablero_{n}_ao.webp'), False)
     print(f'cara {n}: {time.time() - t0:.1f} s')
 
+def nogal_marco(W, H):
+    """textura del marco en su UV (4 filas, una por lado): el nogal de la mesa de Colonos (colonos_pano.py) con la veta a lo largo
+    de cada lado, un tablón por lado (azar propio) y sin juntas; las esquinas quedan a inglete. sRGB 0..1, fila 0 abajo"""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import colonos_pano as CP
+    plen = sum(math.dist(PERFIL[i - 1], PERFIL[i]) for i in range(1, len(PERFIL)))
+    u = (np.arange(W, dtype=np.float32) + .5) / W; v = (np.arange(H, dtype=np.float32) + .5) / H
+    U, Vv = np.meshgrid(u, v); lado = np.clip(np.floor(Vv * 4), 0, 3)
+    Y = U * 13 + lado * 37.0                                  # a lo largo del lado (unidades), otro tramo de veta por lado
+    X = ((Vv * 4 - lado - .04) / .92) * plen + lado * 3.1     # a través del perfil
+    sem = 11; rnd = (np.sin(lado * 12.9898 + sem) * 43758.5453) % 1
+    largo = CP.fbm(X * 2.6 + rnd * 40, Y * .16 + rnd * 9, sem)
+    anillo = .5 + .5 * np.sin(2 * math.pi * (X * 5.5 + 2.6 * CP.fbm(X * .9 + rnd * 7, Y * .22, sem + 9)))
+    fino = CP.fbm(X * 22, Y * 1.6, sem + 21, 2)
+    q = np.clip(.62 * largo + .22 * anillo + .16 * fino, 0, 1) ** 1.25; N = CP.NOG
+    c = N[0] + (N[1] - N[0]) * np.clip(q * 1.7, 0, 1)[..., None]
+    c = c + (N[2] - c) * (np.clip((q - .62) * 2.6, 0, 1) * .55)[..., None]
+    return c * (.92 + .16 * rnd)[..., None]
+
 def hornea_marco(res, m, carpeta, exporta=True):
     limpia(); sc = ciclos(m); t0 = time.time()
     alta = cara_alta(40); alta.data.materials.append(mat_liso('carton', '#d8d2c0'))
     mo = marco(); mo.data.materials.append(mat_madera()); nt = mo.data.materials[0].node_tree
     bk = sc.render.bake; bk.use_selected_to_active = False; bk.margin = 8
     W, H = res, res // 2
-    im = imagen(nt, 'col', W, H); sel(mo); bk.use_pass_direct = bk.use_pass_indirect = False; bk.use_pass_color = True
-    bpy.ops.object.bake(type='DIFFUSE'); col = px(im)
-    im2 = imagen(nt, 'ao2', W, H, dato=True); bpy.ops.object.bake(type='AO'); ao = px(im2)
-    col[..., :3] *= (.45 + .55 * ao[..., :3])
-    guarda(col, W, H, os.path.join(carpeta, 'marco.webp'), True)
+    sel(mo); im2 = imagen(nt, 'ao2', W, H, dato=True); bpy.ops.object.bake(type='AO'); ao = px(im2)
+    col = np.ones((H, W, 4), np.float32); col[..., :3] = nogal_marco(W, H) * (.5 + .5 * ao[..., :3])
+    guarda(col, W, H, os.path.join(carpeta, 'marco.webp'), False, q=92)
     print(f'marco: {time.time() - t0:.1f} s')
     if exporta:
         bpy.data.objects.remove(alta)
