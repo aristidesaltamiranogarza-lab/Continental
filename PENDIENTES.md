@@ -322,3 +322,8 @@ Hecho (fe99873): c_rummy_kit.js (RUK: fichas de hueso en una malla, atril, bolsa
 - [ ] Vista 2D (Ligero): pasar c_rummy2d.js al nivel nuevo (M2D o igual de pulida); hoy es la vieja con RMU.
 - [ ] Ver en pantalla una partida completa: reparto, robar, jugadón, "le queda una", final con atriles volteados y podio; comodín con corona (sin carita).
 - [ ] Revisar 360x840 y 840x360 con la casa; quitar el panel F3 al tomar capturas.
+
+## Colonos: que se entienda de quién es el momento (4 dic 2026, partida de 6 en Render)
+- [ ] Fase de construcción extra (5–6 jugadores, `st=='sbp'`): que se vea claro que no es tu turno y que no hay tratos; marcar en los retratos a quién le falta darle a Listo (y quién ya), con el tiempo que le queda.
+- [ ] Distinguir de un vistazo "tu turno" (Terminar) de "construye si quieres" (Listo); hoy se confunden y parece que el comercio falla.
+- [ ] Avisar cuando un bot juega por alguien que se ausentó (35 s fuera o 60 s sin actuar), en su retrato.
