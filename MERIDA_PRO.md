@@ -28,7 +28,7 @@ Meta: que Mérida se vea, suene y se sienta como Colonos (tablero horneado en Bl
 6. [x] tests/merida_mapas.js: todas las combinaciones y dos salas con mapas distintos a la vez.
 - Mapas: **Clásico 40**, **Gran Mérida 48** (12 por lado, 11 grupos, 3 servicios), **Exprés 32**.
 - Nombres (sirven en cualquier mapa): **Mérida** (colonias), **Yucatán** (pueblos y playas), **México** (ciudades). No se usan los nombres del juego original (El Muelle, Carolina del Norte...): son contenido de otro juego.
-- Falta: miniatura animada del mapa en la sala (M7); que Exprés dure de verdad menos (hoy ~210 turnos contra 245: subir el dinero de la Salida o empezar con una propiedad).
+- Exprés: rentas ×1.3 (`rx` en MAPAS) → ~57% de los turnos del Clásico (mediana 101 contra 181, 1000 partidas).
 - Agregar un mapa: una línea `t:` en MAPAS (múltiplo de 4, esquinas go/jail/free/gtj en 0, L, 2L, 3L). Agregar nombres: 11 grupos de 3 en TEMAS.
 
 ## M1. Tablero horneado — high (avisar)
@@ -60,7 +60,7 @@ Meta: que Mérida se vea, suene y se sienta como Colonos (tablero horneado en Bl
 1. [ ] blender/merida_plano.py: render cenital de la base horneada → `plano_<n>.webp`; c_merida2d.js lo pone de fondo y conserva su capa de interacción.
 
 ## M7. Elegir mapa y reglas en la sala — low
-1. [ ] Selector de mapa con miniatura animada (casa-ui, entra y sale animado), recordado por sala.
+1. [x] Miniatura viva del tablero en el selector (c_merida_mini.js MMINI: casillas por grupo que entran escalonadas al cambiar, ficha que salta por la orilla). Se guarda en las opciones de la sala.
 2. [ ] Reglas opcionales como interruptores (ver Ideas).
 
 ## Ideas de reglas y expansiones (para elegir)
@@ -80,9 +80,10 @@ M0 (hecho) → Exprés más corto + M7.1 → M4 (barato y se nota mucho) → M5 
 
 ## Siguiente
 "continúa el plan de monopoly" = seguir este archivo (Mérida en Venta, NO Monopoly Deal). Tomar el primer paso sin [x] del orden recomendado:
-1. Exprés que dure de verdad menos (medir con `node tests/merida_mapas.js`, meta ≈ 60% de los turnos del Clásico) y miniatura animada del mapa en el selector de la sala (M7.1, skill casa-ui).
+1. (hecho 4 dic) Exprés más corto y miniatura del mapa.
 2. M4: escribir SONIDOS_MERIDA.md (prompts para ElevenLabs, como SONIDOS_COLONOS.md) y generalizar COSND. El usuario genera los audios.
 Pasos high (M1) y arte nuevo (M3): avisar antes y pedir aprobación del look.
 
 ## Registro
 - 4 dic: plan escrito; M0 hecho (mapas 32/40/48, nombres Mérida/Yucatán/México, selector en la sala). Decidido: no usar los nombres del Monopoly original.
+- 4 dic: Exprés con rentas ×1.3 (~57% del Clásico); miniatura viva del mapa en la sala (MMINI). Sigue M4.

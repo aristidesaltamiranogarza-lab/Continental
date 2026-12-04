@@ -14,7 +14,7 @@ const MAPAS={
   hc:[50,50,100,100,150,150,200,200]},
  gran:{n:'Gran Mérida',d:'48 casillas',
   t:'go p0 c p0 tax200 p1 r p1 p1 s p2 p2 jail p3 u p3 p3 r p4 c p4 p4 p5 p5 free p6 s p6 p6 r p7 p7 u p7 p8 p8 gtj p9 p9 c p9 r s p10 p10 tax100 p10 c'},
- express:{n:'Exprés',d:'32 casillas, partida corta',
+ express:{n:'Exprés',d:'32 casillas, partida corta',rx:1.3,
   t:'go p0 c p0 r p1 s p1 jail p2 u p2 r p3 c p3 free p4 s p4 u r p5 p5 gtj p6 p6 c r tax100 p7 p7'}};
 // ---- juegos de nombres: 11 grupos de barato a caro; un mapa de G grupos toma los grupos repartidos (8 → 0,1,3,4,6,7,9,10) ----
 // de cada grupo usa los primeros n-1 y el último (el más caro siempre es el emblemático)
@@ -97,6 +97,7 @@ D.armar=function(mapa,tema){const M=MAPAS[mapa]||MAPAS.clasico,T=TEMAS[tema]||TE
   const g=+x.slice(1),j=seen[g]++;let p,r;
   if(M.v){[p,r]=M.v[pi]}else{const f=G>1?g/(G-1)*7:0,a=Math.floor(f),b=Math.min(7,a+1),base=Math.round((CB[a]+(CB[b]-CB[a])*(f-a))/10)*10;
    p=g==G-1&&j==cnt[g]-1?base+50:g>0&&j==cnt[g]-1?base+20:base;r=rentas(p)}
+  if(M.rx)r=r.map(x=>Math.round(x*M.rx));   // rx: rentas más altas para que el mapa dure menos
   pi++;return {t:'p',n:nm(g,j),g,p,r}});
  const H=M.hc||[...Array(G)].map((_,g)=>{const i=B.findIndex(s=>s.t=='p'&&s.g==g);return 50*(1+Math.floor(i/L))});
  const GRn=[];B.forEach((s,i)=>{if(s.t=='p')(GRn[s.g]=GRn[s.g]||[]).push(i)});
