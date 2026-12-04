@@ -37,11 +37,11 @@ Meta: que Mérida se vea, suene y se sienta como Colonos (tablero horneado en Bl
 3. [ ] Centro del tablero: logotipo "Mérida en Venta" en taracea + lugar para mazos y banco.
 - Termina cuando: captura aprobada en 3D Alto y Medio.
 
-## M2. Piezas — medium
-1. [ ] Casas y hoteles en Blender (fachada yucateca: casa de colores con remate, hotel colonial de arcos), LOD y una malla instanciada por tipo.
-2. [ ] Billetes y fichas de banco en 3D en el centro (MDIN los usa al pagar).
-3. [ ] Dados: los mismos de Colonos (física y sonido compartidos).
-4. [ ] Mazos de Suerte y Comunidad con grosor real; la carta sale volando del mazo.
+## M2. Piezas — medium (hecho 4 dic)
+1. [x] Casas y hoteles en Blender (blender/merida_piezas.py → modelos/merida/piezas.glb; casa verde con remate, hotel rojo de arcos). Bajo polígono (336/656 triángulos, sin LOD) y una malla con color por vértice + un material por tipo (c_merida_piezas.js MPZ).
+2. [x] Banco con pilas de billetes en el centro; MDIN vuela el billete desde/hacia el banco (impuestos, compras, Salida) y el banco brinca.
+3. [x] Dados: los de Colonos (CO3K.dado/arriba) y su sonido dado_cae; el rebote sigue siendo el de Mérida.
+4. [x] Mazos con grosor real y carta que vuela (ya estaba en c_merida_mazo.js).
 
 ## M3. Arte de cartas — medium (con ChatGPT)
 1. [ ] Escrituras: diseño propio, franja de color, ilustración chica del lugar (estilo único para las 28–36 colonias; hoja de estilo y prompt fijos en MERIDA_ARTE.md).
@@ -81,7 +81,8 @@ M0 (hecho) → Exprés más corto + M7.1 → M4 (barato y se nota mucho) → M5 
 ## Siguiente
 "continúa el plan de monopoly" = seguir este archivo (Mérida en Venta, NO Monopoly Deal). Tomar el primer paso sin [x] del orden recomendado:
 1. (hecho 4 dic) Exprés más corto y miniatura del mapa.
-2. (hecho 4 dic) M4 sonidos y M5 completo. Sigue M2 (piezas en Blender).
+2. (hecho 4 dic) M4 sonidos y M5 completo.
+3. (hecho 4 dic) M2 piezas. Sigue M1 (tablero horneado, high: avisar).
 Pasos high (M1) y arte nuevo (M3): avisar antes y pedir aprobación del look.
 
 ## Registro
@@ -90,3 +91,4 @@ Pasos high (M1) y arte nuevo (M3): avisar antes y pedir aprobación del look.
 - 4 dic: M4 hecho con Kenney CC0 (20 sonidos) y motor SND común. Sigue M5.
 - 4 dic: M5.1 hecho (MFXJ); arreglado hopMs que suponía 40 casillas.
 - 4 dic: M5.2 cámara viva (MCV). Sigue M2.
+- 4 dic: M2 hecho (casas, hotel y banco en Blender; dados de Colonos; billetes del banco). Sigue M1.

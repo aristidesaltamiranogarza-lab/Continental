@@ -87,9 +87,9 @@ function arrow(k){const col=MR.pc(k),me=k===V.me,c=document.createElement('canva
  s.center.set(.5,12/c.height);s.renderOrder=10;s.userData.r=c.height/c.width;return s}
 // casas verdes con techo de dos aguas y hoteles rojos con arcos (toque colonial)
 let HM=null;
-function house(hotel){if(!HM){const rs=new THREE.Shape();rs.moveTo(-.1,0);rs.lineTo(.1,0);rs.lineTo(0,.085);rs.lineTo(-.1,0);const rg=new THREE.ExtrudeGeometry(rs,{depth:.17,bevelEnabled:false});rg.translate(0,0,-.085);
+function house(hotel){const pz=window.MPZ&&MPZ.casa(hotel);if(pz)return pz;if(!HM){const rs=new THREE.Shape();rs.moveTo(-.1,0);rs.lineTo(.1,0);rs.lineTo(0,.085);rs.lineTo(-.1,0);const rg=new THREE.ExtrudeGeometry(rs,{depth:.17,bevelEnabled:false});rg.translate(0,0,-.085);
   HM={g:std(0x2e9e57,.5),r:std(0xc62828,.5),rf:std(0x1d6e3c,.55),rr:std(0x8e1b1b,.55),dk:std(0x1c1410,.8),cr:std(0xfff3e0,.7),rg}}   // techos verdes y rojos: desde arriba se leen como las casas y hoteles clásicos
- const G=new THREE.Group();
+ const G=new THREE.Group();G.userData.hz=!!hotel;
  if(!hotel){add(G,box(.15,.11,.15),HM.g,0,.055);add(G,HM.rg,HM.rf,0,.11);add(G,box(.04,.06,.006),HM.dk,0,.03,.076);return G}
  add(G,box(.36,.17,.17),HM.r,0,.085);add(G,box(.39,.03,.2),HM.rr,0,.185);
  [-.11,0,.11].forEach(x=>{add(G,box(.06,.07,.006),HM.cr,x,.05,.086);add(G,cyl(.03,.03,.006,12),HM.cr,x,.085,.086,Math.PI/2)});return G}
@@ -119,7 +119,8 @@ function init(){if(ready)return;ready=true;
  selM=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:0xff8a00,transparent:true,opacity:.42,depthWrite:false}));selM.rotation.x=-Math.PI/2;selM.position.y=.106;selM.visible=false;SC.add(selM);
  ring=new THREE.Mesh(new THREE.TorusGeometry(.36,.035,10,40),new THREE.MeshBasicMaterial({color:0xffd54a}));ring.rotation.x=Math.PI/2;SC.add(ring);
  for(let v=1;v<=6;v++)faces[v]=new THREE.MeshStandardMaterial({map:pipTex(v),roughness:.35});
- for(let j=0;j<2;j++){const d=new THREE.Mesh(box(.5,.5,.5),[1,6,2,5,3,4].map(v=>faces[v]));d.castShadow=true;SC.add(d);dice.push(d)}
+ for(let j=0;j<2;j++){let d;if(window.CO3K){d=CO3K.dado();d.scale.setScalar(.5);d.userData.k=1}else{d=new THREE.Mesh(box(.5,.5,.5),[1,6,2,5,3,4].map(v=>faces[v]));d.castShadow=true}SC.add(d);dice.push(d)}
+ if(window.MPZ)MPZ.m3(THREE,SC,R,CA,()=>{MPZ.cambia(dyn);wake()});
  mz=window.MZ?MZ.m3(THREE,SC,R):null;
  root=document.createElement('div');root.id='m3root';cv=R.domElement;root.appendChild(cv);document.body.appendChild(root);
  cv.addEventListener('pointermove',pHov);cv.addEventListener('pointerleave',()=>window.MTIP&&MTIP.hide());cv.addEventListener('pointerdown',pDown);cv.addEventListener('pointermove',pMove);cv.addEventListener('pointerup',pUp);cv.addEventListener('pointercancel',e=>{ptr.delete(e.pointerId);if(ptr.size<2)pin=null});
@@ -275,11 +276,11 @@ function sync(G,sel){if(ready&&theme&&MK!==D.key){MK=D.key;topMat.map=boardTex(t
   else if(!anim[k]){const [x,z]=slot(k,G);toks[k].position.set(x,.1,z)}});
  if(G.rn!==rollN){if(rollN>=0){rollT=performance.now();dHit=0}rollN=G.rn;setDice(G.dice)}
  rebuild(G);selI=sel;selM.visible=sel>=0;if(sel>=0){const [x,z]=cpos(sel),s=side(sel),w=TW(sel);selM.position.set(x,.106,z);selM.scale.set(s%2?1.5:w,s%2?w:1.5,1)}}
-function setDice(v){dice.forEach((d,j)=>{const n=v[j]||1,m=d.material;d.visible=!j||!!v[1]||!v[0];m[2]=faces[n];m[3]=faces[7-n];const o=[1,2,3,4,5,6].filter(x=>x!==n&&x!==7-n);m[0]=faces[o[0]];m[1]=faces[7-o[0]];m[4]=faces[o[1]];m[5]=faces[7-o[1]]})}
+function setDice(v){dice.forEach((d,j)=>{const n=v[j]||1,m=d.material;d.visible=!j||!!v[1]||!v[0];if(d.userData.k){d.userData.q=CO3K.arriba(n,j?.35:-.2);return}m[2]=faces[n];m[3]=faces[7-n];const o=[1,2,3,4,5,6].filter(x=>x!==n&&x!==7-n);m[0]=faces[o[0]];m[1]=faces[7-o[0]];m[4]=faces[o[1]];m[5]=faces[7-o[1]]})}
 // ---- dados con peso: entran girando, rebotan tres veces cada vez más bajo (golpe y sacudida leve en el primero) y caen ya en su cara;
 // en dobles sale un aro del color del jugador ----
 const DR=950,REB=[[0,.4,1.25],[.4,.68,.5],[.68,.86,.2],[.86,1,.06]];let dHit=0,dRing=null,dRT=-1e9;
-function toc(v){try{if(typeof mute!='undefined'&&mute)return;AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();const A=AC,t=A.currentTime,sr=A.sampleRate,b=A.createBuffer(1,sr*.07|0,sr),d=b.getChannelData(0);
+function toc(v){if(window.MSND){MSND.p('dado_cae',{v:.4+v});return}try{if(typeof mute!='undefined'&&mute)return;AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();const A=AC,t=A.currentTime,sr=A.sampleRate,b=A.createBuffer(1,sr*.07|0,sr),d=b.getChannelData(0);
   for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,4);const n=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();n.buffer=b;f.type='bandpass';f.frequency.value=900+600*v;f.Q.value=1.4;g.gain.value=.25+.6*v;n.connect(f).connect(g).connect(A.destination);n.start(t)}catch(_){}}
 function dados(now){const t=(now-rollT)/DR,G=G0;
  if(t<1&&!RMo()){const h=REB.findIndex(r=>t<r[1]);if(h>dHit){dHit=h;toc(1/h);if(h==1){SHK=now-520;try{if(navigator.vibrate)navigator.vibrate(25)}catch(_){}
@@ -288,8 +289,8 @@ function dados(now){const t=(now-rollT)/DR,G=G0;
  else dHit=t<1?dHit:0;
  dice.forEach((d,j)=>{const bx=1.05+(j?.3:-.3),bz=1.05+(j?-.24:.24),f=[0,j?.35:-.2,0];
   if(t<1&&!RMo()){const q=1-Math.min(1,t/.86),r=REB.find(r=>t<r[1])||REB[3],v=(t-r[0])/(r[1]-r[0]),k=q*q*(1+j*.15);
-   d.position.set(bx+2*k+Math.sin(now/70+j)*.08*q,.36+r[2]*4*v*(1-v),bz-2*k+Math.cos(now/80+j)*.08*q);d.rotation.set(f[0]+k*(9+j*3),f[1]+k*(7-j*2),f[2]+k*(6+j*4))}
-  else{d.position.set(bx,.36,bz);d.rotation.set(f[0],f[1],f[2])}});
+   d.position.set(bx+2*k+Math.sin(now/70+j)*.08*q,.36+r[2]*4*v*(1-v),bz-2*k+Math.cos(now/80+j)*.08*q);d.rotation.set(f[0]+k*(9+j*3),f[1]+k*(7-j*2),f[2]+k*(6+j*4));if(d.userData.q)d.quaternion.multiply(d.userData.q)}
+  else{d.position.set(bx,.36,bz);if(d.userData.q)d.quaternion.copy(d.userData.q);else d.rotation.set(f[0],f[1],f[2])}});
  if(dRing){const u=(now-dRT)/800;dRing.visible=u<1;if(u<1){dRing.position.set(1.05,.115,1.05);dRing.scale.setScalar(1+u*2.6);dRing.material.opacity=.9*(1-u)*(1-u)}}}
 // ---- cada cuadro: fichas que brincan casilla por casilla, flechas que rebotan, dados, cámara suave ----
 function step(now,dt){const G=G0;if(!G)return;let moving=false;hstep(now);bstep(now);if(window.POLI)POLI.step(now);if(window.MFX)MFX.paso(now);
@@ -306,7 +307,7 @@ function step(now,dt){const G=G0;if(!G)return;let moving=false;hstep(now);bstep(
   const A=arrs[k],d=CA.position.distanceTo(T.position),w=Math.max(.24,Math.min(1.5,d*.017))*(on?1.3:.85);   // casi del mismo tamaño en pantalla, de cerca o de lejos; chicas para no tapar las fichas
   A.scale.set(w,w*A.userData.r,1);A.position.set(T.position.x,T.position.y+.82+(Math.sin(now/(on?170:260)+k)*.5+.5)*.22*w*amp(now),T.position.z)});
  const k=G.turn,T=toks[k];ring.visible=!!T&&G.phase=='play'&&!G.bk[k];if(T){ring.position.set(T.position.x,T.position.y+.02,T.position.z);ring.scale.setScalar(1+Math.sin(now/250)*.08*amp(now))}
- dados(now);
+ dados(now);if(window.MPZ&&MPZ.paso(now))wake(400);
  // la cámara se desliza hacia donde va
  if(FO||FT)fstep(now);const f=1-Math.exp(-dt/(FO||FT?90:moving&&!touched?140:110));VK.forEach(q=>{const dd=VT[q]-VW[q];VW[q]=Math.abs(dd)>1e-4?VW[q]+dd*f:VT[q]});fitV+=Math.abs(fitD-fitV)>.01?(fitD-fitV)*f:fitD-fitV;if(mz)mz.step(now,CA)}
 // Reposo: si nada se mueve (fichas, dados, casas, cámara, polvo) y nadie toca, el tablero no se vuelve a dibujar; antes eran 30–60
@@ -328,6 +329,7 @@ window.M3={ok:()=>!failed,
  show(on){if(on&&!failed){try{init()}catch(e){failed=true;console.warn('Mérida 3D: no se pudo iniciar',e);throw e}}if(!ready||shown===on)return;shown=on;root.style.display=on?'block':'none';
   if(on){tPrev=0;if(!raf)raf=requestAnimationFrame(loop)}else{toks.forEach(t=>t&&SC.remove(t));arrs.forEach(a=>a&&SC.remove(a));toks.length=arrs.length=anim.length=shownPos.length=0;dynKey='';rollN=-1;G0=null;back=null;FO=FT=HS0=null;HFX.length=0;BL.forEach(m=>m.visible=false);if(mz)mz.reset()}},
  cardAt:(d,dl)=>mz&&shown?mz.at(d,dl):null,
+ bankAt:()=>shown&&window.MPZ?MPZ.at():null,bankHit:()=>{if(window.MPZ)MPZ.pulso();wake(600)},
  react:(k,kind,a)=>{if(ready&&shown)react(k,kind,a)},
  focus:(i,dir)=>{if(ready&&shown)focus(i,dir)},blink:L=>{if(ready&&shown)blink(L)},
  layout(i){const ch=i.t!==ins.t||i.b!==ins.b||i.r!==ins.r||i.l!==ins.l;Object.assign(ins,i);if(ch||!W)resize()},
