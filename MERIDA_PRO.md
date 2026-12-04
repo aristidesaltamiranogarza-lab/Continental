@@ -76,6 +76,13 @@ Meta: que Mérida se vea, suene y se sienta como Colonos (tablero horneado en Bl
 - **Equipos 2 vs 2** con dinero separado pero tratos sin costo entre compañeros.
 
 ## Orden recomendado
-M0 → M7.1 (ya se puede jugar con mapas) → M4 (barato y se nota mucho) → M5 → M2 → M1 → M3 → M6.
+M0 (hecho) → Exprés más corto + M7.1 → M4 (barato y se nota mucho) → M5 → M2 → M1 → M3 → M6.
+
+## Siguiente
+"continúa el plan de monopoly" = seguir este archivo (Mérida en Venta, NO Monopoly Deal). Tomar el primer paso sin [x] del orden recomendado:
+1. Exprés que dure de verdad menos (medir con `node tests/merida_mapas.js`, meta ≈ 60% de los turnos del Clásico) y miniatura animada del mapa en el selector de la sala (M7.1, skill casa-ui).
+2. M4: escribir SONIDOS_MERIDA.md (prompts para ElevenLabs, como SONIDOS_COLONOS.md) y generalizar COSND. El usuario genera los audios.
+Pasos high (M1) y arte nuevo (M3): avisar antes y pedir aprobación del look.
 
 ## Registro
+- 4 dic: plan escrito; M0 hecho (mapas 32/40/48, nombres Mérida/Yucatán/México, selector en la sala). Decidido: no usar los nombres del Monopoly original.
