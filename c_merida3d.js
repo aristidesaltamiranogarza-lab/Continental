@@ -21,7 +21,8 @@ function boardTex(th){const tk=th+'|'+D.key;if(TX[tk])return TX[tk];const P=PAL[
  g.fillStyle=P.bg;g.fillRect(0,0,2048,2048);const gr=g.createRadialGradient(1024,1024,80,1024,1024,860);gr.addColorStop(0,P.c0);gr.addColorStop(1,P.c1);g.fillStyle=gr;g.fillRect(256,256,1536,1536);
  // logo en diagonal, como el de la caja
  g.save();g.translate(1024,1024);g.rotate(-38*Math.PI/180);g.textAlign='center';g.textBaseline='middle';g.font='900 108px '+F;
- const tw=g.measureText('MÉRIDA EN VENTA').width+80;g.fillStyle='#18201b';g.fillRect(-tw/2-14,-100,tw+28,200);g.fillStyle='#fff';g.fillRect(-tw/2-7,-93,tw+14,186);g.fillStyle='#d7261e';g.fillRect(-tw/2,-86,tw,172);
+ const mw0=g.measureText('MÉRIDA EN VENTA').width;if(mw0>964)g.font=`900 ${Math.floor(108*964/mw0)}px ${F}`;const tw=1044;   // el ancho fijo de la placa horneada (MTAB)
+ g.fillStyle='#18201b';g.fillRect(-tw/2-14,-100,tw+28,200);g.fillStyle='#fff';g.fillRect(-tw/2-7,-93,tw+14,186);g.fillStyle='#d7261e';g.fillRect(-tw/2,-86,tw,172);
  g.fillStyle='#fff';g.fillText('MÉRIDA EN VENTA',0,6);g.fillStyle=P.sb;g.font='italic 600 56px Georgia,serif';g.fillText('la Ciudad Blanca',0,165);g.restore();
  // lugar de los mazos (las pilas de cartas son de c_merida_mazo.js)
  [-1,1].forEach(s=>{g.save();g.translate(1024+s*330,1024+s*330);g.rotate(-Math.PI/4);g.strokeStyle=P.sb;g.globalAlpha=.45;g.setLineDash([22,16]);g.lineWidth=6;g.beginPath();if(g.roundRect)g.roundRect(-150,-98,300,196,22);else g.rect(-150,-98,300,196);g.stroke();g.restore()});
@@ -37,6 +38,7 @@ function boardTex(th){const tk=th+'|'+D.key;if(TX[tk])return TX[tk];const P=PAL[
    {const t=-h/2+40+(L.length-.5)*fs*1.08+10,bt=s.s?h/2-62:h/2-14,z=Math.min(120,bt-t);MIC.draw(g,MIC.sq(s),0,Math.max(-14,t+z/2),z,P.tx);g.fillStyle=P.tx}if(s.s){g.fillStyle=P.sb;g.font='600 28px '+F;g.fillText(s.s,0,h/2-36)}}
   else{L.forEach((l,j)=>g.fillText(l,0,y+12+j*fs*1.08));const pr=s.p||s.v;if(pr){g.fillStyle=P.sb;g.font='700 30px '+F;g.fillText('$'+pr,0,h/2-30)}}
   g.restore()}
+ if(window.MTAB)MTAB.ao(g,NB());   // ranuras horneadas
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=R.capabilities.getMaxAnisotropy();return TX[tk]=t}
 function pipTex(v){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#fbf7ec';g.fillRect(0,0,128,128);
  const P={1:[[64,64]],2:[[34,34],[94,94]],3:[[30,30],[64,64],[98,98]],4:[[34,34],[94,34],[34,94],[94,94]],5:[[30,30],[98,30],[64,64],[30,98],[98,98]],6:[[34,28],[94,28],[34,64],[94,64],[34,100],[94,100]]};
@@ -115,6 +117,7 @@ function init(){if(ready)return;ready=true;
  // tablero
  const base=new THREE.Mesh(box(12.3,.16,12.3),std(0x18201b,.6));base.position.y=-.02;base.receiveShadow=base.castShadow=true;SC.add(base);
  topMat=new THREE.MeshStandardMaterial({roughness:.82});const top=new THREE.Mesh(new THREE.PlaneGeometry(12,12),topMat);top.rotation.x=-Math.PI/2;top.position.y=.101;top.receiveShadow=true;SC.add(top);
+ if(window.MTAB)MTAB.pon(THREE,SC,R,topMat,re=>{if(re&&theme){for(const k in TX){TX[k].dispose();delete TX[k]}topMat.map=boardTex(theme);topMat.needsUpdate=true}wake()});
  dyn=new THREE.Group();SC.add(dyn);fxg=new THREE.Group();fxg.position.y=.08;SC.add(fxg);
  selM=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:0xff8a00,transparent:true,opacity:.42,depthWrite:false}));selM.rotation.x=-Math.PI/2;selM.position.y=.106;selM.visible=false;SC.add(selM);
  ring=new THREE.Mesh(new THREE.TorusGeometry(.36,.035,10,40),new THREE.MeshBasicMaterial({color:0xffd54a}));ring.rotation.x=Math.PI/2;SC.add(ring);
@@ -130,7 +133,7 @@ function init(){if(ready)return;ready=true;
   if(f){e.preventDefault();f();touched=true;clampV()}});
  // cuando cargue la letra Archivo, se vuelven a dibujar los letreros del tablero
  let tries=0;const fw=()=>{if(fontsOk)return;if(document.fonts&&document.fonts.check('800 40px Archivo')){fontsOk=true;for(const k in TX){TX[k].dispose();delete TX[k]}const t=theme;theme='';applyTheme(t||'menta');return}if(++tries<30)setTimeout(fw,500)};fw()}
-function applyTheme(t){if(t===theme||!ready)return;theme=t;topMat.map=boardTex(t);topMat.needsUpdate=true;const dk=t=='oscuro';
+function applyTheme(t){if(t===theme||!ready)return;theme=t;topMat.map=boardTex(t);topMat.needsUpdate=true;if(window.MTAB)MTAB.n(NB());const dk=t=='oscuro';
  LT.h.intensity=dk?.42:1.5;LT.d.intensity=dk?.45:2.3;LT.s.intensity=dk?2.6:0;root.style.background=dk?'radial-gradient(ellipse at 50% 45%,#1b1611 0%,#050403 75%)':'';
  if(room)room.traverse(o=>{if(o.isLight)o.intensity=o.userData.i0*(dk?.3:1)})}
 // ---- cámara: VT = adónde va, VW = dónde está (x,z punto del tablero al centro, k zoom, a giro, t inclinación) ----
@@ -264,7 +267,7 @@ function tfx3(k,T,now){let e=TF[k];T.scale.set(1,1,1);if(!anim[k])T.position.y=.
  else if(e.k=='cobra'||e.k=='go'){const h=Math.sin(v*Math.PI);T.position.y+=h*(e.k=='go'?.7:.45);T.rotation.y+=(e.k=='go'?2:1)*Math.PI*2*(1-q*q*q)}
  else if(e.k=='quiebra'){const w=Math.min(1,v/.35),f=Math.max(0,(v-.35)/.65);T.rotation.z=w*w*Math.PI/2*.9;T.position.y-=f*f*1.2;T.scale.setScalar(Math.max(.01,1-f*.6))}}
 let mz=null;
-function sync(G,sel){if(ready&&theme&&MK!==D.key){MK=D.key;topMat.map=boardTex(theme);topMat.needsUpdate=true;dynKey='';shownPos.length=0}   // otro mapa: tablero nuevo
+function sync(G,sel){if(ready&&theme&&MK!==D.key){MK=D.key;topMat.map=boardTex(theme);topMat.needsUpdate=true;if(window.MTAB)MTAB.n(NB());dynKey='';shownPos.length=0}   // otro mapa: tablero nuevo
  G0=G;if(mz)mz.sync(G);
  G.players.forEach((_,k)=>{if(!toks[k]){toks[k]=piece(k);wasBk[k]=G.bk[k]?1:0;toks[k].visible=!G.bk[k];SC.add(toks[k]);arrs[k]=arrow(k);SC.add(arrs[k]);arrs[k].visible=!G.bk[k];shownPos[k]=G.pos[k];const [x,z]=slot(k,G);toks[k].position.set(x,.1,z);anim[k]=null}
   if(!G.bk[k]){wasBk[k]=0;toks[k].visible=arrs[k].visible=true}else if(!wasBk[k]){wasBk[k]=1;if(RMo())toks[k].visible=arrs[k].visible=false;else{react(k,'quiebra');setTimeout(()=>{if(G0&&G0.bk[k])toks[k].visible=arrs[k].visible=false},1500)}}const t=G.pos[k];

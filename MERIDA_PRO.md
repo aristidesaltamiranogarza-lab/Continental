@@ -31,10 +31,10 @@ Meta: que Mérida se vea, suene y se sienta como Colonos (tablero horneado en Bl
 - Exprés: rentas ×1.3 (`rx` en MAPAS) → ~57% de los turnos del Clásico (mediana 101 contra 181, 1000 partidas).
 - Agregar un mapa: una línea `t:` en MAPAS (múltiplo de 4, esquinas go/jail/free/gtj en 0, L, 2L, 3L). Agregar nombres: 11 grupos de 3 en TEMAS.
 
-## M1. Tablero horneado — high (avisar)
-1. [ ] blender/merida_tablero.py: cartón grueso con canto, marco de madera, casillas en bajorrelieve, esquinas ilustradas (Salida en la Plaza Grande, Cárcel, Vacaciones en Progreso, Ve a la cárcel). Una base por tamaño (32/40/48), no por mapa.
-2. [ ] Hornear luz y relieve (AO, normal) → `modelos/merida/tablero_<n>.glb` + `_luz.webp`. Nombres, precios y colores se imprimen encima en el juego (siguen saliendo del mapa).
-3. [ ] Centro del tablero: logotipo "Mérida en Venta" en taracea + lugar para mazos y banco.
+## M1. Tablero horneado — high (hecho 4 dic, falta aprobar captura)
+1. [x] blender/merida_tablero.py: marco de madera con moldura, casillas en bajorrelieve (ranuras con chaflán), centro hundido. Una base por tamaño (32/40/48), no por mapa. Las esquinas ilustradas pasan a M3.3 (arte).
+2. [x] Horneado (20 s los tres tamaños): `tablero_<n>_ao.webp` (se multiplica sobre boardTex en todas las calidades) y `tablero_<n>_nor.webp` (solo Alto/Ultra); `marco.glb` + `marco.webp` igual para todos. c_merida_tablero.js (MTAB); ?mtab=no lo apaga.
+3. [x] Centro: placa en relieve bajo el logotipo (boardTex le fija el ancho: 1044 px) y marcos para los mazos; el banco (M2) va junto al mazo de Suerte.
 - Termina cuando: captura aprobada en 3D Alto y Medio.
 
 ## M2. Piezas — medium (hecho 4 dic)
@@ -82,7 +82,8 @@ M0 (hecho) → Exprés más corto + M7.1 → M4 (barato y se nota mucho) → M5 
 "continúa el plan de monopoly" = seguir este archivo (Mérida en Venta, NO Monopoly Deal). Tomar el primer paso sin [x] del orden recomendado:
 1. (hecho 4 dic) Exprés más corto y miniatura del mapa.
 2. (hecho 4 dic) M4 sonidos y M5 completo.
-3. (hecho 4 dic) M2 piezas. Sigue M1 (tablero horneado, high: avisar).
+3. (hecho 4 dic) M2 piezas.
+4. (hecho 4 dic) M1 tablero horneado; falta que el usuario apruebe la captura. Sigue M3 (arte: avisar).
 Pasos high (M1) y arte nuevo (M3): avisar antes y pedir aprobación del look.
 
 ## Registro
@@ -92,3 +93,4 @@ Pasos high (M1) y arte nuevo (M3): avisar antes y pedir aprobación del look.
 - 4 dic: M5.1 hecho (MFXJ); arreglado hopMs que suponía 40 casillas.
 - 4 dic: M5.2 cámara viva (MCV). Sigue M2.
 - 4 dic: M2 hecho (casas, hotel y banco en Blender; dados de Colonos; billetes del banco). Sigue M1.
+- 4 dic: M1 hecho (marco, ranuras y placa horneados; MTAB). Sigue M3.
