@@ -69,3 +69,4 @@ Esquinas (sin personaje, solo el objeto):
 - Avisos: sellos de tinta que caen (VENDIDO, PAGADO...), con sonido. En diseño: arte_ref/preview_sellos.html.
 - Billetes: opción B (papel pastel por valor, tinta negra, círculo centrado con el número; 50 lila, 100 amarillo, 500 naranja #f7a24a), en arte_ref/preview_billetes.html. Los mismos en Clásica y Mérida: nada de Mérida en ellos (dice solo "Banco").
 - Ilustración en la carta (arte_ref/preview_carcel.html): el personaje siempre a la misma escala y centrado. Cada imagen trae 3 medidas en px de la imagen: hx (centro de la cabeza), ey (altura de los ojos), ed (distancia entre ojos); la carta escala para que ed = 19 px, centra hx en el panel y pone los ojos a la misma altura. Sin mix-blend (las caras quedan blancas). Las barras de la cárcel se desvanecen arriba.
+- Excepción: las cartas de moverse (Avanzar, Regresar) van de cuerpo completo, más chicas (data-ojos 12.5, data-oy 76), para que se vean el paso y la flecha.
