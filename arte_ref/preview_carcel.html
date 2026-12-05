@@ -41,7 +41,7 @@ p{margin:0;font:600 14.5px/1.28 'Fraunces',Georgia,serif;font-variation-settings
  <div class="tx"><h5>Comunidad</h5><p>El banco se equivocó a tu favor.</p><div class="m">$200<small>cobra</small></div><span class="who">Tío Lentejas</span></div></div>
 <script>
 // misma escala para todos: la distancia entre ojos mide OJOS px; cabeza centrada en el panel, ojos a la misma altura
-const OJOS=22,OY=112;
+const OJOS=19,OY=128;
 function medir(){document.querySelectorAll('.il img').forEach(im=>{const il=im.parentNode,W=il.clientWidth,cx=11+(W-11)/2,
  s=OJOS/im.dataset.ed;im.style.width=im.naturalWidth*s+'px';im.style.left=(cx-im.dataset.hx*s)+'px';im.style.top=(OY-im.dataset.ey*s)+'px';
  il.style.setProperty('--cx',cx+'px');il.style.setProperty('--cy',(OY+8)+'px')})}
