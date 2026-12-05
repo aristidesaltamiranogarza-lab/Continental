@@ -22,7 +22,7 @@ function cellHtml(i){const s=B[i],sd=side(i),cor=MGEO.cor(i),[x,z]=cpos(i),q=MGE
  const symbol=D.key==='clasico|clasica'&&(['c','s','r'].includes(s.t)?s.t:s.t==='tax'&&s.v===200?'diamante':s.t==='tax'&&s.v===100?'lujo':s.t==='u'?(s.n===D.TEMAS.clasica.u[0]?'luz':'agua'):null);
  const art=cor&&D.mapa==="clasico"?["salida","carcel","parking","policia"][i/D.L]:null;
  return `<div class="m2c s${sd}${symbol?' illustrated':''}${cor?' cor':''}${s.t=='p'?' p':''}" data-i="${i}" style="left:${pct(x-w/2)};top:${pct(z-h/2)};width:${w/12*100}%;height:${h/12*100}%">
-  ${s.t=='p'?`<div class="m2bar" style="background:${D.gcol[s.g]}"></div>`:''}${art?`<img alt="" data-art="${art}" src="modelos/merida/clasico-${art}${root?.dataset.t==="oscuro"?"-oscuro":""}-v2.png" style="position:absolute;inset:4%;width:92%;height:92%;pointer-events:none" onload="this.nextElementSibling.style.visibility='hidden'">`: ""}<div class="m2tx">${art?`<span class="sr-only" hidden>${esc(s.n)}</span>`:""}${s.t!='p'?`<span class="m2ic">${symbol?`<img class="classic-symbol symbol-${symbol}" alt="" src="modelos/merida/clasico-ficha-${symbol}.png">`:icon(s)}</span>`:''}
+  ${s.t=='p'?`<div class="m2bar" style="background:${D.gcol[s.g]}"></div>`:''}${art?`<img alt="" data-art="${art}" src="modelos/merida/clasico-${art}${root?.dataset.t==="oscuro"?"-oscuro":""}-v2.png" style="position:absolute;inset:4%;width:92%;height:92%;pointer-events:none" onload="this.nextElementSibling.style.visibility='hidden'">`: ""}<div class="m2tx">${art?`<span class="sr-only" hidden>${esc(s.n)}</span>`:""}${s.t!='p'?`<span class="m2ic">${symbol?`<img class="classic-symbol symbol-${symbol}" alt="" src="modelos/merida/clasico-ficha-${symbol}.png">`:s.t=='r'&&D.tema==='merida'?'<img class="m2vyv" alt="" src="modelos/merida/vayven.webp?v=2">':icon(s)}</span>`:''}
   <span class="m2nm" style="font-size:calc(var(--u) * ${fit(i)})">${esc(s.n)}</span>${s.s?`<span class="m2sb">${esc(s.s)}</span>`:''}${s.p||s.v?`<span class="m2pr">$${s.p||s.v}</span>`:''}<span class="m2oc"></span></div><div class="m2own"></div></div>`}
 let mz=null,MK='';
 // otro mapa: casillas nuevas en el mismo tablero
@@ -153,7 +153,7 @@ const css=document.createElement('style');css.textContent=`
 .p.s0 .m2tx{top:23%}.p.s2 .m2tx{bottom:23%}.p.s1 .m2tx{right:23%}.p.s3 .m2tx{left:23%}.p .m2tx{justify-content:space-around}
 .m2nm{font-weight:800;text-transform:uppercase;line-height:1.04;letter-spacing:-.01em;overflow-wrap:normal;word-break:normal}
 .m2pr{font-weight:700;font-size:calc(var(--u)*.14);color:var(--sb)}.m2sb{font-weight:600;font-size:calc(var(--u)*.12);color:var(--sb);line-height:1.1}
-.m2ic{font-size:calc(var(--u)*.32);line-height:1}.cor .m2ic{font-size:calc(var(--u)*.56)}.cor .m2tx{justify-content:center;gap:4%}
+.m2ic{font-size:calc(var(--u)*.32);line-height:1}.m2vyv{width:1.5em;height:auto;display:inline-block;vertical-align:middle}.cor .m2ic{font-size:calc(var(--u)*.56)}.cor .m2tx{justify-content:center;gap:4%}
 .m2oc{display:none;place-items:center;width:calc(var(--u)*.26);height:calc(var(--u)*.26);border-radius:50%;background:var(--oc);border:calc(var(--u)*.025) solid #fff;font-size:calc(var(--u)*.15);line-height:1;box-shadow:0 0 0 calc(var(--u)*.02) var(--oc)}
 .own .m2pr{display:none}.own .m2oc{display:grid}
 .m2own{position:absolute;display:none;background:var(--oc)}.own .m2own{display:block}

@@ -31,6 +31,8 @@ function loadCorners(th){
   if(topMat&&theme&&D.mapa==="clasico"){topMat.map=boardTex(theme);topMat.needsUpdate=true;wake()}
  });
 }
+// logo del Va y Ven en sus casillas (solo con nombres de Mérida); al cargar se rehace la textura del tablero
+let VYV=null;{const im=new Image();im.onload=()=>{VYV=im;for(const k in TX){TX[k].dispose();delete TX[k]}if(topMat&&theme&&D.tema==='merida'){topMat.map=boardTex(theme);topMat.needsUpdate=true;wake()}};im.src='modelos/merida/vayven.webp?v=2'}
 let classicFontLoad;
 function boardTex(th){
  if(D.key==='clasico|clasica'&&document.fonts&&!classicFontLoad){
@@ -64,13 +66,14 @@ function boardTex(th){
   if(s.t=='p'){g.fillStyle=D.gcol[s.g];g.fillRect(-w/2,-h/2,w,.3*K);g.strokeRect(-w/2,-h/2,w,.3*K);y+=.3*K+8}
   else if(!cor){
    symbol=us&&cornerArt[th]?.[s.t==='tax'&&s.v===200?'diamante':s.t==='tax'&&s.v===100?'lujo':s.t==='u'?(s.n===D.TEMAS.clasica.u[0]?'luz':'agua'):s.t];
+   if(!symbol&&s.t=='r'&&VYV&&D.tema==='merida')symbol=VYV;
    if(!symbol){MIC.draw(g,MIC.sq(s),0,-h/2+.34*K,70,P.tx);y+=.6*K}}
   const weight=us?500:800,family=us?'MonopolyInline,Arial,sans-serif':F;let fs=cor?40:31;g.font=`${weight} ${fs}px ${family}`;const mw=Math.max(...nm.split(' ').map(t=>g.measureText(t).width)),lim=w-22;if(mw>lim){fs=Math.floor(fs*lim/mw);g.font=`${weight} ${fs}px ${family}`}
   const L=wrapT(g,nm,lim);g.fillStyle=P.tx;
   if(symbol){
    const top=y+12+(L.length-.5)*fs*1.08+3,bottom=h/2-(s.p||s.v?47:9);
    const size=Math.max(0,Math.min(w*.87,bottom-top));
-   g.drawImage(symbol,-size/2,(top+bottom-size)/2,size,size);
+   const ar=symbol.naturalHeight/symbol.naturalWidth||1,sw=ar<1?size:size/ar,sh=sw*ar;g.drawImage(symbol,-sw/2,(top+bottom-sh)/2,sw,sh);
   }
   if(cor){L.forEach((l,j)=>g.fillText(l,0,-h/2+40+j*fs*1.08));
    // el ícono va debajo del nombre (con nombres de 3 renglones se encimaba) y se achica si no cabe
