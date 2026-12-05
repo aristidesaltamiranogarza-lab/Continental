@@ -54,7 +54,7 @@ Habrá dos versiones del juego y todo lo visual tiene que reflejarlo: casas, hot
 0. [x] (4 dic) MERIDA_ARTE.md: hoja de estilo y prompts de las dos ediciones. Sigue la vista previa (3 escrituras por edición, 2 cartas) para aprobar.
 1. [-] (decidido 4 dic) Escrituras SIN dibujos: se quedan con texto y franja de color. Antes: Escrituras: diseño propio, franja de color, ilustración chica del lugar (estilo único para las 28–36 colonias; hoja de estilo y prompt fijos en MERIDA_ARTE.md).
 2. [x] (5 dic) Suerte y Comunidad en el juego: c_merida_carta.js (MSUE) con el diseño aprobado e ilustraciones en modelos/merida/cartas/. Antes: Suerte y Comunidad: personaje en panel redondeado + 1–2 objetos (regla de cartas del usuario), con CARTA2D.
-3. [ ] Esquinas del tablero (M1) con el mismo estilo.
+3. [-] (5 dic) Esquinas: NO en blanco y negro; el usuario no quiere el tablero en B/N. Antes: Esquinas del tablero (M1) con el mismo estilo.
 
 ## M4. Sonido — low (con ElevenLabs)
 1. [x] SONIDOS_MERIDA.md: 20 sonidos de los paquetes CC0 de Kenney (sin ElevenLabs); subasta, quiebra y gana sintetizados.
