@@ -63,7 +63,7 @@ function boardTex(th){
    if(art){g.rotate(-side(i)*Math.PI/2);g.drawImage(art,-w*.46,-h*.46,w*.92,h*.92);g.restore();continue}
   }
   let symbol,y=-h/2+20;const nm=s.n.toUpperCase();
-  if(s.t=='p'){g.fillStyle=D.gcol[s.g];g.fillRect(-w/2,-h/2,w,.3*K);g.strokeRect(-w/2,-h/2,w,.3*K);y+=.3*K+8}
+  if(s.t=='p'){g.fillStyle=D.gcol[s.g];g.fillRect(-w/2,-h/2,w,.3*K);if(window.MTAB&&MTAB.banda)MTAB.banda(g,w,h,i);g.strokeRect(-w/2,-h/2,w,.3*K);y+=.3*K+8}
   else if(!cor){
    symbol=us&&cornerArt[th]?.[s.t==='tax'&&s.v===200?'diamante':s.t==='tax'&&s.v===100?'lujo':s.t==='u'?(s.n===D.TEMAS.clasica.u[0]?'luz':'agua'):s.t];
    if(!symbol&&s.t=='r'&&VYV&&D.tema==='merida')symbol=VYV;

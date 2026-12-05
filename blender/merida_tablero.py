@@ -81,8 +81,7 @@ def cara_alta(n):
     caja_bm(bm, 0, 0, 12, 12, -.05, ZT - PRO)                                   # fondo de las ranuras
     col = colonias(n)
     for i, (cx, cy, a, b) in enumerate(casillas(n)):
-        if i in col: casilla_con_hendidura(bm, n, i, cx, cy, a, b)
-        else: caja_bm(bm, cx, cy, a - RAN, b - RAN, ZT - .09, ZT, bev=.01, seg=2)   # ranura del ancho de la línea negra de boardTex (5 px): la sombra queda debajo
+        caja_bm(bm, cx, cy, a - RAN, b - RAN, ZT - .09, ZT, bev=.01, seg=2)   # ranura del ancho de la línea negra de boardTex (5 px): la sombra queda debajo
     caja_bm(bm, 0, 0, 9 - RAN, 9 - RAN, ZT - .09, ZC, bev=.01, seg=2)                     # centro hundido
     for q, wl in ((4.2, .03), (4.08, .012)):                               # filete doble alrededor del centro
         for (x, y, sx, sy) in ((0, q, 2 * q + wl, wl), (0, -q, 2 * q + wl, wl), (q, 0, wl, 2 * q), (-q, 0, wl, 2 * q)): caja_bm(bm, x, y, sx, sy, ZC - .02, ZC + .007, bev=.005, seg=2)

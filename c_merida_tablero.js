@@ -15,11 +15,20 @@ function pon(THREE,sc,r,topMat,listo){if(OFF||!window.CGLB||marco)return;T=THREE
   gl.scene.traverse(o=>{if(o.isMesh){const k=new T.Mesh(o.geometry,m);k.castShadow=k.receiveShadow=true;marco.add(k)}});SC.add(marco);if(LISTO)LISTO()})
   .catch(e=>{console.warn('Mérida: marco',e);marco=null})}
 // oclusión: se carga una vez por tamaño; cuando llega, boardTex se vuelve a dibujar (LISTO)
-function ao(g,n){if(OFF)return;nAct=n;const a=AO[n];if(a&&a.im){g.save();g.globalCompositeOperation='multiply';g.drawImage(a.im,0,0,g.canvas.width,g.canvas.height);g.restore();return}
+// la franja de color ya no lleva hendidura: mientras no se vuelva a hornear, se borra de la oclusión y del relieve
+let PEN=[],RB=[],RK='';
+function banda(g,w,h){const m=g.getTransform(),W=g.canvas.width,e=4,xs=[],ys=[];
+ [[-w/2+e,-h/2+e],[w/2-e,-h/2+e],[w/2-e,-h/2+.37*h/1.5],[-w/2+e,-h/2+.37*h/1.5]].forEach(([x,y])=>{xs.push((m.a*x+m.c*y+m.e)/W);ys.push((m.b*x+m.d*y+m.f)/W)});
+ PEN.push([Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)])}
+function limpia(im,col){const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);x.fillStyle=col;
+ RB.forEach(([a,b,cc,d])=>x.fillRect(a*c.width,b*c.height,(cc-a)*c.width,(d-b)*c.height));return c}
+function ao(g,n){if(OFF)return;nAct=n;if(PEN.length){const k=PEN.map(r=>r.map(v=>v.toFixed(4)).join()).join(';');if(k!==RK){RB=PEN;RK=k;for(const q in NOR)if(NOR[q]&&NOR[q].isTexture)NOR[q].k=''}}PEN=[];
+ const a=AO[n];if(a&&a.im){if(a.k!==RK){a.c=limpia(a.im,'#fff');a.k=RK}g.save();g.globalCompositeOperation='multiply';g.drawImage(a.c,0,0,g.canvas.width,g.canvas.height);g.restore();if(TM)n_(n);return}
  if(!a){AO[n]={};img(DIR+'tablero_'+n+'_ao.webp?v='+V).then(i=>{AO[n].im=i;if(LISTO&&nAct==n)LISTO(1)}).catch(e=>console.warn('Mérida: oclusión',e))}}
 // relieve en normal (Alto y Ultra)
 function n(N){if(OFF||!TM||!T)return;nAct=N;if(!alto()){if(TM.normalMap){TM.normalMap=null;TM.needsUpdate=true}return}
- const t=NOR[N];if(t&&t.isTexture){if(TM.normalMap!==t){TM.normalMap=t;TM.normalScale.set(1.4,1.4);TM.needsUpdate=true}return}
- if(!t){NOR[N]=1;new T.TextureLoader().loadAsync(DIR+'tablero_'+N+'_nor.webp?v='+V).then(x=>{x.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());NOR[N]=x;if(nAct==N)n(N);if(LISTO)LISTO()}).catch(e=>console.warn('Mérida: relieve',e))}}
-window.MTAB={pon,ao,n};
+ const t=NOR[N];if(t&&t.isTexture){if(t.k!==RK&&t.raw){t.image=limpia(t.raw,'rgb(128,128,255)');t.k=RK;t.needsUpdate=true}if(TM.normalMap!==t){TM.normalMap=t;TM.normalScale.set(1.4,1.4);TM.needsUpdate=true}return}
+ if(!t){NOR[N]=1;new T.TextureLoader().loadAsync(DIR+'tablero_'+N+'_nor.webp?v='+V).then(x=>{x.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());x.raw=x.image;x.k=null;NOR[N]=x;if(nAct==N)n(N);if(LISTO)LISTO()}).catch(e=>console.warn('Mérida: relieve',e))}}
+const n_=N=>n(N);
+window.MTAB={pon,ao,n,banda};
 })();
