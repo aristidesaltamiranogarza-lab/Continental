@@ -1,0 +1,43 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Carta Cobrar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;gap:30px;align-items:center;justify-content:center;background:#2b231d;padding:24px 0}
+.cf{--ink:#1a1714;position:relative;width:340px;aspect-ratio:1.5;color:var(--ink);background:#fffdf7;border-radius:8px;box-shadow:0 2px 0 rgba(0,0,0,.25),0 14px 34px rgba(0,0,0,.5);display:flex;overflow:hidden;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .08 0 0 0 0 .05 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* doble filete de imprenta */
+.cf::before{content:'';position:absolute;inset:6px;border:2.5px solid var(--ink);border-radius:4px;pointer-events:none}
+.cf::after{content:'';position:absolute;inset:11px;border:1px solid var(--ink);border-radius:2px;pointer-events:none;opacity:.55}
+/* índice en esquinas, como baraja */
+.ix{position:absolute;font:20px/1 'Alfa Slab One',Rockwell,serif;color:var(--c);z-index:2}
+.ix.a{left:17px;top:15px}.ix.b{right:17px;bottom:15px;transform:rotate(180deg)}
+/* personaje con trama de puntos del color del mazo */
+.il{position:relative;flex:0 0 36%;display:flex;align-items:flex-end;justify-content:center;padding:18px 0 0 6px;clip-path:inset(0 0 12px 0)}
+.il::before{content:'';position:absolute;left:50%;top:56%;width:122px;height:122px;transform:translate(-50%,-50%);border-radius:50%;
+ background:radial-gradient(circle,var(--c) 1.7px,transparent 2.1px) 0 0/7px 7px;-webkit-mask:radial-gradient(circle,#000 35%,transparent 71%);mask:radial-gradient(circle,#000 35%,transparent 71%)}
+.il img{position:relative;height:100%;max-height:150px;margin-bottom:12px;object-fit:contain;filter:drop-shadow(2px 2px 0 rgba(26,23,20,.12))}
+.tx{flex:1;display:flex;flex-direction:column;justify-content:center;padding:18px 24px 18px 2px;gap:3px}
+h5{margin:0 0 4px;font:13px/1 'Alfa Slab One',Rockwell,serif;letter-spacing:.2em;text-transform:uppercase;color:var(--c);display:flex;align-items:center;gap:8px}
+h5::after{content:'';flex:1;height:2px;background:var(--c);opacity:.5}
+p{margin:0;font:600 14.5px/1.28 'Fraunces',Georgia,serif;font-variation-settings:'opsz' 14}
+.m{font:44px/1 'Alfa Slab One',Rockwell,serif;letter-spacing:-.01em;margin:6px 0 2px;color:var(--ink)}
+.m small{font:600 13px 'Fraunces',Georgia,serif;letter-spacing:.06em;text-transform:uppercase;color:var(--c);margin-left:5px;vertical-align:8px}
+.who{font:600 italic 11.5px 'Fraunces',Georgia,serif;opacity:.6}
+/* reverso */
+.bk{width:340px;aspect-ratio:1.5;border-radius:8px;background:var(--c);position:relative;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 rgba(0,0,0,.25),0 14px 34px rgba(0,0,0,.5);overflow:hidden}
+.bk::before{content:'';position:absolute;inset:6px;border:2.5px solid var(--ink,#1a1714);border-radius:4px}
+.bk::after{content:'';position:absolute;inset:0;background:radial-gradient(circle,rgba(26,23,20,.16) 1.6px,transparent 2px) 0 0/8px 8px}
+.bk b{position:relative;z-index:1;font:46px/1 'Alfa Slab One',Rockwell,serif;color:#1a1714;letter-spacing:.06em;text-transform:uppercase;transform:rotate(-6deg);background:#fffdf7;padding:8px 20px 10px;border:2.5px solid #1a1714;box-shadow:5px 5px 0 #1a1714}
+.il img.mul{mix-blend-mode:multiply;filter:none}
+.il img.fade{-webkit-mask:linear-gradient(#0000,#000 22%);mask:linear-gradient(#0000,#000 22%)}
+.lab{color:#f4ecdc;font:12px 'Alfa Slab One',serif;letter-spacing:.12em;opacity:.7;margin:-18px 0 0}
+</style></head><body>
+<div class="cf" style="--c:#e2860c"><span class="ix a">?</span><span class="ix b">?</span>
+ <div class="il"><img class="mul" src="carcel_original.webp" alt=""></div>
+ <div class="tx"><h5>Suerte</h5><p>Te agarraron sin licencia.</p><div class="m" style="font-size:30px">A la cárcel</div><span class="who">Sin pasar por Salida</span></div></div>
+<div class="lab">Tal cual (difuminado de ChatGPT)</div><div class="cf" style="--c:#e2860c"><span class="ix a">?</span><span class="ix b">?</span>
+ <div class="il"><img class="mul fade" src="carcel_original.webp" alt=""></div>
+ <div class="tx"><h5>Suerte</h5><p>Te agarraron sin licencia.</p><div class="m" style="font-size:30px">A la cárcel</div><span class="who">Sin pasar por Salida</span></div></div>
+<div class="lab">Con desvanecido extra arriba (CSS)</div><div class="cf" style="--c:#2f8fd0"><span class="ix a">&#9733;</span><span class="ix b">&#9733;</span>
+ <div class="il"><img src="cobrar_medio.png" alt=""></div>
+ <div class="tx"><h5>Comunidad</h5><p>El banco se equivocó a tu favor.</p><div class="m">$200<small>cobra</small></div><span class="who">Tío Lentejas</span></div></div>
+<div class="lab">Cobrar, para comparar</div></body></html>
