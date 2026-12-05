@@ -67,4 +67,4 @@ Esquinas (sin personaje, solo el objeto):
 ## Estilo del juego (decidido 4 dic, sobre arte_ref/preview_juego.html)
 - Clásico: opción A en todo (casillas con franja lisa, escritura completa, panel con doble filete y botones con sombra dura, marcador como hoja de cuentas).
 - Avisos: sellos de tinta que caen (VENDIDO, PAGADO...), con sonido. En diseño: arte_ref/preview_sellos.html.
-- Billetes: falta trabajarlos (arte_ref/preview_billetes.html). Los mismos en Clásica y Mérida: nada de Mérida en ellos (dice solo "Banco").
+- Billetes: opción B (papel pastel por valor, tinta negra, círculo centrado con el número; 50 lila, 100 amarillo, 500 naranja #f7a24a), en arte_ref/preview_billetes.html. Los mismos en Clásica y Mérida: nada de Mérida en ellos (dice solo "Banco").

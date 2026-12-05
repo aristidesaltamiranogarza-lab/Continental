@@ -14,18 +14,20 @@ h2{font:15px 'Alfa Slab One',serif;letter-spacing:.18em;text-transform:uppercase
 .n{position:absolute;font-family:'Alfa Slab One',serif;line-height:1}
 .t{white-space:nowrap;position:absolute;font:600 8px 'Fraunces',serif;letter-spacing:.24em;text-transform:uppercase}
 .ser{display:none!important;position:absolute;font:600 8px 'Courier New',monospace;letter-spacing:.12em;color:#a3281f}
+.cir{position:absolute;left:50%;top:50%;height:62%;aspect-ratio:1;border-radius:50%;border:.05em solid #1a1714;box-shadow:inset 0 0 0 .065em #fffdf7a0;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;font-size:inherit}
+.cir span{font-family:'Alfa Slab One',serif;line-height:1;display:block;transform:translateY(.04em)}
 .lab{font:11px 'Alfa Slab One',serif;letter-spacing:.12em;opacity:.65;margin-top:8px}
 .mano{position:relative;height:150px;width:360px}
 .mano .b{position:absolute;left:0;top:0;--w:200px;transform-origin:20% 120%}
 </style></head><body>
 <h1>Billetes</h1>
-<p class="nota">Tres caminos, todos clásicos y sencillos: trazos gruesos que se leen aunque el billete salga chiquito. Debajo de cada uno van los 7 valores para ver si se distinguen de un vistazo, que es lo más importante en el celular. Al final, cómo se ven abanicados en la mano.</p>
+<p class="nota">Elegido: papel tintado por valor, todo en negro, círculo al centro con el número. Debajo de cada uno van los 7 valores para ver si se distinguen de un vistazo, que es lo más importante en el celular. Al final, cómo se ven abanicados en la mano.</p>
 <div id="todo"></div>
 <script>
 const V=[1,5,10,20,50,100,500];
 // color por valor: tinta (para A y D) y papel tintado (para B)
 const TIN={1:'#7a6a55',5:'#c0392b',10:'#1f5fa8',20:'#2e7d4f',50:'#b8641c',100:'#6b4a8a',500:'#8e1c1c'};
-const PAP={1:'#f6f1e6',5:'#f6d7cf',10:'#d3e1ef',20:'#d6e8d3',50:'#f4e1b8',100:'#e1d5ea',500:'#f1c9b2'};
+const PAP={1:'#f6f1e6',5:'#f6d7cf',10:'#d3e1ef',20:'#d6e8d3',50:'#e1d5ea',100:'#f4e1b8',500:'#f7a24a'};
 // roseta de guilloché (curvas que se cruzan) en SVG
 function roseta(cx,cy,R,col,k=12,op=.55){let p='';for(let j=0;j<3;j++){let d='';const r=R*(1-j*.16);for(let i=0;i<=360;i+=3){const a=i*Math.PI/180,rr=r*(.78+.22*Math.cos(k*a+j*.5));d+=(i?'L':'M')+(cx+rr*Math.cos(a)).toFixed(1)+' '+(cy+rr*Math.sin(a)).toFixed(1)}p+=`<path d="${d}Z" fill="none" stroke="${col}" stroke-width="2.6" opacity="${Math.min(1,op*1.4)}"/>`}return p}
 // ondas de guilloché horizontales
@@ -42,19 +44,19 @@ const W=420,H=200,ser=v=>'M '+String(1000+v*37).padStart(6,'0');
 const EST={
  A:{t:'A. Papel crema, color en el número',d:'Base crema para todos; el color del valor va en las ondas, el sello redondo y el número.',f:v=>{const c=TIN[v];return {bg:'#fbf6ea',svg:ondas(30,170,c,9,.35)+filete(W,H)+`<circle cx="310" cy="100" r="52" fill="#fbf6ea" stroke="${c}" stroke-width="5"/><circle cx="310" cy="100" r="42" fill="none" stroke="${c}" stroke-width="2"/>`,
   html:`<span class="n" style="left:7%;top:12%;font-size:34%;color:${c}">${v}</span><span class="n" style="left:73.8%;top:50%;transform:translate(-50%,-50%);font-size:${v>99?17:24}%">${v}</span><span class="t" style="left:7.5%;bottom:13%">Banco</span><span class="ser" style="left:7.5%;top:5.5%;display:none"></span>`}}},
- B:{t:'B. Papel tintado, tinta negra',d:'El papel cambia de color por valor (pastel) y todo se imprime en negro. El más "juego de mesa de antes".',f:v=>({bg:PAP[v],svg:ondas(20,180,'#1a1714',10,.18)+filete(W,H)+`<ellipse cx="210" cy="100" rx="44" ry="40" fill="${PAP[v]}" stroke="#1a1714" stroke-width="3"/>`,
-  html:`<span class="n" style="left:50%;top:50%;transform:translate(-50%,-50%);font-size:${v>99?26:32}%">${v}</span><span class="n" style="left:6%;top:11%;font-size:17%">${v}</span><span class="n" style="right:6%;bottom:11%;font-size:17%">${v}</span><span class="t" style="left:50%;top:9.5%;transform:translateX(-50%)">Banco</span><span class="t" style="left:50%;bottom:9%;transform:translateX(-50%);letter-spacing:.16em">${['Un','Cinco','Diez','Veinte','Cincuenta','Cien','Quinientos'][V.indexOf(v)]} pesos</span>`})},
+ B:{t:'Papel tintado, tinta negra',d:'El papel cambia de color por valor (pastel) y todo se imprime en negro. El más "juego de mesa de antes".',f:v=>({bg:PAP[v],svg:ondas(20,180,'#1a1714',10,.18)+filete(W,H),
+  html:`<div class="cir" style="background:${PAP[v]}"><span style="font-size:${v>99?.34:v>9?.42:.5}em">${v}</span></div><span class="n" style="left:7%;top:14%;font-size:${v>99?12:15}%">${v}</span><span class="n" style="right:7%;bottom:14%;font-size:${v>99?12:15}%">${v}</span><span class="t" style="left:50%;top:9.5%;transform:translateX(-50%)">Banco</span><span class="t" style="left:50%;bottom:9%;transform:translateX(-50%);letter-spacing:.16em">${['Un','Cinco','Diez','Veinte','Cincuenta','Cien','Quinientos'][V.indexOf(v)]} pesos</span>`})},
  C:{t:'C. Franja de color al lado',d:'Crema con una banda del color a la izquierda y el número calado en blanco; se reconoce aunque se vea solo la orilla en el abanico.',f:v=>{const c=TIN[v];return {bg:'#fbf6ea',svg:`<rect x="0" y="0" width="110" height="${H}" fill="${c}"/>`+ondas(30,170,c,8,.3).replace(/M0 /g,'M110 ')+filete(W,H),
   html:`<span class="n" style="left:0;width:26.2%;top:50%;transform:translateY(-50%);text-align:center;color:#fbf6ea;font-size:${v>99?22:28}%;text-shadow:2px 2px 0 rgba(26,23,20,.35)">${v}</span><span class="n" style="right:13%;top:41%;font-size:18%;width:15%;text-align:center">$${v}</span><span class="t" style="left:31%;bottom:13%">Banco</span>`}}}};
 function billete(k,v,w){const e=EST[k].f(v);return `<div class="b" style="${w?`--w:${w}px;`:''}background:${e.bg};font-size:${(w||220)}px"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${e.svg}</svg><div class="gr"></div>${e.html}</div>`}
 // los tamaños de letra van en % del ancho: los paso a px con font-size base = ancho
 let h='';
-for(const k of 'ABC'){const E=EST[k];
+for(const k of 'B'){const E=EST[k];
  h+=`<h2>${E.t}</h2><p class="q">${E.d}</p><div class="fila">${billete(k,50,300)}${billete(k,500,300)}</div><div class="fila" style="margin-top:16px">${V.map(v=>billete(k,v,128)).join('')}</div>`;
  h+=`<div class="mano" style="margin-top:20px">${[1,5,20,50,100].map((v,i)=>billete(k,v,200).replace('class="b"',`class="b" data-i="${i}"`)).join('')}</div><div class="lab">En la mano</div>`}
 document.getElementById('todo').innerHTML=h;
 // font-size en % no funciona como "del ancho": recalculo a px
-document.querySelectorAll('.b').forEach(b=>{const w=parseFloat(b.style.fontSize);b.querySelectorAll('.n,.t,.ser').forEach(s=>{const p=parseFloat(s.style.fontSize);if(p)s.style.fontSize=(w*p/100*.5)+'px';else if(s.classList.contains('t')){if(w<150)s.style.display='none';else s.style.fontSize=(w*.04)+'px'}});b.style.fontSize=''});
+document.querySelectorAll('.b').forEach(b=>{const w=parseFloat(b.style.fontSize);b.querySelectorAll('.n,.t,.ser').forEach(s=>{const p=parseFloat(s.style.fontSize);if(p)s.style.fontSize=(w*p/100*.5)+'px';else if(s.classList.contains('t')){if(w<150)s.style.display='none';else s.style.fontSize=(w*.04)+'px'}});const c=b.querySelector('.cir');if(c)c.style.fontSize=(w/2.1*.62)+'px';b.style.fontSize=''});
 document.querySelectorAll('.mano .b').forEach(b=>{const i=+b.dataset.i;b.style.transform=`translateX(${i*34}px) rotate(${(i-2)*7}deg)`});
 </script>
 </body></html>
