@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><title>Carta Cobrar</title>
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Cartas: Cárcel y Cobrar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
 <style>
 body{margin:0;min-height:100vh;display:flex;flex-direction:column;gap:30px;align-items:center;justify-content:center;background:#2b231d;padding:24px 0}
@@ -27,17 +27,23 @@ p{margin:0;font:600 14.5px/1.28 'Fraunces',Georgia,serif;font-variation-settings
 .bk::before{content:'';position:absolute;inset:6px;border:2.5px solid var(--ink,#1a1714);border-radius:4px}
 .bk::after{content:'';position:absolute;inset:0;background:radial-gradient(circle,rgba(26,23,20,.16) 1.6px,transparent 2px) 0 0/8px 8px}
 .bk b{position:relative;z-index:1;font:46px/1 'Alfa Slab One',Rockwell,serif;color:#1a1714;letter-spacing:.06em;text-transform:uppercase;transform:rotate(-6deg);background:#fffdf7;padding:8px 20px 10px;border:2.5px solid #1a1714;box-shadow:5px 5px 0 #1a1714}
-.il img.mul{mix-blend-mode:multiply;filter:none}
-.il img.fade{-webkit-mask:linear-gradient(#0000,#000 22%);mask:linear-gradient(#0000,#000 22%)}
+/* ilustración: el personaje siempre a la misma escala y centrado (ver medir() abajo) */
+.il{position:relative;flex:0 0 40%;padding:0;clip-path:inset(11px 0 11px 11px)}
+.il::before{left:var(--cx);top:var(--cy)}
+.il img{position:absolute;max-height:none;height:auto;margin:0;filter:none}
+.il.fade img{-webkit-mask:linear-gradient(#0000 4%,#000 17%);mask:linear-gradient(#0000 4%,#000 17%)}
 .lab{color:#f4ecdc;font:12px 'Alfa Slab One',serif;letter-spacing:.12em;opacity:.7;margin:-18px 0 0}
 </style></head><body>
 <div class="cf" style="--c:#e2860c"><span class="ix a">?</span><span class="ix b">?</span>
- <div class="il"><img class="mul" src="carcel_original.webp" alt=""></div>
- <div class="tx"><h5>Suerte</h5><p>Te agarraron sin licencia.</p><div class="m" style="font-size:30px">A la cárcel</div><span class="who">Sin pasar por Salida</span></div></div>
-<div class="lab">Tal cual (difuminado de ChatGPT)</div><div class="cf" style="--c:#e2860c"><span class="ix a">?</span><span class="ix b">?</span>
- <div class="il"><img class="mul fade" src="carcel_original.webp" alt=""></div>
- <div class="tx"><h5>Suerte</h5><p>Te agarraron sin licencia.</p><div class="m" style="font-size:30px">A la cárcel</div><span class="who">Sin pasar por Salida</span></div></div>
-<div class="lab">Con desvanecido extra arriba (CSS)</div><div class="cf" style="--c:#2f8fd0"><span class="ix a">&#9733;</span><span class="ix b">&#9733;</span>
- <div class="il"><img src="cobrar_medio.png" alt=""></div>
+ <div class="il fade"><img src="carcel_original.webp" data-hx="682" data-ey="592" data-ed="122" alt=""></div>
+ <div class="tx"><h5>Suerte</h5><p>Te agarraron sin licencia.</p><div class="m" style="font-size:30px">A la cárcel</div><span class="who">Sin pasar por Salida</span></div></div><div class="cf" style="--c:#2f8fd0"><span class="ix a">&#9733;</span><span class="ix b">&#9733;</span>
+ <div class="il"><img src="cobrar_medio.png" data-hx="168" data-ey="255" data-ed="76" alt=""></div>
  <div class="tx"><h5>Comunidad</h5><p>El banco se equivocó a tu favor.</p><div class="m">$200<small>cobra</small></div><span class="who">Tío Lentejas</span></div></div>
-<div class="lab">Cobrar, para comparar</div></body></html>
+<script>
+// misma escala para todos: la distancia entre ojos mide OJOS px; cabeza centrada en el panel, ojos a la misma altura
+const OJOS=22,OY=112;
+function medir(){document.querySelectorAll('.il img').forEach(im=>{const il=im.parentNode,W=il.clientWidth,cx=11+(W-11)/2,
+ s=OJOS/im.dataset.ed;im.style.width=im.naturalWidth*s+'px';im.style.left=(cx-im.dataset.hx*s)+'px';im.style.top=(OY-im.dataset.ey*s)+'px';
+ il.style.setProperty('--cx',cx+'px');il.style.setProperty('--cy',(OY+8)+'px')})}
+addEventListener('load',medir);
+</script></body></html>
