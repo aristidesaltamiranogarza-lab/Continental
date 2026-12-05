@@ -35,30 +35,34 @@ p{margin:0;font:600 14.5px/1.28 'Fraunces',Georgia,serif;font-variation-settings
 .lab{color:#f4ecdc;font:12px 'Alfa Slab One',serif;letter-spacing:.12em;opacity:.7;margin:-18px 0 0}
 </style></head><body>
 <div class="cf" style="--c:#e2860c"><span class="ix a">?</span><span class="ix b">?</span>
- <div class="il fade"><img src="carcel_original.webp" data-hx="682" data-ey="592" data-ed="122" alt=""></div>
+ <div class="il fade"><img src="carcel_original.webp" data-hx="682" data-ey="592" data-hw="525" alt=""></div>
  <div class="tx"><h5>Suerte</h5><p>Te agarraron sin licencia.</p><div class="m" style="font-size:30px">A la cárcel</div><span class="who">Sin pasar por Salida</span></div></div><div class="cf" style="--c:#e2860c"><span class="ix a">?</span><span class="ix b">?</span>
- <div class="il fade"><img src="libre_original.webp" data-hx="652" data-ey="490" data-ed="110" alt=""></div>
+ <div class="il"><img src="libre_original.webp" data-hx="600" data-ey="490" data-hw="505" alt=""></div>
  <div class="tx"><h5>Suerte</h5><p>Guárdala para cuando la necesites.</p><div class="m" style="font-size:21px">Sal de la cárcel</div><span class="who">Gratis</span></div></div>
 <div class="cf" style="--c:#2f8fd0"><span class="ix a">&#9733;</span><span class="ix b">&#9733;</span>
- <div class="il"><img src="cobrar_medio.png" data-hx="168" data-ey="255" data-ed="76" alt=""></div>
+ <div class="il"><img src="cobrar_medio.png" data-hx="168" data-ey="255" data-hw="309" alt=""></div>
  <div class="tx"><h5>Comunidad</h5><p>El banco se equivocó a tu favor.</p><div class="m">$200<small>cobra</small></div><span class="who">Tío Lentejas</span></div></div>
 <div class="cf" style="--c:#e2860c"><span class="ix a">?</span><span class="ix b">?</span>
- <div class="il"><img src="pagar_original.webp" data-hx="612" data-ey="515" data-ed="150" alt=""></div>
+ <div class="il"><img src="pagar_original.webp" data-hx="612" data-ey="515" data-hw="586" alt=""></div>
  <div class="tx"><h5>Suerte</h5><p>Multa por exceso de velocidad.</p><div class="m">$15<small>paga</small></div><span class="who">Al banco</span></div></div>
 <div class="cf" style="--c:#e2860c"><span class="ix a">?</span><span class="ix b">?</span>
- <div class="il"><img src="avanzar_original.webp" data-hx="630" data-ey="372" data-ed="98" data-ojos="12.5" data-oy="76" alt=""></div>
+ <div class="il"><img src="avanzar_original.webp" data-hx="630" data-ey="372" data-oy="76" data-hw="446" data-cab="57" alt=""></div>
  <div class="tx"><h5>Suerte</h5><p>Date una vuelta por el centro.</p><div class="m" style="font-size:30px">Avanza</div><span class="who">Muévete 3 casillas</span></div></div>
+<div class="cf" style="--c:#e2860c"><span class="ix a">?</span><span class="ix b">?</span>
+ <div class="il"><img src="regresar_original.webp" data-hx="620" data-ey="370" data-oy="76" data-hw="444" data-cab="57" alt=""></div>
+ <div class="tx"><h5>Suerte</h5><p>Se te olvidaron las llaves.</p><div class="m" style="font-size:30px">Regresa</div><span class="who">3 casillas</span></div></div>
 <div class="cf" style="--c:#2f8fd0"><span class="ix a">&#9733;</span><span class="ix b">&#9733;</span>
- <div class="il"><img src="reparar_original.webp" data-hx="610" data-ey="537" data-ed="142" alt=""></div>
+ <div class="il"><img src="reparar_original.webp" data-hx="610" data-ey="537" data-hw="588" alt=""></div>
  <div class="tx"><h5>Comunidad</h5><p>Reparaciones en tus propiedades.</p><div class="m" style="font-size:30px">$40<small>por casa</small></div><span class="who">$115 por hotel</span></div></div>
 <div class="cf" style="--c:#2f8fd0"><span class="ix a">&#9733;</span><span class="ix b">&#9733;</span>
- <div class="il"><img src="cumple_original.webp" data-hx="620" data-ey="455" data-ed="125" alt=""></div>
+ <div class="il"><img src="cumple_original.webp" data-hx="620" data-ey="455" data-oy="112" data-hw="553" alt=""></div>
  <div class="tx"><h5>Comunidad</h5><p>Es tu cumpleaños. Cada jugador te da</p><div class="m">$10<small>cobra</small></div><span class="who">De cada jugador</span></div></div>
 <script>
 // misma escala para todos: la distancia entre ojos mide OJOS px; cabeza centrada en el panel, ojos a la misma altura
-const OJOS=19,OY=128;
+// misma escala para todos: la cabeza (ancho del pelo) mide CAB px; ojos a la misma altura
+const CAB=76,OY=128;
 function medir(){document.querySelectorAll('.il img').forEach(im=>{const il=im.parentNode,W=il.clientWidth,cx=11+(W-11)/2,
- s=(+im.dataset.ojos||OJOS)/im.dataset.ed;im.style.width=im.naturalWidth*s+'px';im.style.left=(cx-im.dataset.hx*s)+'px';im.style.top=((+im.dataset.oy||OY)-im.dataset.ey*s)+'px';
+ s=(+im.dataset.cab||CAB)/im.dataset.hw;im.style.width=im.naturalWidth*s+'px';im.style.left=(cx-im.dataset.hx*s)+'px';im.style.top=((+im.dataset.oy||OY)-im.dataset.ey*s)+'px';
  il.style.setProperty('--cx',cx+'px');il.style.setProperty('--cy',(OY+8)+'px')})}
 addEventListener('load',medir);
 </script></body></html>
