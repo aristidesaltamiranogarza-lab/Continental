@@ -42,27 +42,29 @@ function rejas(k){const p=pill(k);if(!p||RM()){snd('carcel');return}const r=p.ge
  setTimeout(()=>{snd('carcel');p.animate([{transform:'none'},{transform:'translateY(3px)'},{transform:'none'}],{duration:240,easing:BOT})},520)}
 function quiebra(k){snd("quiebra");const p=pill(k);if(!p||RM())return;
  p.animate([{transform:'none',filter:'none'},{transform:'translateX(-5px) rotate(-2deg)'},{transform:'translateX(5px) rotate(2deg)'},{transform:'translateX(-3px)'},{transform:'scale(.94)',opacity:.55},{transform:'none',opacity:1}],{duration:1100,easing:'ease-out'})}
+const sel=(k,mo,d,ch)=>{if(window.MSEL)MSEL.pon(k,mo,d,ch)},pesos=t=>{const m=t.match(/([\d.,]+) pesos/);return m?'$'+m[1]:''};
+function adjud(k,gc,mo){if(!window.MSEL)return martillo(k,gc);sel('adjudicado',mo,centro());setTimeout(()=>snd('martillo'),260);const p=pill(k);if(p&&!RM())vuela(centro(),mid(p),gc,800,900)}
 function trato(a,b){snd('trato');const pa=pill(a),pb=pill(b);if(!pa||!pb)return;const A=mid(pa),Bm=mid(pb);vuela(A,Bm,'',850);vuela(Bm,A,'',850,120)}
 // ---- registro → jugada ----
 // t: 0 = al instante (dados), 1 = cuando la ficha llegó (W)
 const REG=[
  [/^tiró|^sacó \d|orden de salida/,0,()=>snd('dados')],
- [/se va a la cárcel|dobles 3 veces/,1,e=>rejas(e.k)],
- [/sale de la cárcel|salir de la cárcel|tercer intento/,0,()=>snd('sale_carcel')],
+ [/se va a la cárcel|dobles 3 veces/,1,e=>{rejas(e.k);sel('carcel','',centro())}],
+ [/sale de la cárcel|salir de la cárcel|tercer intento|de fianza/,0,()=>{snd('sale_carcel');sel('libre','',centro())}],
  [/^¡Subasta de/,1,()=>snd('subasta')],
- [/ganó la subasta: (.+) por /,0,(e,m)=>martillo(e.k,colorDe(m[1]))],
- [/^quebró/,1,e=>quiebra(e.k)],
- [/^hipotecó|^deshipotecó/,0,()=>snd('hipoteca')],
- [/aceptó el trato con /,0,(e,m,G)=>{const n=e.t.replace('aceptó el trato con ',''),o=(G.players||[]).findIndex(q=>q&&q.name===n);o>=0?trato(e.k,o):snd('trato')}],
+ [/ganó la subasta: (.+) por /,0,(e,m)=>adjud(e.k,colorDe(m[1]),pesos(e.t))],
+ [/^quebró/,1,e=>{quiebra(e.k);sel('quiebra','',pill(e.k)||centro(),!!pill(e.k))}],
+ [/^hipotecó|^deshipotecó/,0,e=>{snd('hipoteca');if(/^hipotecó/.test(e.t))sel('hipoteca','',centro())}],
+ [/aceptó el trato con /,0,(e,m,G)=>{const n=e.t.replace('aceptó el trato con ',''),o=(G.players||[]).findIndex(q=>q&&q.name===n);o>=0?trato(e.k,o):snd('trato');sel('trato','',centro())}],
  [/^barajó/,0,()=>snd('mezcla')],
- [/^compró (.+) en /,1,(e,m,G)=>{snd('compra');if(e.k===(typeof V!='undefined'?V.me:-1))return;const p=pill(e.k);if(p)vuela(centro(),mid(p),colorDe(m[1]))}],   // la mía ya vuela a "Mías" (MANI.buy)
- [/cobra|se lleva el bote/,1,()=>snd('cobra')],
- [/^paga |^pagó/,1,()=>snd('renta')]];
+ [/^compró (.+) en /,1,(e,m,G)=>{snd('compra');sel('vendido','',centro());if(e.k===(typeof V!='undefined'?V.me:-1))return;const p=pill(e.k);if(p)vuela(centro(),mid(p),colorDe(m[1]))}],   // la mía ya vuela a "Mías" (MANI.buy)
+ [/cobra|se lleva el bote/,1,e=>{snd('cobra');const p=pill(e.k);sel('cobrado',pesos(e.t),p||centro(),!!p)}],
+ [/^paga |^pagó/,1,e=>{snd('renta');const p=pill(e.k);sel('pagado',pesos(e.t),p||centro(),!!p)}]];
 let ult=-1;
 window.MFXJ={
  log(G,W){if(!G||!G.log||!G.log.length)return;const n=G.log[G.log.length-1].n;if(ult<0||n<ult){ult=n;return}   // al entrar no se repite lo viejo
   let d=0;G.log.forEach(e=>{if(e.n<=ult)return;for(const [x,t,f] of REG){const m=e.t.match(x);if(m){const ms=(t?W||0:0)+110*d++;setTimeout(()=>{try{f(e,m,G)}catch(_){}} ,ms);break}}});ult=n},
  reset(){ult=-1},
  // menú de animaciones (c_merida_demo.js) o consola: MFXJ.prueba('martillo'|'rejas'|'quiebra'|'trato'|'compra')
- prueba(q,k){k=k||0;({martillo:()=>martillo(k,'#ef7d22'),rejas:()=>rejas(k),quiebra:()=>quiebra(k),trato:()=>trato(k,k+1),compra:()=>{const p=pill(k);if(p)vuela(centro(),mid(p),'#3f6fd8')}}[q]||(()=>{}))()}};
+ prueba(q,k){k=k||0;if(window.MSEL&&MSEL.S[q])return MSEL.pon(q,q=='pagado'||q=='cobrado'||q=='adjudicado'?'$200':'',centro());({martillo:()=>martillo(k,'#ef7d22'),rejas:()=>rejas(k),quiebra:()=>quiebra(k),trato:()=>trato(k,k+1),compra:()=>{const p=pill(k);if(p)vuela(centro(),mid(p),'#3f6fd8')}}[q]||(()=>{}))()}};
 })();

@@ -23,6 +23,7 @@ const SINT={
  mezcla(t){for(let i=0;i<8;i++)sopla(t+i*.04,.05,[2500,4500],1.5,'bandpass',.18)},
  trato(t){sopla(t,.12,[1800,4500],1.3,'bandpass',.25);marimba(t+.1,659.25,.2,.4);marimba(t+.2,830.6,.2,.5)},
  hipoteca(t){sopla(t,.1,[1500,600],1,'lowpass',.35);madera(t+.04,180,.3)},
+ sello(t){tono(t,[140,48],.2,.8,'sine');sopla(t,.05,1800,.8,'bandpass',.45);sopla(t+.02,.12,[900,200],1,'lowpass',.25)},   // golpe de sello de goma (MSEL)
  toque(t){sopla(t,.025,3800,3,'bandpass',.16)},
  error(t){madera(t,150,.35);madera(t+.09,130,.3)},
  turno(t){marimba(t,293.66,.22,.5);marimba(t+.13,392,.2,.6)},
