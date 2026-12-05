@@ -73,7 +73,8 @@ function boardTex(th){
   if(symbol){
    const top=y+12+(L.length-.5)*fs*1.08+3,bottom=h/2-(s.p||s.v?47:9);
    const size=Math.max(0,Math.min(w*.87,bottom-top));
-   const ar=symbol.naturalHeight/symbol.naturalWidth||1,sw=ar<1?size:size/ar,sh=sw*ar;g.drawImage(symbol,-sw/2,(top+bottom-sh)/2,sw,sh);
+   if(symbol===VYV){const sh=size*VYV.naturalHeight/VYV.naturalWidth;g.drawImage(symbol,-size/2,(top+bottom-sh)/2,size,sh)}   // el logo es ancho: mismo ancho que los íconos de la Clásica
+   else g.drawImage(symbol,-size/2,(top+bottom-size)/2,size,size);
   }
   if(cor){L.forEach((l,j)=>g.fillText(l,0,-h/2+40+j*fs*1.08));
    // el ícono va debajo del nombre (con nombres de 3 renglones se encimaba) y se achica si no cabe
