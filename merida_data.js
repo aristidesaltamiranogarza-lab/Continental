@@ -108,4 +108,14 @@ D.armar=function(mapa,tema){const M=MAPAS[mapa]||MAPAS.clasico,T=TEMAS[tema]||TE
 D.use=function(o){o=o||{};const mapa=MAPAS[o.mapa]?o.mapa:'clasico',tema=TEMAS[o.tema]?o.tema:'merida',k=mapa+'|'+tema;if(D.key===k)return false;
  const A=D.armar(mapa,tema);set(board,A.board);set(gcol,A.gcol);set(hc,A.hc);set(GR,A.GR);set(cards.s,A.cards.s);set(cards.c,A.cards.c);
  D.jail=A.jail;D.gtj=A.gtj;D.NB=A.NB;D.L=A.L;D.key=k;D.mapa=mapa;D.tema=tema;D.lema=TEMAS[tema].lema||'';return true};
+// reglas extra (g_merida.js las aplica; c_merida.js y c_merida_reglas.js las nombran). Cada nombre: [Mérida, Clásica]
+D.RX={
+ op:[['tri',['Dado del Tricitaxi','Dado rápido']],['hac',['Hacienda arriba del hotel','Mansión arriba del hotel']],['via',['Viajar entre rutas ($50)','Viajar entre estaciones ($50)']],
+  ['eve',['Eventos de temporada','Eventos de temporada']],['pre',['Préstamo del banco','Préstamo del banco']],['mis',['Misiones secretas','Misiones secretas']],['eq',['Equipos (4 o 6 jugadores)','Equipos (4 o 6 jugadores)']]],
+ tri:['Tricitaxi','Dado rápido'],hac:['Hacienda','Mansión'],
+ ev:{nor:['Temporada de nortes','Temporada de lluvias'],fie:['Noche Blanca','Día de feria']},
+ PRE:500,PREP:600,VIA:50,MIS$:300,FIE:50,
+ mis:[{id:'r2',t:['Ten 2 rutas del Va y Ven','Ten 2 estaciones']},{id:'grp',t:['Completa un grupo de colonias','Completa un grupo de calles']},{id:'u2',t:['Ten los 2 servicios','Ten los 2 servicios']},
+  {id:'h3',t:['Construye 3 casas','Construye 3 casas']},{id:'p6',t:['Ten 6 propiedades','Ten 6 propiedades']},{id:'c2k',t:['Junta $2,000 en efectivo','Junta $2,000 en efectivo']},{id:'lado',t:['Ten 3 propiedades de un mismo lado','Ten 3 propiedades de un mismo lado']}],
+ n:(x,ed)=>x[ed==='clasica'?1:0]};
 D.use({});return D})());

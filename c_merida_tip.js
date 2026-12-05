@@ -5,9 +5,9 @@ let el=null,cur=-1;
 function renta(G,i){const B=MR.B,s=B[i],o=G.own[i],mio=j=>G.own[j]===o;
  if(s.t=='r')return MR.$m(25*2**(B.filter((b,j)=>b.t=='r'&&mio(j)).length-1));
  if(s.t=='u')return (B.every((b,j)=>b.t!='u'||mio(j))?10:4)+' veces los dados';
- const h=G.hs[i];return MR.$m(h?s.r[h]:s.r[0]*(G.o&&G.o.dbl&&MR.GR[s.g].every(mio)?2:1))}
+ const h=G.hs[i],v=h?s.r[h]:s.r[0]*(G.o&&G.o.dbl&&MR.GR[s.g].every(mio)?2:1);return MR.$m(window.MREG?MREG.r(G,i,v):v)}
 function html(i){const G=V.G,s=MR.B[i];if(!G||!s||!['p','r','u'].includes(s.t))return '';const o=G.own[i],nm=t=>String(t).replace(/[<>&]/g,'');
- const h=G.hs[i],cs=h==5?' · hotel':h?` · ${h} casa${h>1?'s':''}`:'';
+ const h=G.hs[i],cs=h==5?(G.hd&&G.hd[i]&&window.MREG?' · '+MREG.hn(G).toLowerCase():' · hotel'):h?` · ${h} casa${h>1?'s':''}`:'';
  if(o<0)return `<b>${nm(s.n)}</b><span>Libre · ${MR.$m(s.p)}</span>`;
  const p=G.players[o];return `<b>${nm(s.n)}</b><span><i style="background:${MR.pc(o)}">${MR.tk(o)}</i>${nm(p?p.name:'')}${cs}</span><span>${G.mg[i]?'Hipotecada':'Renta '+renta(G,i)}</span>`}
 function show(i,x,y){if(i==null||i<0)return hide();if(i!==cur){const h=html(i);if(!h)return hide();cur=i;if(!el){el=document.createElement('div');el.className='mtip';document.body.appendChild(el)}el.innerHTML=h;el.hidden=false}

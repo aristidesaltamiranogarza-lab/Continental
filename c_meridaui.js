@@ -29,12 +29,12 @@ const SV={menu:ic('<path d="M4 7h16M4 12h16M4 17h16"/>'),x:ic('<path d="M6 6l12 
  log:ic('<path d="M6 3.5h12v17H6z"/><path d="M9 8h6M9 12h6M9 16h4"/>')};
 const PIPS={1:[[12,12]],2:[[7,7],[17,17]],3:[[6.5,6.5],[12,12],[17.5,17.5]],4:[[7,7],[17,7],[7,17],[17,17]],5:[[6.5,6.5],[17.5,6.5],[12,12],[6.5,17.5],[17.5,17.5]],6:[[7,6],[17,6],[7,12],[17,12],[7,18],[17,18]]};
 const die=n=>`<svg class="mu-die" viewBox="0 0 24 24" aria-label="${n}"><rect x="1.2" y="1.2" width="21.6" height="21.6" rx="5"/>${(PIPS[n]||[]).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.3"${n==1?' class="r"':''}/>`).join('')}</svg>`;
-const dice=()=>{const G=V.G;return G.dice[0]?`<div class="mu-dice" title="Sacó ${G.dice[0]+G.dice[1]}">${die(G.dice[0])}${G.dice[1]?die(G.dice[1]):''}</div>`:''};
+const dice=()=>{const G=V.G;return G.dice[0]?`<div class="mu-dice" title="Sacó ${G.dice[0]+G.dice[1]}">${die(G.dice[0])}${G.dice[1]?die(G.dice[1]):''}${window.MREG?MREG.d3(G,die):''}</div>`:''};
 const mini=i=>{const s=B[i];return `<span class="mu-mini${s.t=='p'?'':' ic'}" style="--gc:${s.t=='p'?D.gcol[s.g]:'transparent'}">${s.t=='p'?'':icon(s)}</span>`};
 const chipSq=q=>`<button class="mu-chip" style="--gc:${col(q)}" onclick="MRU.sel(${q})"><i></i>${esc(B[q].n)}${V.G.hs[q]?' '+MIC.h('rancho'):''}</button>`;
 // ---- qué puedo hacer ----
 const canAct=()=>{const G=V.G,m=me();if(m<0||G.bk[m]||G.auc||G.phase!='play')return false;return G.debts.length?G.debts[0].k===m:G.turn===m};
-function buildable(i){const G=V.G,m=me(),s=B[i];if(s.t!='p'||G.own[i]!==m||G.hs[i]>=5)return false;const g=GR[s.g];
+function buildable(i){const G=V.G,m=me(),s=B[i];if(window.MREG&&MREG.hac(G,i,m))return true;if(s.t!='p'||G.own[i]!==m||G.hs[i]>=5)return false;const g=GR[s.g];
  if(!full(s.g,m)||g.some(j=>G.mg[j]))return false;if(G.o.even&&G.hs[i]>Math.min(...g.map(j=>G.hs[j])))return false;return G.cash[m]>=D.hc[s.g]}
 // juntar dinero (vender casas, hipotecar): en tu turno, si debes, o mientras sigues en una subasta
 const canRaise=()=>{const G=V.G,m=me();if(canAct())return true;return m>=0&&!G.bk[m]&&G.phase=='play'&&!G.debts.length&&!!G.auc&&G.auc.in.includes(m)};
@@ -64,7 +64,7 @@ function camBar(){const m3=stageName()=='3d',b=(c,t,h,o)=>`<button class="mu-cb$
 // ---- tarjeta de acciones (siempre a la vista) ----
 let dG=null;// estado de prueba (menú de animaciones)
 function dock(){const G=dG||V.G,m=me(),T=G.trade;
- if(G.phase=='final')return `<div class="mu-dk hi mu-fin"><div class="mu-row"><span class="mu-big">${MIC.h('trofeo')}</span><div class="mu-f1"><b class="mu-h">${G.win>=0?nm(G.win)+' gana':'Se acabó'}</b><div class="mu-s">${G.tf?(G.win===m?'¡Tuviste la mayor fortuna!':'Tuvo la mayor fortuna al acabarse el tiempo.'):G.win===m?'¡Eres el último en pie!':'Fue el último que no quebró.'}</div></div></div>${window.MFIN?MFIN.html(G,{nm,tok,$m,B,D}):''}${V.host?`<button class="mu-b pri big" onclick="send({t:'reset'})">Otra partida</button>`:''}</div>`;
+ if(G.phase=='final')return `<div class="mu-dk hi mu-fin"><div class="mu-row"><span class="mu-big">${MIC.h('trofeo')}</span><div class="mu-f1"><b class="mu-h">${(window.MREG&&MREG.fin(G,nm))||(G.win>=0?nm(G.win)+' gana':'Se acabó')}</b><div class="mu-s">${G.tf?(G.win===m?'¡Tuviste la mayor fortuna!':'Tuvo la mayor fortuna al acabarse el tiempo.'):G.win===m?'¡Eres el último en pie!':'Fue el último que no quebró.'}</div></div></div>${window.MFIN?MFIN.html(G,{nm,tok,$m,B,D}):''}${V.host?`<button class="mu-b pri big" onclick="send({t:'reset'})">Otra partida</button>`:''}</div>`;
  if(G.phase=='orden')return ordDock();if(G.auc)return aucDock();if(G.debts.length)return debtDock();if(T&&T.b===m)return tradeCard(1);
  if(G.turn!==m||m<0||G.bk[m])return waitDock();return myDock()}
 // orden de salida: cada quien tira un dado; se ve lo que sacó cada jugador
@@ -76,17 +76,19 @@ function waitDock(){const G=V.G,k=G.turn,s=B[G.pos[k]],T=G.trade,m=me();
  const st=G.jail[k]&&G.st=='roll'?'está en la cárcel':G.st=='roll'?(G.again?'sacó dobles: tira otra vez':'va a tirar los dados'):G.st=='buy'?`decide si compra <b>${esc(s.n)}</b> (${$m(s.p)})`:'está terminando su turno';
  const of=offK(k),cd=of?`<div class="mu-s mu-cd" data-t="${botEn(k)}" data-n="${esc(nm(k))}">${esc(cdT(botEn(k),nm(k)))}</div>`:'';
  return `<div class="mu-dk"><div class="mu-row">${tok(k,'lg')}<div class="mu-f1"><div class="mu-s">Turno de</div><b class="mu-h">${nm(k)}${of?' <em class="mu-off1">sin conexión</em>':''}</b>${cd||`<div class="mu-s">${st}</div>`}</div>${dice()}</div>
-  ${T&&T.a===m?`<div class="mu-note">${MIC.h('trato')} Le ofreciste un trato a ${nm(T.b)}. <button class="mu-lk" onclick="MRU.tab('trato')">Ver</button></div>`:''}</div>`}
+  ${T&&T.a===m?`<div class="mu-note">${MIC.h('trato')} Le ofreciste un trato a ${nm(T.b)}. <button class="mu-lk" onclick="MRU.tab('trato')">Ver</button></div>`:''}${rx(G,m,0)}</div>`}
 // botón Construir que brilla con calma cuando ya puedes construir: abre el modo enfoque en la colonia más barata donde se puede
 function bldBtn(){const i=canBuild()?B.map((_,j)=>j).filter(buildable).sort((x,y)=>D.hc[B[x].g]-D.hc[B[y].g]||V.G.hs[x]-V.G.hs[y])[0]:null;return i==null?`<button class="mu-b mu-bld" disabled>${MIC.h('rancho')}<small>Construir</small></button>`:`<button class="mu-b ok mu-bld mu-glow" onclick="MRU.foc(${i})">${MIC.h('rancho')}<small>Construir</small></button>`}
 function myDock(){const G=V.G,m=me(),q=G.pos[m],s=B[q],where=`<div class="mu-s">Estás en <b>${esc(s.n)}</b></div>`;let h;
  if(G.st=='roll'&&G.jail[m])h=`<div class="mu-row"><span class="mu-big">${MIC.h('carcel')}</span><div class="mu-f1"><b class="mu-h">Estás en la cárcel</b><div class="mu-s">Intento ${G.jail[m]} de 3: saca dobles para salir</div></div>${dice()}</div>
   <button class="mu-b pri big go" onclick="MRU.a('roll')">${MIC.h('dado')} Tirar por dobles</button><div class="mu-acts"><button class="mu-b" onclick="MRU.a('bail')"${G.cash[m]<D.bail?' disabled':''}>Pagar fianza ${$m(D.bail)}</button>${G.jf[m]?`<button class="mu-b" onclick="MRU.a('jcard')">${MIC.h('llave')} Usar tarjeta</button>`:''}</div>`;
  else if(G.st=='roll')h=`<div class="mu-row"><div class="mu-f1"><b class="mu-h">¡Tu turno!</b>${G.again?'<div class="mu-s">Sacaste dobles: tira otra vez</div>':where}</div>${dice()}</div><div class="mu-acts mu-main"><button class="mu-b pri big go" onclick="MRU.a('roll')">${MIC.h('dado')} ${G.again?'Tirar otra vez':'Tirar dados'}</button>${bldBtn()}</div>`;
+ else if(G.st=='via'&&window.MREG)h=MREG.via(G,m,{dice,esc,nm,pc});
  else if(G.st=='buy')h=`<div class="mu-row mu-tap" onclick="MRU.sel(${q})">${mini(q)}<div class="mu-f1"><div class="mu-s">Caíste en</div><b class="mu-h">${esc(s.n)}</b><div class="mu-s">Tienes ${$m(G.cash[m])} · <u>ver rentas</u></div></div>${dice()}</div>
   <div class="mu-acts"><button class="mu-b ok big" onclick="MRU.a('buy')"${G.cash[m]<s.p?' disabled':''}>Comprar ${$m(s.p)}</button><button class="mu-b big2" onclick="MRU.a('nobuy')">${G.o.auc?'Subastar':'No comprar'}</button></div>${G.cash[m]<s.p?`<div class="mu-acts"><button class="mu-b" onclick="MRU.tab('mias')">Te faltan ${$m(s.p-G.cash[m])}: vende casas${G.o.mort?' o hipoteca':''}</button></div>`:''}`;
  else h=`<div class="mu-row"><div class="mu-f1"><b class="mu-h">Tu turno</b>${where}</div>${dice()}</div><div class="mu-acts mu-main"><button class="mu-b pri big go" onclick="MRU.a('end')">Terminar turno</button>${bldBtn()}</div>`;
- return `<div class="mu-dk hi">${h}</div>`}
+ return `<div class="mu-dk hi">${h}${rx(G,m,1)}</div>`}
+const rx=(G,m,mio)=>window.MREG?MREG.extra(G,m,{nm},mio):'';
 function aucDock(){const G=V.G,a=G.auc,m=me(),s=B[a.sq],inn=a.in.includes(m),cash=G.cash[m]||0;
  const bt=d=>{const v=a.bid+d;return `<button class="mu-b${d==10?' pri':''}" onclick="MR.bid(${v})"${v>cash?' disabled':''}>+${d}<small>${$m(v)}</small></button>`};
  return `<div class="mu-dk hi"><div class="mu-row mu-tap" onclick="MRU.sel(${a.sq})">${mini(a.sq)}<div class="mu-f1"><div class="mu-s">${MIC.h('martillo')} Subasta · vale ${$m(s.p)}</div><b class="mu-h">${esc(s.n)}</b>
@@ -97,7 +99,7 @@ function debtDock(){const G=V.G,d=G.debts[0],m=me();
  if(d.k!==m)return `<div class="mu-dk"><div class="mu-row"><span class="mu-big">${MIC.h('billete')}</span><div class="mu-f1"><b class="mu-h">${nm(d.k)} debe ${$m(d.amt)}</b><div class="mu-s">a ${nm(d.to)} · está juntando el dinero…</div></div></div></div>`;
  const f=G.cash[m]<d.amt;
  return `<div class="mu-dk hi bad"><div class="mu-row"><span class="mu-big">${MIC.h('billete')}</span><div class="mu-f1"><b class="mu-h">Debes ${$m(d.amt)} a ${nm(d.to)}</b><div class="mu-s">Tienes ${$m(G.cash[m])}${f?` · te faltan <b>${$m(d.amt-G.cash[m])}</b>. Vende casas${G.o.mort?', hipoteca':''} o haz un trato.`:''}</div></div></div>
-  <div class="mu-acts"><button class="mu-b ok" onclick="MRU.a('paydebt')"${f?' disabled':''}>Pagar</button><button class="mu-b" onclick="MRU.tab('mias')">Mías</button><button class="mu-b" onclick="if(confirm('¿Declararte en quiebra? Pierdes la partida.'))MRU.a('broke')">Quiebra</button></div></div>`}
+  <div class="mu-acts"><button class="mu-b ok" onclick="MRU.a('paydebt')"${f?' disabled':''}>Pagar</button><button class="mu-b" onclick="MRU.tab('mias')">Mías</button><button class="mu-b" onclick="if(confirm('¿Declararte en quiebra? Pierdes la partida.'))MRU.a('broke')">Quiebra</button></div>${rx(G,m,1)}</div>`}
 function tradeSide(c,L,j){return [c?`<span class="mu-chip money">${$m(c)}</span>`:'',...L.map(i=>window.MCAR?MCAR.card(i,'in'):chipSq(i)),j?`<span class="mu-chip">${MIC.h('llave')} ×${j}</span>`:''].filter(Boolean).join('')||'<span class="mu-s">nada</span>'}
 function tradeCard(dk){const G=V.G,T=G.trade,m=me();if(!T)return '';const mine=T.a===m,forMe=T.b===m;
  if(!mine&&!forMe)return `<div class="mu-card"><div class="mu-s">${MIC.h('trato')} ${nm(T.a)} le ofreció un trato a ${nm(T.b)}.</div></div>`;
@@ -156,7 +158,7 @@ function deed(i){const G=V.G,s=B[i],o=G.own[i],h=G.hs[i],m=me();let head,body=''
  let act='';if(o===m&&m>=0&&G.phase=='play'){const okk=canAct(),okr=canRaise(),hc=s.t=='p'?D.hc[s.g]:0,b=[];
   const mgG=s.t=='p'&&GR[s.g].some(j=>G.mg[j]),casasG=s.t=='p'&&GR[s.g].some(j=>G.hs[j]);let low='';
   if(G.mg[i]){if(G.o.mort)b.push(`<button class="mu-b ok" onclick="MRU.a('unm',${i})"${okk?'':' disabled'}>Deshipotecar ${$m(Math.ceil(s.p*.55))}</button>`)}
-  else{if(s.t=='p'&&okk&&h<5&&full(s.g,m)&&!mgG)b.push(`<button class="mu-b ok" onclick="MRU.foc(${i})"${buildable(i)?'':' disabled'}>${MIC.h('rancho')} ${h==4?'Poner hotel':'Construir'} ${$m(hc)}</button>`);
+  else{if(s.t=='p'&&okk&&(h<5||(window.MREG&&MREG.hac(G,i,m)))&&full(s.g,m)&&!mgG)b.push(`<button class="mu-b ok" onclick="MRU.foc(${i})"${buildable(i)?'':' disabled'}>${MIC.h('rancho')} ${h==5?'Poner '+MREG.hn(G).toLowerCase():h==4?'Poner hotel':'Construir'} ${$m(h==5?2*hc:hc)}</button>`);
    if(s.t=='p'&&h)b.push(`<button class="mu-b" onclick="MRU.a('sell',${i})"${okr?'':' disabled'}>Vender ${h==5?'hotel':'casa'} +${$m(hc/2)}</button>`);
    if(G.o.mort&&!casasG&&okr)low=`<div class="mu-dlow"><span>Hipoteca ${$m(s.p/2)}</span><button class="mu-lnk" onclick="MRU.a('mort',${i})">Hipotecar</button></div>`}
   const why=s.t!='p'||h>=5||G.mg[i]||!okk?'':!full(s.g,m)?'Junta todo el color para construir.':mgG?'Deshipoteca el resto del color para construir.':G.cash[m]<hc?'No te alcanza para otra casa.':!buildable(i)?'Construye parejo: primero en las otras.':'';

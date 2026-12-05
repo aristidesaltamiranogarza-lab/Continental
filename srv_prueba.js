@@ -40,7 +40,7 @@ module.exports=(req,res,q,{rooms,GAMES,mkP,rnd,cr,bump})=>{
  R.poke=()=>bump(R);
  if(rr){R.opts={n,vel:2};GAMES.ruleta.start(R)}else
  ['Lupe','Toño','Paty','Memo','Chuy','Rosa','Beto'].slice(0,n-1).forEach(nm=>R.players.push(Object.assign(mkP(cr.randomBytes(12).toString('hex'),nm,require('./bots_nombres.js').avDe(nm)),uno||md||ru||col||(mer&&!q.get('aus'))||(q.get('mano')&&!mer)?{bot:true}:{})));
- if(col)coPrueba(R,GAMES.colonos,q);else if(mer){if(q.get('mapa'))R.opts.mapa=q.get('mapa');if(q.get('tema'))R.opts.tema=q.get('tema');GAMES.merida.start(R);const G=R.G;let k=0;while(G.phase=='orden'&&G.turn!==0&&k++<50)GAMES.merida.act(R,R.players[G.turn].tok,{t:'roll'});
+ if(col)coPrueba(R,GAMES.colonos,q);else if(mer){if(q.get('mapa'))R.opts.mapa=q.get('mapa');if(q.get('tema'))R.opts.tema=q.get('tema');if(q.get('ed'))R.opts.ed=q.get('ed');(q.get('rx')||'').split(',').forEach(k=>{if(typeof GAMES.merida.opts[k]=='boolean')R.opts[k]=true});GAMES.merida.start(R);const G=R.G;let k=0;while(G.phase=='orden'&&G.turn!==0&&k++<50)GAMES.merida.act(R,R.players[G.turn].tok,{t:'roll'});
   if(q.get('casas')){k=0;while(G.phase=='orden'&&k++<80)GAMES.merida.act(R,R.players[G.turn].tok,{t:'roll'});const B=require('./merida_data.js').board;
    B.forEach((s,i)=>{if(s.t=='p'&&s.g<4){G.own[i]=0;if(q.get('hotel'))G.hs[i]=4}});G.cash[0]=3000;if(G.seq){const j=G.seq.indexOf(0);G.seq=G.seq.slice(j).concat(G.seq.slice(0,j))}G.turn=0}
   // bot=1: te toca a ti; al pasar el turno, el bot que sigue pone un hotel (en 37) y una casa (en 29), sin dinero para más

@@ -8,20 +8,22 @@ let H=null,el=null,on=false,cur=-1,raf=0,cnt=null,dn=null,botPx=0;
 const RMo=()=>typeof RM!=='undefined'&&RM,snd=k=>{if(typeof msfx=='function')msfx(k)},G=()=>H.G,q=s=>el.querySelector(s);
 const SVG=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const XI=()=>window.UI&&UI.ico?UI.ico('x'):SVG('<path d="M6 6l12 12M18 6L6 18"/>'),AL=SVG('<path d="M15 5l-7 7 7 7"/>'),AR=SVG('<path d="M9 5l7 7-7 7"/>');
-const hsI=h=>h==5?'<i class="mf-h ht"></i>':'<i class="mf-h"></i>'.repeat(h||0);
+const hsI=(h,x)=>h==5?'<i class="mf-h ht"></i>'.repeat(x?2:1):'<i class="mf-h"></i>'.repeat(h||0);
+// hacienda (regla hac): un nivel arriba del hotel, cuesta el doble; lvl = casas + hacienda
+const lvl=(g,j)=>g.hs[j]+(g.hd&&g.hd[j]?1:0),cap=g=>g.o.hac?6:5,HN=g=>H.D.RX?H.D.RX.n(H.D.RX.hac,g.o.ed):'Hacienda';
 function list(){const g=G(),m=H.me();return H.B.map((s,i)=>i).filter(i=>H.B[i].t=='p'&&g.own[i]===m)}
 function can(i){if(!H)return false;const g=G(),s=H.B[i],m=H.me();return !!s&&s.t=='p'&&g.own[i]===m&&g.phase=='play'&&H.canAct()&&H.full(s.g,m)}
-function rent(i){const g=G(),s=H.B[i],h=g.hs[i];return h?s.r[h]:s.r[0]*(g.o.dbl&&H.full(s.g,g.own[i])?2:1)}
+function rent(i){const g=G(),s=H.B[i],h=g.hs[i],v=h?s.r[h]:s.r[0]*(g.o.dbl&&H.full(s.g,g.own[i])?2:1);return window.MREG?MREG.r(g,i,v):v}
 // lo que impide construir o vender (mismas reglas que g_merida.js); bl = colonias que deben parpadear
-function why(i,t){const g=G(),m=H.me(),s=H.B[i],gr=H.GR[s.g],hs=gr.map(j=>g.hs[j]);
- if(t=='build'){if(!H.full(s.g,m))return {bl:gr.filter(j=>g.own[j]!==m)};if(gr.some(j=>g.mg[j]))return {bl:gr.filter(j=>g.mg[j])};if(g.hs[i]>=5)return {b:1};
-  if(g.o.even&&g.hs[i]>Math.min(...hs))return {bl:gr.filter(j=>g.hs[j]<g.hs[i])};if(g.cash[m]<H.D.hc[s.g])return {c:1};return null}
- if(!g.hs[i])return {b:1};if(g.o.even&&g.hs[i]<Math.max(...hs))return {bl:gr.filter(j=>g.hs[j]>g.hs[i])};return null}
+function why(i,t){const g=G(),m=H.me(),s=H.B[i],gr=H.GR[s.g],hs=gr.map(j=>lvl(g,j)),L=lvl(g,i);
+ if(t=='build'){if(!H.full(s.g,m))return {bl:gr.filter(j=>g.own[j]!==m)};if(gr.some(j=>g.mg[j]))return {bl:gr.filter(j=>g.mg[j])};if(L>=cap(g))return {b:1};if(L==5&&Math.min(...hs)<5)return {bl:gr.filter(j=>lvl(g,j)<5)};
+  if(g.o.even&&L>Math.min(...hs))return {bl:gr.filter(j=>lvl(g,j)<L)};if(g.cash[m]<H.D.hc[s.g]*(L>=5?2:1))return {c:1};return null}
+ if(!g.hs[i])return {b:1};if(g.o.even&&L<Math.max(...hs))return {bl:gr.filter(j=>lvl(g,j)>L)};return null}
 const again=(e,c)=>{if(!e)return;e.classList.remove(c);void e.offsetWidth;e.classList.add(c)};
 function blinkL(L){const st=H.stage();if(H.is3d()&&st&&st.blink)st.blink(L);L.forEach(j=>{again(q(`.mf-gc[data-i="${j}"]`),'bl');again(q(`.mf-card[data-i="${j}"]`),'bl')})}
 // una casa en cada colonia del grupo que va mas baja (todas parejas al terminar); costo sumado
-function whyG(i){const g=G(),m=H.me(),s=H.B[i],gr=H.GR[s.g],hs=gr.map(j=>g.hs[j]),mn=Math.min(...hs);if(!H.full(s.g,m))return {bl:gr.filter(j=>g.own[j]!==m)};
- if(gr.some(j=>g.mg[j]))return {bl:gr.filter(j=>g.mg[j])};if(mn>=5)return {b:1};if(g.cash[m]<H.D.hc[s.g]*gr.filter(j=>g.hs[j]==mn).length)return {c:1};return null}
+function whyG(i){const g=G(),m=H.me(),s=H.B[i],gr=H.GR[s.g],hs=gr.map(j=>lvl(g,j)),mn=Math.min(...hs);if(!H.full(s.g,m))return {bl:gr.filter(j=>g.own[j]!==m)};
+ if(gr.some(j=>g.mg[j]))return {bl:gr.filter(j=>g.mg[j])};if(mn>=cap(g))return {b:1};if(g.cash[m]<H.D.hc[s.g]*(mn>=5?2:1)*gr.filter(j=>lvl(g,j)==mn).length)return {c:1};return null}
 function actG(){const w=whyG(cur);if(w){snd('bad');if(w.bl&&w.bl.length)blinkL(w.bl);else again(q(w.c?'.mf-cash':'.mf-bt.mg'),'mf-sh');return}if(window.MRU)MRU.a('buildg',cur)}
 function act(t){const w=why(cur,t);if(w){snd('bad');if(w.bl&&w.bl.length)blinkL(w.bl);else again(q(w.c?'.mf-cash':t=='build'?'.mf-bt.ms':'.mf-bt.mn'),'mf-sh');return}
  if(window.MRU)MRU.a(t,cur)}
@@ -52,14 +54,14 @@ const set=(s,h)=>{const e=q(s);if(e&&e._h!==h){e._h=h;e.innerHTML=h}};
 function paint(){if(!el)return;const g=G(),m=H.me(),i=cur,s=H.B[i],gr=H.GR[s.g],h=g.hs[i],hc=H.D.hc[s.g],L=list(),d3=H.is3d();
  el.classList.toggle('d3',d3);el.classList.toggle('d2',!d3);
  q('.mf-sw').style.background=H.D.gcol[s.g];q('.mf-nm').textContent=s.n;set('.mf-rt',`Renta <b>${H.$m(rent(i))}</b>`);
- set('.mf-grp',gr.map(j=>{const o=g.own[j];return `<button class="mf-gc${j===i?' on':''}${o===m?'':' ot'}${g.mg[j]?' mg':''}" data-a="j" data-i="${j}" style="--pc:${o>=0?H.pc(o):'transparent'}" title="${H.esc(H.B[j].n)}"><em>${H.esc(H.B[j].n)}</em><span class="mf-hs">${g.mg[j]?'':hsI(g.hs[j])}</span></button>`}).join(''));
+ set('.mf-grp',gr.map(j=>{const o=g.own[j];return `<button class="mf-gc${j===i?' on':''}${o===m?'':' ot'}${g.mg[j]?' mg':''}" data-a="j" data-i="${j}" style="--pc:${o>=0?H.pc(o):'transparent'}" title="${H.esc(H.B[j].n)}"><em>${H.esc(H.B[j].n)}</em><span class="mf-hs">${g.mg[j]?'':hsI(g.hs[j],g.hd&&g.hd[j])}</span></button>`}).join(''));
  const bb=q('.mf-bt.ms'),bs=q('.mf-bt.mn');
  const mj=g.o.mort?(g.mg[i]?i:gr.find(j=>g.mg[j]&&g.own[j]===m)):undefined;bb.dataset.a=mj!=null?'unm':'build';bb.dataset.i=mj!=null?mj:'';
  if(mj!=null){const c=Math.ceil(H.B[mj].p*.55);set('.mf-bt.ms',`<b>Deshipotecar</b><small>${mj===i?'':H.esc(H.B[mj].n)+' · '}${H.$m(c)}</small>`);bb.classList.toggle('off',g.cash[m]<c);bb.hidden=false}
- else{set('.mf-bt.ms',`<b>+ ${h>=4?'Hotel':'Casa'}</b><small>${H.$m(hc)}</small>`);bb.classList.toggle('off',!!why(i,'build'));bb.hidden=h>=5}
- set('.mf-bt.mn',`<b>− ${h==5?'Hotel':'Casa'}</b><small>+${H.$m(hc/2)}</small>`);bs.classList.toggle('off',!!why(i,'sell'));bs.hidden=!h;
- {const bg=q('.mf-bt.mg'),mn=Math.min(...gr.map(j=>g.hs[j])),n=gr.filter(j=>g.hs[j]==mn).length;bg.hidden=mn>=5||!H.full(s.g,m)||n<2||mj!=null;
-  if(!bg.hidden){set('.mf-bt.mg',`<b>+ ${mn>=4?'Hotel':'Casa'} en ${n==gr.length?'todas':'las '+n}</b><small>${H.$m(hc*n)}</small>`);bg.classList.toggle('off',!!whyG(i))}}
+ else{const L=lvl(g,i);set('.mf-bt.ms',`<b>+ ${L>=5?HN(g):L>=4?'Hotel':'Casa'}</b><small>${H.$m(hc*(L>=5?2:1))}</small>`);bb.classList.toggle('off',!!why(i,'build'));bb.hidden=L>=cap(g)}
+ {const L=lvl(g,i);set('.mf-bt.mn',`<b>− ${L==6?HN(g):h==5?'Hotel':'Casa'}</b><small>+${H.$m(L==6?hc:hc/2)}</small>`)}bs.classList.toggle('off',!!why(i,'sell'));bs.hidden=!h;
+ {const bg=q('.mf-bt.mg'),mn=Math.min(...gr.map(j=>lvl(g,j))),n=gr.filter(j=>lvl(g,j)==mn).length;bg.hidden=mn>=cap(g)||!H.full(s.g,m)||n<2||mj!=null;
+  if(!bg.hidden){set('.mf-bt.mg',`<b>+ ${mn>=5?HN(g):mn>=4?'Hotel':'Casa'} en ${n==gr.length?'todas':'las '+n}</b><small>${H.$m(hc*n*(mn>=5?2:1))}</small>`);bg.classList.toggle('off',!!whyG(i))}}
  el.querySelectorAll('.mf-ar').forEach(a=>a.hidden=L.length<2);
  cash(g.cash[m]);if(d3)set('.mf-car','');else car(L)}
 // dinero con contador animado y "−$" que flota

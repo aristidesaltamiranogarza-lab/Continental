@@ -25,12 +25,13 @@ function tval(G,k,T){const yo=T.b===k,da=yo?T.bp:T.ap,rec=yo?T.ap:T.bp,cd=yo?T.b
 function build(G,k){if(G.debts.length||G.auc)return null;
  const gs=[...new Set(mine(G,k).filter(i=>B[i].t=='p').map(i=>B[i].g))].filter(g=>full(G,g,k)&&!GR[g].some(j=>G.mg[j]));
  gs.sort((a,b)=>D.hc[b]-D.hc[a]);
- for(const g of gs){const hc=D.hc[g];if(G.cash[k]-hc<RES+40)continue;const L=GR[g].filter(j=>G.hs[j]<5);if(!L.length)continue;
-  const q=L.sort((a,b)=>G.hs[a]-G.hs[b])[0];return {t:'build',sq:q}}
+ const lv=j=>G.hs[j]+(G.hd&&G.hd[j]?1:0),cap=G.o.hac?6:5;
+ for(const g of gs){const hc=D.hc[g],L=GR[g].filter(j=>lv(j)<cap);if(!L.length)continue;
+  const q=L.sort((a,b)=>lv(a)-lv(b))[0],c=lv(q)>=5?2*hc:hc;if(lv(q)==5&&GR[g].some(j=>lv(j)<5))continue;if(G.cash[k]-c<RES+40+(c>hc?200:0))continue;return {t:'build',sq:q}}
  return null}
 // juntar dinero para una deuda: vender casas (la más alta del grupo), luego hipotecar lo que no está en grupo completo
 function raise(G,k){const P=mine(G,k);
- const ch=P.filter(i=>G.hs[i]).sort((a,b)=>G.hs[b]-G.hs[a]||D.hc[B[b].g]-D.hc[B[a].g]);if(ch.length)return {t:'sell',sq:ch[0]};
+ const lv=j=>G.hs[j]+(G.hd&&G.hd[j]?1:0),ch=P.filter(i=>G.hs[i]).sort((a,b)=>lv(b)-lv(a)||D.hc[B[b].g]-D.hc[B[a].g]);if(ch.length)return {t:'sell',sq:ch[0]};
  if(G.o.mort){const M=P.filter(i=>!G.mg[i]&&!(B[i].t=='p'&&GR[B[i].g].some(j=>G.hs[j])));
   M.sort((a,b)=>(B[a].t=='p'&&full(G,B[a].g,k))-(B[b].t=='p'&&full(G,B[b].g,k))||B[a].p-B[b].p);if(M.length)return {t:'mort',sq:M[0]}}
  return null}
@@ -60,8 +61,11 @@ function bot0(R,k){const G=R.G;if(!G||G.bk[k])return null;const aus=!!(R.players
  // deudas
  if(G.debts.length){const d=G.debts[0];if(d.k!==k)return null;
   if(G.cash[k]>=d.amt)return {ms:T(800,1400),m:{t:'paydebt'}};
-  const r=raise(G,k);return {ms:T(900,1500),m:r||{t:'broke'}}}
+  const r=raise(G,k);if(!r&&G.o.pre&&!G.pr[k])return {ms:T(900,1500),m:{t:'loan'}};return {ms:T(900,1500),m:r||{t:'broke'}}}
  if(G.turn!==k)return null;
+ if(G.st=='via'){if(aus)return {ms:T(900,1400),m:{t:'novia'}};const L=B.map((_,i)=>i).filter(i=>B[i].t=='r'&&i!==G.pos[k]);
+  const lib=B.map((_,i)=>i).filter(i=>B[i].p&&G.own[i]<0),q=L.find(i=>G.own[i]<0&&G.cash[k]-H.D.RX.VIA-B[i].p>=RES);
+  return {ms:T(1200,1900),m:q!=null&&lib.length?{t:'via',sq:q}:{t:'novia'}}}
  if(G.st=='buy'){const s=B[G.pos[k]],w=worth(G,k,G.pos[k]),res=w>s.p*1.5?40:RES;
   return {ms:T(1600,2400),m:{t:!aus&&G.cash[k]-s.p>=res?'buy':'nobuy'}}}
  const b=!aus&&build(G,k);if(b)return {ms:T(900,1500),m:b};

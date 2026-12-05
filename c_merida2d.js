@@ -118,7 +118,7 @@ function syncCells(G,sel){const key=JSON.stringify([G.own,G.hs,G.mg]);
   FG0=FG}
  if(sel!==selI){if(selI>=0&&cells[selI])cells[selI].classList.remove('sel');selI=sel;if(sel>=0&&cells[sel])cells[sel].classList.add('sel')}}
 function syncDice(G){if(G.rn===rollN)return;const first=rollN<0;rollN=G.rn;if(!G.dice[0]){diceEl.innerHTML='';return}
- diceEl.innerHTML=die(G.dice[0])+(G.dice[1]?die(G.dice[1]):'');if(!first&&!RM){const d=G.dice[0]===G.dice[1];diceEl.style.setProperty('--dc',MR.pc(G.turn));diceEl.classList.remove('roll','dbl');void diceEl.offsetWidth;diceEl.classList.add('roll');if(d)diceEl.classList.add('dbl');if(typeof msfx=='function')setTimeout(()=>msfx('dado_cae'),380)}}
+ diceEl.innerHTML=die(G.dice[0])+(G.dice[1]?die(G.dice[1]):'')+(window.MREG?MREG.d3(G,die):'');if(!first&&!RM){const d=G.dice[0]===G.dice[1];diceEl.style.setProperty('--dc',MR.pc(G.turn));diceEl.classList.remove('roll','dbl');void diceEl.offsetWidth;diceEl.classList.add('roll');if(d)diceEl.classList.add('dbl');if(typeof msfx=='function')setTimeout(()=>msfx('dado_cae'),380)}}
 // ---- ciclo: solo corre mientras hay algo moviéndose ----
 function kick(){if(!raf&&shown)raf=requestAnimationFrame(loop)}
 function loop(now){raf=0;if(!shown||!G0)return;let busy=step(now);

@@ -70,6 +70,7 @@ Habrá dos versiones del juego y todo lo visual tiene que reflejarlo: casas, hot
 ## M7. Elegir mapa y reglas en la sala — low
 1. [x] Miniatura viva del tablero en el selector (c_merida_mini.js MMINI: casillas por grupo que entran escalonadas al cambiar, ficha que salta por la orilla). Se guarda en las opciones de la sala.
 2. [x] Reglas opcionales como interruptores: Bote de Vacaciones y Partida con reloj ya están en la sala. Las demás ideas esperan a que el usuario elija cuáles.
+3. [x] (5 dic) Reglas extra en la sala (D.RX en merida_data.js, reglas en g_merida.js, interfaz en c_merida_reglas.js MREG): tercer dado (Tricitaxi / Dado rápido: 1–3 o taxi al siguiente sin dueño), Hacienda/Mansión arriba del hotel (doble costo y renta; hotel más grande en 3D), viajar entre rutas propias ($50), eventos por ronda (nortes/lluvias: renta ½ en un grupo; Noche Blanca/Día de feria: el dueño cobra $50 a cada quien), préstamo ($500, se pagan $600 al pasar la Salida), misiones secretas (+$300) y equipos por asiento con 4 o 6. Bots y pruebas en tests/merida_bots.js; probar con /prueba?g=merida&rx=tri,hac,via,eve,pre,mis,eq&n=4.
 
 ## Ideas de reglas y expansiones (para elegir)
 - **Bote de Vacaciones**: impuestos y multas van al centro; quien cae en Vacaciones se lo lleva.

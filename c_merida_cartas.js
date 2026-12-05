@@ -8,7 +8,7 @@ const fams=()=>{const B=H.B,F=H.GR.map((L,g)=>({k:'g'+g,g,L:L.slice()}));
  [['r','r'],['u','u']].forEach(([k,t])=>{const L=[];B.forEach((s,i)=>{if(s.t==t)L.push(i)});if(L.length)F.push({k,L})});return F};
 const houses=h=>h==5?'<span class="mc-hs"><i class="ht"></i></span>':h?`<span class="mc-hs">${'<i></i>'.repeat(h)}</span>`:'';
 const rentaH=i=>{const G=H.G,s=H.B[i],o=G.own[i];if(o<0)return '';
- if(s.t=='p'){const h=G.hs[i];return H.$m(h?s.r[h]:s.r[0]*(G.o.dbl&&H.GR[s.g].every(j=>G.own[j]===o)?2:1))}
+ if(s.t=='p'){const h=G.hs[i],v=h?s.r[h]:s.r[0]*(G.o.dbl&&H.GR[s.g].every(j=>G.own[j]===o)?2:1);return H.$m(window.MREG?MREG.r(G,i,v):v)}
  if(s.t=='r'){const n=H.B.reduce((a,x,j)=>a+(x.t=='r'&&G.own[j]===o?1:0),0);return H.$m(25*2**(n-1))}
  return H.B.every((x,j)=>x.t!='u'||G.own[j]===o)?'×10':'×4'};
 const gc=i=>{const s=H.B[i];return s.t=='p'?H.D.gcol[s.g]:''};

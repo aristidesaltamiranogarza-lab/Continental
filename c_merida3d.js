@@ -224,7 +224,7 @@ function slot(k,G){const i=G.pos[k],[x,z]=cpos(i),s=side(i),[ix,iz]=INW[s],tx=Ma
  const same=G.players.map((_,j)=>j).filter(j=>!G.bk[j]&&G.pos[j]===i&&(i!==JL()||!!G.jail[j]===!!G.jail[k])),n=same.indexOf(k);
  if(i===JL()){if(G.jail[k])return [x+.3+(n%2)*.34-.17,z-.3-Math.floor(n/2)*.3+.15];return [x-.5+(n%3)*.38,z+.5-Math.floor(n/3)*.4]}
  const c=same.length<2?0:(n%2)-.5,r=Math.floor(n/2)-(Math.ceil(same.length/2)-1)/2;return [x+tx*c*.44+ix*(r*.4-.12),z+tz*c*.44+iz*(r*.4-.12)]}
-function rebuild(G){const key=JSON.stringify([G.own,G.hs,G.mg]);if(key===dynKey)return;dynKey=key;
+function rebuild(G){const key=JSON.stringify([G.own,G.hs,G.mg,G.hd||0]);if(key===dynKey)return;dynKey=key;
  while(dyn.children.length)dyn.remove(dyn.children[0]);
  const H0=HS0&&!RMo()?HS0:null;HS0=G.hs.slice();HFX.length=0;
  for(let i=0;i<NB();i++){const o=G.own[i];if(o<0)continue;const [x,z]=cpos(i),s=side(i),[ix,iz]=INW[s],w=TW(i);
@@ -242,7 +242,7 @@ let FO=null,FT=null,HS0=null,fxg=null;const HFX=[],BL=[],RMo=()=>typeof RM!=='un
 function casas(G,i,H0,x,z,s,ix,iz){const h=G.hs[i],h0=H0?H0[i]:h;if(!h&&!h0)return;const n=h==5?1:h,n0=h0==5?1:h0,now=performance.now(),
   tp=(N,j)=>N<2?0:(j-(N-1)/2)*.22*MGEO.k(),P=t=>[x+ix*.6+Math.abs(iz)*t,.104,z+iz*.6+Math.abs(ix)*t],
   mk=(hot,t,k,o)=>{const m=house(hot),p=P(t);m.userData.sq=i;m.position.set(p[0],p[1],p[2]);m.rotation.y=s*Math.PI/2;dyn.add(m);if(k){m.visible=k!='cae'&&k!='pop'&&k!='hot';HFX.push(Object.assign({m,k,p,t0:now,d:520},o))}return m};
- if(h===h0){for(let j=0;j<n;j++)mk(h==5,tp(n,j));return}
+ if(h===h0){for(let j=0;j<n;j++){const m=mk(h==5,tp(n,j));if(h==5&&G.hd&&G.hd[i])m.scale.multiplyScalar(1.35)}return}   // hacienda (regla hac): el hotel más grande
  if(h==5){for(let j=0;j<n0;j++)mk(false,tp(n0,j),'jun',{b:P(0),d:420});mk(true,0,'hot',{t0:now+380,d:1100});return}
  if(h0==5){mk(true,0,'sube');for(let j=0;j<n;j++)mk(false,tp(n,j),'cae',{t0:now+240+j*100,d:560});return}
  for(let j=0;j<n;j++){if(j<n0)mk(false,tp(n0,j),'mov',{b:P(tp(n,j)),d:280});else mk(false,tp(n,j),'cae',{t0:now+(j-n0)*120,d:560})}
