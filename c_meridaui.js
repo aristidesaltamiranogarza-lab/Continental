@@ -245,7 +245,7 @@ GM.merida.body=function(){if(V.G&&window.MERD)MERD.use(V.G.o);if(!active())retur
  const ae=document.activeElement;keep.f=ae&&ae.id&&/^mu/.test(ae.id)?{id:ae.id,s:ae.selectionStart,e:ae.selectionEnd}:null;
  try{ok=true;return hud()}catch(e){console.warn('Mérida UI:',e);ok=false;return origBody()}};
 GM.merida.after=function(){if(origAfter)origAfter();if(!active()||!ok){off();return}
- if(window.MENT)MENT.after(!on,dG||V.G);on=true;const r=document.documentElement;r.classList.add('mrui');r.classList.toggle('mumodal',menu);r.dataset.mrt=theme;if(window.UI){const t=window.UI.noche()?'oscuro':'menta';if(t!==theme){theme=t;const st=stage();if(st)try{st.theme(theme)}catch(e){}}r.dataset.mrt=theme}
+ if(window.MENT)MENT.after(!on,dG||V.G);on=true;const r=document.documentElement;r.classList.add('mrui');r.classList.toggle('mumodal',menu);r.dataset.mrt=theme;r.dataset.med=(window.MERD&&MERD.tema)||'';if(window.UI){const t=window.UI.noche()?'oscuro':'menta';if(t!==theme){theme=t;const st=stage();if(st)try{st.theme(theme)}catch(e){}}r.dataset.mrt=theme}
  const sc=document.getElementById('musc');if(sc&&keep.sc)sc.scrollTop=keep.sc;const pl=document.getElementById('mupls');if(pl&&keep.pl!=null)pl.scrollLeft=keep.pl;
  if(keep.f){const e=document.getElementById(keep.f.id);if(e){e.focus({preventScroll:true});try{if(keep.f.s!=null)e.setSelectionRange(keep.f.s,keep.f.e)}catch(_){}}}
  layout();if(window.MENF)MENF.sync();if(keep.pl==null)turnInView();if(window.MANI)MANI.after(V.G.cash,V.G.bk,$m);effects()};
