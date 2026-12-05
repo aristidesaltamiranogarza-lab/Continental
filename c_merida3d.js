@@ -43,12 +43,13 @@ function boardTex(th){
  g.fillStyle=P.bg;g.fillRect(0,0,2048,2048);const gr=g.createRadialGradient(1024,1024,80,1024,1024,860);gr.addColorStop(0,P.c0);gr.addColorStop(1,P.c1);g.fillStyle=gr;g.fillRect(256,256,1536,1536);
  // logo en diagonal, como el de la caja
  const us=D.key==='clasico|clasica';
- g.save();g.translate(1024,1024);g.rotate((us?-45:-38)*Math.PI/180);g.textAlign='center';g.textBaseline='middle';g.font='900 108px '+F;
+ // la placa es la misma en toda edición: giro y medida de LOGO en blender/merida_tablero.py (relieve horneado); lo propio de cada edición va DENTRO
+ g.save();g.translate(1024,1024);g.rotate(-38*Math.PI/180);g.textAlign='center';g.textBaseline='middle';g.font='900 108px '+F;
  const title=us?'MONOPOLY':'MÉRIDA EN VENTA';if(us)g.font='bold 175px Arial,sans-serif';
- const logo=us&&cornerArt[th]?.[4];
- if(logo){g.drawImage(logo,-540,-116,1080,232)}else{
- const mw0=g.measureText(title).width;if(mw0>964)g.font=`900 ${Math.floor((us?175:108)*964/mw0)}px ${F}`;const tw=1044;   // el ancho fijo de la placa horneada (MTAB)
+ const logo=us&&cornerArt[th]?.[4],tw=1044;
  g.fillStyle='#18201b';g.fillRect(-tw/2-14,-100,tw+28,200);g.fillStyle='#fff';g.fillRect(-tw/2-7,-93,tw+14,186);g.fillStyle='#d7261e';g.fillRect(-tw/2,-86,tw,172);
+ if(logo){const k=Math.min(tw/logo.width,172/logo.height),lw=logo.width*k,lh=logo.height*k;g.drawImage(logo,-lw/2,-lh/2,lw,lh)}else{
+ const mw0=g.measureText(title).width;if(mw0>964)g.font=`900 ${Math.floor((us?175:108)*964/mw0)}px ${F}`;
  g.fillStyle='#fff';g.fillText(title,0,6);g.fillStyle=P.sb;g.font='italic 600 56px Georgia,serif';if(!us)g.fillText(D.lema||'',0,165)}g.restore();
  // lugar de los mazos (las pilas de cartas son de c_merida_mazo.js)
  [-1,1].forEach(s=>{g.save();g.translate(1024+s*330,1024+s*330);g.rotate(-Math.PI/4);g.strokeStyle=P.sb;g.globalAlpha=.45;g.setLineDash([22,16]);g.lineWidth=6;g.beginPath();if(g.roundRect)g.roundRect(-150,-98,300,196,22);else g.rect(-150,-98,300,196);g.stroke();g.restore()});
