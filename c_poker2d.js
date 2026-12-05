@@ -6,7 +6,7 @@ let on=false,vio=new Set(),quieto=false,firma=false,mano=null;
 try{on=localStorage.getItem('pk_2d')==='1'}catch(e){}
 const es=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const mon=f=>'$'+Math.round(Math.abs(f||0)).toLocaleString('es-MX');
-const PALO=['♠','♥','♦','♣'],RANGO=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],CALLE=['Antes del flop','Flop','Turn','River'];
+const PALO=['♠','♥','♦','♣'],RANGO=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],CALLE=['Preflop','Flop','Turn','River'];
 const ACC={ciega:'Ciega',pasar:'Pasa',igualar:'Iguala',subir:'Sube a',apostar:'Apuesta',todo:'Todo',retirar:'Se retira'};
 function carta(c,k){const nv=!firma&&!quieto&&!vio.has(k);if(!firma)vio.add(k);
  if(c<0)return `<i class="bj2c tap${nv?' nv':''}" aria-label="Carta tapada"></i>`;
@@ -22,17 +22,17 @@ function fila(v,s,i,j){const a=v.as[i],yo=i===s,tu=v.fase==='mano'&&v.turno===i,
  else if(a.fold)est=`<span class="bj2v">Se retira</span>`;
  else{const ac=a.acc&&!fin?`${ACC[a.acc.o]||''}${a.acc.v&&a.acc.o!=='todo'?' '+mon(a.acc.v):''}`:'';
   est=`${a.ap?`<span class="bj2t${tu?' on':''}">${mon(a.ap)}</span>`:''}${a.allin?'<span class="bj2v">Todo</span>':ac?`<span class="bj2v">${ac}</span>`:''}`}
- const jug=yo&&j?`<small class="pk2j">${es(j.nom)} · ${j.p} %${j.o?` · ${j.o} outs`:''}</small>`:'';
+ const jug=yo&&j?`<small class="pk2j">${es(j.nom)} · ${j.p} % de ganar${j.o?` · ${j.o} outs`:''}</small>`:'';
  return `<div class="bj2s${yo?' yo':''}${tu?' on':''}${a.fold?' pk2o':''}"><div class="bj2n"><b>${yo?'Tú':es(a.n)}</b><small>${mon(a.f)}</small></div>
   <div class="bj2ms">${cs}<div class="bj2i"><div class="pk2e">${fic}${est}</div>${jug}</div></div></div>`}
 let fz=false;   // C2D (Ligero): siempre en 2D sin tocar la preferencia de la casa
 function html(v,s,sinT,j){if(!(on||fz)||!v)return '';firma=!!sinT;
  if(v.mano!==mano){mano=v.mano;vio.clear()}   // mano nueva: se olvidan las cartas vistas
  const mesa=[0,1,2,3,4].map(k=>k<v.mesa.length?carta(v.mesa[k],'m:'+k+':'+v.mesa[k]):'<i class="bj2c pk2h" aria-hidden="true"></i>').join('');
- const B=v.botes||[],bt=B.length?B.map((b,k)=>`<span class="bj2t">${B.length>1?(k?'Bote '+(k+1):'Principal'):'Bote'} ${mon(b.v)}</span>`).join(''):'';
+ const B=v.botes||[],bt=B.length>1?B.map((b,k)=>`<span class="bj2t">${B.length>1?(k?'Bote '+(k+1):'Principal'):'Bote'} ${mon(b.v)}</span>`).join(''):'';
  const cab=v.fase==='espera'?'Esperando jugadores':v.fase==='fin'?(v.res&&v.res.some(r=>r.nom)?'Showdown':'Fin de la mano'):CALLE[v.calle]||'';
  const orden=v.as.map((a,i)=>i).filter(i=>v.as[i]).sort((x,y)=>(y===s)-(x===s)||x-y);
- const out=`<div class="ui bj2 pk2" role="region" aria-label="Mesa de Póker en 2D"><div class="bj2cr pk2m"><div class="bj2n"><b>${cab}</b></div>
+ const out=`<div class="ui bj2 pk2" role="region" aria-label="Mesa de Póker en 2D"><div class="bj2cr pk2m"><div class="bj2n"><b>${cab}</b>${v.fase!=='espera'?`<span class="bj2t">Bote ${mon(v.bote)}</span>`:''}</div>
   <div class="pk2c"><div class="bj2cs pk2cs">${mesa}</div><div class="pk2b">${bt}</div></div></div>
   <div class="bj2l">${orden.map(i=>fila(v,s,i,j)).join('')}</div></div>`;
  if(!firma)quieto=false;return out}

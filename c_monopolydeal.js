@@ -153,7 +153,7 @@ function mdFx(e){const t=e.t,k=e.k,L=(a,b,id,d)=>setTimeout(()=>fly(a(),b(),id),
  if(/^(descartó|jugó)/.test(t)){L(me,disc,e.c);return true}
  if(t.startsWith('puso')){L(me,()=>mdTblEl(k),e.c);return true}
  return true}
-GM.monopolydeal={name:'Monopoly Deal',emoji:'💰',max:5,rules:mdRules,lobby:mdLobby,body:mdBody,
+GM.monopolydeal={name:'Monopoly Deal',emoji:'💰',max:6,rules:mdRules,lobby:mdLobby,body:mdBody,
  face:id=>id<0?{h:mdBill(-id),cls:'md mm'}:({h:mdIn(id),cls:'md m'+mdCAT[id].t}),fx:mdFx,
  win:(n,fin)=>{const w=n.win;if(!fin||w<0)return;const me=w==V.me;sfx('win');banner(me?'¡Ganaste!':''+n.players[w].name+' ganó');confetti(me?90:35)},
  after:()=>{const G=V.G;if(G&&G.phase=='play'){prevHand=new Set(Array.isArray(G.hands[V.me])?G.hands[V.me]:[]);prevTop=G.disc[G.disc.length-1]}}};

@@ -47,5 +47,5 @@ function entrada(f,ms){if(!listo)return;para();clearTimeout(enT);cur=f;ORD.forEa
  enT=setTimeout(()=>ir(f,null,-1),ms||120)}
 // lo que se toca y tiene letra en la hoja de arriba (letreros, mesas): solo se cambia si cambió
 function capa(html){const h=H[cur];if(!h||h._c===html)return;h._c=html;h.querySelector('.pl-capa').innerHTML=html}
-window.PPILA={nodo,arma,ir,entrada,capa,para,ORD,cur:()=>cur,hoja:f=>H[f],gente:f=>H[f]&&H[f].querySelector('.pl-gente')};
+window.PPILA={nodo,arma,ir,entrada,capa,para,ORD,cur:()=>cur,rot:()=>!!rot,hoja:f=>H[f],gente:f=>H[f]&&H[f].querySelector('.pl-gente')};
 })();

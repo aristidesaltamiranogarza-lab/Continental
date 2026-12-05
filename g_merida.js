@@ -4,7 +4,7 @@
 const D=require('./merida_data.js'),B=D.board,BAIL=D.bail,AUC_MS=12000,AWAY_MS=180000;
 // reglas opcionales: dbl x2 renta con grupo completo · pot bote de vacaciones · auc subasta · jr sin renta si el dueño está en la cárcel
 // mort hipotecas · even construcción pareja · cash dinero inicial · qa abandono → subasta de sus propiedades
-const OPTS={mapa:'clasico',tema:'merida',dbl:false,pot:false,auc:true,jr:false,mort:true,even:true,cash:1500,qa:false,tl:0};   // tl: minutos de partida (0 = sin límite)
+const OPTS={ed:'merida',mapa:'clasico',tema:'merida',dbl:false,pot:false,auc:true,jr:false,mort:true,even:true,cash:1500,qa:false,tl:0};   // tl: minutos de partida (0 = sin límite)
 const GR=D.GR,RR=[],UU=[];let NB=0,JAIL=10;
 // el mapa de la partida (G.o.mapa / G.o.tema) se arma antes de cada entrada; los arreglos son los mismos, solo cambia su contenido
 function U(G){const o=G&&G.o||G||{};D.use(o);if(NB===B.length&&U.k===D.key)return;U.k=D.key;NB=B.length;JAIL=D.jail;RR.length=UU.length=0;B.forEach((s,i)=>{if(s.t=='r')RR.push(i);if(s.t=='u')UU.push(i)})}
@@ -175,4 +175,4 @@ function tick(R){const G=R.G;if(!G||(G.phase!='play'&&G.phase!='orden'))return;c
  R.players.forEach((p,k)=>{if(!G.bk[k]&&p.out){quit(R,k);ch=1}});if(ch&&R.poke)R.poke()}
 const bot=require('./g_merida_bot.js')({B,GR,D,BAIL});
 const W=f=>function(R){U(R&&R.G||R&&R.opts);return f.apply(this,arguments)};
-module.exports={id:'merida',name:'Mérida en Venta',min:2,max:6,opts:OPTS,rng:{cash:[500,5000],tl:[0,120]},ops:{mapa:Object.keys(D.MAPAS),tema:Object.keys(D.TEMAS)},start,view:W(view),act:W(act),kick:W(kick),tick:W(tick),bot:W(bot),U,reanuda:(R,ms)=>{const G=R.G;if(G&&G.tEnd)G.tEnd+=ms},_:{B,GR,rent,broke}};
+module.exports={id:'merida',name:'Mérida en Venta',min:2,max:6,opts:OPTS,rng:{cash:[500,5000],tl:[0,120]},ops:{ed:Object.keys(D.ED),mapa:Object.keys(D.MAPAS),tema:Object.keys(D.TEMAS)},start,view:W(view),act:W(act),kick:W(kick),tick:W(tick),bot:W(bot),U,reanuda:(R,ms)=>{const G=R.G;if(G&&G.tEnd)G.tEnd+=ms},_:{B,GR,rent,broke}};

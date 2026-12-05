@@ -7,23 +7,26 @@ const I=n=>window.UI?UI.ico(n):'',es=t=>String(t==null?'':t).replace(/[&<>"']/g,
 const mon=f=>'$'+Math.round(Math.abs(f||0)).toLocaleString('es-MX'),touchy=matchMedia('(pointer:coarse)').matches;
 const CALLE=['Preflop','Flop','Turn','River'];
 const L=new Map();let tP=0,sub=null,subK='',eqK='',eq=null;
+let editor=false;
 const snd=n=>{if(typeof sfx=='function')sfx(n)};
 const segs=v=>Math.max(0,Math.ceil(((v.left||0)-(performance.now()-(v.t0||0)))/1000));
 const miTurno=(v,s)=>v.fase==='mano'&&v.turno===s;
 
 // ---------- apuestas ----------
-function cuentas(v,a){const bote=(v.botes||[]).reduce((t,b)=>t+b.v,0)+v.as.reduce((t,b)=>t+(b?b.ap:0),0),falta=Math.max(0,v.alta-a.ap),max=a.f+a.ap;
+function cuentas(v,a){const bote=v.bote,falta=Math.max(0,v.alta-a.ap),max=a.f+a.ap;
  const min=Math.min(max,v.alta?v.alta+v.minR:Math.max(v.minR,(v.ciegas||[5,10])[1])),pt=k=>Math.max(min,Math.min(max,Math.round(v.alta+(bote+falta)*k)));
  return {bote,falta,max,min,medio:pt(.5),entero:pt(1),puede:!a.lim&&max>v.alta}}
 function valor(v,a,c){const k=v.mano+':'+v.calle+':'+v.alta+':'+v.minR;if(k!==subK||sub==null){subK=k;sub=c.min}return Math.max(c.min,Math.min(c.max,sub))}
-function op(o,x){PK3.act(o,x);snd(o==='retirar'?'tick':'chip')}
+function editar(abierto){editor=abierto;render()}
+function etiquetaSubida(v,c,x){return (x>=c.max?'Todo ':v.alta?'Subir a ':'Apostar ')+mon(x)}
+function op(o,x){editor=false;PK3.act(o,x);snd(o==='retirar'?'tick':'chip')}
 function sube(n){const y=yo();if(!y)return;const c=cuentas(y.v,y.a);n=Math.max(c.min,Math.min(c.max,Math.round(n)));if(n>=c.max)return op('todo');op('subir',{v:n})}
 function fija(n){const y=yo();if(!y)return;const c=cuentas(y.v,y.a);sub=Math.max(c.min,Math.min(c.max,Math.round(+n)));
- const r=$('pkRng'),b=$('pkSub');if(r&&+r.value!==sub)r.value=sub;if(b)b.textContent=(sub>=c.max?'Todo ':(y.v.alta?'Subir ':'Apostar '))+mon(sub)}
+ const r=$('pkRng'),b=$('pkSub');if(r&&+r.value!==sub)r.value=sub;if(b)b.textContent=etiquetaSubida(y.v,c,sub)}
 function yo(){const v=PK3.v,s=PK3.yo();return v&&s>=0&&v.as[s]?{v,a:v.as[s]}:null}
 
 // ---------- tu jugada: nombre, probabilidad de ganar contra los que siguen y outs (se calcula solo cuando cambia algo) ----------
-function jugada(v,a){if(!window.PEV||!a.jug||a.fold||!a.c||a.c.length<2||a.c[0]<0)return null;
+function jugada(v,a){if(v.fase==='fin'||!window.PEV||!a.jug||a.fold||!a.c||a.c.length<2||a.c[0]<0)return null;
  const riv=v.as.filter(b=>b&&b!==a&&b.jug&&!b.fold).length,k=a.c.join()+'|'+v.mesa.join()+'|'+riv;
  if(k!==eqK){eqK=k;const nom=PEV.nombre(PEV.puntos(a.c.concat(v.mesa)));
   eq={nom,p:riv?Math.round(PEV.equidad(a.c,v.mesa,riv,v.mesa.length>=5?250:400)*100):100,o:v.mesa.length>=3&&v.mesa.length<5?PEV.outs(a.c,v.mesa):0}}
@@ -42,14 +45,15 @@ function botones(v,s,a,sinT){
  if(v.fase==='fin'&&a.jug){const n=a.neta||0,mio=(v.res||[]).find(r=>r.g.includes(s));
   const t=n>0?`<b>+${mon(n)}</b>${mio&&mio.nom?' · '+es(mio.nom):''}`:n<0?`−${mon(n)}`:'Empate';
   return nota(t)+(!a.mos&&a.c&&a.c.length?B('Mostrar',"PKH.op('mostrar')",'sec'):'')}
- if(!miTurno(v,s)||a.fold||a.allin)return '';
+ if(!miTurno(v,s)||a.fold||a.allin){editor=false;return ''}
  const c=cuentas(v,a),x=sinT?c.min:valor(v,a,c),d=c.max-c.min;
  let h=B('Retirarse',"PKH.op('retirar')",'ghost')+(c.falta?B(c.falta>=a.f?`Todo ${mon(a.f)}`:`Igualar ${mon(c.falta)}`,"PKH.op('igualar')",'sec'):B('Pasar',"PKH.op('pasar')",'sec'));
  if(!c.puede)return h;
+ if(!editor)return h+B(v.alta?'Subir…':'Apostar…','PKH.editar(true)','sec');
  const rap=[['½ bote',c.medio],['Bote',c.entero],['Todo',c.max]].filter(([,n],i,A)=>i==2||n<c.max&&(i==0||n!==A[0][1]));
- return `<div class="pk-sube">${d>0?`<input id="pkRng" class="pk-rng" type="range" min="${c.min}" max="${c.max}" step="${v.minR>=10?5:1}" value="${x}" oninput="PKH.fija(this.value)" aria-label="Cuánto subir">`:''}
+ return `<div class="pk-sube">${d>0?`<input id="pkRng" class="pk-rng" type="range" min="${c.min}" max="${c.max}" step="1" value="${x}" oninput="PKH.fija(this.value)" aria-label="Cuánto subir">`:''}
   <div class="pk-rap">${rap.map(([t,n])=>B(t,`PKH.fija(${n})`,'ghost')).join('')}</div></div>`
-  +h+B((x>=c.max?'Todo ':(v.alta?'Subir ':'Apostar '))+mon(x),'PKH.sube(PKH.sub())','go',false,'pkSub')}
+  +B('Volver','PKH.editar(false)','ghost')+B(etiquetaSubida(v,c,x),'PKH.sube(PKH.sub())','go',false,'pkSub')}
 // vista previa de tus dos cartas (solo mientras las ves; en 2D ya van en tu fila)
 const PALO=['♠','♥','♦','♣'],RANGO=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
 function previa(v,a){if(!PK3.veo()||!a.c||!a.c.length||a.c[0]<0||a.fold||window.PK2D&&PK2D.on())return '';
@@ -63,7 +67,7 @@ function hud(v,s,sinT){const a=v.as[s];if(!a)return '';const f=fase(v,s,a),b=bot
   <button class="ui-rb c2k" onclick="PK3.levantarse()" title="Levantarse${touchy?'':' (Esc)'}" aria-label="Levantarse">${I('salir')}</button></div>
  ${window.PK2D?PK2D.html(v,s,sinT,j):''}
  ${previa(v,a)}
- ${j?`<div class="ui pk-jug"><span class="ui-pill"><b>${es(j.nom)}</b><small>${j.p} %</small></span></div>`:''}
+ ${j&&!(window.PK2D&&PK2D.on())?`<div class="ui pk-jug"><span class="ui-pill"><b>${es(j.nom)}</b><small>${j.p} %</small></span></div>`:''}
  ${b?`<div class="ui bj-bar" role="group" aria-label="Jugadas"><div class="bj-bb">${b}</div></div>`:''}`}
 
 // ---------- nombres, última jugada, resultados y botes sobre la mesa ----------
@@ -84,5 +88,5 @@ function paso(v,s,now){tP=now;const H=window.CASA3D,cam=H&&H.cam(),cv=H&&H.R&&H.
  L.forEach((e,k)=>{if(!e.vivo){e.remove();L.delete(k)}})}
 setInterval(()=>{if(performance.now()-tP>400)L.forEach(e=>{if(e.style.display!=='none')e.style.display='none'})},300);
 
-window.PKH={hud,paso,op,sube,fija,sub:()=>sub,firma:(v,s)=>v&&s>=0?hud(v,s,true):''};
+window.PKH={hud,paso,editar,op,sube,fija,sub:()=>sub,firma:(v,s)=>v&&s>=0?hud(v,s,true):''};
 })();

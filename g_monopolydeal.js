@@ -201,4 +201,4 @@ const tick=R=>{const G=R.G;if(G&&G.phase=='play'&&G.pa&&G.pa.dl&&Date.now()>=G.p
 // bot (g_monopolydeal_bot.js): prueba cada jugada en una copia del estado antes de mandarla
 const bot=require('./g_monopolydeal_bot.js')({CAT,NEED,cmp,hasBase,rentAmt,autoIds,assets,others,SK,
  ok:(R,k,m)=>{const R2=Object.assign({},R,{G:JSON.parse(JSON.stringify(R.G)),poke:null});return !act0(R2,R.players[k].tok,m)}});
-module.exports={id:'monopolydeal',name:'Monopoly Deal',min:2,max:5,opts:{sets:3,autopay:false},rng:{sets:[2,4]},start,view,act,kick,tick,bot,CAT,reanuda:R=>{const G=R.G;if(G&&G.pa&&G.pa.dl)armPA(R)},NEED,RENT};
+module.exports={id:'monopolydeal',name:'Monopoly Deal',min:2,max:6,opts:{sets:3,autopay:false},rng:{sets:[2,4]},start,view,act,kick,tick,bot,CAT,reanuda:R=>{const G=R.G;if(G&&G.pa&&G.pa.dl)armPA(R)},NEED,RENT};

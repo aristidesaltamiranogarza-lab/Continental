@@ -35,11 +35,25 @@ function m3(THREE,SC,R){
  function lay(s,t){const n=s.dn;s.m.count=n;const a=t>=0&&t<1?Math.sin(t*Math.PI):0;
   for(let i=0;i<n;i++){const q=s.jit[i],sd=i%2?1:-1;O.position.set(q.x+sd*a*CW*.58,CT/2+(i+(Math.floor(i/2)-i)*a)*CT+a*.04,q.z);O.rotation.set(0,q.r+sd*a*.12,0);O.updateMatrix();s.m.setMatrixAt(i,O.matrix)}
   s.m.instanceMatrix.needsUpdate=true}
+ let classic=null;
+ const deckImages={};
+ function refreshBacks(){
+  const active=window.MERD?.key==='clasico|clasica';
+  if(active===classic)return;
+  classic=active;
+  for(const d of ['s','c']){
+   const t=backT[d],paint=()=>{if(classic){t.image=deckImages[d];t.needsUpdate=true}};
+   if(!active){t.image=backCv(d);t.needsUpdate=true;continue}
+   if(!deckImages[d]){
+    const img=deckImages[d]=new Image();img.onload=paint;img.src='modelos/merida/clasico-mazo-'+d+'.png';
+   }else if(deckImages[d].naturalWidth)paint();
+  }
+ }
  const tr=trk(N3,(d,n,sh)=>{const s=S[d];s.dn=n;if(sh&&!RM())s.shT=performance.now();else lay(s,-1)});
  // dónde se ve la carta de arriba de la pila (pantalla): centro, ancho y giro; con dl además baja la pila cuando la carta sale
  let LC=null;const v=new THREE.Vector3();
  return {
-  sync:G=>tr.sync(G),
+  sync:G=>{refreshBacks();tr.sync(G)},
   at(d,dl){const s=S[d];if(!s)return null;const top=dl!=null?tr.wait(d,dl):s.dn;if(!LC)return null;const p=s.m.position,y=Y0+top*CT,b=R.domElement.getBoundingClientRect(),
    pr=(x,z)=>{v.set(x,y,z).project(LC);return v.z<1?[b.left+(v.x+1)/2*b.width,b.top+(1-v.y)/2*b.height]:null},h=CW/2*Math.SQRT1_2,A=pr(p.x-h,p.z+h),B=pr(p.x+h,p.z-h),C=pr(p.x,p.z);
    if(!A||!B||!C)return null;let a=Math.atan2(B[1]-A[1],B[0]-A[0])*180/Math.PI;if(a>90)a-=180;else if(a<-90)a+=180;return {x:C[0],y:C[1],w:Math.hypot(B[0]-A[0],B[1]-A[1]),a}},
@@ -67,6 +81,7 @@ const css=document.createElement('style');css.textContent=`
 .m2k{position:absolute;inset:0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*.04);border-radius:calc(var(--u)*.12);border:calc(var(--u)*.045) solid #18201b;color:#18201b;
  transform:translate(calc(var(--u)*.024*var(--i)),calc(var(--u)*-.024*var(--i))) rotate(var(--r));box-shadow:calc(var(--u)*.03) calc(var(--u)*.04) 0 rgba(0,0,0,.22)}
 .m2deck.s .m2k{background:#f7a21b}.m2deck.c .m2k{background:#5bb4ec}
+.m2us .m2deck.s .m2k{background:white url("modelos/merida/clasico-mazo-s.png") center/100% 100%}.m2us .m2deck.c .m2k{background:white url("modelos/merida/clasico-mazo-c.png") center/100% 100%}.m2us .m2k>*{visibility:hidden}
 .m2k span{font-size:calc(var(--u)*.42);line-height:1;display:flex}.m2k b{font-weight:900;font-size:calc(var(--u)*.18);text-transform:uppercase;letter-spacing:.08em}
 .m2deck.shuf .m2k{animation:mzsh .7s ease-in-out}.m2deck .m2k:nth-child(odd){--sd:-1}.m2deck .m2k:nth-child(even){--sd:1}
 @keyframes mzsh{50%{translate:calc(var(--sd)*var(--u)*1.05) 0}}

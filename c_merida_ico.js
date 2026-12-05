@@ -27,7 +27,7 @@ Object.assign(HZI.D,{
  panucho:'M3 14a9 4 0 0 0 18 0zM5 13c1-2 3-2 4-1s3 0 4-1 3 0 4 1 2 1 2 1',
  huipil:'M8 3L3 7l2 3 3-1v12h8V9l3 1 2-3-5-4c-1 2-3 2-4 2S9 5 8 3zM8 13h8M8 16h8',
  guayabera:'M8 3L3 6l2 4 3-1v12h8V9l3 1 2-4-5-3-4 4zM10 12v8M14 12v8'});
-const SQ={go:'salida',jail:'carcel',free:'playa',gtj:'policia',s:'suerte',c:'regalo',tax:'recibo',r:'bus'},UT={CFE:'rayo',JAPAY:'gota',CONAGUA:'gota',Gas:'flama','Gas LP':'flama'};
+const SQ={go:'salida',jail:'carcel',free:'playa',gtj:'policia',s:'suerte',c:'regalo',tax:'recibo',r:'bus'},UT={CFE:'rayo',JAPAY:'gota','Luz y Fuerza':'rayo','Agua Potable':'gota',CONAGUA:'gota',Gas:'flama','Gas LP':'flama'};
 const sq=s=>s.t=='u'?UT[s.n]||'idea':SQ[s.t]||'';
 window.MIC={sq,h:(n,c)=>n?HZI.h(n,c):'',s:(s,c)=>{const n=sq(s);return n?HZI.h(n,c):''},draw:HZI.draw};
 })();

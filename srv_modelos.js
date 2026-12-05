@@ -2,7 +2,7 @@
 // modelos/: .glb y .ktx2 con caché larga (cada versión se publica con otra etiqueta o carpeta), ETag, 304 y Range.
 const fs=require('fs'),path=require('path'),zlib=require('zlib');
 const DIR=path.join(__dirname,'modelos');
-const TIPOS={'.glb':'model/gltf-binary','.gltf':'model/gltf+json','.bin':'application/octet-stream','.ktx2':'image/ktx2','.json':'application/json; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.mp3':'audio/mpeg','.ogg':'audio/ogg'};
+const TIPOS={'.ttf':'font/ttf','.glb':'model/gltf-binary','.gltf':'model/gltf+json','.bin':'application/octet-stream','.ktx2':'image/ktx2','.json':'application/json; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.mp3':'audio/mpeg','.ogg':'audio/ogg'};
 
 // envia(req,res,archivo,tipo,cache): manda el archivo en partes; responde 304 si el navegador ya lo tiene y 206 si pide un rango
 function envia(req,res,f,tipo,cache){

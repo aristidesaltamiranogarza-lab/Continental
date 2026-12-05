@@ -115,6 +115,7 @@ function mesa(o={}){
 
  function view(id){const yo=idx(id);
   return {fase:S.fase,left:S.plazo?Math.max(0,S.plazo-now()):0,mano:S.mano,calle:S.calle,mesa:S.mesa,btn:S.btn,sb:S.sb,bb:S.bb,turno:S.turno,
+   bote:S.as.reduce((t,a)=>t+(a?a.tot:0),0)+S.muertos.reduce((t,n)=>t+n,0),
    alta:S.alta,minR:S.minR,ciegas:[SB,BB],corre:S.corre,yo,botes:S.botes,res:S.res,
    as:S.as.map((a,i)=>a&&{id:a.id,n:a.n,bot:a.bot,f:a.f,ap:a.ap,tot:a.tot,fold:a.fold,allin:a.allin,jug:a.jug,lim:a.lim,mos:a.mos,gan:a.gan,neta:a.neta,acc:a.acc,
     c:i==yo||a.mos?a.c:a.c.map(()=>-1),nom:a.mos&&S.mesa.length>=3?PE.nombre(PE.puntos(a.c.concat(S.mesa))):null})}}

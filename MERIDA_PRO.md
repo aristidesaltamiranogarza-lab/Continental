@@ -12,6 +12,13 @@ Meta: que Mérida se vea, suene y se sienta como Colonos (tablero horneado en Bl
 - Tamaño fijo: 40 casillas, 10 por lado, cárcel en 10 y cartas con `go:39`. **Generalizar (M0).**
 - c_meridaui.js tiene 64 KB: lo que se toque sale a módulos chicos.
 
+## Dos ediciones: Clásica y Mérida (decidido 4 dic)
+Habrá dos versiones del juego y todo lo visual tiene que reflejarlo: casas, hoteles, cartas de Suerte y Comunidad, escrituras, esquinas del tablero, etc.
+- **Mérida**: lo yucateco (casa con remate, hotel colonial de arcos, textos y arte de Mérida). Es lo hecho en M2.
+- **Clásica**: el estilo tradicional del juego de siempre: casas verdes de dos aguas y hoteles rojos (las primitivas de house() en c_merida3d.js, que ya estaban), cartas y esquinas sin nada local. Nombres propios de estilo clásico (calles y avenidas genéricas inventadas): NO los del juego original (El Muelle, etc.), que son contenido de otro juego.
+- Decidido: selector propio «Edición» en la sala (opción `ed`); al elegirla pone sus nombres, que se pueden cambiar aparte.
+- Cada pieza o arte nuevo se hace en las dos ediciones (o se deja el hueco para la otra).
+
 ## Reglas para todos los pasos
 - Mismas de COLONOS_ULTRA.md: Medio no cambia; Alto solo lo que cueste ≤0.3 ms; topes en c_movil.js/c_fps.js; RMo(); sin brillos en la mesa; cartas nítidas; módulos nuevos `c_merida_<cosa>.js` registrados en server.js y continental3d.html.
 - Calidad compartida con Colonos: sacar `coCal()` a un módulo común (`c_cal.js`, `CAL.nivel()`), Colonos y Mérida lo usan.
@@ -44,7 +51,8 @@ Meta: que Mérida se vea, suene y se sienta como Colonos (tablero horneado en Bl
 4. [x] Mazos con grosor real y carta que vuela (ya estaba en c_merida_mazo.js).
 
 ## M3. Arte de cartas — medium (con ChatGPT)
-1. [ ] Escrituras: diseño propio, franja de color, ilustración chica del lugar (estilo único para las 28–36 colonias; hoja de estilo y prompt fijos en MERIDA_ARTE.md).
+0. [x] (4 dic) MERIDA_ARTE.md: hoja de estilo y prompts de las dos ediciones. Sigue la vista previa (3 escrituras por edición, 2 cartas) para aprobar.
+1. [-] (decidido 4 dic) Escrituras SIN dibujos: se quedan con texto y franja de color. Antes: Escrituras: diseño propio, franja de color, ilustración chica del lugar (estilo único para las 28–36 colonias; hoja de estilo y prompt fijos en MERIDA_ARTE.md).
 2. [ ] Suerte y Comunidad: personaje en panel redondeado + 1–2 objetos (regla de cartas del usuario), con CARTA2D.
 3. [ ] Esquinas del tablero (M1) con el mismo estilo.
 
@@ -57,11 +65,11 @@ Meta: que Mérida se vea, suene y se sienta como Colonos (tablero horneado en Bl
 2. [x] Cámara viva (c_merida_camviva.js MCV) al seguir la ficha: en Alto y Ultra va adelante, baja y gira a medias hacia donde avanza; acercón al caer. Medio y reducir movimiento: como antes.
 
 ## M6. 2D desde el 3D — low
-1. [ ] blender/merida_plano.py: render cenital de la base horneada → `plano_<n>.webp`; c_merida2d.js lo pone de fondo y conserva su capa de interacción.
+1. [x] (4 dic) `merida_tablero.py -- plano`: el marco visto desde arriba con su textura horneada → plano_marco.webp; c_merida2d.js lo pone alrededor del tablero y multiplica la misma oclusión de ranuras (tablero_<n>_ao.webp); ?mtab=no lo quita. Antes: blender/merida_plano.py: render cenital de la base horneada → `plano_<n>.webp`; c_merida2d.js lo pone de fondo y conserva su capa de interacción.
 
 ## M7. Elegir mapa y reglas en la sala — low
 1. [x] Miniatura viva del tablero en el selector (c_merida_mini.js MMINI: casillas por grupo que entran escalonadas al cambiar, ficha que salta por la orilla). Se guarda en las opciones de la sala.
-2. [ ] Reglas opcionales como interruptores (ver Ideas).
+2. [x] Reglas opcionales como interruptores: Bote de Vacaciones y Partida con reloj ya están en la sala. Las demás ideas esperan a que el usuario elija cuáles.
 
 ## Ideas de reglas y expansiones (para elegir)
 - **Bote de Vacaciones**: impuestos y multas van al centro; quien cae en Vacaciones se lo lleva.
@@ -85,6 +93,10 @@ M0 (hecho) → Exprés más corto + M7.1 → M4 (barato y se nota mucho) → M5 
 3. (hecho 4 dic) M2 piezas.
 4. (hecho y aprobado 4 dic) M1 tablero horneado. Sigue M3 (arte: avisar).
 Pasos high (M1) y arte nuevo (M3): avisar antes y pedir aprobación del look.
+5. (4 dic) SIN SUBIR: sombras de contacto (MPZ.pie/blob), luz más baja, hendiduras de casas y filetes (tablero rehorneado, V='4') están solo en local. El usuario pidió NO hacer commit ni push (reinicia Render) hasta que lo diga.
+6. (hecho 4 dic, SIN SUBIR) a, b y c: selector Edición (D.ED, `ed` en OPTS/ops), TEMAS.clasica con calles inventadas, MPZ.casa/cambia devuelven null en Clásica. Sigue d) M3 (arte: avisar). También: Clásica sin textos locales (lema del tablero por juego de nombres, cartas con `tc`, servicios Luz y Fuerza/Agua Potable, mapa «Grande»).
+8. (4 dic) M3 en curso: diseño de carta y estilo del personaje decididos; todo en MERIDA_ARTE.md «Decidido 4 dic». Archivos en arte_ref/ (sin commit).
+7. (4 dic, SIN SUBIR) M6 hecho (marco y ranuras horneados en 2D); M7.2 cerrado. Falta solo M3 (arte con ChatGPT y aprobación) y elegir ideas de reglas. Antes: ediciones Clásica/Mérida. a) selector de edición en la sala (opción `ed` en M.ops como mapa/tema); b) MPZ.casa(hotel) usa las primitivas en Clásica y el GLB en Mérida; c) TEMA de nombres clásicos inventados; d) después M3 (arte) en las dos ediciones.
 
 ## Registro
 - 4 dic: plan escrito; M0 hecho (mapas 32/40/48, nombres Mérida/Yucatán/México, selector en la sala). Decidido: no usar los nombres del Monopoly original.

@@ -15,15 +15,21 @@ const PIPS={1:[[12,12]],2:[[7,7],[17,17]],3:[[6.5,6.5],[12,12],[17.5,17.5]],4:[[
 const die=n=>`<svg viewBox="0 0 24 24"><rect x="1.2" y="1.2" width="21.6" height="21.6" rx="5" fill="#fff" stroke="#18201b" stroke-width="1.6"/>${(PIPS[n]||[]).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${n==1?3:2.3}" fill="${n==1?'#d7261e':'#18201b'}"/>`).join('')}</svg>`;
 // tamaño de letra de cada nombre: que la palabra más larga quepa a lo ancho de la casilla (en unidades del tablero)
 const mc=document.createElement('canvas').getContext('2d');
-function fit(i){const s=B[i],sd=side(i),cor=MGEO.cor(i),w=(cor?1.5:sd%2?1.5:MGEO.w())-(s.t=='p'&&sd%2?.3:0)-.12,base=cor?.2:.19;
- mc.font='800 100px Archivo,system-ui,sans-serif';const ws=s.n.toUpperCase().split(' '),mx=Math.max(...ws.map(x=>mc.measureText(x).width))/100;
+function fit(i){const s=B[i],sd=side(i),cor=MGEO.cor(i),w=D.key==='clasico|clasica'&&!cor?MGEO.w()-.12:(cor?1.5:sd%2?1.5:MGEO.w())-(s.t=='p'&&sd%2?.3:0)-.12,base=cor?.2:.19;
+ mc.font=D.key==='clasico|clasica'?'500 100px MonopolyInline,Arial,sans-serif':'800 100px Archivo,system-ui,sans-serif';const ws=s.n.toUpperCase().split(' '),mx=Math.max(...ws.map(x=>mc.measureText(x).width))/100;
  let f=Math.min(base,w/(mx*1.04));const tot=mc.measureText(s.n.toUpperCase()).width/100*f;if(tot/w>(cor?2.2:3))f*=Math.sqrt(3/(tot/w));return Math.max(.08,f).toFixed(3)}
 function cellHtml(i){const s=B[i],sd=side(i),cor=MGEO.cor(i),[x,z]=cpos(i),q=MGEO.w(),w=cor?1.5:sd%2?1.5:q,h=cor?1.5:sd%2?q:1.5;
- return `<div class="m2c s${sd}${cor?' cor':''}${s.t=='p'?' p':''}" data-i="${i}" style="left:${pct(x-w/2)};top:${pct(z-h/2)};width:${w/12*100}%;height:${h/12*100}%">
-  ${s.t=='p'?`<div class="m2bar" style="background:${D.gcol[s.g]}"></div>`:''}<div class="m2tx">${s.t!='p'?`<span class="m2ic">${icon(s)}</span>`:''}
+ const symbol=D.key==='clasico|clasica'&&(['c','s','r'].includes(s.t)?s.t:s.t==='tax'&&s.v===200?'diamante':s.t==='tax'&&s.v===100?'lujo':s.t==='u'?(s.n===D.TEMAS.clasica.u[0]?'luz':'agua'):null);
+ const art=cor&&D.mapa==="clasico"?["salida","carcel","parking","policia"][i/D.L]:null;
+ return `<div class="m2c s${sd}${symbol?' illustrated':''}${cor?' cor':''}${s.t=='p'?' p':''}" data-i="${i}" style="left:${pct(x-w/2)};top:${pct(z-h/2)};width:${w/12*100}%;height:${h/12*100}%">
+  ${s.t=='p'?`<div class="m2bar" style="background:${D.gcol[s.g]}"></div>`:''}${art?`<img alt="" data-art="${art}" src="modelos/merida/clasico-${art}${root?.dataset.t==="oscuro"?"-oscuro":""}-v2.png" style="position:absolute;inset:4%;width:92%;height:92%;pointer-events:none" onload="this.nextElementSibling.style.visibility='hidden'">`: ""}<div class="m2tx">${art?`<span class="sr-only" hidden>${esc(s.n)}</span>`:""}${s.t!='p'?`<span class="m2ic">${symbol?`<img class="classic-symbol symbol-${symbol}" alt="" src="modelos/merida/clasico-ficha-${symbol}.png">`:icon(s)}</span>`:''}
   <span class="m2nm" style="font-size:calc(var(--u) * ${fit(i)})">${esc(s.n)}</span>${s.s?`<span class="m2sb">${esc(s.s)}</span>`:''}${s.p||s.v?`<span class="m2pr">$${s.p||s.v}</span>`:''}<span class="m2oc"></span></div><div class="m2own"></div></div>`}
 let mz=null,MK='';
 // otro mapa: casillas nuevas en el mismo tablero
+// M6: el 2D es el 3D visto desde arriba: marco renderizado en Blender (plano_marco.webp, de -6.6 a 6.6) y la misma oclusión de ranuras (tablero_<n>_ao.webp)
+const MDIR='modelos/merida/',MV='4',OFF2=/[?&]mtab=no/.test(location.search);
+function horno(){if(!brd)return;const us=D.key==='clasico|clasica';brd.classList.toggle('m2us',us);if(us&&document.fonts)document.fonts.load('500 16px MonopolyInline').then(()=>cells.forEach((e,i)=>{e.querySelector('.m2nm').style.fontSize=`calc(var(--u) * ${fit(i)})`})).catch(()=>{});brd.querySelector('.m2logo b').textContent=us?'MONOPOLY':'Mérida en Venta';brd.querySelector('.m2logo small').textContent=us?'':D.lema||'';if(OFF2)return;let ao=brd.querySelector('.m2ao');if(!ao){const f=new Image();f.className='m2fr';f.alt='';f.decoding='async';f.onload=()=>root.classList.add('m2fra');f.src=MDIR+'plano_marco.webp?v='+MV;brd.prepend(f);
+  ao=new Image();ao.className='m2ao';ao.alt='';ao.decoding='async';brd.appendChild(ao)}const u=MDIR+'tablero_'+NB()+'_ao.webp?v='+MV;if(ao.dataset.u!==u){ao.dataset.u=u;ao.src=u}}
 function remap(){MK=MERD.key;brd.querySelectorAll('.m2c').forEach(e=>e.remove());cells.length=0;let h='';for(let i=0;i<NB();i++)h+=cellHtml(i);brd.insertAdjacentHTML('afterbegin',h);brd.querySelectorAll('.m2c').forEach(e=>cells[+e.dataset.i]=e);dynKey='';shownPos.length=0}
 function build(){if(ready)return;ready=true;
  root=document.createElement('div');root.id='m2root';root.dataset.t='menta';
@@ -31,7 +37,7 @@ function build(){if(ready)return;ready=true;
  root.innerHTML=`<div class="m2w"><div class="m2b">${h}<div class="m2ctr">
   <div class="m2logo"><b>Mérida en Venta</b><small>la Ciudad Blanca</small></div><div class="m2dice"></div><div class="m2pot"></div></div><div class="m2tl"></div></div></div>`;
  document.body.appendChild(root);wrap=root.firstChild;brd=wrap.firstChild;diceEl=root.querySelector('.m2dice');potEl=root.querySelector('.m2pot');mz=window.MZ?MZ.m2(root.querySelector('.m2ctr')):null;
- root.querySelectorAll('.m2c').forEach(e=>cells[+e.dataset.i]=e);
+ root.querySelectorAll('.m2c').forEach(e=>cells[+e.dataset.i]=e);horno();
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>cells.forEach((e,i)=>{e.querySelector('.m2nm').style.fontSize=`calc(var(--u) * ${fit(i)})`}));
  root.addEventListener('pointermove',e=>{if(!window.MTIP)return;const c=e.pointerType=='mouse'&&!e.buttons&&e.target.closest&&e.target.closest('.m2c');MTIP.show(c?+c.dataset.i:-1,e.clientX,e.clientY)});root.addEventListener('pointerleave',()=>window.MTIP&&MTIP.hide());root.addEventListener('pointerdown',pDown);root.addEventListener('pointermove',pMove);root.addEventListener('pointerup',pUp);root.addEventListener('pointercancel',e=>{ptr.delete(e.pointerId)});
  root.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,vt.k*Math.exp(-e.deltaY*.0018))},{passive:false});
@@ -122,15 +128,18 @@ window.M2={ok:()=>true,
  cardAt:(d,dl)=>mz&&shown?mz.at(d,dl):null,
  react:(k,kind,a)=>{if(ready&&shown)react(k,kind,a)},
  layout(i){ins=i;const s=Math.floor(Math.min(visW(),visH())*.98);if(s!==S0){const r=S0?s/S0:1;S0=s;wrap.style.width=wrap.style.height=s+'px';brd.style.setProperty('--u',(s/12)+'px');vt.x*=r;vt.y*=r;vw.x*=r;vw.y*=r}clampV();apply();kick()},
- theme(t){if(root&&root.dataset.t!==t)root.dataset.t=t},follow(on){fol=on},
- sync(G,sel){if(ready&&MK!==MERD.key)remap();G0=G;if(mz)mz.sync(G);syncCells(G,sel);syncToks(G);syncDice(G);potEl.textContent=G.o.pot?'Bote: '+MR.$m(G.pot):'';kick()},
+ theme(t){if(root&&root.dataset.t!==t){root.dataset.t=t;for(const img of root.querySelectorAll("img[data-art]"))img.src="modelos/merida/clasico-"+img.dataset.art+(t==="oscuro"?"-oscuro":"")+"-v2.png"}},follow(on){fol=on},
+ sync(G,sel){if(ready&&MK!==MERD.key){remap();horno()}G0=G;if(mz)mz.sync(G);syncCells(G,sel);syncToks(G);syncDice(G);potEl.textContent=G.o.pot?'Bote: '+MR.$m(G.pot):'';kick()},
  cam(c){if(c=='home')home();else if(c=='zi')zoomAt(cx(),cy(),vt.k*1.4);else if(c=='zo')zoomAt(cx(),cy(),vt.k/1.4)},
  look(k){const G=G0;if(!G||G.bk[k])return;const [x,z]=slot(k,G);if(vt.k>1.5&&Math.abs(vt.x+(x/12)*S0*vt.k)<8&&Math.abs(vt.y+(z/12)*S0*vt.k)<8)home();else lookAt(x,z,Math.max(vt.k,2.4))}};
 const css=document.createElement('style');css.textContent=`
+@font-face{font-family:MonopolyInline;src:url('modelos/merida/MONOPOLY_INLINE.ttf') format('truetype');font-weight:500;font-display:swap}
 #m2root{position:fixed;inset:0;z-index:1;display:none;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;background:var(--pg);font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
 #m2root[data-t=menta]{--bd:#cde6d0;--ln:#18201b;--tx:#18201b;--sb:#3e4c43;--pg:radial-gradient(ellipse at 50% 40%,#f3f7f1 0%,#d6e3d4 65%,#b9cbb9 100%)}
 #m2root[data-t=oscuro]{--bd:#1f2a25;--ln:#5a6d63;--tx:#e9f0eb;--sb:#a3b5aa;--pg:radial-gradient(ellipse at 50% 40%,#1b2521 0%,#0c110f 75%)}
 .m2w{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.m2fr{position:absolute;left:-5%;top:-5%;width:110%;height:110%;pointer-events:none;z-index:0;max-width:none}.m2ao{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;mix-blend-mode:multiply;opacity:.85}
+.m2fra .m2b{border-color:transparent;border-radius:0}
 .m2b{position:relative;width:100%;height:100%;box-sizing:border-box;background:var(--bd);color:var(--tx);border:calc(var(--u)*.09) solid var(--ln);border-radius:calc(var(--u)*.14);box-shadow:0 calc(var(--u)*.25) calc(var(--u)*.9) rgba(0,0,0,.35)}
 .m2c{position:absolute;box-sizing:border-box;border:calc(var(--u)*.025) solid var(--ln);background:var(--bd);overflow:hidden;cursor:pointer}
 .m2c.sel{z-index:3;box-shadow:inset 0 0 0 calc(var(--u)*.07) #ff8a00,0 0 calc(var(--u)*.5) #ff8a00;overflow:visible}
@@ -153,6 +162,18 @@ const css=document.createElement('style');css.textContent=`
 .m2ctr{position:absolute;left:12.5%;top:12.5%;width:75%;height:75%;pointer-events:none}
 .m2logo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-38deg);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.1)}
 .m2logo b{display:block;white-space:nowrap;background:#d7261e;color:#fff;font-weight:900;font-size:calc(var(--u)*.62);line-height:1;text-transform:uppercase;letter-spacing:.02em;padding:calc(var(--u)*.16) calc(var(--u)*.34);border:calc(var(--u)*.06) solid #fff;outline:calc(var(--u)*.06) solid #18201b;box-shadow:0 calc(var(--u)*.12) 0 rgba(0,0,0,.3)}
+#m2root[data-t=menta] .m2b.m2us{--bd:#97bda4}
+.m2us .m2c:not(.cor) .m2tx{inset:auto;left:50%;top:50%;width:calc(var(--u)*.89);height:calc(var(--u)*1.32);box-sizing:border-box;transform:translate(-50%,-50%) rotate(var(--facing,0deg))}
+.m2us .m2c.p .m2tx{padding-top:calc(var(--u)*.28)}
+.m2us .s1{--facing:90deg}.m2us .s2{--facing:180deg}.m2us .s3{--facing:270deg}
+.m2us .illustrated .m2tx{display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;justify-content:stretch;gap:0}
+.m2us .illustrated .m2nm{grid-row:1}
+.m2us .illustrated .m2ic{grid-row:2;width:100%;height:100%;min-height:0}
+.m2us .illustrated .m2pr,.m2us .illustrated .m2oc{grid-row:3}
+.classic-symbol{display:block;width:100%;height:100%;object-fit:contain}.m2us .m2nm,.m2us .m2pr,.m2us .m2sb{font-family:MonopolyInline,Arial,sans-serif;font-weight:500;letter-spacing:.01em}
+#m2root[data-t=oscuro] .symbol-r{content:url("modelos/merida/clasico-ficha-r-oscuro.png")}
+.m2us .m2logo{transform:translate(-50%,-50%) rotate(-45deg)}
+.m2us .m2logo b{width:calc(var(--u)*6.33);aspect-ratio:1080/232;padding:0;border:0;outline:0;box-shadow:none;background:transparent url("modelos/merida/clasico-logo.png") center/contain no-repeat;font-size:0}.m2us .m2logo small{display:none}
 .m2logo small{font:italic 600 calc(var(--u)*.26) Georgia,serif;color:var(--sb)}
 .m2dice{position:absolute;left:61%;top:61%;display:flex;gap:calc(var(--u)*.14);transform:translate(-50%,-50%)}.m2dice svg{width:calc(var(--u)*.78);height:calc(var(--u)*.78);filter:drop-shadow(0 calc(var(--u)*.06) 0 rgba(0,0,0,.35))}
 .m2dice.roll svg{animation:m2roll .9s linear}.m2dice::after{content:'';position:absolute;left:50%;top:50%;width:100%;aspect-ratio:1;border-radius:50%;border:calc(var(--u)*.08) solid var(--dc,#fff);translate:-50% -50%;opacity:0;pointer-events:none}.m2dice.dbl::after{animation:m2dbl .8s .38s ease-out}@keyframes m2dbl{from{opacity:.9;scale:.6}to{opacity:0;scale:2.4}}.m2dice.roll svg+svg{animation-delay:.05s}

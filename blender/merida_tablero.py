@@ -51,12 +51,41 @@ def casillas(n):
             C.append((cx, -cz, a, b))          # a: ancho en X, b: en Y de Blender
     return C
 
+def colonias(n):
+    """casillas de colonia (donde van casas) del mapa de ese tamaño, leídas de merida_data.js (hoy hay un mapa por tamaño)"""
+    import re
+    t = open(os.path.join(RAIZ, 'merida_data.js'), encoding='utf8').read()
+    for m in re.finditer(r"t:'([^']+)'", t):
+        tk = m.group(1).split()
+        if len(tk) == n and all(re.fullmatch(r'go|jail|free|gtj|c|s|r|u|p\d+|tax\d+', x) for x in tk): return {i for i, x in enumerate(tk) if x.startswith('p')}
+    return set()
+
+def casilla_con_hendidura(bm, n, i, cx, cy, a, b):
+    """la franja de color (lado de adentro, .3 de hondo) queda hundida: ahí se paran las casas (c_merida3d.js las pone a .6 del centro)"""
+    L = n // 4; sd = (i // L) % 4; aw = a if sd in (0, 2) else b       # largo a lo largo del lado
+    ex, ey = (0, -math.copysign(1, cy)) if sd in (0, 2) else (-math.copysign(1, cx), 0)   # hacia el centro
+    tx, ty = abs(ey), abs(ex)                                           # a lo largo del lado
+    def caja_l(u0, u1, v0, v1, z0, z1, bev):                            # u: a lo largo (centro 0), v: desde la orilla de adentro hacia fuera
+        cu, cv = (u0 + u1) / 2, (v0 + v1) / 2; px, py = cx + tx * cu + (-ex) * (cv - .75), cy + ty * cu + (-ey) * (cv - .75)
+        sx, sy = (u1 - u0, v1 - v0) if sd in (0, 2) else (v1 - v0, u1 - u0)
+        caja_bm(bm, px, py, sx, sy, z0, z1, bev=bev, seg=2)
+    h = (aw - RAN) / 2; v0, v1 = RAN / 2, 1.5 - RAN / 2; m0, m1, mu = .05, .33, .07   # hendidura de v=.05 a .33, deja .07 a los lados
+    caja_l(-h, h, v0, v1, ZT - .09, ZT - .016, .01)                      # fondo de la hendidura
+    caja_l(-h, h, m1, v1, ZT - .09, ZT, .01)                             # lo de fuera (nombre y precio)
+    caja_l(-h, h, v0, m0, ZT - .09, ZT, .006)                            # borde de adentro
+    caja_l(-h, -h + mu, m0 - .01, m1 + .01, ZT - .09, ZT, .006); caja_l(h - mu, h, m0 - .01, m1 + .01, ZT - .09, ZT, .006)   # bordes de los lados
+
 def cara_alta(n):
     """la cara con relieve (lo que se hornea): fondo de ranura, casillas, centro, placa del logo y marcos de los mazos"""
     bm = bmesh.new()
     caja_bm(bm, 0, 0, 12, 12, -.05, ZT - PRO)                                   # fondo de las ranuras
-    for cx, cy, a, b in casillas(n): caja_bm(bm, cx, cy, a - RAN, b - RAN, ZT - .09, ZT, bev=.01, seg=2)   # ranura del ancho de la línea negra de boardTex (5 px): la sombra queda debajo
+    col = colonias(n)
+    for i, (cx, cy, a, b) in enumerate(casillas(n)):
+        if i in col: casilla_con_hendidura(bm, n, i, cx, cy, a, b)
+        else: caja_bm(bm, cx, cy, a - RAN, b - RAN, ZT - .09, ZT, bev=.01, seg=2)   # ranura del ancho de la línea negra de boardTex (5 px): la sombra queda debajo
     caja_bm(bm, 0, 0, 9 - RAN, 9 - RAN, ZT - .09, ZC, bev=.01, seg=2)                     # centro hundido
+    for q, wl in ((4.2, .03), (4.08, .012)):                               # filete doble alrededor del centro
+        for (x, y, sx, sy) in ((0, q, 2 * q + wl, wl), (0, -q, 2 * q + wl, wl), (q, 0, wl, 2 * q), (-q, 0, wl, 2 * q)): caja_bm(bm, x, y, sx, sy, ZC - .02, ZC + .007, bev=.005, seg=2)
     hw, hh, g = LOGO; caja_bm(bm, 0, 0, 2 * hw, 2 * hh, ZT - .09, ZC + .02, rot=g, bev=.03, seg=3)   # placa del logotipo
     for s in (-1, 1):                                                           # marcos de los mazos (y su ventana)
         x, y = s * P3, -s * P3; W, H, t = 1.55 + .16, 1.0 + .16, .05     # carta 1.55×1 (CW×CD de c_merida_mazo.js)
@@ -210,7 +239,15 @@ def nogal_marco(W, H):
     q = np.clip(.62 * largo + .22 * anillo + .16 * fino, 0, 1) ** 1.25; N = CP.NOG
     c = N[0] + (N[1] - N[0]) * np.clip(q * 1.7, 0, 1)[..., None]
     c = c + (N[2] - c) * (np.clip((q - .62) * 2.6, 0, 1) * .55)[..., None]
-    return c * (.92 + .16 * rnd)[..., None]
+    c = c * (.92 + .16 * rnd)[..., None]
+    cum = [0]
+    for i in range(1, len(PERFIL)): cum.append(cum[-1] + math.dist(PERFIL[i - 1], PERFIL[i]))
+    f0 = (cum[3] + cum[5]) / 2; dx = np.abs(X - lado * 3.1 - f0)
+    MAPLE, EBANO = CP.MAPLE, CP.EBANO
+    vet = (.92 + .1 * CP.fbm(X * 30, Y * 2, 5, 2))[..., None]
+    c = np.where((dx < .022)[..., None], MAPLE * vet, c)
+    c = np.where(((dx >= .022) & (dx < .034))[..., None], EBANO * vet, c)
+    return c
 
 def hornea_marco(res, m, carpeta, exporta=True):
     limpia(); sc = ciclos(m); t0 = time.time()
@@ -247,12 +284,34 @@ def vista(n):
     cam.location = (0, -15, 13); cam.rotation_euler = (Vector((0, -1, 0)) - cam.location).to_track_quat('-Z', 'Y').to_euler()
     sc.render.filepath = os.path.join(VISTA, f'tablero_{n}.png'); bpy.ops.render.render(write_still=True); print('vista', sc.render.filepath)
 
+def plano():
+    """M6: el marco visto desde arriba (cámara ortográfica, fondo transparente) → plano_marco.webp para el tablero 2D.
+    Cubre de -E a E (E = 6 + ancho del perfil); el 2D lo pone detrás del tablero con el mismo margen."""
+    limpia(); E = 6 + max(p[0] for p in PERFIL)
+    mo = marco(); m = bpy.data.materials.new('marco_tx'); nt, bs = nodos(m); bs.inputs['Roughness'].default_value = .55   # la misma textura horneada que usa el 3D
+    tx = nt.nodes.new('ShaderNodeTexImage'); tx.image = bpy.data.images.load(os.path.join(SAL, 'marco.webp')); nt.links.new(tx.outputs[0], bs.inputs['Base Color'])
+    mo.data.materials.append(m)
+    sc = bpy.context.scene
+    for e in ('BLENDER_EEVEE_NEXT', 'BLENDER_EEVEE'):
+        try: sc.render.engine = e; break
+        except TypeError: pass
+    sc.render.resolution_x = sc.render.resolution_y = 1600; sc.render.film_transparent = True
+    sc.render.image_settings.file_format = 'WEBP'; sc.render.image_settings.color_mode = 'RGBA'; sc.render.image_settings.quality = 88
+    sc.world = bpy.data.worlds.new('w'); sc.world.use_nodes = True
+    bg = next(x for x in sc.world.node_tree.nodes if x.type == 'BACKGROUND'); bg.inputs[1].default_value = .7
+    sun = link(bpy.data.objects.new('sol', bpy.data.lights.new('sol', 'SUN'))); sun.data.energy = 3.2; sun.rotation_euler = (.55, -.35, .6)
+    cam = link(bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))); sc.camera = cam
+    cam.data.type = 'ORTHO'; cam.data.ortho_scale = 2 * E; cam.location = (0, 0, 10); cam.rotation_euler = (0, 0, 0)
+    sc.render.filepath = os.path.join(SAL, 'plano_marco.webp'); bpy.ops.render.render(write_still=True)
+    print('plano', sc.render.filepath, 'E =', E)
+
 a, kv = args()
 if a and a[0] in ('hornear', 'prueba'):
     pr = a[0] == 'prueba'; ns = [int(x) for x in kv.get('n', '40' if pr else '32,40,48').split(',')]
     res = 256 if pr else int(kv.get('res', 2048)); m = 4 if pr else int(kv.get('m', 32))
     carpeta = VISTA if pr else SAL; os.makedirs(carpeta, exist_ok=True); T0 = time.time()
     for n in ns: hornea_cara(n, res, m, carpeta)
-    if kv.get('marco', '1') == '1': hornea_marco(256 if pr else 1024, m, carpeta)
+    if kv.get('marco', '1') == '1': hornea_marco(256 if pr else 2048, m, carpeta)
     print(f'total {time.time() - T0:.1f} s')
 elif a and a[0] == 'vista': vista(int(kv.get('n', 40)))
+elif a and a[0] == 'plano': plano()
