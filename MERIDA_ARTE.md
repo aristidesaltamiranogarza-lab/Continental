@@ -50,11 +50,17 @@ Cartas (una por imagen):
 9. Cobro a todos / pagar a todos: el personaje con una bolsa de monedas.
 10. Transporte: el personaje esperando junto a un tren pequeño.
 
-Esquinas (sin personaje, solo el objeto):
-- Salida Mérida: tres arcos coloniales blancos con una flecha grande. Salida Clásica: solo la flecha grande.
-- Cárcel: unas rejas con un candado.
-- Vacaciones Mérida: una palmera con una hamaca. Vacaciones Clásica: una sombrilla de playa.
-- Policía: un silbato y una gorra de policía.
+Esquinas (5 dic: mismo estilo B/N de las cartas, con personaje de cuerpo completo; el texto y el giro diagonal los pone el código):
+Chat nuevo, subir arte_ref/personaje_{frente,tres_cuartos,cara}.png y pegar:
+> Este es el personaje de mi juego de mesa (te subo 3 referencias). Vas a dibujar las 4 esquinas del tablero con el mismo estilo de mis cartas: blanco y negro, contorno negro grueso y parejo, solo 2 o 3 grises planos, sin degradados ni texturas, FONDO TRANSPARENTE, sin recuadro ni marco, sin texto, letras ni números, sin rayos, confeti, brillos ni adornos. Imagen cuadrada, el dibujo centrado ocupando casi todo el cuadro, formas grandes y simples que se entiendan aunque se vea muy chico. El personaje igual que en las referencias: cabeza grande, cuerpo redondeado sin esquinas, ojos óvalos negros sin brillo, sin chapitas, pelo mate, expresión seria (nada tierno), de cuerpo completo. Te iré pidiendo una por una.
+Luego, una por mensaje:
+1. Salida Clásica: el personaje arrancando a correr hacia la derecha, inclinado hacia adelante, sobre una flecha gruesa y grande pintada en el piso que apunta a la derecha.
+1b. Salida Mérida: lo mismo, con tres arcos coloniales sencillos detrás (portales de una plaza), más bajos que el personaje para que no lo tapen.
+2. Cárcel: una ventana cuadrada con rejas gruesas; el personaje detrás, agarrando dos barrotes con las manos, cara de fastidio. Un candado grande colgando al frente.
+3. Vacaciones Clásica: el personaje sentado en una silla de playa bajo una sombrilla, con lentes oscuros, relajado pero serio.
+3b. Vacaciones Mérida: el personaje acostado en una hamaca colgada entre dos palmeras, con lentes oscuros.
+4. Policía: el personaje con gorra de policía y un silbato en la boca, señalando con el brazo extendido hacia la izquierda.
+Arreglos que suelen hacer falta: "en blanco y negro, solo grises", "mismo dibujo con fondo transparente", "más simple, menos detalles", "que el personaje sea igual a las referencias".
 
 ## Decidido 4 dic (sesión con el usuario) — LEER PRIMERO
 - Personaje de las cartas: dibujos de ChatGPT en BLANCO Y NEGRO (contorno negro grueso, 2–3 grises), FONDO TRANSPARENTE (ChatGPT ya entrega PNG/webp con alfa: usar ese alfa tal cual, NO recortar el blanco), sin recuadro, MEDIO CUERPO (de la cintura para arriba). Referencias del personaje del juego para ChatGPT: arte_ref/personaje_{frente,tres_cuartos,cara}.png.
