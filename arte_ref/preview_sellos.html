@@ -1,0 +1,99 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Mérida en Venta: sellos</title>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1a1714;--pap:#fffdf7}
+*{box-sizing:border-box}
+body{margin:0;background:#2b231d;color:#f4ecdc;font:15px/1.4 'Fraunces',Georgia,serif;padding:28px 20px 60px}
+h1{font:28px 'Alfa Slab One',serif;margin:0 0 6px}
+h2{font:15px 'Alfa Slab One',serif;letter-spacing:.18em;text-transform:uppercase;margin:30px 0 4px;color:#f2a01e}
+.nota,.q{opacity:.75;max-width:780px;margin:0 0 14px}
+.q{font-style:italic}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+.ctl label{display:flex;gap:6px;align-items:center;background:rgba(244,236,220,.08);padding:5px 10px;border-radius:4px;cursor:pointer}
+.fila{display:flex;flex-wrap:wrap;gap:22px}
+.grano{background-color:var(--pap);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .08 0 0 0 0 .05 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");color:var(--ink)}
+.filete{position:relative}
+.filete::before{content:'';position:absolute;inset:6px;border:2.5px solid var(--ink);border-radius:4px;pointer-events:none}
+.filete::after{content:'';position:absolute;inset:11px;border:1px solid var(--ink);border-radius:2px;opacity:.55;pointer-events:none}
+/* hoja donde cae el sello */
+.hoja{width:210px;height:130px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none}
+.hoja .cue{font:600 11px 'Fraunces',serif;opacity:.4;position:absolute;bottom:16px}
+.hoja.golpe{animation:sacude .22s linear}
+@keyframes sacude{0%{transform:translate(0,0)}25%{transform:translate(0,3px)}50%{transform:translate(-1px,-1px)}75%{transform:translate(1px,1px)}100%{transform:none}}
+.s{--r:-12deg;font:26px/1 'Alfa Slab One',serif;letter-spacing:.1em;text-transform:uppercase;color:var(--c);border:4px solid var(--c);padding:6px 14px 8px;border-radius:6px;opacity:0;transform:rotate(var(--r));text-align:center;white-space:nowrap;
+ -webkit-mask:var(--tinta);mask:var(--tinta)}
+.s small{display:block;font:15px 'Alfa Slab One',serif;letter-spacing:.06em;margin-top:3px}
+.s.d{border-style:double;border-width:7px}
+.s.cae{animation:cae .42s cubic-bezier(.3,0,.2,1) both}
+@keyframes cae{0%{transform:rotate(calc(var(--r) - 6deg)) scale(2.4);opacity:0}
+ 55%{transform:rotate(var(--r)) scale(.94);opacity:1}
+ 70%{transform:rotate(var(--r)) scale(1.03)}100%{transform:rotate(var(--r)) scale(1);opacity:.9}}
+:root{--tinta:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.lab{font:11px 'Alfa Slab One',serif;letter-spacing:.12em;opacity:.65;margin-top:8px;text-align:center;max-width:210px}
+/* en contexto: escritura */
+.esc{width:230px;padding:22px 24px 20px;border-radius:8px;cursor:pointer;position:relative}
+.esc .t{background:var(--g);border:2px solid var(--ink);text-align:center;padding:8px 6px 9px;margin:4px 0 12px}
+.esc .t small{display:block;font:600 10px 'Fraunces',serif;letter-spacing:.2em;text-transform:uppercase}
+.esc .t b{font:18px/1.05 'Alfa Slab One',serif;text-transform:uppercase}
+.esc table{width:100%;border-collapse:collapse;font:600 12.5px 'Fraunces',serif}
+.esc td{padding:3px 0;border-bottom:1px dotted rgba(26,23,20,.4)}
+.esc td:last-child{text-align:right;font:14px 'Alfa Slab One',serif}
+.esc .s{position:absolute;left:50%;top:58%;margin:-24px 0 0 -84px;width:168px;font-size:28px}
+.esc.golpe{animation:sacude .22s linear}
+</style></head><body>
+<h1>Sellos de tinta</h1>
+<p class="nota">Toca cada hoja para que caiga el sello. El sonido es un golpe de sello sintetizado y, encima, un acento del sonido que ya tiene esa jugada en el juego. Con los interruptores comparas.</p>
+<div class="ctl">
+ <label><input type="checkbox" id="cGol" checked> Golpe de sello</label>
+ <label><input type="checkbox" id="cAc" checked> Acento de la jugada</label>
+ <label><input type="checkbox" id="cSac" checked> La hoja se sacude</label>
+</div>
+
+<h2>1. Los sellos</h2><p class="q">Una palabra, a veces con el monto. ¿Sobran o faltan? ¿Colores?</p>
+<div class="fila" id="lista"></div>
+
+<h2>2. En contexto</h2><p class="q">Al comprar, el sello cae sobre la escritura que se lleva el jugador.</p>
+<div class="fila">
+ <div><div class="esc grano filete" style="--g:#22b3c4" data-k="vendido"><div class="t"><small>Título de propiedad</small><b>Calle 60</b></div>
+ <table><tr><td>Renta</td><td>$14</td></tr><tr><td>Con 1 casa</td><td>$70</td></tr><tr><td>Con 2 casas</td><td>$200</td></tr><tr><td>Con 3 casas</td><td>$550</td></tr><tr><td>Con 4 casas</td><td>$750</td></tr><tr><td>Hotel</td><td>$950</td></tr></table>
+ <div class="s" style="--c:#c0392b">Vendido</div></div><div class="lab">Toca la escritura</div></div>
+</div>
+
+<script>
+const SON='../modelos/merida/sonidos/';
+// k, texto, monto, color, inclinación, acento (archivo del juego), doble filete
+const SELLOS=[
+ ['vendido','Vendido','','#c0392b',-12,'compra_1.mp3'],
+ ['pagado','Pagado','$140','#2e7d4f',-9,'paga_1.mp3'],
+ ['cobrado','Cobrado','$200','#1f5fa8',-14,'cobra_1.mp3'],
+ ['hipoteca','Hipotecada','','#6b4a8a',-8,'hipoteca.mp3'],
+ ['carcel','A la cárcel','','#1a1714',-11,'carcel_1.mp3',1],
+ ['libre','Libre','','#2e7d4f',-13,'sale_carcel.mp3'],
+ ['adjudicado','Adjudicado','$310','#b8641c',-10,'martillo.mp3'],
+ ['trato','Trato hecho','','#1f5fa8',-7,'trato_1.mp3'],
+ ['quiebra','En quiebra','','#8e1c1c',-15,null,1]];
+const lista=document.getElementById('lista');
+SELLOS.forEach(([k,t,m,c,r,ac,d])=>{
+ const w=document.createElement('div');
+ w.innerHTML=`<div class="hoja grano filete" data-k="${k}"><div class="s${d?' d':''}" style="--c:${c};--r:${r}deg">${t}${m?`<small>${m}</small>`:''}</div><span class="cue">tocar</span></div><div class="lab">${t.toUpperCase()}${ac?'':' (acento sintetizado)'}</div>`;
+ lista.appendChild(w)});
+let A;const ac=()=>A||(A=new (window.AudioContext||window.webkitAudioContext)());
+function ruido(c,dur){const b=c.createBuffer(1,c.sampleRate*dur,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=c.createBufferSource();s.buffer=b;return s}
+// golpe de sello: goma que pega en papel sobre madera (cuerpo grave + chasquido + aplastado)
+function golpe(fuerte){const c=ac(),t=c.currentTime+.01,g0=fuerte?1.3:1;
+ const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(48,t+.12);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.9*g0,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.22);
+ const n=ruido(c,.08),f=c.createBiquadFilter(),gn=c.createGain();f.type='bandpass';f.frequency.value=1800;f.Q.value=.8;
+ gn.gain.setValueAtTime(.5*g0,t);gn.gain.exponentialRampToValueAtTime(.0001,t+.05);n.connect(f).connect(gn).connect(c.destination);n.start(t);
+ const n2=ruido(c,.12),f2=c.createBiquadFilter(),g2=c.createGain();f2.type='lowpass';f2.frequency.setValueAtTime(900,t+.03);f2.frequency.exponentialRampToValueAtTime(200,t+.14);
+ g2.gain.setValueAtTime(.0001,t+.02);g2.gain.exponentialRampToValueAtTime(.25*g0,t+.035);g2.gain.exponentialRampToValueAtTime(.0001,t+.14);n2.connect(f2).connect(g2).connect(c.destination);n2.start(t+.02)}
+function quiebraAc(){const c=ac(),t=c.currentTime+.25;[392,349.2,311.1,233.1].forEach((fr,i)=>{const o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=fr;const ti=t+i*.16;g.gain.setValueAtTime(.0001,ti);g.gain.exponentialRampToValueAtTime(.25,ti+.01);g.gain.exponentialRampToValueAtTime(.0001,ti+.5);o.connect(g).connect(c.destination);o.start(ti);o.stop(ti+.55)})}
+const $=id=>document.getElementById(id).checked;
+function sella(el,k){const s=el.querySelector('.s'),d=SELLOS.find(x=>x[0]===k);
+ s.classList.remove('cae');el.classList.remove('golpe');void s.offsetWidth;s.classList.add('cae');
+ // el golpe suena cuando el sello toca (55% de .42s)
+ setTimeout(()=>{if($('cGol'))golpe(!!d[6]);if($('cSac'))el.classList.add('golpe')},230);
+ if($('cAc'))setTimeout(()=>{if(d[5]){const a=new Audio(SON+d[5]);a.volume=.8;a.play().catch(()=>{})}else quiebraAc()},300)}
+document.querySelectorAll('[data-k]').forEach(el=>el.addEventListener('click',()=>sella(el,el.dataset.k)));
+</script>
+</body></html>

@@ -63,3 +63,8 @@ Esquinas (sin personaje, solo el objeto):
 - Diseño de carta elegido: "A con personalidad" = arte_ref/preview_cobrar.html: blanca #fffdf7 con textura leve, esquina chica (8px), doble filete negro, índices en esquinas (? en Suerte, estrella en Comunidad), título en Alfa Slab One del color del mazo con raya, frase corta en Fraunces, MONTO en grande ("$100 COBRA"), trama de puntos del color del mazo detrás del personaje (personaje 150 px de alto, recortado por el filete de abajo). Reverso a color con etiqueta inclinada blanca y sombra dura. El último ajuste pedido fue "más chiquito" (ya aplicado, falta que diga si así).
 - Sigue: 1) confirmar tamaño; 2) pasar ese diseño al juego (cardFx en c_meridaui.js + CSS .mu-cf; mejor en módulo nuevo c_merida_carta.js), con imagen por tipo de efecto (get/pay/go/jail/jf/rep/all/each/back/near) y monto sacado del efecto; fuentes Alfa Slab One + Fraunces desde Google Fonts como Nunito; 3) el usuario genera el resto de las imágenes (lista de cartas arriba), una por efecto; 4) esquinas al final.
 - Escrituras: sin dibujos. Nombres del Monopoly original: NO (Claude no los pone); la Clásica usa nombres inventados (se pueden cambiar).
+
+## Estilo del juego (decidido 4 dic, sobre arte_ref/preview_juego.html)
+- Clásico: opción A en todo (casillas con franja lisa, escritura completa, panel con doble filete y botones con sombra dura, marcador como hoja de cuentas).
+- Avisos: sellos de tinta que caen (VENDIDO, PAGADO...), con sonido. En diseño: arte_ref/preview_sellos.html.
+- Billetes: falta trabajarlos (arte_ref/preview_billetes.html).
