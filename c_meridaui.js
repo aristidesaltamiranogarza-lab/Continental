@@ -219,7 +219,7 @@ function showCard(cc,dl){const st=stage();try{if(st&&st.cardAt)st.cardAt(cc.d,dl
 function cardFx(c){if(!active())return;const cd=D.cards[c.d]&&D.cards[c.d][c.id];if(!cd)return;cardOff(1);const old=document.getElementById('mucfx');if(old)old.remove();
  const e=document.createElement('div');e.id='mucfx';e.className='mu-cfx '+(c.d=='s'?'sx':'cx');   // ojo: .c y .bk ya existen en style.css (cartas)
  const ic=c.d=='s'?MIC.h('suerte'):MIC.h('regalo'),t=c.d=='s'?'Suerte':'Comunidad';
- e.innerHTML=`<div class="mu-cf" role="dialog" aria-label="Carta"><div class="fc mu-back"><b>${ic}</b><span>${t}</span></div>
+ e.innerHTML=window.MSUE?`<div class="mu-cf" role="dialog" aria-label="Carta: ${esc(cd.t)}">${MSUE.caras(c,cd)}</div>`:`<div class="mu-cf" role="dialog" aria-label="Carta"><div class="fc mu-back"><b>${ic}</b><span>${t}</span></div>
   <div class="fc mu-front"><h5>${ic} ${t}</h5><p>${esc(cd.t)}</p><small>${tok(c.k,'xs')} ${nm(c.k)}</small></div></div>`;
  e.style.cssText=`top:${ins.t}px;bottom:${ins.b}px;right:${ins.r}px`;e.onclick=()=>cardOff();document.body.appendChild(e);msfx('card');
  const f=e.firstChild,r=cRM()?null:pileAt(c.d);
