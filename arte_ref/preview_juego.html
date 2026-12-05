@@ -1,0 +1,132 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Mérida en Venta: propuesta de estilo</title>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1a1714;--pap:#fffdf7}
+*{box-sizing:border-box}
+body{margin:0;background:#2b231d;color:#f4ecdc;font:15px/1.4 'Fraunces',Georgia,serif;padding:28px 20px 60px}
+h1{font:28px 'Alfa Slab One',serif;margin:0 0 6px;letter-spacing:.02em}
+.nota{opacity:.75;max-width:760px;margin:0 0 26px}
+section{margin:0 0 38px}
+h2{font:15px 'Alfa Slab One',serif;letter-spacing:.18em;text-transform:uppercase;margin:0 0 4px;color:#f2a01e}
+.q{opacity:.7;font-style:italic;margin:0 0 14px;max-width:760px}
+.fila{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+.grano{background-color:var(--pap);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .08 0 0 0 0 .05 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");color:var(--ink)}
+.filete{position:relative}
+.filete::before{content:'';position:absolute;inset:6px;border:2.5px solid var(--ink);border-radius:4px;pointer-events:none}
+.filete::after{content:'';position:absolute;inset:11px;border:1px solid var(--ink);border-radius:2px;opacity:.55;pointer-events:none}
+.op{font:11px 'Alfa Slab One',serif;letter-spacing:.15em;color:#f4ecdc;opacity:.6;margin-top:8px;text-align:center}
+
+/* casillas */
+.cas{width:92px;height:140px;border:2px solid var(--ink);display:flex;flex-direction:column;align-items:center;text-align:center}
+.cas .fr{width:100%;height:28px;background:var(--c);border-bottom:2px solid var(--ink)}
+.cas b{font:12px/1.05 'Alfa Slab One',serif;text-transform:uppercase;letter-spacing:.04em;margin:10px 6px 0}
+.cas i{font:600 11px 'Fraunces',serif;font-style:normal;margin-top:auto;margin-bottom:9px}
+.cas.b .fr{height:22px;margin:6px 6px 0;width:auto;align-self:stretch;border:2px solid var(--ink);background:radial-gradient(circle,var(--ink) 1.3px,transparent 1.7px) 0 0/6px 6px,var(--c)}
+
+/* escritura */
+.esc{width:230px;padding:22px 24px 20px;border-radius:8px}
+.esc .t{background:var(--c);border:2px solid var(--ink);text-align:center;padding:8px 6px 9px;margin:4px 0 12px}
+.esc .t small{display:block;font:600 10px 'Fraunces',serif;letter-spacing:.2em;text-transform:uppercase}
+.esc .t b{font:18px/1.05 'Alfa Slab One',serif;text-transform:uppercase}
+.esc table{width:100%;border-collapse:collapse;font:600 12.5px 'Fraunces',serif}
+.esc td{padding:3px 0;border-bottom:1px dotted rgba(26,23,20,.4)}
+.esc td:last-child{text-align:right;font:14px 'Alfa Slab One',serif}
+.esc .r1 td:last-child{font-size:22px}
+
+/* billetes */
+.bil{width:190px;height:96px;border-radius:5px;position:relative;overflow:hidden;box-shadow:3px 3px 0 var(--ink)}
+.bil::before{inset:5px}.bil::after{inset:9px}
+.bil .g{position:absolute;inset:14px;border-radius:2px;background:repeating-radial-gradient(circle at 50% 50%,transparent 0 5px,var(--c) 5px 6px);opacity:.28}
+.bil b{position:absolute;left:18px;top:14px;font:38px/1 'Alfa Slab One',serif;color:var(--ink)}
+.bil b.r{left:auto;right:18px;top:auto;bottom:12px;font-size:16px}
+.bil span{position:absolute;right:18px;top:18px;font:600 10px 'Fraunces',serif;letter-spacing:.2em;text-transform:uppercase;color:var(--c)}
+.bil.b{background:var(--c)}
+.bil.b .g{background:radial-gradient(circle,rgba(26,23,20,.22) 1.5px,transparent 2px) 0 0/7px 7px;opacity:1}
+.bil.b span{color:var(--ink)}
+
+/* panel */
+.pan{width:300px;padding:22px 24px 22px;border-radius:8px}
+.pan h5{margin:0 0 4px;font:12px 'Alfa Slab One',serif;letter-spacing:.2em;text-transform:uppercase;color:var(--c);display:flex;gap:8px;align-items:center}
+.pan h5::after{content:'';flex:1;height:2px;background:var(--c);opacity:.5}
+.pan .p{font:600 16px/1.25 'Fraunces',serif;margin:2px 0 4px}
+.pan .m{font:40px/1 'Alfa Slab One',serif;margin:2px 0 14px}
+.bts{display:flex;gap:12px}
+.bt{flex:1;font:15px 'Alfa Slab One',serif;text-transform:uppercase;letter-spacing:.06em;border:2.5px solid var(--ink);padding:10px 8px 11px;text-align:center;cursor:pointer;box-shadow:4px 4px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.bt:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.bt.si{background:var(--c);color:var(--ink)}
+.bt.no{background:var(--pap)}
+.pan.b{border-radius:14px}
+.pan.b .bt{border-radius:999px;box-shadow:0 3px 0 var(--ink)}
+
+/* sellos */
+.sel{width:220px;height:140px;border-radius:8px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.sel .s{font:30px 'Alfa Slab One',serif;letter-spacing:.1em;text-transform:uppercase;color:var(--c);border:4px solid var(--c);padding:4px 14px 6px;border-radius:6px;transform:rotate(-12deg);opacity:.88;
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.sel.anim .s{animation:cae .5s cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes cae{0%{transform:rotate(-12deg) scale(2.2);opacity:0}60%{opacity:.95}100%{transform:rotate(-12deg) scale(1);opacity:.88}}
+.sel.b .s{transform:rotate(0);border-radius:999px;-webkit-mask:none;mask:none;color:var(--pap);background:var(--c);border-color:var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.sel.b.anim .s{animation:none}
+
+/* marcador */
+.mar{width:300px;padding:22px 24px 20px;border-radius:8px}
+.mar h5{margin:0 0 8px;font:12px 'Alfa Slab One',serif;letter-spacing:.2em;text-transform:uppercase}
+.mar .r{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid rgba(26,23,20,.25);font:600 14px 'Fraunces',serif}
+.mar .r i{width:14px;height:14px;border:2px solid var(--ink);border-radius:50%;background:var(--c)}
+.mar .r b{margin-left:auto;font:16px 'Alfa Slab One',serif}
+.mar .r:first-of-type b{font-size:20px}
+button.rep{margin-top:8px;background:none;border:1px solid rgba(244,236,220,.4);color:#f4ecdc;font:12px 'Fraunces',serif;padding:3px 10px;border-radius:4px;cursor:pointer}
+</style></head><body>
+<h1>Mérida en Venta: propuesta de estilo</h1>
+<p class="nota">Nada de esto está decidido. Sale de la carta Cobrar que aprobaste (papel crema, doble filete, letra slab, puntos del color del mazo). Cada pieza trae dos opciones: <b>A</b> sigue más de cerca a la carta, <b>B</b> es más suave. Dime cuál te late de cada una, o qué cambiarías.</p>
+
+<section><h2>1. Casillas del tablero</h2><p class="q">¿Franja lisa (A) o con trama de puntos y filete (B)?</p>
+<div class="fila">
+ <div><div class="fila" style="gap:0">
+  <div class="cas grano" style="--c:#ef7d22"><div class="fr"></div><b>Paseo de Montejo</b><i>$180</i></div>
+  <div class="cas grano" style="--c:#ef7d22;border-left:0"><div class="fr"></div><b>Calle 60</b><i>$180</i></div>
+  <div class="cas grano" style="--c:#ef7d22;border-left:0"><div class="fr"></div><b>Santa Lucía</b><i>$200</i></div></div><div class="op">A</div></div>
+ <div><div class="fila" style="gap:0">
+  <div class="cas b grano" style="--c:#ef7d22"><div class="fr"></div><b>Paseo de Montejo</b><i>$180</i></div>
+  <div class="cas b grano" style="--c:#ef7d22;border-left:0"><div class="fr"></div><b>Calle 60</b><i>$180</i></div>
+  <div class="cas b grano" style="--c:#ef7d22;border-left:0"><div class="fr"></div><b>Santa Lucía</b><i>$200</i></div></div><div class="op">B</div></div>
+</div></section>
+
+<section><h2>2. Escritura</h2><p class="q">Sin dibujo, como quedó decidido. ¿Así de llena o con menos renglones?</p>
+<div class="fila">
+ <div><div class="esc grano filete" style="--c:#22b3c4"><div class="t"><small>Título de propiedad</small><b>Calle 60</b></div>
+ <table><tr class="r1"><td>Renta</td><td>$14</td></tr><tr><td>Con 1 casa</td><td>$70</td></tr><tr><td>Con 2 casas</td><td>$200</td></tr><tr><td>Con 3 casas</td><td>$550</td></tr><tr><td>Con 4 casas</td><td>$750</td></tr><tr><td>Hotel</td><td>$950</td></tr></table></div><div class="op">A</div></div>
+ <div><div class="esc grano filete" style="--c:#22b3c4"><div class="t"><small>Título de propiedad</small><b>Calle 60</b></div>
+ <table><tr class="r1"><td>Renta</td><td>$14</td></tr><tr><td>Hotel</td><td>$950</td></tr></table></div><div class="op">B (solo lo importante; el resto al tocar)</div></div>
+</div></section>
+
+<section><h2>3. Billetes</h2><p class="q">¿Papel crema con líneas finas del color (A) o billete de color lleno con puntos (B)?</p>
+<div class="fila">
+ <div><div class="fila">
+  <div class="bil grano filete" style="--c:#2e9e57"><div class="g"></div><span>Mérida</span><b>$50</b><b class="r">50</b></div>
+  <div class="bil grano filete" style="--c:#d63a3a"><div class="g"></div><span>Mérida</span><b>$500</b><b class="r">500</b></div></div><div class="op">A</div></div>
+ <div><div class="fila">
+  <div class="bil b filete" style="--c:#8fb83a"><div class="g"></div><span>Mérida</span><b>$50</b><b class="r">50</b></div>
+  <div class="bil b filete" style="--c:#ef7d22"><div class="g"></div><span>Mérida</span><b>$500</b><b class="r">500</b></div></div><div class="op">B</div></div>
+</div></section>
+
+<section><h2>4. Panel de decisión y botones</h2><p class="q">¿Botón de imprenta con sombra dura (A) o redondo y suave como el resto de la casa (B)? Puedes presionarlos.</p>
+<div class="fila">
+ <div><div class="pan grano filete" style="--c:#3f6fd8"><h5>Calle 58</h5><div class="p">¿La compras?</div><div class="m">$220</div>
+  <div class="bts"><div class="bt si">Comprar</div><div class="bt no">Subastar</div></div></div><div class="op">A</div></div>
+ <div><div class="pan b grano" style="--c:#3f6fd8"><h5>Calle 58</h5><div class="p">¿La compras?</div><div class="m">$220</div>
+  <div class="bts"><div class="bt si">Comprar</div><div class="bt no">Subastar</div></div></div><div class="op">B</div></div>
+</div></section>
+
+<section><h2>5. Avisos al comprar o pagar</h2><p class="q">¿Sello de tinta que cae (A) o etiqueta limpia (B)?</p>
+<div class="fila">
+ <div><div class="sel anim grano filete" style="--c:#c0392b"><div class="s">Vendido</div></div><div class="op">A</div></div>
+ <div><div class="sel anim grano filete" style="--c:#2e7d4f"><div class="s">Pagado</div></div><div class="op">A</div></div>
+ <div><div class="sel b grano filete" style="--c:#c0392b"><div class="s">Vendido</div></div><div class="op">B</div></div>
+</div><button class="rep" onclick="document.querySelectorAll('.sel.anim').forEach(e=>{e.classList.remove('anim');void e.offsetWidth;e.classList.add('anim')})">Repetir animación</button></section>
+
+<section><h2>6. Marcador final</h2><p class="q">Hoja de cuentas impresa. ¿Te late o algo más festivo?</p>
+<div class="fila"><div><div class="mar grano filete"><h5>Cuentas finales</h5>
+ <div class="r" style="--c:#e53935"><i></i>Ana<b>$3,420</b></div>
+ <div class="r" style="--c:#1e88e5"><i></i>Tío Lentejas<b>$2,180</b></div>
+ <div class="r" style="--c:#43a047"><i></i>Beto<b>$960</b></div></div></div></div></section>
+</body></html>
