@@ -39,6 +39,8 @@ ${P} .mu-deed tr.cur td{background:rgba(242,193,78,.55)}
 /* resumen final: hoja de cuentas */
 ${P} .mfin{background:${PAP} ${GR};color:${INK}}
 ${P} .mfin-r{border-bottom:1px solid rgba(26,23,20,.25);font-family:${FR};font-weight:600}
-${P} .mfin-r b{font-family:${AS};font-weight:400}`;
+${P} .mfin-r b{font-family:${AS};font-weight:400}
+${P}[data-tema=noche] .mu-ib,${P}[data-tema=noche] .mu-cb{color:var(--ui-text);border-color:var(--ui-line)}
+${P}[data-tema=noche] .mu-cb.on{background:var(--ui-text);color:var(--ui-sheet)}`;
 document.head.appendChild(s);
 })();
