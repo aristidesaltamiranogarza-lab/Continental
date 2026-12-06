@@ -5,7 +5,7 @@ const MSUE=(()=>{
  const DIR='modelos/merida/cartas/',CAB=76,OY=128,CX=11+(136-11)/2,COL={s:'#e2860c',c:'#2f8fd0'};
  // por imagen: hx centro de la cabeza, ey altura de los ojos, hw ancho del pelo, w ancho de la imagen original (px de la imagen original)
  const IM={cobrar:{hx:168,ey:255,hw:309,w:337},pagar:{hx:612,ey:515,hw:586},carcel:{hx:682,ey:592,hw:525,fade:1},libre:{hx:650,ey:490,hw:505,cr:14},
-  avanzar:{hx:630,ey:372,hw:446,oy:76,cab:57},regresar:{hx:620,ey:370,hw:444,oy:76,cab:57},reparar:{hx:600,ey:370,hw:380,oy:80,cab:54},cumple:{hx:620,ey:455,hw:553,oy:112},tren:{hx:600,ey:540,hw:540,oy:108,cab:80}};
+  avanzar:{hx:630,ey:372,hw:446,oy:76,cab:57},regresar:{hx:620,ey:370,hw:444,oy:76,cab:57},reparar:{hx:600,ey:370,hw:380,oy:80,cab:54},cumple:{hx:620,ey:455,hw:553,oy:112},tren:{hx:600,ey:540,hw:540,oy:108,cab:80},tren_clasico:{hx:637,ey:530,hw:630,oy:134,cab:71}};
  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
  const frase=t=>{const i=t.indexOf(':');if(i>0)return t.slice(0,i)+'.';const m=t.match(/^.*?[.!?](?=\s|$)/);return m?m[0]:t};
  const din=(n,l)=>`$${n}<small>${l}</small>`;
@@ -18,7 +18,7 @@ const MSUE=(()=>{
   else if(cd.jail){im='carcel';m='A la cárcel';w='Sin pasar por la Salida';f=30;if(/^ve directo/i.test(p))p='Sin escalas.'}
   else if(cd.jf){im='libre';m='Sal de la cárcel';w='Guárdala hasta que la uses';f=21}
   else if(cd.back){im='regresar';m='Regresa';w=`${cd.back} casillas`;f=30}
-  else if(cd.near){im=cd.near=='r'&&M.tema==='merida'?'tren':'avanzar';m='Avanza';w=cd.near=='u'?'Al servicio más cercano':'Si tiene dueño, paga el doble';f=30}
+  else if(cd.near){im=cd.near=='r'?(M.tema==='merida'?'tren':'tren_clasico'):'avanzar';m='Avanza';w=cd.near=='u'?'Al servicio más cercano':'Si tiene dueño, paga el doble';f=30}
   else{im='avanzar';m='Avanza';f=30;if(cd.go===0){p='Directo a la Salida.';w=`Cobra $${ge}`}else w=/Salida/.test(t)?`Si pasas por la Salida, cobra $${g}`:''}
   return{im,m,w,p,f}}
  function ilus(k){const d=IM[k],s=(d.cab||CAB)/d.hw,W=(d.w||1254)*s,L=CX-d.hx*s,T=(d.oy||OY)-d.ey*s;

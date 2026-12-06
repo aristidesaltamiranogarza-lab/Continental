@@ -13,7 +13,7 @@ h2{margin:24px 0 10px;font-weight:700}
 <script>document.write(["merida_data.js","c_merida_carta.js"].map(f=>`<script src="${f}?v=${Date.now()}"><\/script>`).join(""))</script>
 
 <script>
-const D=window.MERD,o=document.getElementById('o');
+const D=window.MERD;D.use({tema:new URLSearchParams(location.search).get('tema')||'merida'});const o=document.getElementById('o');
 for(const d of ['s','c']){
  const nom=d=='s'?'Suerte':'Comunidad';
  let h=`<h2>${nom} (${D.cards[d].length})</h2><div class="gr"><div class="it"><div class="mu-cf dorso">${MSUE.caras({d},D.cards[d][0])}</div><small>Dorso</small></div>`;
