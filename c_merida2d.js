@@ -176,7 +176,7 @@ const css=document.createElement('style');css.textContent=`
 .m2us .illustrated .m2nm{grid-row:1}
 .m2us .illustrated .m2ic{grid-row:2;width:100%;height:100%;min-height:0}
 .m2us .illustrated .m2pr,.m2us .illustrated .m2oc{grid-row:3}
-.m2us .illustrated .m2ic:has(.classic-symbol){display:flex;align-items:center;justify-content:center;overflow:visible}.classic-symbol{display:block;flex:none;--k:1;width:calc(var(--u)*.89*.56*var(--k));height:calc(var(--u)*.89*.56*var(--k));object-fit:contain}.symbol-s{--k:1.25}.symbol-r{--k:.9}.symbol-luz{--k:1.02}.symbol-agua{--k:1.03}.m2us .m2nm,.m2us .m2pr,.m2us .m2sb{font-family:MonopolyInline,Arial,sans-serif;font-weight:500;letter-spacing:.01em}
+.m2us .illustrated .m2ic:has(.classic-symbol){display:flex;align-items:center;justify-content:center;overflow:visible}.classic-symbol{display:block;flex:none;--k:1;width:calc(var(--u)*.89*.72*var(--k));height:calc(var(--u)*.89*.72*var(--k));object-fit:contain}.symbol-s{--k:1.25}.symbol-r{--k:.9}.symbol-luz{--k:1.02}.symbol-agua{--k:1.03}.m2us .m2nm,.m2us .m2pr,.m2us .m2sb{font-family:MonopolyInline,Arial,sans-serif;font-weight:500;letter-spacing:.01em}
 #m2root[data-t=oscuro] .symbol-r{content:url("modelos/merida/clasico-ficha-r-oscuro.png")}
 .m2us .m2logo{transform:translate(-50%,-50%) rotate(-45deg)}
 .m2us .m2logo b{width:calc(var(--u)*6.33);aspect-ratio:1080/232;padding:0;border:0;outline:0;box-shadow:none;background:transparent url("modelos/merida/clasico-logo.png") center/contain no-repeat;font-size:0}.m2us .m2logo small{display:none}

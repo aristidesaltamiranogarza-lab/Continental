@@ -74,7 +74,7 @@ function boardTex(th){
   const L=wrapT(g,nm,lim);g.fillStyle=P.tx;
   if(symbol){
    const top=y+12+(L.length-.5)*fs*1.08+3,bottom=h/2-(s.p||s.v?47:9);
-   const size=symbol.cls?w*.56:Math.max(0,Math.min(w*.87,bottom-top));
+   const size=symbol.cls?w*.72:Math.max(0,Math.min(w*.87,bottom-top));
    {const r=symbol.naturalHeight/symbol.naturalWidth||1,z=size*(symbol.sc||1),sw=r>1?z/r:z,sh=sw*r;g.drawImage(symbol,-sw/2,(top+bottom-sh)/2,sw,sh)}   // logos anchos: mismo ancho que los íconos de la Clásica
   }
   if(cor){L.forEach((l,j)=>g.fillText(l,0,-h/2+40+j*fs*1.08));
