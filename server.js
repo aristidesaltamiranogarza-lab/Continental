@@ -34,7 +34,7 @@ function view(R,tok){const me=R.players.findIndex(p=>p.tok==tok),now=Date.now(),
 // ---- tomates 🍅: a quien se tarda más de TOM_MS en su turno se le pueden lanzar (jugadores y espectadores) ----
 const TOM_MS=15000,turnKey=G=>G?[G.phase,G.turn,G.tc,G.round].join(':'):'';
 function tomato(R,tok,i){const G=R.G,now=Date.now();if(R.pz)return 'La partida está en pausa.';if(!G||G.phase!='play'||G.turn==null)return 'No hay a quién lanzarle tomates.';const k=G.turn;
- if(k===i)return '¡No te puedes lanzar tomates a ti!';if(R.players[k]&&R.players[k].bot)return 'Los bots no se tardan 😉';
+ if(k===i)return '¡No te puedes lanzar tomates a ti!';if(R.players[k]&&R.players[k].bot)return 'Los bots no se tardan.';
  if(now-(R.tt||now)<TOM_MS)return 'Todavía no se está tardando tanto.';const lt=R.lt=R.lt||{};if(now-(lt[tok]||0)<120)return 'Más despacio.';lt[tok]=now;
  const sp=specOf(R,tok),from=i>=0?R.players[i].name:sp?sp.name:'Host';R.fx=(R.fx||[]).concat({n:R.fxn=(R.fxn||0)+1,t:'tom',from,k,ts:now}).slice(-40)}
 // cx: conectado ahorita (tiene una consulta esperando o consultó hace poco); sin esto solo se sabía a los 35 s

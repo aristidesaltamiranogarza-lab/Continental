@@ -64,8 +64,11 @@ function nz(d,f,q,v,at){const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampl
 // poner carta/pieza: tres grabaciones al azar (modelos/sonidos/pone_1..3.mp3); se bajan al primer toque (antes de bajar, silencio)
 const PONE=[];let poneP=0;function poneRec(){if(!AC)return false;if(!poneP){poneP=1;[1,2,3].forEach(i=>fetch('/modelos/sonidos/pone_'+i+'.mp3').then(r=>r.arrayBuffer()).then(a=>AC.decodeAudioData(a)).then(b=>PONE.push(b)).catch(()=>{}))}
  if(!PONE.length)return false;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=PONE[Math.random()*PONE.length|0];s.playbackRate.value=.97+Math.random()*.06;g.gain.value=.9;s.connect(g);g.connect(AC.destination);s.start();return true}
-addEventListener('pointerdown',()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)()}catch(e){}poneRec()},{once:true,passive:true});
-function cardSfx(k){if(k=='splat'){nz(.22,320,.6,1.8);nz(.14,1300,1,.9,.03);nz(.08,2600,1.5,.5,.06)}else if(k=='draw'){nz(.1,3200,1,.9);nz(.07,1800,1.2,.6,.05)}else if(k=='place'){poneRec()}else if(k=='shuf'){for(let i=0;i<7;i++)nz(.05,2500+Math.random()*1500,1,.7,i*.07)}else if(k=='chip'){nz(.03,5200,6,.9);nz(.04,3600,5,.6,.035)}else if(k=='chips'){for(let i=0;i<6;i++)nz(.03,4200+Math.random()*1800,5,.7,i*.05+Math.random()*.02)}else if(k=='deal'){nz(.12,2600,.9,.7);nz(.04,1400,2,.5,.1)}else if(k=='bj'){sfx('win');for(let i=0;i<8;i++)nz(.03,4500+Math.random()*1500,5,.6,.5+i*.05)}else return false;return true}
+addEventListener('pointerdown',()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)()}catch(e){}poneRec();tomRec(1)},{once:true,passive:true});
+// tomate: cuatro grabaciones CC0 al azar (modelos/sonidos/tomate_1..4.mp3, FUENTES.txt); mientras bajan, el ruido sintetizado
+const TOMR=[];let tomP=0;function tomRec(pre){if(!AC)return false;if(!tomP){tomP=1;[1,2,3,4].forEach(i=>fetch('/modelos/sonidos/tomate_'+i+'.mp3').then(r=>r.arrayBuffer()).then(a=>AC.decodeAudioData(a)).then(b=>TOMR.push(b)).catch(()=>{}))}
+ if(pre||!TOMR.length)return false;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=TOMR[Math.random()*TOMR.length|0];s.playbackRate.value=.92+Math.random()*.16;g.gain.value=1;s.connect(g);g.connect(AC.destination);s.start();return true}
+function cardSfx(k){if(k=='splat'){if(!tomRec()){nz(.22,320,.6,1.8);nz(.14,1300,1,.9,.03);nz(.08,2600,1.5,.5,.06)}}else if(k=='draw'){nz(.1,3200,1,.9);nz(.07,1800,1.2,.6,.05)}else if(k=='place'){poneRec()}else if(k=='shuf'){for(let i=0;i<7;i++)nz(.05,2500+Math.random()*1500,1,.7,i*.07)}else if(k=='chip'){nz(.03,5200,6,.9);nz(.04,3600,5,.6,.035)}else if(k=='chips'){for(let i=0;i<6;i++)nz(.03,4200+Math.random()*1800,5,.7,i*.05+Math.random()*.02)}else if(k=='deal'){nz(.12,2600,.9,.7);nz(.04,1400,2,.5,.1)}else if(k=='bj'){sfx('win');for(let i=0;i<8;i++)nz(.03,4500+Math.random()*1500,5,.6,.5+i*.05)}else return false;return true}
 function fly(a,b,id){if(RM||!a||!b)return;const r=a.getBoundingClientRect(),q=b.getBoundingClientRect(),W=46,H=64;
  const e=document.createElement('div');e.className='c fly'+(id==null?' bk':'');
  if(id!=null){const f=(GM[V.game]||GM.continental).face(id);e.innerHTML=f.h;if(f.cls)e.className+=' '+f.cls}
@@ -144,19 +147,30 @@ function tomSync(){const G=V&&V.G;if(!G){tomN=-1;return}if(typeof V.tt=='number'
  fx.filter(f=>f.n>tomN).forEach((f,i)=>setTimeout(()=>tomFly(f),i*160));tomN=Math.max(tomN,mx)}
 setInterval(()=>{const G=S&&V&&V.G,k=G?G.turn:null,p=G&&V.players[k],ok=!!(G&&G.phase=='play'&&k!=null&&k!==V.me&&p&&!p.bot&&!p.out&&Date.now()-tomT0>(V.tom||15000));
  TOMB.classList.toggle('on',ok);if(ok){const t='Lanzar tomate a '+G.players[k].name;if(TOMB.title!==t){TOMB.title=t;TOMB.setAttribute('aria-label',t)}}},400);
-TOMB.textContent='🍅';
+// tomate dibujado (sin emoji): cuerpo con brillo, cáliz y rabito
+const TOMSVG='<svg class="tomsvg" viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="tomg" cx=".36" cy=".34" r=".78"><stop offset="0" stop-color="#ff8064"/><stop offset=".55" stop-color="#e2412e"/><stop offset="1" stop-color="#a5241a"/></radialGradient></defs><path d="M24 13.5c-10.2 0-17.5 6-17.5 14.4S13.8 42.5 24 42.5s17.5-6.2 17.5-14.6S34.2 13.5 24 13.5z" fill="url(#tomg)"/><path d="M14.6 23.6a8.6 8.6 0 0 1 5.2-4.4" stroke="#fff" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M24 15.4 17 11l4.2 6.4-7.4 1.2 7.8 1.6 2.4 2.6 2.4-2.6 7.8-1.6-7.4-1.2L31 11z" fill="#4c8a38" stroke="#3a6c2a" stroke-width="1" stroke-linejoin="round"/><path d="M24 15.4c0-4 1-6.6 3.6-8.2" stroke="#3a6c2a" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>';
+TOMB.innerHTML=TOMSVG;
+// mancha: borde de lóbulos al azar (curva suave), pulpa más clara, semillas, gotas que salen volando y dos escurridos
+function tomBlob(n,r0,r1){const p=[];for(let i=0;i<n;i++){const a=(i+Math.random()*.4)/n*6.283,r=(i%2?r0:r1)+Math.random()*4;p.push([50+Math.cos(a)*r,50+Math.sin(a)*r])}
+ const m=(a,b)=>((a[0]+b[0])/2).toFixed(1)+' '+((a[1]+b[1])/2).toFixed(1);let d='M'+m(p[n-1],p[0]);p.forEach((q,i)=>{d+=`Q${q[0].toFixed(1)} ${q[1].toFixed(1)} ${m(q,p[(i+1)%n])}`});return d+'Z'}
+function tomSplat(){const R=Math.random,rt=R()*360|0;let g='',s='',k='';
+ for(let i=0;i<8;i++){const a=R()*6.283,r=31+R()*13;g+=`<circle cx="50" cy="50" r="${(1.8+R()*3).toFixed(1)}" style="--dx:${(Math.cos(a)*r).toFixed(1)}px;--dy:${(Math.sin(a)*r).toFixed(1)}px;animation-delay:${R()*50|0}ms"/>`}
+ for(let i=0;i<5;i++){const a=R()*6.283,r=R()*11;s+=`<ellipse cx="${(50+Math.cos(a)*r).toFixed(1)}" cy="${(50+Math.sin(a)*r).toFixed(1)}" rx="1.9" ry="1.1" transform="rotate(${R()*180|0} ${(50+Math.cos(a)*r).toFixed(1)} ${(50+Math.sin(a)*r).toFixed(1)})"/>`}
+ for(let i=0;i<2;i++){const x=38+R()*20;k+=`<rect class="tsd" x="${x.toFixed(1)}" y="60" width="${(4.5+R()*3).toFixed(1)}" height="${(22+R()*16).toFixed(1)}" rx="3" style="animation-delay:${300+i*260+(R()*200|0)}ms"/>`}
+ return `<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="#cf3324">${k}</g><g transform="rotate(${rt} 50 50)"><path fill="#cf3324" d="${tomBlob(14,18,26)}"/><path d="${tomBlob(10,9,14)}" fill="#ef5a40"/><g fill="#f3cf6e">${s}</g><g class="tsg" fill="#cf3324">${g}</g></g></svg>`}
 const ctr=el=>{const r=el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]};
 // el tomate vuela (desde el asiento de quien lo lanzó, o desde abajo) hasta el nombre del que se tarda y se embarra
 // seatEl(k): la etiqueta visible de ese jugador (en los 3D se esconde la que queda fuera de cámara). Sin etiqueta: arriba al centro, para que el tomate siempre se vea
 const seatEl=k=>[...document.querySelectorAll(`[data-seat="${k}"]`)].find(e=>{const r=e.getBoundingClientRect();return r.width&&r.height});
 function tomFly(f){if(f.k===V.me)return tomMe(f.from);const tg=seatEl(f.k);
  const fi=V.G.players.findIndex(p=>p.name==f.from),fe=fi>=0&&fi!==V.me&&seatEl(fi),[x0,y0]=fe?ctr(fe):[innerWidth/2,innerHeight-70],[x1,y1]=tg?ctr(tg):[innerWidth/2,innerHeight*.28];
- const e=document.createElement('div');e.className='tomfly';e.textContent='🍅';document.body.appendChild(e);const mx=(x0+x1)/2,my=Math.min(y0,y1)-120;
- const a=e.animate([{transform:`translate(${x0}px,${y0}px) rotate(0)`},{transform:`translate(${mx}px,${my}px) rotate(260deg)`},{transform:`translate(${x1}px,${y1}px) rotate(520deg)`}],{duration:RM?1:650,easing:'ease-in'});
- a.onfinish=()=>{e.remove();const s=document.createElement('div');s.className='tomsplat';s.style.cssText=`left:${x1}px;top:${y1}px`;s.innerHTML=`<small>${esc(f.from)}</small>`;document.body.appendChild(s);setTimeout(()=>s.remove(),2700);sfx('splat')}}
+ const e=document.createElement('div');e.className='tomfly';e.innerHTML=TOMSVG;document.body.appendChild(e);const mx=(x0+x1)/2,my=Math.min(y0,y1)-120,sp=Math.random()<.5?-1:1;
+ // arco con giro; crece a mitad del vuelo (se acerca) y se aplasta al llegar
+ const a=e.animate([{transform:`translate(${x0}px,${y0}px) rotate(0) scale(.7)`},{transform:`translate(${mx}px,${my}px) rotate(${sp*240}deg) scale(1.25)`,offset:.5},{transform:`translate(${x1}px,${y1}px) rotate(${sp*460}deg) scale(1)`,offset:.92},{transform:`translate(${x1}px,${y1}px) rotate(${sp*460}deg) scale(1.35,.55)`}],{duration:RM?1:700,easing:'cubic-bezier(.45,0,.7,1)'});
+ a.onfinish=()=>{e.remove();const s=document.createElement('div');s.className='tomsplat';s.style.cssText=`left:${x1}px;top:${y1}px`;s.innerHTML=tomSplat()+`<small>${esc(f.from)}</small>`;document.body.appendChild(s);setTimeout(()=>s.remove(),2900);sfx('splat')}}
 // a ti: tomatazo en la pantalla, sin texto. Chico, en la franja de en medio (nunca sobre tu mano, los botones de abajo ni la barra de arriba),
 // un poco transparente y máximo 4 a la vez: dan risa pero te dejan jugar (antes eran de 80vw y con varios no se veía nada)
-function tomMe(from){const ya=document.querySelectorAll('.tomme');if(ya.length>=4)ya[0].remove();const e=document.createElement('div');e.className='tomme';e.innerHTML='<i></i>';const i=e.firstChild;
+function tomMe(from){const ya=document.querySelectorAll('.tomme');if(ya.length>=4)ya[0].remove();const e=document.createElement('div');e.className='tomme';e.innerHTML='<i>'+tomSplat()+'</i>';const i=e.firstChild;
  i.style.left=(14+Math.random()*72)+'%';i.style.top=(22+Math.random()*28)+'%';i.style.transform=`translate(-50%,-50%) rotate(${Math.random()*360|0}deg) scale(${(.75+Math.random()*.35).toFixed(2)})`;document.body.appendChild(e);setTimeout(()=>e.remove(),2300);sfx('splat');if(navigator.vibrate)navigator.vibrate([60,40,60])}
 const kick=id=>{if(confirm('¿Expulsar a este jugador?'))send({t:'kick',id})};
 const hc=k=>{const h=V.G.hands[k];return Array.isArray(h)?h.length:h};

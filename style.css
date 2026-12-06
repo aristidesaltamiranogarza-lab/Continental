@@ -417,17 +417,27 @@ html[data-game="md"] .c.md.sm .ac{width:30px;height:30px;border-width:3px;margin
 html[data-game="md"] .c.md.sm .rc{width:28px;height:28px;margin-top:15px}html[data-game="md"] .c.md.sm .rc u{width:13px;height:13px;font-size:8px}
 html[data-game="md"] .c.mz.sm .ht{margin-top:13px}
 
-/* 🍅 tomates */
-#tombtn{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 72px);z-index:85;display:none;align-items:center;justify-content:center;width:56px;height:56px;padding:0;border:2px solid #fff;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a7a,#c62828);font-size:30px;line-height:1;box-shadow:0 4px 0 #7f1414,0 6px 14px #0008;cursor:pointer;touch-action:manipulation;animation:tomb 1.2s ease-in-out infinite}
-#tombtn.on{display:flex}
-#tombtn:active{transform:translateY(3px);box-shadow:0 1px 0 #7f1414}
-@keyframes tomb{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) scale(1.06)}}
-.tomfly{position:fixed;left:-21px;top:-21px;z-index:95;font-size:42px;line-height:1;pointer-events:none;will-change:transform}
-.tomsplat{position:fixed;z-index:94;width:96px;height:84px;margin:-42px 0 0 -48px;pointer-events:none;border-radius:43% 57% 38% 62%/52% 41% 59% 48%;background:radial-gradient(circle at 38% 36%,#ff8a7a 0,#e53935 40%,#a31515 100%);box-shadow:-30px 18px 0 -22px #d32f2f,34px -12px 0 -24px #d32f2f,22px 30px 0 -26px #c62828,-26px -24px 0 -28px #e53935;display:flex;align-items:center;justify-content:center;animation:tomsplat 2.7s ease-out forwards}
-.tomsplat small{color:#fff;font:800 12px system-ui,sans-serif;text-shadow:0 1px 2px #000;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@keyframes tomsplat{0%{transform:scale(.2)}12%{transform:scale(1.2,1.05)}22%{transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:translateY(16px) scaleY(1.1)}}
-.tomme{position:fixed;inset:0;z-index:96;pointer-events:none;animation:tomme 2.3s ease-out forwards}
-.tomme i{position:absolute;width:min(40vw,50vh,280px);aspect-ratio:1.15;border-radius:43% 57% 38% 62%/52% 41% 59% 48%;background:radial-gradient(circle at 38% 36%,#ff8a7a 0,#e53935 40%,#a31515 100%);opacity:.8;box-shadow:-46px 30px 0 -26px #d32f2f,52px -22px 0 -30px #c62828,34px 52px 0 -34px #e53935}
-.tomme b{position:relative;color:#fff;font:900 clamp(22px,5vw,40px)/1.2 system-ui,sans-serif;text-align:center;text-shadow:0 2px 6px #000}
-.tomme b small{font-size:.7em}
-@keyframes tomme{0%{transform:scale(.3);opacity:0}10%{transform:scale(1.1);opacity:1}18%{transform:scale(1)}65%{opacity:1}100%{opacity:0;transform:translateY(30px)}}
+/* tomates (game.js): tomate dibujado, mancha con gotas, semillas y escurridos */
+#tombtn{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 72px);z-index:85;display:none;align-items:center;justify-content:center;width:56px;height:56px;padding:0;border:0;border-radius:50%;background:#fff6ea;color:#d6453a;box-shadow:0 6px 16px rgba(58,36,22,.3);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+#tombtn.on{display:flex;animation:tombIn .5s cubic-bezier(.3,1.4,.5,1),tomb 2.6s .5s ease-in-out infinite}
+#tombtn .tomsvg{width:40px;height:40px}
+@media (hover:hover){#tombtn:hover{transform:translateY(-2px)}}
+#tombtn:active{transform:scale(.92)}
+@keyframes tombIn{0%{transform:scale(0) rotate(-40deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes tomb{0%,100%{rotate:-4deg}50%{rotate:4deg;scale:1.05}}
+.tomfly{position:fixed;left:-22px;top:-22px;z-index:95;width:44px;height:44px;pointer-events:none;will-change:transform;filter:drop-shadow(0 6px 5px rgba(0,0,0,.3))}
+.tomfly .tomsvg{display:block;width:100%;height:100%}
+.tomsplat{position:fixed;z-index:94;width:116px;height:116px;margin:-58px 0 0 -58px;pointer-events:none;display:flex;align-items:flex-end;justify-content:center;animation:tomsal 2.9s ease-in forwards}
+.tomsplat>svg,.tomme i>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;animation:tomsp .42s cubic-bezier(.3,1.5,.5,1) both}
+.tomsplat small{position:relative;top:14px;padding:2px 9px;border-radius:999px;background:rgba(253,246,233,.95);color:#3a2416;font:800 11px var(--ui-font,system-ui),sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.25);max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;animation:tomtag .4s .18s cubic-bezier(.3,1.4,.5,1) both}
+.tsg circle{transform:scale(.2);animation:tsg .38s cubic-bezier(.15,.8,.3,1) forwards}
+.tsd{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(.15);animation:tsd 1.6s cubic-bezier(.4,0,.6,1) forwards}
+@keyframes tomsp{0%{scale:.15;opacity:.6}55%{scale:1.18 .88}100%{scale:1;opacity:1}}
+@keyframes tsg{to{transform:translate(var(--dx),var(--dy)) scale(1)}}
+@keyframes tsd{to{transform:scaleY(1)}}
+@keyframes tomtag{0%{transform:translateY(8px) scale(.6);opacity:0}100%{transform:none;opacity:1}}
+@keyframes tomsal{0%,78%{opacity:1;transform:none}100%{opacity:0;transform:translateY(14px)}}
+.tomme{position:fixed;inset:0;z-index:96;pointer-events:none;animation:tomme 2.3s ease-in forwards}
+.tomme i{position:absolute;width:min(40vw,50vh,280px);aspect-ratio:1;opacity:.85}
+@keyframes tomme{0%,72%{opacity:1;translate:0 0}100%{opacity:0;translate:0 26px}}
+@media (prefers-reduced-motion:reduce){#tombtn.on{animation:none}.tomsplat>svg,.tomme i>svg,.tsg circle,.tsd,.tomsplat small{animation-duration:1ms}}

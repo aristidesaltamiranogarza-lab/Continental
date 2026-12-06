@@ -296,7 +296,8 @@ html.g2dui #app th{color:var(--ui-sub);font-weight:800}
 html.g2dui #app th,html.g2dui #app td{border-color:var(--ui-line)}
 html.g2dui #app tr:last-child th,html.g2dui #app tr:last-child td{color:var(--ui-accent);font-weight:800}
 /* botón de tomates (game.js): como el del chat, encima de él, rojo y de un color */
-html:not(.mrui) #tombtn{top:auto;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);border:1px solid transparent;background:#d6453a;color:#fff;box-shadow:var(--ui-shadow);animation:none}
+html:not(.mrui) #tombtn{top:auto;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);border:1px solid transparent;background:#d6453a;color:#fff;box-shadow:var(--ui-shadow)}
+html:not(.mrui) #tombtn.on{animation:tombIn .5s cubic-bezier(.3,1.4,.5,1)}
 #tombtn .ui-ico{width:28px;height:28px}
 #tombtn:active{transform:scale(.96);box-shadow:var(--ui-shadow)}
 html.coui:not(.mrui) #tombtn{bottom:calc(env(safe-area-inset-bottom,0px) + 210px)}   /* Colonos: arriba de la mano y sus construcciones */
