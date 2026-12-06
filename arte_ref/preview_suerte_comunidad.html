@@ -1,0 +1,24 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="../"><title>Suerte y Comunidad</title>
+<style>
+body{margin:0;background:#2a2320;color:#f3e9dc;font:15px system-ui,sans-serif;padding:16px;scrollbar-width:none}
+h2{margin:24px 0 10px;font-weight:700}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.it small{display:block;opacity:.6;margin:6px 2px 0;font-size:12px}
+/* lo mismo que c_meridaui.js pone a .mu-cf, sin el giro */
+.mu-cf{position:relative;width:100%;aspect-ratio:1.5}
+.mu-cf .fc{position:absolute;inset:0;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box}
+.mu-cf .mu-back{display:none}.dorso .mu-back{display:flex}.dorso .mu-front{display:none}
+</style></head><body>
+<div id="o"></div>
+<script src="merida_data.js"></script>
+<script>window.MERD=window.MERD||window.D</script>
+<script src="c_merida_carta.js"></script>
+<script>
+const D=window.MERD,o=document.getElementById('o');
+for(const d of ['s','c']){
+ const nom=d=='s'?'Suerte':'Comunidad';
+ let h=`<h2>${nom} (${D.cards[d].length})</h2><div class="gr"><div class="it"><div class="mu-cf dorso">${MSUE.caras({d},D.cards[d][0])}</div><small>Dorso</small></div>`;
+ D.cards[d].forEach((cd,i)=>{h+=`<div class="it"><div class="mu-cf">${MSUE.caras({d},cd)}</div><small>${i+1}. ${cd.t||''}</small></div>`});
+ o.insertAdjacentHTML('beforeend',h+'</div>');
+}
+</script></body></html>
