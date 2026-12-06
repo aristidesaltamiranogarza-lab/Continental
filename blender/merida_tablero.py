@@ -85,7 +85,7 @@ def cara_alta(n):
     caja_bm(bm, 0, 0, 9 - RAN, 9 - RAN, ZT - .09, ZC, bev=.01, seg=2)                     # centro hundido
     for q, wl in ((4.2, .03), (4.08, .012)):                               # filete doble alrededor del centro
         for (x, y, sx, sy) in ((0, q, 2 * q + wl, wl), (0, -q, 2 * q + wl, wl), (q, 0, wl, 2 * q), (-q, 0, wl, 2 * q)): caja_bm(bm, x, y, sx, sy, ZC - .02, ZC + .007, bev=.005, seg=2)
-    hw, hh, g = LOGO; caja_bm(bm, 0, 0, 2 * hw, 2 * hh, ZT - .09, ZC + .02, rot=g, bev=.03, seg=3)   # placa del logotipo
+    # placa del logotipo: ya no se hornea (boardTex la dibuja a 45° y de otro tamaño; su orilla salía como una línea)
     for s in (-1, 1):                                                           # marcos de los mazos (y su ventana)
         x, y = s * P3, -s * P3; W, H, t = 1.55 + .16, 1.0 + .16, .05     # carta 1.55×1 (CW×CD de c_merida_mazo.js)
         for (ox, oy, sx, sy) in ((0, H / 2 - t / 2, W, t), (0, -H / 2 + t / 2, W, t), (W / 2 - t / 2, 0, t, H), (-W / 2 + t / 2, 0, t, H)):
