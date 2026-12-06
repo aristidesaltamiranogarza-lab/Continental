@@ -38,7 +38,7 @@ function m3(THREE,SC,R){
  let classic=null;
  const deckImages={};
  function refreshBacks(){
-  const M=window.MERD,active=M?.key==='clasico|clasica'?'clasico':M?.tema==='merida'?'merida':'';   // dorsos ilustrados de la Clásica o de Mérida
+  const M=window.MERD,active=M?.tema==='clasica'?'clasico':M?.tema==='merida'?'merida':'';   // dorsos ilustrados de la Clásica o de Mérida
   if(active===classic)return;
   classic=active;
   for(const d of ['s','c']){
