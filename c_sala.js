@@ -59,7 +59,7 @@ function ver(n){if(!el||!shown)return;const v=vv();if(n==='juego'&&!(v&&v.host))
  if(sub){$('slSubT').textContent={reglas:'Reglas',juego:'Juego',mus:'Música',est:'Mesa y cartas',ficha:'Tu ficha'}[sub]||'';subPinta(true)}
  const a=sub?$('slV2'):$('slV1');a.classList.remove('ent');void a.offsetWidth;a.classList.add('ent')}
 function subPinta(f){if(!sub)return;const k=sub+'|'+(sub==='reglas'?sig.raw:sub==='juego'?sig.k:sub==='est'?sig.k+estK():sub==='ficha'&&cur&&cur.ficha?cur.ficha.key():'');if(!f&&k===sig.sb)return;sig.sb=k;const b=$('slSubB');
- if(sub==='reglas')b.innerHTML=`<div class="sl-reglas">${sig.reglas||''}</div>`;
+ if(sub==='reglas'){const h=`<div class="sl-reglas">${sig.reglas||''}</div>`,r=b.firstElementChild;if(!f&&window.MORPH&&r&&r.classList.contains('sl-reglas'))MORPH.set(b,h);else b.innerHTML=h}
  else if(sub==='juego'){const L=ORD.filter(x=>GM[x]).concat(Object.keys(GM).filter(x=>!ORD.includes(x)));
   b.innerHTML=`<div class="sl-cajas">${L.map(x=>`<button class="sl-caja${x===sig.k?' on':''}" style="--f:${COL[x]||'#C2512A'}" onclick="SALA.juego('${x}')" aria-pressed="${x===sig.k}"><span class="ic">${ico(x)}</span><b>${es(nom(x))}</b></button>`).join('')}</div>`}
  else if(sub==='est')b.innerHTML=`<div class="sl-est2">${sig.k==='uno'||!LOBBY.vista?'':`<div class="lbh-vista">${LOBBY.vista()}</div>`}${LOBBY.u.est(sig.k)}</div>`;
