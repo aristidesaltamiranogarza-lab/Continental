@@ -1,4 +1,4 @@
-# blender/merida_piezas.py — casas, hoteles y banco de Mérida en Venta (MERIDA_PRO.md M2). Bajo polígono, un solo material
+# blender/merida_piezas.py — casas, hoteles, hacienda/rascacielos (regla hac) y banco de Mérida en Venta (MERIDA_PRO.md M2). Bajo polígono, un solo material
 # con color por vértice (el juego usa una malla y un material por tipo: una llamada de dibujo por pieza). Medidas en unidades
 # del tablero (casilla ~1). Frente hacia -Y, base en z=0, origen al centro.
 #   blender -b --factory-startup --python blender/merida_piezas.py -- vista [png]   (hoja de revisión)
@@ -11,7 +11,8 @@ PI = math.pi
 def hx(h): h = h.lstrip('#'); return tuple((int(h[i:i + 2], 16) / 255) ** 2.2 for i in (0, 2, 4))
 C = {'verde': hx('2e9e57'), 'verde_o': hx('1d6e3c'), 'rojo': hx('c62828'), 'rojo_o': hx('8e1b1b'), 'crema': hx('fff3e0'),
      'piedra': hx('b9ad9a'), 'puerta': hx('5a3a22'), 'oscuro': hx('1c1410'), 'postigo': hx('245b3a'), 'madera': hx('7a4f2e'),
-     'b1': hx('f2efe4'), 'b5': hx('f4b6c2'), 'b10': hx('f7dc6f'), 'b20': hx('a8d5a2'), 'b50': hx('9ec9e8'), 'b100': hx('f5b77a'), 'faja': hx('e9e2cf')}
+     'b1': hx('f2efe4'), 'b5': hx('f4b6c2'), 'b10': hx('f7dc6f'), 'b20': hx('a8d5a2'), 'b50': hx('9ec9e8'), 'b100': hx('f5b77a'), 'faja': hx('e9e2cf'),
+     'ocre': hx('d99a2b'), 'ocre_o': hx('a86f17'), 'ladrillo': hx('9c4a2c'), 'torre': hx('3d5670'), 'torre_o': hx('2a3d52'), 'vidrio': hx('a9d0ea'), 'metal': hx('c9ccd1')}
 PARTES = []
 
 def _pon(bm, col):
@@ -75,6 +76,43 @@ def hotel():
     for sx in (-1, 1):
         for sy in (-1, 1): caja(.02, .02, .03, x=sx * (W / 2 - .002), y=sy * (D / 2 - .002), z=z0, col='crema', bev=.003)
 
+def hacienda():
+    """Mérida (regla hac): casa principal de hacienda henequenera, ocre con portal de cinco arcos, espadaña y chimenea de la casa de máquinas"""
+    W, D, H = .42, .2, .19; yf = -D / 2
+    caja(W + .014, D + .014, .022, col='piedra', bev=.003)
+    caja(W, D, H, col='ocre')
+    caja(W + .012, D + .012, .012, z=H, col='crema', bev=.002)
+    caja(W, D, .02, z=H + .012, col='ocre_o')
+    # portal: cinco arcos altos sobre pilares (vano oscuro, marco crema)
+    placa([(-W / 2 + .012, .022), (W / 2 - .012, .022), (W / 2 - .012, .15), (-W / 2 + .012, .15)], yf - .004, .005, 'crema')
+    for x in (-.152, -.076, 0, .076, .152):
+        placa(arco(x, .022, .058, .118), yf - .006, .003, 'oscuro')
+    # espadaña al centro: frente con escalones curvos y hueco de campana
+    z0 = H + .012
+    pts = [(-.1, z0), (.1, z0), (.1, z0 + .02), (.07, z0 + .02)] + [(.07 * math.cos(a), z0 + .02 + .05 * math.sin(a)) for a in [PI * i / 10 for i in range(1, 10)]] + [(-.07, z0 + .02), (-.1, z0 + .02)]
+    placa(pts, yf - .007, .014, 'crema')
+    placa(arco(0, z0 + .022, .026, .04, 6), yf - .009, .004, 'oscuro')
+    caja(.012, .012, .014, x=0, y=yf + .001, z=z0 + .07, col='crema', bev=.003)
+    # chimenea de ladrillo atrás a un lado, con remate claro
+    caja(.05, .05, .4, x=W / 2 - .05, y=D / 2 - .01, col='ladrillo', bev=.003)
+    caja(.062, .062, .016, x=W / 2 - .05, y=D / 2 - .01, z=.4, col='crema', bev=.002)
+
+def rascacielos():
+    """Clásica (regla hac): torre escalonada de vidrio sobre base roja de hotel"""
+    caja(.27, .21, .022, col='piedra', bev=.003)
+    caja(.25, .19, .1, col='rojo')
+    caja(.26, .2, .01, z=.1, col='crema', bev=.002)
+    def cuerpo(w, d, z, h, n):
+        caja(w, d, h, z=z, col='torre')
+        for i in range(n): caja(w + .004, d + .004, .014, z=z + .012 + i * (h - .02) / n, col='vidrio')
+        caja(w + .01, d + .01, .008, z=z + h, col='torre_o', bev=.0015)
+    cuerpo(.2, .16, .11, .2, 6)
+    cuerpo(.15, .12, .318, .13, 4)
+    cuerpo(.1, .08, .456, .08, 2)
+    caja(.012, .012, .1, z=.544, col='metal', bev=.003)
+    # entrada al frente
+    placa([(-.04, .022), (.04, .022), (.04, .085), (-.04, .085)], -.095 - .004, .004, 'oscuro')
+
 def banco():
     caja(.64, .38, .022, col='madera', bev=.006)
     caja(.6, .34, .006, z=.022, col='verde_o')
@@ -107,7 +145,7 @@ def unir(nombre):
 def armar():
     for o in list(bpy.data.objects): bpy.data.objects.remove(o)
     out = []
-    for f, n in ((casa, 'casa'), (hotel, 'hotel'), (banco, 'banco')): f(); out.append(unir(n))
+    for f, n in ((casa, 'casa'), (hotel, 'hotel'), (hacienda, 'hacienda'), (rascacielos, 'rascacielos'), (banco, 'banco')): f(); out.append(unir(n))
     for o in out: print(n, o.name, 'tris', sum(len(p.vertices) - 2 for p in o.data.polygons))
     return out
 
