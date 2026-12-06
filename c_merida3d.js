@@ -53,8 +53,7 @@ function boardTex(th){
  g.fillStyle='#18201b';g.fillRect(-540,-116,1080,232);g.fillStyle='#fff';g.fillRect(-533,-109,1066,218);g.fillStyle='#d7261e';g.fillRect(-526,-102,1052,204);
  const mw0=g.measureText(title).width;if(mw0>972)g.font=`900 ${Math.floor((us?175:120)*972/mw0)}px ${F}`;
  g.fillStyle='#fff';g.fillText(title,0,6);g.fillStyle=P.sb;g.font='italic 600 56px Georgia,serif';if(!us)g.fillText(D.lema||'',0,185)}g.restore();
- // lugar de los mazos (las pilas de cartas son de c_merida_mazo.js)
- [-1,1].forEach(s=>{g.save();g.translate(1024+s*330,1024+s*330);g.rotate(-Math.PI/4);g.strokeStyle=P.sb;g.globalAlpha=.45;g.setLineDash([22,16]);g.lineWidth=6;g.beginPath();if(g.roundRect)g.roundRect(-150,-98,300,196,22);else g.rect(-150,-98,300,196);g.stroke();g.restore()});
+ // las pilas de cartas son de c_merida_mazo.js (sin contorno debajo: asomaba junto a la carta)
  for(let i=0;i<NB();i++){const s=B[i],[x,z]=cpos(i),cor=MGEO.cor(i),w=TW(i)*K,h=1.5*K;g.save();g.translate((x+6)*K,(z+6)*K);g.rotate(side(i)*Math.PI/2);
   g.fillStyle=P.bg;g.fillRect(-w/2,-h/2,w,h);g.strokeStyle=P.ln;g.lineWidth=5;g.strokeRect(-w/2,-h/2,w,h);g.textAlign='center';g.textBaseline='middle';
   if(cor){
