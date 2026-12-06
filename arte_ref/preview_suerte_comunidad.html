@@ -10,9 +10,8 @@ h2{margin:24px 0 10px;font-weight:700}
 .mu-cf .mu-back{display:none}.dorso .mu-back{display:flex}.dorso .mu-front{display:none}
 </style></head><body>
 <div id="o"></div>
-<script src="merida_data.js"></script>
-<script>window.MERD=window.MERD||window.D</script>
-<script src="c_merida_carta.js"></script>
+<script>document.write(["merida_data.js","c_merida_carta.js"].map(f=>`<script src="${f}?v=${Date.now()}"><\/script>`).join(""))</script>
+
 <script>
 const D=window.MERD,o=document.getElementById('o');
 for(const d of ['s','c']){
