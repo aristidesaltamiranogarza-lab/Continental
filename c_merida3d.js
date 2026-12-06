@@ -32,7 +32,7 @@ function loadCorners(th){
  });
 }
 // logo del Va y Ven en sus casillas (solo con nombres de Mérida); al cargar se rehace la textura del tablero
-let VYV=null;const LOGO={};{const ld=(u,f)=>{const im=new Image();im.onload=()=>{f(im);for(const k in TX){TX[k].dispose();delete TX[k]}if(topMat&&theme&&D.tema==='merida'){topMat.map=boardTex(theme);topMat.needsUpdate=true;wake()}};im.src=u};ld('modelos/merida/vayven.webp?v=2',im=>VYV=im);ld('modelos/merida/cfe.webp',im=>LOGO.CFE=im);ld('modelos/merida/japay.webp',im=>LOGO.JAPAY=im)}
+let VYV=null;const LOGO={};{const ld=(u,f)=>{const im=new Image();im.onload=()=>{f(im);for(const k in TX){TX[k].dispose();delete TX[k]}if(topMat&&theme&&D.tema==='merida'){topMat.map=boardTex(theme);topMat.needsUpdate=true;wake()}};im.src=u};ld('modelos/merida/vayven.webp?v=2',im=>VYV=im);ld('modelos/merida/cfe.webp',im=>LOGO.CFE=im);ld('modelos/merida/japay.webp',im=>LOGO.JAPAY=im);ld('modelos/merida/suerte.webp',im=>LOGO.s=im);ld('modelos/merida/comunidad.webp',im=>LOGO.c=im)}
 let classicFontLoad;
 function boardTex(th){
  if(D.key==='clasico|clasica'&&document.fonts&&!classicFontLoad){
@@ -68,6 +68,7 @@ function boardTex(th){
    symbol=us&&cornerArt[th]?.[s.t==='tax'&&s.v===200?'diamante':s.t==='tax'&&s.v===100?'lujo':s.t==='u'?(s.n===D.TEMAS.clasica.u[0]?'luz':'agua'):s.t];
    if(!symbol&&s.t=='r'&&VYV&&D.tema==='merida')symbol=VYV;
    if(!symbol&&s.t=='u'&&D.tema==='merida')symbol=LOGO[s.n]||null;   // logos de CFE y JAPAY
+   if(!symbol&&(s.t=='s'||s.t=='c')&&D.tema==='merida')symbol=LOGO[s.t]||null;   // Suerte y Comunidad
    if(!symbol){MIC.draw(g,MIC.sq(s),0,-h/2+.34*K,70,P.tx);y+=.6*K}}
   const weight=us?500:800,family=us?'MonopolyInline,Arial,sans-serif':F;let fs=cor?40:31;g.font=`${weight} ${fs}px ${family}`;const mw=Math.max(...nm.split(' ').map(t=>g.measureText(t).width)),lim=w-22;if(mw>lim){fs=Math.floor(fs*lim/mw);g.font=`${weight} ${fs}px ${family}`}
   const L=wrapT(g,nm,lim);g.fillStyle=P.tx;
