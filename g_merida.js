@@ -6,7 +6,7 @@ const D=require('./merida_data.js'),B=D.board,BAIL=D.bail,AUC_MS=12000,AWAY_MS=1
 // mort hipotecas · even construcción pareja · cash dinero inicial · qa abandono → subasta de sus propiedades
 // extra (D.RX): tri tercer dado (1-3 o taxi al siguiente sin dueño) · hac hacienda arriba del hotel · via viajar entre rutas propias · eve eventos por ronda
 // pre préstamo del banco · mis misiones secretas · eq equipos por asiento par/impar (con 4 o 6)
-const OPTS={ed:'merida',mapa:'clasico',tema:'merida',dbl:false,pot:false,auc:true,jr:false,mort:true,even:true,cash:1500,qa:false,tl:0,tri:false,hac:false,via:false,eve:false,pre:false,mis:false,eq:false};   // tl: minutos de partida (0 = sin límite)
+const OPTS={ed:'merida',mapa:'clasico',tema:'merida',dbl:true,pot:false,auc:false,jr:false,mort:true,even:true,cash:1500,qa:false,tl:0,tri:false,hac:false,via:false,eve:false,pre:false,mis:false,eq:false};   // tl: minutos de partida (0 = sin límite)
 const GR=D.GR,RR=[],UU=[];let NB=0,JAIL=10;
 // el mapa de la partida (G.o.mapa / G.o.tema) se arma antes de cada entrada; los arreglos son los mismos, solo cambia su contenido
 function U(G){const o=G&&G.o||G||{};D.use(o);if(NB===B.length&&U.k===D.key)return;U.k=D.key;NB=B.length;JAIL=D.jail;RR.length=UU.length=0;B.forEach((s,i)=>{if(s.t=='r')RR.push(i);if(s.t=='u')UU.push(i)})}
@@ -19,10 +19,10 @@ function reshuf(G,k,d){if(G.dk[d].length||!G.dp||!G.dp[d].length)return;G.dk[d]=
 const lg=(G,k,t)=>{(G.log=G.log||[]).push({k,t,n:G.ln=(G.ln||0)+1});if(G.log.length>14)G.log.shift()};
 const $=v=>'$'+v,pn=(G,k)=>k>=0?G.players[k].name:'el banco',alive=G=>G.players.map((_,k)=>k).filter(k=>!G.bk[k]);
 const after=(G,k)=>G.again&&!G.jail[k]?'roll':'end';
-function start(R){const o=Object.assign({},OPTS,R.opts);U(o);const n=R.players.length;
+function start(R){const o=Object.assign({},OPTS,R.opts,{dbl:true});U(o);const n=R.players.length;fichasAzar(R);
  R.G={phase:'orden',round:0,tc:0,turn:0,ord:{g:[[...Array(n).keys()]],r:Array(n).fill(0),w:Array(n).fill(1)},players:R.players.map(p=>({id:p.id,name:p.name})),o,
   cash:Array(n).fill(o.cash),pos:Array(n).fill(0),jail:Array(n).fill(0),jfc:R.players.map(()=>[]),bk:Array(n).fill(0),
-  own:Array(NB).fill(-1),hs:Array(NB).fill(0),mg:Array(NB).fill(0),dice:[0,0],rn:0,dbl:0,again:false,st:'roll',pot:0,tEnd:o.tl?Date.now()+o.tl*60000:0,
+  own:Array(NB).fill(-1),hs:Array(NB).fill(0),mg:Array(NB).fill(0),dice:[0,0],rn:0,dbl:0,again:false,st:'roll',pot:0,pb:BIL.map(()=>0),tEnd:o.tl?Date.now()+o.tl*60000:0,
   hd:Array(NB).fill(0),pr:Array(n).fill(0),d3:0,ev:null,mi:o.mis?misiones(n):null,eq:o.eq&&n>=4&&n%2==0?1:0,
   debts:[],auc:null,aq:[],trade:null,card:null,dk:{s:shuf([...Array(16).keys()]),c:shuf([...Array(16).keys()])}};
  lg(R.G,-1,'cada quien tira un dado: el más alto empieza')}
@@ -51,7 +51,13 @@ function ordNext(G){const O=G.ord;for(;;){const gi=O.g.findIndex(x=>x.length>1);
 function ordRoll(G,k){const O=G.ord,a=1+Math.random()*6|0;O.r[k]=a;O.w[k]=0;G.dice=[a,0];G.rn++;lg(G,k,'tiró '+a+' para ver quién empieza');ordNext(G)}
 function ordQuit(G,k){const O=G.ord;G.bk[k]=1;O.w[k]=0;O.g=O.g.map(g=>g.filter(x=>x!==k)).filter(g=>g.length);lg(G,k,'abandonó la partida');if(!won(G))ordNext(G)}
 // ---- dinero: to = jugador, -1 banco, -2 banco/bote (impuestos y multas van al bote si está prendido) ----
-function xfer(G,k,v,to){G.cash[k]-=v;if(to>=0)G.cash[to]+=v;else if(to==-2&&G.o.pot)G.pot+=v}
+// bote: solo la mitad de impuestos y multas llega al bote; G.pb cuenta los billetes con que se pagó (BIL) para la pila del centro
+const BIL=[500,100,50,20,10,5,1];
+function alBote(G,v){const h=Math.floor(v/2);if(h<=0)return;G.pot+=h;G.pb=G.pb||BIL.map(()=>0);let r=h;BIL.forEach((b,j)=>{const c=Math.floor(r/b);G.pb[j]+=c;r-=c*b})}
+function xfer(G,k,v,to){G.cash[k]-=v;if(to>=0)G.cash[to]+=v;else if(to==-2&&G.o.pot)alBote(G,v)}
+// ficha al azar: quien eligió 'azar' en la sala recibe una libre al empezar
+function fichasAzar(R){const T=D.tok.map(t=>t[1]),us=new Set(R.players.map(p=>p.fi).filter(f=>T.includes(f)));
+ R.players.forEach(p=>{if(p.fi!=='azar')return;const L=T.filter(f=>!us.has(f));if(!L.length){p.fi='';return}p.fi=L[Math.random()*L.length|0];us.add(p.fi)})}
 function pay(G,k,v,to,why){if(v<=0)return true;if(G.cash[k]>=v){xfer(G,k,v,to);return true}
  G.debts.push({k,amt:v,to,why});lg(G,k,'no le alcanza: debe '+$(v)+' pesos a '+pn(G,to)+(why?' ('+why+')':''));return false}
 function settle(G){while(G.debts.length){const d=G.debts[0];if(G.cash[d.k]<d.amt)return;xfer(G,d.k,d.amt,d.to);G.debts.shift();lg(G,d.k,'pagó lo que debía ('+$(d.amt)+' pesos)')}}
@@ -76,7 +82,7 @@ function land(R,k,x){const G=R.G,i=G.pos[k],s=B[i];
  if(s.t=='tax'){lg(G,k,'paga '+$(s.v)+' pesos de '+s.n);pay(G,k,s.v,-2,s.n);return}
  if(s.t=='s'||s.t=='c')return card(R,k,s.t,x);
  if(s.t=='gtj')return toJail(G,k);
- if(s.t=='free'&&G.o.pot&&G.pot){G.cash[k]+=G.pot;lg(G,k,'se lleva el bote de vacaciones: '+$(G.pot)+' pesos');G.pot=0}}
+ if(s.t=='free'&&G.o.pot&&G.pot){G.cash[k]+=G.pot;lg(G,k,'se lleva el bote de vacaciones: '+$(G.pot)+' pesos');G.pot=0;G.pb=BIL.map(()=>0)}}
 function card(R,k,d,x){const G=R.G;reshuf(G,k,d);const id=G.dk[d].shift(),c=D.cards[d][id];G.card={d,id,k,n:(G.cn=(G.cn||0)+1)};
  lg(G,k,'sacó '+(d=='s'?'Suerte':'Comunidad')+': '+c.t);if(c.jf)G.jfc[k].push(d);else disc(G,d,id);reshuf(G,k,d);if(c.jf)return;
  if(c.go!=null){moveTo(G,k,c.go,true);return land(R,k,x)}

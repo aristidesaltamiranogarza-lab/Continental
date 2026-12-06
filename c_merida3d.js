@@ -311,7 +311,7 @@ function tfx3(k,T,now){let e=TF[k];T.scale.set(1,1,1);if(!anim[k])T.position.y=.
  else if(e.k=='quiebra'){const w=Math.min(1,v/.35),f=Math.max(0,(v-.35)/.65);T.rotation.z=w*w*Math.PI/2*.9;T.position.y-=f*f*1.2;T.scale.setScalar(Math.max(.01,1-f*.6))}}
 let mz=null;
 function sync(G,sel){if(ready&&theme&&MK!==D.key){MK=D.key;topMat.map=boardTex(theme);topMat.needsUpdate=true;if(window.MTAB)MTAB.n(NB());dynKey='';shownPos.length=0}   // otro mapa: tablero nuevo
- G0=G;if(mz)mz.sync(G);
+ G0=G;if(mz)mz.sync(G);if(ready&&window.MBOT)MBOT.s3(THREE,SC,G,wake);   // bote con billetes en el centro
  G.players.forEach((_,k)=>{if(!toks[k]){toks[k]=piece(k);wasBk[k]=G.bk[k]?1:0;toks[k].visible=!G.bk[k];SC.add(toks[k]);arrs[k]=arrow(k);SC.add(arrs[k]);arrs[k].visible=!G.bk[k];shownPos[k]=G.pos[k];const [x,z]=slot(k,G);toks[k].position.set(x,.1,z);anim[k]=null}
   if(!G.bk[k]){wasBk[k]=0;toks[k].visible=arrs[k].visible=true}else if(!wasBk[k]){wasBk[k]=1;if(RMo())toks[k].visible=arrs[k].visible=false;else{react(k,'quiebra');setTimeout(()=>{if(G0&&G0.bk[k])toks[k].visible=arrs[k].visible=false},1500)}}const t=G.pos[k];
   if(shownPos[k]!==t){const N=NB(),J=JL(),Q=GJ(),d=(t-shownPos[k]+N)%N,path=[];let cop=null;
@@ -364,7 +364,7 @@ const amp=now=>Math.max(0,Math.min(1,(awake-now)/500));
 function busy(now){return anim.some(Boolean)||HFX.length>0||BL.some(m=>m.visible)||!!FT||now-rollT<DR+900||(SHK&&now-SHK<750)||(window.POLI&&POLI.on())||(window.MFX&&MFX.activo&&MFX.activo())
  ||VK.some(q=>Math.abs(VT[q]-VW[q])>1e-3)||Math.abs(fitD-fitV)>.01}
 function loop(now){raf=0;if(!shown)return;raf=requestAnimationFrame(loop);const dt=Math.min(100,now-(tPrev||now));tPrev=now;
- if(busy(now))wake(1200);else if(now>awake+60&&!rzF&&now-tRep<1500)return;tRep=now;   // en reposo, un cuadro cada 1.5 s por si algo borró el lienzo (pantalla negra)
+ if(busy(now))wake(1200);else if(now>awake+60&&!rzF&&now-tRep<1500)return;tRep=now;if(window.MBOT)MBOT.paso(now);   // en reposo, un cuadro cada 1.5 s por si algo borró el lienzo (pantalla negra)
  if(shR&&cv.parentNode!==root){if(document.documentElement.classList.contains('h3on')||document.documentElement.classList.contains('sala3d'))return;root.prepend(cv);W=0}   // el lienzo de la casa pasa a la mesa
  if(rzF){rzF=0;const b=root.getBoundingClientRect();if(Math.abs(b.width-W)>1||Math.abs(b.height-H)>1)resize()}
  try{step(now,dt);applyCam();temblor(now);

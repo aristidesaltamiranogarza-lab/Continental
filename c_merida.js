@@ -12,22 +12,17 @@ function ti(k){const ps=(typeof V!='undefined'&&V.players)||[],n=Math.max(ps.len
 const tk=k=>MIC.h(D.tok[ti(k)][1]);
 // elegir ficha en la sala de espera (SALA: botón Ficha); se recuerda para la próxima
 const fiMia=()=>{try{return localStorage.getItem('mr_ficha')||''}catch(e){return ''}};
-const fiTom=()=>new Set((V.players||[]).filter((p,j)=>j!==V.me&&!p.out&&p.fi).map(p=>p.fi));
+const fiTom=()=>new Set((V.players||[]).filter((p,j)=>j!==V.me&&!p.out&&p.fi&&p.fi!=='azar').map(p=>p.fi));
 function fiSel(id){try{localStorage.setItem('mr_ficha',id)}catch(e){}if(fiTom().has(id)||V.G)return;send({t:'fi',fi:id})}
+const esAzar=()=>((V.players||[])[V.me]||{}).fi==='azar';
 let fiPed='';function fiAuto(){const yo=(V.players||[])[V.me],q=fiMia();if(!yo||V.G||!q||yo.fi===q||fiPed===q||fiTom().has(q))return;fiPed=q;send({t:'fi',fi:q})}
-const ficha={key:()=>JSON.stringify((V.players||[]).map(p=>p.fi||''))+V.me,ico:()=>tk(V.me),
- html:()=>{const tom=fiTom(),mia=FI[ti(V.me)];return `<div class="sl-cajas sl-fi">${D.tok.map(([n,id],i)=>`<button class="sl-caja${id===mia?' on':''}" style="--f:var(--sl-c)"${tom.has(id)?' disabled':''} onclick="MR.fiSel('${id}')" aria-pressed="${id===mia}"><span class="ic"><i class="sl-spr" style="background-image:url(modelos/merida/fichas_ico.webp?v=2);background-position-x:${i*100/(D.tok.length-1)}%"></i></span><b>${esc(n)}</b></button>`).join('')}</div>`}};
+const ficha={key:()=>JSON.stringify((V.players||[]).map(p=>p.fi||''))+V.me,ico:()=>esAzar()&&window.UI?UI.ico('dado'):tk(V.me),
+ html:()=>{const tom=fiTom(),az=esAzar(),mia=az?'':FI[ti(V.me)];return `<div class="sl-cajas sl-fi ui-desl"><button class="sl-caja azar${az?' on':''}" style="--f:var(--sl-c)" onclick="MR.fiSel('azar')" aria-pressed="${az}"><span class="ic">${window.UI?UI.ico('dado'):''}</span><b>Al azar</b></button>${D.tok.map(([n,id],i)=>`<button class="sl-caja${id===mia?' on':''}" style="--f:var(--sl-c)"${tom.has(id)?' disabled':''} onclick="MR.fiSel('${id}')" aria-pressed="${id===mia}"><span class="ic"><i class="sl-spr" style="background-image:url(modelos/merida/fichas_ico.webp?v=2);background-position-x:${i*100/(D.tok.length-1)}%"></i></span><b>${esc(n)}</b></button>`).join('')}</div>`}};
 let aucEnd=0,aucId=-1,winN=-1;
 // ---- lobby y reglas ----
-const OPN=[['auc','Subasta si nadie compra'],['even','Construcción pareja'],['mort','Hipotecas (50% del precio)'],['dbl','x2 renta con grupo completo'],['pot','Bote de vacaciones'],['jr','Sin renta si el dueño está en la cárcel'],['qa','Abandono: sus propiedades se subastan']];
-function lobby(host){fiAuto();const o=V.opts||{},t=([k,n])=>host?`<button class="b g sm2${o[k]?' on':''}" onclick="send({t:'opts',o:{${k}:${!o[k]}}})">${n}: ${o[k]?'Sí':'No'}</button>`:`<div class="top">${n}: <b>${o[k]?'Sí':'No'}</b></div>`;
- const cs=[1000,1500,2000,2500,3000].map(v=>host?`<button class="b g sm2${o.cash==v?' on':''}" onclick="send({t:'opts',o:{cash:${v}}})">${$m(v)}</button>`:'').join('');
- // tablero: mapa (cuántas casillas) y juego de nombres, independientes
- const sel=(k,L,v)=>Object.keys(L).map(x=>host?`<button class="b g sm2${v==x?' on':''}" onclick="send({t:'opts',o:{${k}:'${x}'}})">${L[x].n}<small style="display:block;opacity:.7">${L[x].d}</small></button>`:(v==x?`<div class="top">${L[x].n} · <b>${L[x].d}</b></div>`:'')).join('');
- const ed=o.ed||'merida',es=Object.keys(D.ED).map(x=>host?`<button class="b g sm2${ed==x?' on':''}" onclick="send({t:'opts',o:{ed:'${x}',tema:'${D.ED[x].tema}'}})">${D.ED[x].n}<small style="display:block;opacity:.7">${D.ED[x].d}</small></button>`:(ed==x?`<div class="top">${D.ED[x].n} · <b>${D.ED[x].d}</b></div>`:'')).join('');
- const mp=`<div class="box"><b>Edición</b><br>${es}</div><div class="box"><b>Tablero</b>${window.MMINI?MMINI.html(D,o.mapa||'clasico',o.tema||'merida'):'<br>'}${sel('mapa',D.MAPAS,o.mapa||'clasico')}</div>`;
- return mp+`<div class="box"><b>Reglas de esta sala</b><br>${OPN.map(t).join('')}${D.RX?`<div class="top"><b>Reglas extra</b></div>`+D.RX.op.map(([k,n])=>[k,D.RX.n(n,ed)]).map(t).join(''):''}<div class="top">Dinero inicial: <b>${$m(o.cash)}</b></div>${cs}<div class="top">Duración: <b>${o.tl?o.tl+' min (gana la mayor fortuna)':'Hasta que quede uno'}</b></div>${host?[0,30,45,60].map(v=>`<button class="b g sm2${(o.tl||0)==v?' on':''}" onclick="send({t:'opts',o:{tl:${v}}})">${v?v+' min':'Sin límite'}</button>`).join(''):''}</div>`
-  +(host?`<div class="box"><b>Bots</b><br><button class="b g sm2" ${V.players.length>=6?'disabled':''} onclick="send({t:'addbot'})">Agregar bot</button><div class="top">Juegan solos. Para quitar uno, usa «Expulsar» en la lista.</div></div><button class="b" ${V.players.length<2?'disabled':''} onclick="send({t:'start'})">Empezar partida</button><div class="top">De 2 a 6 jugadores.</div>`:'')}
+// el menú lo arma c_merida_sala.js (MRLOB); aquí solo van Bots y Empezar, que SALA saca a su lugar
+function lobby(host){fiAuto();const o=V.opts||{},m=window.MRLOB?MRLOB.html({host:!!host,o,D,$m,fichas:ficha.html()}):'';
+ return m+(host?`<div class="box"><b>Bots</b><br><button class="b g sm2" ${V.players.length>=6?'disabled':''} onclick="send({t:'addbot'})">Agregar bot</button></div><button class="b" ${V.players.length<2?'disabled':''} onclick="send({t:'start'})">Empezar partida</button><div class="top">De 2 a 6 jugadores.</div>`:'')}
 const rules=`<details><summary>Reglas</summary>Juego de compra y renta. Gana el último que no quiebre. Todos empiezan con el dinero de la sala (normalmente $1,500) y cobran $200 cada vez que pasan por la Salida.
  En tu turno tiras dos dados y avanzas. Si caes en una propiedad sin dueño puedes comprarla; si no, se subasta (si la regla está prendida). Si tiene dueño, le pagas renta.
  Con todas las colonias de un grupo puedes construir casas (hasta 4) y después un hotel: la renta sube mucho. Las rutas (Va y Ven o trenes) cobran $25, $50, $100 o $200 según cuántas tenga el dueño. Los servicios (luz y agua) cobran 4 veces los dados (10 veces si el dueño tiene las dos).
@@ -38,7 +33,7 @@ function body(){return '<p style="padding:16px">No se pudo mostrar la partida. R
 setInterval(()=>{const e=document.getElementById('mraT');if(e)e.textContent=Math.max(0,Math.ceil((aucEnd-Date.now())/1000))},250);
 function after(){const G=V.G;if(!G)return;if(G.auc){if(G.auc.id!==aucId||G.auc.left>0){aucEnd=Date.now()+G.auc.left;aucId=G.auc.id}}}
 window.MR={D,B,GR,pc,tk,ti,fiSel,$m,bid:v=>{v=Math.floor(+v||0);if(v<=0)return;send({t:'bid',v})}};
-GM.merida={name:'Mérida en Venta',emoji:'',max:6,rules,lobby,ficha,body,face:()=>({h:''}),fx:()=>true,after,
+GM.merida={name:'Mérida en Venta',emoji:'',max:6,rules,lobby,ficha,abre:1,body,face:()=>({h:''}),fx:()=>true,after,
  win:(n,fin)=>{if(!fin||winN===n.ln)return;winN=n.ln;const w=n.win,me=w===V.me;msfx('win');banner(me?'¡Ganaste!':''+(w>=0?n.players[w].name:'')+' ganó');confetti(me?90:35)},
  ev:e=>{if(/^ganó/.test(e.t)||/^¡Subasta/.test(e.t))banner((e.k>=0?V.G.players[e.k].name+' ':'')+e.t)}};
 })();

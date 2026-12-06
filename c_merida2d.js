@@ -129,7 +129,7 @@ window.M2={ok:()=>true,
  react:(k,kind,a)=>{if(ready&&shown)react(k,kind,a)},
  layout(i){ins=i;const s=Math.floor(Math.min(visW(),visH())*.98);if(s!==S0){const r=S0?s/S0:1;S0=s;wrap.style.width=wrap.style.height=s+'px';brd.style.setProperty('--u',(s/12)+'px');vt.x*=r;vt.y*=r;vw.x*=r;vw.y*=r}clampV();apply();kick()},
  theme(t){if(root&&root.dataset.t!==t){root.dataset.t=t;for(const img of root.querySelectorAll("img[data-art]"))img.src="modelos/merida/clasico-"+img.dataset.art+(t==="oscuro"?"-oscuro":"")+"-v2.png"}},follow(on){fol=on},
- sync(G,sel){if(ready&&MK!==MERD.key){remap();horno()}G0=G;if(mz)mz.sync(G);syncCells(G,sel);syncToks(G);syncDice(G);potEl.textContent=G.o.pot?'Bote: '+MR.$m(G.pot):'';kick()},
+ sync(G,sel){if(ready&&MK!==MERD.key){remap();horno()}G0=G;if(mz)mz.sync(G);syncCells(G,sel);syncToks(G);syncDice(G);if(window.MBOT)MBOT.h2(potEl,G);else potEl.textContent=G.o.pot?'Bote: '+MR.$m(G.pot):'';kick()},
  cam(c){if(c=='home')home();else if(c=='zi')zoomAt(cx(),cy(),vt.k*1.4);else if(c=='zo')zoomAt(cx(),cy(),vt.k/1.4)},
  look(k){const G=G0;if(!G||G.bk[k])return;const [x,z]=slot(k,G);if(vt.k>1.5&&Math.abs(vt.x+(x/12)*S0*vt.k)<8&&Math.abs(vt.y+(z/12)*S0*vt.k)<8)home();else lookAt(x,z,Math.max(vt.k,2.4))}};
 const css=document.createElement('style');css.textContent=`

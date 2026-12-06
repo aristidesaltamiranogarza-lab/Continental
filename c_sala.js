@@ -91,6 +91,8 @@ function pinta(g,v){const k=v.game,host=!!v.host,me=v.me;{const tp=$('slTip');if
    l.innerHTML=`<span>${es(m[1])}</span><span class="ui-sw"><input type="checkbox"${m[2]==='Sí'?' checked':''}${x.disabled?' disabled':''}><i></i></span>`;
    l.querySelector('input').setAttribute('onchange',x.getAttribute('onclick')||'');x.replaceWith(l)});
   aiTxt(d);sig.reglas=d.textContent.trim()||d.querySelector('select,input')?d.innerHTML:'';$('slRegB').hidden=!sig.reglas;if(!sig.reglas&&sub==='reglas')ver(null)}
+ // juegos con g.abre (Mérida): el menú de reglas y ficha se abre solo cada vez que llegas a la sala
+ if(g.abre&&sig.reglas&&!sig.ab&&!sub){sig.ab=1;ver('reglas')}
  subPinta();
  // gente: los de la sala se sientan en la mesa de la casa; la AI ocupa el resto
  const ps=v.players.map((p,i)=>Object.assign({i},p)).filter(p=>!p.out),n=ps.length,max=Math.max(n,(v.opts&&+v.opts.n)||g.max||6),libres=ai?Math.min(max,6)-n:0;

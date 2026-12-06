@@ -107,3 +107,4 @@ Pasos high (M1) y arte nuevo (M3): avisar antes y pedir aprobación del look.
 - 4 dic: M5.2 cámara viva (MCV). Sigue M2.
 - 4 dic: M2 hecho (casas, hotel y banco en Blender; dados de Colonos; billetes del banco). Sigue M1.
 - 4 dic: M1 hecho (marco, ranuras y placa horneados; MTAB). Sigue M3.
+- 5 dic: menú de la sala nuevo (c_merida_sala.js): se abre solo, ficha o al azar, básicas a la vista (hipotecas y construcción pareja prendidas) y «Más reglas» con «?»; x2 de renta siempre y fuera del menú; bote recibe la mitad de impuestos y multas y se ve con billetes en el centro (MBOT); miniatura del tablero arreglada (chocaba la clase .mc).
