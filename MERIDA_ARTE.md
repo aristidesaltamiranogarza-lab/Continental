@@ -65,14 +65,14 @@ Arreglos que suelen hacer falta: "en blanco y negro, solo grises", "mismo dibujo
 ## Casillas de la edición Mérida (5 dic, prompts para ChatGPT)
 CFE y JAPAY ya llevan su logo (modelos/merida/cfe.webp y japay.webp). Faltan los íconos de las demás casillas, del mismo tipo que los de la Clásica (clasico-ficha-*.png): un objeto solo, plano, contorno negro, fondo transparente. Guardar en arte_ref/ con el nombre de cada línea.
 Chat nuevo; pegar primero el ESTILO y después una línea por mensaje:
-> Vas a dibujar íconos para las casillas de un tablero de juego de mesa ambientado en Mérida, Yucatán. Todos con el mismo estilo: un solo objeto centrado, ilustración plana, contorno negro grueso y parejo, 2 o 3 colores planos de esta paleta (terracota #c4572e, verde salvia #7a9a6a, amarillo maíz #e8b84a, azul grisáceo #4f6d8a, crema #f4ecdc), sin degradados, texturas, brillos ni sombras, sin texto, letras ni números, FONDO TRANSPARENTE, sin recuadro ni marco. Imagen cuadrada, el objeto ocupa el 70% del ancho. Que se entienda a tamaño muy chico.
-1. merida-suerte.png: un signo de interrogación grande y grueso, terracota, con un pequeño sombrero de jipi blanco encima ladeado.
-2. merida-comunidad.png: un huacal de madera de mercado lleno de naranjas y una piña asomando.
-3. merida-predial.png: la fachada de una casita colonial yucateca (puerta y dos ventanas altas con arco, pared amarillo maíz) con un recibo de papel enrollado al frente.
-4. merida-sat.png: un recibo largo de papel con borde dentado y una pila de monedas al lado.
-5. merida-gas.png: un cilindro de gas LP de 30 kg, gris azulado, con su válvula arriba.
-6. merida-mazo-s.png (dorso de las cartas de Suerte): el mismo signo de interrogación con sombrero, más grande, sobre una trama sencilla de grecas mayas en terracota claro. Esta sí lleva fondo, rectangular vertical 5:7.
-7. merida-mazo-c.png (dorso de Comunidad): el huacal de naranjas, más grande, sobre la misma trama de grecas en verde salvia claro. Rectangular vertical 5:7.
+> Vas a dibujar íconos para las casillas de un juego de mesa. Todos con el mismo estilo: un solo objeto centrado, ilustración plana y simple, contorno negro grueso, 2 o 3 colores planos y cálidos, sin degradados, brillos ni sombras, sin texto, FONDO TRANSPARENTE, sin marco. Imagen cuadrada. Que se entienda a tamaño muy chico.
+1. merida-suerte.png: un signo de interrogación grande.
+2. merida-comunidad.png: un cofre de madera.
+3. merida-predial.png: una casita con un recibo al frente.
+4. merida-sat.png: un recibo largo y unas monedas.
+5. merida-gas.png: un tanque de gas.
+6. merida-mazo-s.png (dorso de Suerte): el mismo signo de interrogación, más grande, sobre fondo liso de color; vertical 5:7.
+7. merida-mazo-c.png (dorso de Comunidad): el mismo cofre, más grande, sobre fondo liso de otro color; vertical 5:7.
 Esquinas: las de arriba (Salida Mérida, Cárcel, Vacaciones Mérida, Policía), con el personaje.
 Arreglos que suelen hacer falta: "más simple, que se lea en chiquito", "mismo dibujo con fondo transparente", "contorno más grueso", "sin sombras".
 
