@@ -32,7 +32,7 @@ function loadCorners(th){
  });
 }
 // logo del Va y Ven en sus casillas (solo con nombres de Mérida); al cargar se rehace la textura del tablero
-let VYV=null;{const im=new Image();im.onload=()=>{VYV=im;for(const k in TX){TX[k].dispose();delete TX[k]}if(topMat&&theme&&D.tema==='merida'){topMat.map=boardTex(theme);topMat.needsUpdate=true;wake()}};im.src='modelos/merida/vayven.webp?v=2'}
+let VYV=null;const LOGO={};{const ld=(u,f)=>{const im=new Image();im.onload=()=>{f(im);for(const k in TX){TX[k].dispose();delete TX[k]}if(topMat&&theme&&D.tema==='merida'){topMat.map=boardTex(theme);topMat.needsUpdate=true;wake()}};im.src=u};ld('modelos/merida/vayven.webp?v=2',im=>VYV=im);ld('modelos/merida/cfe.webp',im=>LOGO.CFE=im);ld('modelos/merida/japay.webp',im=>LOGO.JAPAY=im)}
 let classicFontLoad;
 function boardTex(th){
  if(D.key==='clasico|clasica'&&document.fonts&&!classicFontLoad){
@@ -67,14 +67,14 @@ function boardTex(th){
   else if(!cor){
    symbol=us&&cornerArt[th]?.[s.t==='tax'&&s.v===200?'diamante':s.t==='tax'&&s.v===100?'lujo':s.t==='u'?(s.n===D.TEMAS.clasica.u[0]?'luz':'agua'):s.t];
    if(!symbol&&s.t=='r'&&VYV&&D.tema==='merida')symbol=VYV;
+   if(!symbol&&s.t=='u'&&D.tema==='merida')symbol=LOGO[s.n]||null;   // logos de CFE y JAPAY
    if(!symbol){MIC.draw(g,MIC.sq(s),0,-h/2+.34*K,70,P.tx);y+=.6*K}}
   const weight=us?500:800,family=us?'MonopolyInline,Arial,sans-serif':F;let fs=cor?40:31;g.font=`${weight} ${fs}px ${family}`;const mw=Math.max(...nm.split(' ').map(t=>g.measureText(t).width)),lim=w-22;if(mw>lim){fs=Math.floor(fs*lim/mw);g.font=`${weight} ${fs}px ${family}`}
   const L=wrapT(g,nm,lim);g.fillStyle=P.tx;
   if(symbol){
    const top=y+12+(L.length-.5)*fs*1.08+3,bottom=h/2-(s.p||s.v?47:9);
    const size=Math.max(0,Math.min(w*.87,bottom-top));
-   if(symbol===VYV){const sh=size*VYV.naturalHeight/VYV.naturalWidth;g.drawImage(symbol,-size/2,(top+bottom-sh)/2,size,sh)}   // el logo es ancho: mismo ancho que los íconos de la Clásica
-   else g.drawImage(symbol,-size/2,(top+bottom-size)/2,size,size);
+   {const r=symbol.naturalHeight/symbol.naturalWidth||1,sw=r>1?size/r:size,sh=sw*r;g.drawImage(symbol,-sw/2,(top+bottom-sh)/2,sw,sh)}   // logos anchos: mismo ancho que los íconos de la Clásica
   }
   if(cor){L.forEach((l,j)=>g.fillText(l,0,-h/2+40+j*fs*1.08));
    // el ícono va debajo del nombre (con nombres de 3 renglones se encimaba) y se achica si no cabe
@@ -323,7 +323,9 @@ function sync(G,sel){if(ready&&theme&&MK!==D.key){MK=D.key;topMat.map=boardTex(t
   else if(!anim[k]){const [x,z]=slot(k,G);toks[k].position.set(x,.1,z)}});
  if(G.rn!==rollN){if(rollN>=0){rollT=performance.now();dHit=0}rollN=G.rn;setDice(G.dice,G.d3)}
  rebuild(G);selI=sel;selM.visible=sel>=0;if(sel>=0){const [x,z]=cpos(sel),s=side(sel),w=TW(sel);selM.position.set(x,.106,z);selM.scale.set(s%2?1.5:w,s%2?w:1.5,1)}}
-function setDice(v,d3){dice.forEach((d,j)=>{if(d.userData.r){d.visible=!!d3;if(d3)MDR.cara(d,d3);return}const n=v[j]||1,m=d.material;d.visible=!j||!!v[1]||!v[0];if(d.userData.k){d.userData.q=CO3K.arriba(n,j?.35:-.2);return}m[2]=faces[n];m[3]=faces[7-n];const o=[1,2,3,4,5,6].filter(x=>x!==n&&x!==7-n);m[0]=faces[o[0]];m[1]=faces[7-o[0]];m[4]=faces[o[1]];m[5]=faces[7-o[1]]})}
+// cada tiro distinto: dirección de entrada, giro, punto de caída y vuelta final al azar (DJ[j], lo sortea setDice)
+const DJ=[];const az=(a,b)=>a+Math.random()*(b-a);
+function setDice(v,d3){const ang=az(-1.25,-.3);dice.forEach((_,j)=>{DJ[j]={ox:az(-.07,.07),oz:az(-.07,.07),yaw:az(-.35,.35),ang:ang+az(-.25,.25),ln:az(2.3,3.1),sx:az(.7,1.3),sy:az(.7,1.3),sz:az(.7,1.3)}});dice.forEach((d,j)=>{if(d.userData.r){d.visible=!!d3;if(d3)MDR.cara(d,d3);return}const n=v[j]||1,m=d.material;d.visible=!j||!!v[1]||!v[0];if(d.userData.k){d.userData.q=CO3K.arriba(n,(j?.35:-.2)+DJ[j].yaw);return}m[2]=faces[n];m[3]=faces[7-n];const o=[1,2,3,4,5,6].filter(x=>x!==n&&x!==7-n);m[0]=faces[o[0]];m[1]=faces[7-o[0]];m[4]=faces[o[1]];m[5]=faces[7-o[1]]})}
 // ---- dados con peso: entran girando, rebotan tres veces cada vez más bajo (golpe y sacudida leve en el primero) y caen ya en su cara;
 // en dobles sale un aro del color del jugador ----
 const DR=950,REB=[[0,.4,1.25],[.4,.68,.5],[.68,.86,.2],[.86,1,.06]];let dHit=0,dRing=null,dRT=-1e9;
@@ -334,9 +336,9 @@ function dados(now){const t=(now-rollT)/DR,G=G0;
    if(G&&G.dice[0]&&G.dice[0]===G.dice[1]){if(!dRing){dRing=new THREE.Mesh(new THREE.RingGeometry(.34,.5,48),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false}));dRing.rotation.x=-Math.PI/2;dRing.renderOrder=3;SC.add(dRing)}
     dRing.material.color.set(MR.pc(G.turn));dRT=now}}}}
  else dHit=t<1?dHit:0;
- dice.forEach((d,j)=>{const bx=j>1?1.3:1.05+(j?.3:-.3),bz=j>1?1.6:1.05+(j?-.24:.24),f=[0,j>1?.9:j?.35:-.2,0];
+ dice.forEach((d,j)=>{const r0=DJ[j]||{ox:0,oz:0,yaw:0,ang:-.785,ln:2.83,sx:1,sy:1,sz:1},bx=(j>1?.35:1.05+(j?.3:-.3))+r0.ox,bz=(j>1?.6:1.05+(j?-.24:.24))+r0.oz,f=[0,(j>1?.9:j?.35:-.2)+r0.yaw,0],ex=Math.cos(r0.ang)*r0.ln,ez=Math.sin(r0.ang)*r0.ln;
   if(t<1&&!RMo()){const q=1-Math.min(1,t/.86),r=REB.find(r=>t<r[1])||REB[3],v=(t-r[0])/(r[1]-r[0]),k=q*q*(1+j*.15);
-   d.position.set(bx+2*k+Math.sin(now/70+j)*.08*q,.36+r[2]*4*v*(1-v),bz-2*k+Math.cos(now/80+j)*.08*q);d.rotation.set(f[0]+k*(9+j*3),f[1]+k*(7-j*2),f[2]+k*(6+j*4));if(d.userData.q)d.quaternion.multiply(d.userData.q)}
+   d.position.set(bx+ex*k+Math.sin(now/70+j)*.08*q,.36+r[2]*4*v*(1-v),bz+ez*k+Math.cos(now/80+j)*.08*q);d.rotation.set(f[0]+k*(9+j*3)*r0.sx,f[1]+k*(7-j*2)*r0.sy,f[2]+k*(6+j*4)*r0.sz);if(d.userData.q)d.quaternion.multiply(d.userData.q)}
   else{d.position.set(bx,.36,bz);if(d.userData.q)d.quaternion.copy(d.userData.q);else d.rotation.set(f[0],f[1],f[2])}});
  if(dRing){const u=(now-dRT)/800;dRing.visible=u<1;if(u<1){dRing.position.set(1.05,.115,1.05);dRing.scale.setScalar(1+u*2.6);dRing.material.opacity=.9*(1-u)*(1-u)}}}
 // ---- cada cuadro: fichas que brincan casilla por casilla, flechas que rebotan, dados, cámara suave ----
