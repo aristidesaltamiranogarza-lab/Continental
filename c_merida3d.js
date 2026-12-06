@@ -32,7 +32,7 @@ function loadCorners(th){
  });
 }
 // logo del Va y Ven en sus casillas (solo con nombres de Mérida); al cargar se rehace la textura del tablero
-let VYV=null;const LOGO={};{const ld=(u,f)=>{const im=new Image();im.onload=()=>{f(im);for(const k in TX){TX[k].dispose();delete TX[k]}if(topMat&&theme&&D.tema==='merida'){topMat.map=boardTex(theme);topMat.needsUpdate=true;wake()}};im.src=u};ld('modelos/merida/vayven.webp?v=2',im=>VYV=im);ld('modelos/merida/cfe.webp',im=>LOGO.CFE=im);ld('modelos/merida/japay.webp',im=>{im.sc=.72;LOGO.JAPAY=im});ld('modelos/merida/gas.webp',im=>{im.sc=.72;LOGO.Gas=im});ld('modelos/merida/suerte.webp',im=>{im.sc=.8;LOGO.s=im});ld('modelos/merida/comunidad.webp',im=>{im.sc=.66;LOGO.c=im});ld('modelos/merida/predial.webp',im=>{im.sc=.8;LOGO['Impuesto predial']=im});ld('modelos/merida/sat.webp',im=>{im.sc=.8;LOGO['Pago al SAT']=im})}
+let VYV=null;const LOGO={};{const ld=(u,f)=>{const im=new Image();im.onload=()=>{f(im);for(const k in TX){TX[k].dispose();delete TX[k]}if(topMat&&theme&&D.tema==='merida'){topMat.map=boardTex(theme);topMat.needsUpdate=true;wake()}};im.src=u};ld('modelos/merida/vayven.webp?v=2',im=>VYV=im);ld('modelos/merida/cfe.webp',im=>LOGO.CFE=im);ld('modelos/merida/japay.webp',im=>{im.sc=.72;LOGO.JAPAY=im});ld('modelos/merida/gas.webp',im=>{im.sc=.72;LOGO.Gas=im});ld('modelos/merida/suerte.webp',im=>{im.sc=1;LOGO.s=im});ld('modelos/merida/comunidad.webp',im=>{im.sc=.9;LOGO.c=im});ld('modelos/merida/predial.webp',im=>{im.sc=.6;LOGO['Impuesto predial']=im});ld('modelos/merida/sat.webp',im=>{im.sc=.6;LOGO['Pago al SAT']=im})}
 let classicFontLoad;
 function boardTex(th){
  if(D.tema==='clasica'&&document.fonts&&!classicFontLoad){
@@ -60,7 +60,7 @@ function boardTex(th){
   if(cor){
    loadCorners(th);
    const art=cornerArt[th][i/D.L];
-   if(art){g.rotate(-side(i)*Math.PI/2);g.drawImage(art,-w*.46,-h*.46,w*.92,h*.92);g.restore();continue}
+   if(art){g.rotate(-side(i)*Math.PI/2);const z=i/D.L==2?1.1:1;g.drawImage(art,-w*.46*z,-h*.46*z,w*.92*z,h*.92*z);g.restore();continue}
   }
   let symbol,y=-h/2+20;const nm=s.n.toUpperCase();
   if(s.t=='p'){g.fillStyle=D.gcol[s.g];g.fillRect(-w/2,-h/2,w,.3*K);if(window.MTAB&&MTAB.banda)MTAB.banda(g,w,h,i);g.strokeRect(-w/2,-h/2,w,.3*K);y+=.3*K+8}

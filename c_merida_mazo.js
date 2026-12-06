@@ -38,15 +38,15 @@ function m3(THREE,SC,R){
  let classic=null;
  const deckImages={};
  function refreshBacks(){
-  const active=window.MERD?.key==='clasico|clasica';
+  const M=window.MERD,active=M?.key==='clasico|clasica'?'clasico':M?.tema==='merida'?'merida':'';   // dorsos ilustrados de la Clásica o de Mérida
   if(active===classic)return;
   classic=active;
   for(const d of ['s','c']){
-   const t=backT[d],paint=()=>{if(classic){t.image=deckImages[d];t.needsUpdate=true}};
+   const k=active+d,t=backT[d],paint=()=>{if(classic===active){t.image=deckImages[k];t.needsUpdate=true}};
    if(!active){t.image=backCv(d);t.needsUpdate=true;continue}
-   if(!deckImages[d]){
-    const img=deckImages[d]=new Image();img.onload=paint;img.src='modelos/merida/clasico-mazo-'+d+'.png';
-   }else if(deckImages[d].naturalWidth)paint();
+   if(!deckImages[k]){
+    const img=deckImages[k]=new Image();img.onload=paint;img.src=active=='merida'?'modelos/merida/merida-mazo-'+d+'.webp':'modelos/merida/clasico-mazo-'+d+'.png';
+   }else if(deckImages[k].naturalWidth)paint();
   }
  }
  const tr=trk(N3,(d,n,sh)=>{const s=S[d];s.dn=n;if(sh&&!RM())s.shT=performance.now();else lay(s,-1)});
@@ -81,7 +81,7 @@ const css=document.createElement('style');css.textContent=`
 .m2k{position:absolute;inset:0;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*.04);border-radius:calc(var(--u)*.12);border:calc(var(--u)*.045) solid #18201b;color:#18201b;
  transform:translate(calc(var(--u)*.024*var(--i)),calc(var(--u)*-.024*var(--i))) rotate(var(--r));box-shadow:calc(var(--u)*.03) calc(var(--u)*.04) 0 rgba(0,0,0,.22)}
 .m2deck.s .m2k{background:#f7a21b}.m2deck.c .m2k{background:#5bb4ec}
-.m2us .m2deck.s .m2k{background:white url("modelos/merida/clasico-mazo-s.png") center/100% 100%}.m2us .m2deck.c .m2k{background:white url("modelos/merida/clasico-mazo-c.png") center/100% 100%}.m2us .m2k>*{visibility:hidden}
+.m2us .m2deck.s .m2k{background:white url("modelos/merida/clasico-mazo-s.png") center/100% 100%}.m2us .m2deck.c .m2k{background:white url("modelos/merida/clasico-mazo-c.png") center/100% 100%}.m2us .m2k>*{visibility:hidden}.m2mer .m2deck.s .m2k{background:white url("modelos/merida/merida-mazo-s.webp") center/100% 100%}.m2mer .m2deck.c .m2k{background:white url("modelos/merida/merida-mazo-c.webp") center/100% 100%}.m2mer .m2k>*{visibility:hidden}
 .m2k span{font-size:calc(var(--u)*.42);line-height:1;display:flex}.m2k b{font-weight:900;font-size:calc(var(--u)*.18);text-transform:uppercase;letter-spacing:.08em}
 .m2deck.shuf .m2k{animation:mzsh .7s ease-in-out}.m2deck .m2k:nth-child(odd){--sd:-1}.m2deck .m2k:nth-child(even){--sd:1}
 @keyframes mzsh{50%{translate:calc(var(--sd)*var(--u)*1.05) 0}}
