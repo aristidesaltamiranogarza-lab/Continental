@@ -32,7 +32,7 @@ function loadCorners(th){
  });
 }
 // logo del Va y Ven en sus casillas (solo con nombres de Mérida); al cargar se rehace la textura del tablero
-let VYV=null;const LOGO={};{const ld=(u,f)=>{const im=new Image();im.onload=()=>{f(im);for(const k in TX){TX[k].dispose();delete TX[k]}if(topMat&&theme&&D.tema==='merida'){topMat.map=boardTex(theme);topMat.needsUpdate=true;wake()}};im.src=u};ld('modelos/merida/vayven.webp?v=2',im=>VYV=im);ld('modelos/merida/cfe.webp',im=>LOGO.CFE=im);ld('modelos/merida/japay.webp',im=>LOGO.JAPAY=im);ld('modelos/merida/suerte.webp',im=>{im.sc=.8;LOGO.s=im});ld('modelos/merida/comunidad.webp',im=>{im.sc=.66;LOGO.c=im});ld('modelos/merida/predial.webp',im=>{im.sc=.8;LOGO['Impuesto predial']=im});ld('modelos/merida/sat.webp',im=>{im.sc=.8;LOGO['Pago al SAT']=im})}
+let VYV=null;const LOGO={};{const ld=(u,f)=>{const im=new Image();im.onload=()=>{f(im);for(const k in TX){TX[k].dispose();delete TX[k]}if(topMat&&theme&&D.tema==='merida'){topMat.map=boardTex(theme);topMat.needsUpdate=true;wake()}};im.src=u};ld('modelos/merida/vayven.webp?v=2',im=>VYV=im);ld('modelos/merida/cfe.webp',im=>LOGO.CFE=im);ld('modelos/merida/japay.webp',im=>{im.sc=.72;LOGO.JAPAY=im});ld('modelos/merida/gas.webp',im=>{im.sc=.72;LOGO.Gas=im});ld('modelos/merida/suerte.webp',im=>{im.sc=.8;LOGO.s=im});ld('modelos/merida/comunidad.webp',im=>{im.sc=.66;LOGO.c=im});ld('modelos/merida/predial.webp',im=>{im.sc=.8;LOGO['Impuesto predial']=im});ld('modelos/merida/sat.webp',im=>{im.sc=.8;LOGO['Pago al SAT']=im})}
 let classicFontLoad;
 function boardTex(th){
  if(D.tema==='clasica'&&document.fonts&&!classicFontLoad){
