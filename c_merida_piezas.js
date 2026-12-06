@@ -12,12 +12,12 @@ function blob(sx,sz,op){if(!BT){const c=document.createElement('canvas');c.width
  const m=new T.Mesh(BG.p||(BG.p=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2)),new T.MeshBasicMaterial({map:BT,color:0x1a0e05,transparent:true,opacity:op,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
  m.scale.set(sx,1,sz);m.renderOrder=1;return m}
 function malla(k){const m=new T.Mesh(GEO[k],MAT);m.castShadow=true;m.receiveShadow=k=='banco';return m}
-const clasica=()=>{const G=window.V&&V.G;return !!(G&&G.o&&G.o.ed==='clasica')};   // Clásica: las primitivas de house() (c_merida3d.js)
+const clasica=()=>{const G=typeof V!='undefined'&&V&&V.G;return !!(G&&G.o&&G.o.ed==='clasica')};   // Clásica: las primitivas de house() (c_merida3d.js)
 function casa(hotel){if(!GEO||clasica())return null;const g=new T.Group();g.add(malla(hotel?'hotel':'casa'));const b=hotel?blob(.56,.34,.78):blob(.3,.3,.78);b.position.y=-.008;g.add(b);g.userData.hz=!!hotel;g.userData.glb=1;return g}
 // nivel arriba del hotel (regla hac): Hacienda en Mérida, Rascacielos en la Clásica; en las dos ediciones
 function hac(){if(!GEO||!GEO.hacienda)return null;const k=clasica()?'rascacielos':'hacienda',g=new T.Group();g.add(malla(k));const b=k=='hacienda'?blob(.64,.36,.78):blob(.4,.34,.78);b.position.y=-.008;g.add(b);g.userData.hz=true;g.userData.glb=1;g.userData.hac=1;return g}
 // cambia en su lugar las casas de primitivas que ya estaban en el tablero
-function cambia(dyn){if(!GEO||!dyn||clasica())return;dyn.children.forEach(o=>{if(o.userData.hz==null||o.userData.glb||o.userData.hac0)return;while(o.children.length)o.remove(o.children[0]);o.add(malla(o.userData.hz?'hotel':'casa'));const b=o.userData.hz?blob(.56,.34,.78):blob(.3,.3,.78);b.position.y=-.008;o.add(b);o.userData.glb=1})}
+function cambia(dyn){if(!GEO||!dyn)return;dyn.children.forEach(o=>{if(o.userData.hac0){const q=hac();if(!q)return;o.userData.hac0=0;o.scale.setScalar(1);while(o.children.length)o.remove(o.children[0]);while(q.children.length)o.add(q.children[0]);o.userData.glb=1;return}if(clasica()||o.userData.hz==null||o.userData.glb)return;while(o.children.length)o.remove(o.children[0]);o.add(malla(o.userData.hz?'hotel':'casa'));const b=o.userData.hz?blob(.56,.34,.78):blob(.3,.3,.78);b.position.y=-.008;o.add(b);o.userData.glb=1})}
 function banco(){if(BK||!GEO||!SC)return;BK=malla('banco');BK.position.set(BX,BY,BZ);BK.rotation.y=Math.PI/4;BK.scale.setScalar(BS);const b=blob(.85,.6,.7);b.position.y=.001;BK.add(b);SC.add(BK)}
 function m3(THREE,sc,r,ca,listo){T=THREE;SC=sc;R=r;CA=ca;if(GEO){banco();return}if(!window.CGLB||m3.p)return;
  if(!BT)blob(1,1,0);m3.p=CGLB.cargador().then(L=>L.loadAsync('modelos/merida/piezas.glb?v=2')).then(gl=>{GEO={};gl.scene.traverse(o=>{if(o.isMesh){const k=o.name.replace(/\d+$/,'');o.geometry.clearGroups();GEO[k]=o.geometry}});

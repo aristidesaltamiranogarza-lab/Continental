@@ -208,7 +208,7 @@ function ola(now){if(!spG||!spots)return;const sp=spots.w!='h'&&spots.w!='c';con
  spG.children.forEach(m=>{if(m.userData.bob!=null){m.position.y=m.userData.bob+(RM?.05:.07+.045*Math.sin(now*.005));return}const d=m.userData.ola;if(d==null||anim.some(a=>a.o===m))return;let a=0;if(!RM){const w=((now/2200-d/dm*.55)%1+1)%1;a=w<.3?Math.sin(w/.3*PI):0}
   if(sp){m.material.opacity=.55+.45*a;m.scale.setScalar(.3*(1+.45*a))}else m.scale.copy(m.userData.s0).multiplyScalar(1+(spots.w=='c'?.25:.1)*a)})}
 // ---------- personajes ----------
-function gente(){if(!window.MPJ||!mesa||!G0)return;const P=(window.V&&V.players)||[],n=G0.players.length,L=[];
+function gente(){if(!window.MPJ||!mesa||!G0)return;const P=(typeof V!='undefined'&&V&&V.players)||[],n=G0.players.length,L=[];
  for(let k=0;k<n;k++){const i=seatDe(k);if(i)L.push({i,k,cod:(P[k]&&P[k].av)||MPJ.codigo(P[k]&&P[k].name)})}
  if(MPJ.sync(mesa,L,{dorso:K.dorso(),listo:()=>{if(shown&&G0)gente()}}))L.forEach(x=>MPJ.cartas(x.i,(G0.nres&&G0.nres[x.k])||0));dirty=4}
 // ---------- dados: salen del lugar de quien tira y se quedan en el fieltro ----------
