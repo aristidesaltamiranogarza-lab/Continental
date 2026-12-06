@@ -86,12 +86,7 @@ def cara_alta(n):
     for q, wl in ((4.2, .03), (4.08, .012)):                               # filete doble alrededor del centro
         for (x, y, sx, sy) in ((0, q, 2 * q + wl, wl), (0, -q, 2 * q + wl, wl), (q, 0, wl, 2 * q), (-q, 0, wl, 2 * q)): caja_bm(bm, x, y, sx, sy, ZC - .02, ZC + .007, bev=.005, seg=2)
     # placa del logotipo: ya no se hornea (boardTex la dibuja a 45° y de otro tamaño; su orilla salía como una línea)
-    for s in (-1, 1):                                                           # marcos de los mazos (y su ventana)
-        x, y = s * P3, -s * P3; W, H, t = 1.55 + .16, 1.0 + .16, .05     # carta 1.55×1 (CW×CD de c_merida_mazo.js)
-        for (ox, oy, sx, sy) in ((0, H / 2 - t / 2, W, t), (0, -H / 2 + t / 2, W, t), (W / 2 - t / 2, 0, t, H), (-W / 2 + t / 2, 0, t, H)):
-            c, sn = math.cos(math.radians(45)), math.sin(math.radians(45))
-            rx, ry = ox * c - oy * sn, ox * sn + oy * c
-            caja_bm(bm, x + rx, y + ry, sx, sy, ZC - .03, ZC + .015, rot=45, bev=.018, seg=2)
+    # marcos de los mazos: ya no se hornean (se veían como recuadros junto a las pilas)
     o = obj_bm(bm, 'cara_alta')   # plano: el sombreado suave tuerce las normales que se hornean
     return o
 
