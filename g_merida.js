@@ -27,7 +27,7 @@ function start(R){const o=Object.assign({},OPTS,R.opts,{dbl:true});U(o);const n=
   debts:[],auc:null,aq:[],trade:null,card:null,dk:{s:shuf([...Array(16).keys()]),c:shuf([...Array(16).keys()])}};
  lg(R.G,-1,'cada quien tira un dado: el más alto empieza')}
 // ---- reglas extra ----
-const RX=D.RX,EDn=(G,x)=>RX.n(x,G.o.ed),eqk=(G,k)=>G.eq?k%2:k,comp=(G,a,b)=>G.eq&&a!==b&&a%2===b%2;
+const RX=D.RX,EDn=(G,x)=>RX.n(x,G.o.ed),hacR=v=>Math.round(v*RX.HACX/10)*10,eqk=(G,k)=>G.eq?k%2:k,comp=(G,a,b)=>G.eq&&a!==b&&a%2===b%2;
 const lv=(G,j)=>G.hs[j]+(G.hd&&G.hd[j]?1:0);
 function misiones(n){const L=shuf([...RX.mis.keys()]);return [...Array(n)].map((_,k)=>({i:L[k%L.length],ok:0}))}
 function misOk(G,k,id){const P=G.own.map((o,i)=>o===k?i:-1).filter(i=>i>=0);
@@ -66,7 +66,7 @@ const full=(G,g,o)=>GR[g].every(j=>G.own[j]===o);
 function rent(G,i,x){const s=B[i],o=G.own[i];
  if(s.t=='r')return 25*2**(RR.filter(j=>G.own[j]===o).length-1)*(x.x2?2:1);
  if(s.t=='u')return x.sum*(x.u10||UU.every(j=>G.own[j]===o)?10:4);
- const h=G.hs[i],v=h?s.r[h]*(h==5&&G.hd&&G.hd[i]?2:1):s.r[0]*(G.o.dbl&&full(G,s.g,o)?2:1);return G.ev&&G.ev.t=='nor'&&G.ev.g===s.g?Math.round(v/20)*10:v}
+ const h=G.hs[i],v=h?(h==5&&G.hd&&G.hd[i]?hacR(s.r[5]):s.r[h]):s.r[0]*(G.o.dbl&&full(G,s.g,o)?2:1);return G.ev&&G.ev.t=='nor'&&G.ev.g===s.g?Math.round(v/20)*10:v}
 // ---- moverse y caer ----
 // números para el resumen final: renta pagada (rp) y cobrada (rr) por jugador, lo que cobró cada colonia (ern) y veces en la cárcel (jl)
 const SX=G=>G.sx||(G.sx={rp:[],rr:[],ern:{},jl:[]}),sxa=(o,k,v)=>{o[k]=(o[k]||0)+v};
@@ -93,7 +93,7 @@ function card(R,k,d,x){const G=R.G;reshuf(G,k,d);const id=G.dk[d].shift(),c=D.ca
  if(c.pay)pay(G,k,c.pay,-2,'carta');
  if(c.each)alive(G).filter(o=>o!==k).forEach(o=>pay(G,k,c.each,o,'carta'));
  if(c.all)alive(G).filter(o=>o!==k).forEach(o=>pay(G,o,c.all,k,'carta'));
- if(c.rep){let v=0;G.own.forEach((o,i)=>{if(o===k&&G.hs[i])v+=G.hs[i]==5?c.rep[1]*(G.hd&&G.hd[i]?2:1):G.hs[i]*c.rep[0]});if(v){lg(G,k,'paga '+$(v)+' pesos de reparaciones');pay(G,k,v,-2,'reparaciones')}}}
+ if(c.rep){let v=0;G.own.forEach((o,i)=>{if(o===k&&G.hs[i])v+=G.hs[i]==5?(G.hd&&G.hd[i]?hacR(c.rep[1]):c.rep[1]):G.hs[i]*c.rep[0]});if(v){lg(G,k,'paga '+$(v)+' pesos de reparaciones');pay(G,k,v,-2,'reparaciones')}}}
 function roll(R,k){const G=R.G,a=1+Math.random()*6|0,b=1+Math.random()*6|0,d=a===b,c3=G.o.tri&&!G.jail[k]?1+Math.random()*6|0:0;G.dice=[a,b];G.d3=c3?Math.min(c3,4):0;G.rn++;G.card=null;G.again=false;G.vq=0;
  lg(G,k,'tiró '+a+' y '+b+(d?' (dobles)':''));G.st='end';
  if(G.jail[k]){if(d){G.jail[k]=0;lg(G,k,'sacó dobles y sale de la cárcel')}
@@ -159,7 +159,7 @@ function manage(G,i,t,q){const s=B[q];if(!s||G.own[q]!==i)return 'Esa propiedad 
   G.cash[i]-=c;G.mg[q]=0;lg(G,i,'deshipotecó '+s.n+' ('+$(c)+' pesos)');return}
  if(s.t!='p')return 'Solo se construye en las colonias.';const g=GR[s.g],hc=D.hc[s.g],hs=g.map(j=>G.hs[j]);
  const cap=G.o.hac?6:5,L_=j=>lv(G,j),lvs=g.map(L_),hd=G.hd||(G.hd=Array(NB).fill(0)),HN=EDn(G,RX.hac).toLowerCase();
- const sube=j=>{if(G.hs[j]<5)G.hs[j]++;else hd[j]=1},cu=j=>L_(j)>=5?2*hc:hc,que=j=>L_(j)==6?'puso una '+HN+' en ':L_(j)==5?'puso hotel en ':'construyó una casa en ';
+ const sube=j=>{if(G.hs[j]<5)G.hs[j]++;else hd[j]=1},cu=j=>L_(j)>=5?2*hc:hc,que=j=>L_(j)==6?'puso '+EDn(G,RX.hacU)+' '+HN+' en ':L_(j)==5?'puso hotel en ':'construyó una casa en ';
  if(t=='buildg'){if(!full(G,s.g,i))return 'Necesitas todas las colonias del grupo.';if(g.some(j=>G.mg[j]))return 'Hay una colonia hipotecada en el grupo.';
   const mn=Math.min(...lvs);if(mn>=cap)return cap==6?'Ya tienen '+HN+'.':'Ya tienen hotel.';const L=g.filter(j=>L_(j)==mn),c=L.reduce((a,j)=>a+cu(j),0);if(G.cash[i]<c)return 'Subir todas cuesta '+$(c)+' pesos.';
   G.cash[i]-=c;L.forEach(sube);lg(G,i,que(L[0])+L.map(j=>B[j].n).join(', ')+' ('+$(c)+' pesos)');return}
@@ -168,7 +168,7 @@ function manage(G,i,t,q){const s=B[q];if(!s||G.own[q]!==i)return 'Esa propiedad 
   if(G.o.even&&L_(q)>Math.min(...lvs))return 'Construye parejo: primero en las otras del grupo.';
   const c=cu(q);if(G.cash[i]<c)return (L_(q)==5?'La '+HN:'Una casa aquí')+' cuesta '+$(c)+' pesos.';G.cash[i]-=c;sube(q);lg(G,i,que(q)+s.n);return}
  if(!G.hs[q])return 'No tiene casas.';if(G.o.even&&L_(q)<Math.max(...lvs))return 'Vende parejo: primero en las otras del grupo.';
- if(hd[q]){hd[q]=0;G.cash[i]+=hc;lg(G,i,'vendió la '+HN+' de '+s.n+' ('+$(hc)+' pesos)');return}
+ if(hd[q]){hd[q]=0;G.cash[i]+=hc;lg(G,i,'vendió '+EDn(G,RX.hacL)+' '+HN+' de '+s.n+' ('+$(hc)+' pesos)');return}
  G.hs[q]--;G.cash[i]+=hc/2;lg(G,i,'vendió '+(G.hs[q]==4?'el hotel':'una casa')+' de '+s.n+' ('+$(hc/2)+' pesos)')}
 // ---- acciones ----
 function act(R,tok,m){const G=R.G,i=R.players.findIndex(p=>p.tok==tok),t=m.t;

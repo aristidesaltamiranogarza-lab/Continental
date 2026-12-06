@@ -110,9 +110,9 @@ D.use=function(o){o=o||{};const mapa=MAPAS[o.mapa]?o.mapa:'clasico',tema=TEMAS[o
  D.jail=A.jail;D.gtj=A.gtj;D.NB=A.NB;D.L=A.L;D.key=k;D.mapa=mapa;D.tema=tema;D.lema=TEMAS[tema].lema||'';return true};
 // reglas extra (g_merida.js las aplica; c_merida.js y c_merida_reglas.js las nombran). Cada nombre: [Mérida, Clásica]
 D.RX={
- op:[['tri',['Dado Express','Dado Express']],['hac',['Hacienda arriba del hotel','Mansión arriba del hotel']],['via',['Viajar entre rutas ($50)','Viajar entre estaciones ($50)']],
+ op:[['tri',['Dado Express','Dado Express']],['hac',['Hacienda arriba del hotel','Rascacielos arriba del hotel']],['via',['Viajar entre rutas ($50)','Viajar entre estaciones ($50)']],
   ['eve',['Eventos de temporada','Eventos de temporada']],['pre',['Préstamo del banco','Préstamo del banco']],['mis',['Misiones secretas','Misiones secretas']],['eq',['Equipos (4 o 6 jugadores)','Equipos (4 o 6 jugadores)']]],
- tri:['Dado Express','Dado Express'],hac:['Hacienda','Mansión'],
+ tri:['Dado Express','Dado Express'],hac:['Hacienda','Rascacielos'],hacU:['una','un'],hacL:['la','el'],HACX:1.5,
  ev:{nor:['Temporada de nortes','Temporada de lluvias'],fie:['Noche Blanca','Día de feria']},
  PRE:500,PREP:600,VIA:50,MIS$:300,FIE:50,
  mis:[{id:'r2',t:['Ten 2 rutas del Va y Ven','Ten 2 estaciones']},{id:'grp',t:['Completa un grupo de colonias','Completa un grupo de calles']},{id:'u2',t:['Ten los 2 servicios','Ten los 2 servicios']},

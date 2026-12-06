@@ -45,7 +45,7 @@ const H=(o,D)=>{const free=(D.board.find(s=>s.t=='free')||{}).n||'Vacaciones',ed
   jr:['Sin renta en la cárcel','Si el dueño está en la cárcel, no cobra renta.'],
   qa:['Abandono a subasta','Si alguien se va, sus propiedades se subastan en vez de volver al banco.'],
   tri:['Dado Express','Un tercer dado: 1 a 3 suma pasos; la flecha te lleva a la siguiente propiedad sin dueño.'],
-  hac:[hn,`Con hotel en todo el grupo puedes poner una ${hn}: cuesta el doble y cobra el doble.`],
+  hac:[hn,ed=='clasica'?'Con hoteles en todo el grupo, levanta un Rascacielos encima de un hotel: cuesta dos casas y cobra 1.5 veces la renta del hotel.':'Con hoteles en todo el grupo, convierte un hotel en Hacienda: cuesta dos casas y cobra 1.5 veces la renta del hotel.'],
   via:[ed=='clasica'?'Viajar entre estaciones':'Viajar entre rutas',`Si caes en una ${ed=='clasica'?'estación':'ruta'} tuya, pagas $${RX.VIA} y saltas a otra.`],
   eve:['Eventos','Cada ronda puede pasar algo: renta a la mitad en un grupo, o fiesta en la que su dueño cobra $'+RX.FIE+' a cada quien.'],
   pre:['Préstamo del banco',`Te prestan $${RX.PRE} y pagas $${RX.PREP} al pasar por la Salida. Uno a la vez.`],
