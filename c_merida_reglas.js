@@ -19,7 +19,7 @@ const css=document.createElement('style');css.textContent=`
 .mr-rx .mr-bt{cursor:pointer;font:inherit;color:inherit;font-weight:700}
 .mr-rx .mr-ev{border-left:4px solid var(--c,#999)}
 .mr-rx .mr-ok{opacity:.65;text-decoration:line-through}
-.mu-die.mr-d3{animation:mrIn .5s cubic-bezier(.2,1.4,.4,1) both}
+.mu-die.mr-d3 rect{fill:#d7261e;stroke:#7d1410}.mu-die.mr-d3 circle,.mu-die.mr-d3 circle.r{fill:#fff}.mu-die.mr-tx{color:#fff}.mu-die.mr-d3{animation:mrIn .5s cubic-bezier(.2,1.4,.4,1) both}
 .mu-die.mr-tx path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .mr-via{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin-top:8px}
 .mr-via .mu-b{border-left:4px solid var(--c,transparent)}

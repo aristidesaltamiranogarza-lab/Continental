@@ -44,7 +44,7 @@ const H=(o,D)=>{const free=(D.board.find(s=>s.t=='free')||{}).n||'Vacaciones',ed
   pot:['Bote de vacaciones',`La mitad de impuestos y multas se junta en el centro; quien cae en ${free} se lo lleva.`],
   jr:['Sin renta en la cárcel','Si el dueño está en la cárcel, no cobra renta.'],
   qa:['Abandono a subasta','Si alguien se va, sus propiedades se subastan en vez de volver al banco.'],
-  tri:[ed=='clasica'?'Dado rápido':'Dado del Tricitaxi','Un tercer dado: 1 a 3 suma pasos; la flecha te lleva a la siguiente propiedad sin dueño.'],
+  tri:['Dado Express','Un tercer dado: 1 a 3 suma pasos; la flecha te lleva a la siguiente propiedad sin dueño.'],
   hac:[hn,`Con hotel en todo el grupo puedes poner una ${hn}: cuesta el doble y cobra el doble.`],
   via:[ed=='clasica'?'Viajar entre estaciones':'Viajar entre rutas',`Si caes en una ${ed=='clasica'?'estación':'ruta'} tuya, pagas $${RX.VIA} y saltas a otra.`],
   eve:['Eventos','Cada ronda puede pasar algo: renta a la mitad en un grupo, o fiesta en la que su dueño cobra $'+RX.FIE+' a cada quien.'],
