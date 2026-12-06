@@ -27,24 +27,24 @@ function loadCorners(th){
   img.onerror=()=>done();
   img.src=index>=5?"modelos/merida/clasico-ficha-"+name+(name==="r"&&th==="oscuro"?"-oscuro":"")+".png":name==="logo"?"modelos/merida/clasico-logo.png":"modelos/merida/clasico-"+name+(th==="oscuro"?"-oscuro":"")+"-v2.png";
  }))).then(()=>{
-  for(const k in TX)if(k.includes("|clasico|")){TX[k].dispose();delete TX[k]}
-  if(topMat&&theme&&D.mapa==="clasico"){topMat.map=boardTex(theme);topMat.needsUpdate=true;wake()}
+  for(const k in TX){TX[k].dispose();delete TX[k]}
+  if(topMat&&theme){topMat.map=boardTex(theme);topMat.needsUpdate=true;wake()}
  });
 }
 // logo del Va y Ven en sus casillas (solo con nombres de Mérida); al cargar se rehace la textura del tablero
-let VYV=null;const LOGO={};{const ld=(u,f)=>{const im=new Image();im.onload=()=>{f(im);for(const k in TX){TX[k].dispose();delete TX[k]}if(topMat&&theme&&D.tema==='merida'){topMat.map=boardTex(theme);topMat.needsUpdate=true;wake()}};im.src=u};ld('modelos/merida/vayven.webp?v=2',im=>VYV=im);ld('modelos/merida/cfe.webp',im=>LOGO.CFE=im);ld('modelos/merida/japay.webp',im=>LOGO.JAPAY=im);ld('modelos/merida/suerte.webp',im=>LOGO.s=im);ld('modelos/merida/comunidad.webp',im=>LOGO.c=im)}
+let VYV=null;const LOGO={};{const ld=(u,f)=>{const im=new Image();im.onload=()=>{f(im);for(const k in TX){TX[k].dispose();delete TX[k]}if(topMat&&theme&&D.tema==='merida'){topMat.map=boardTex(theme);topMat.needsUpdate=true;wake()}};im.src=u};ld('modelos/merida/vayven.webp?v=2',im=>VYV=im);ld('modelos/merida/cfe.webp',im=>LOGO.CFE=im);ld('modelos/merida/japay.webp',im=>LOGO.JAPAY=im);ld('modelos/merida/suerte.webp',im=>{im.sc=.8;LOGO.s=im});ld('modelos/merida/comunidad.webp',im=>{im.sc=.66;LOGO.c=im});ld('modelos/merida/predial.webp',im=>{im.sc=.8;LOGO['Impuesto predial']=im});ld('modelos/merida/sat.webp',im=>{im.sc=.8;LOGO['Pago al SAT']=im})}
 let classicFontLoad;
 function boardTex(th){
- if(D.key==='clasico|clasica'&&document.fonts&&!classicFontLoad){
+ if(D.tema==='clasica'&&document.fonts&&!classicFontLoad){
   classicFontLoad=document.fonts.load('500 16px MonopolyInline').then(()=>{
-   for(const k in TX)if(k.endsWith('|clasico|clasica')){TX[k].dispose();delete TX[k]}
-   if(topMat&&theme&&D.key==='clasico|clasica'){topMat.map=boardTex(theme);topMat.needsUpdate=true;wake()}
+   for(const k in TX)if(k.endsWith('|clasica')){TX[k].dispose();delete TX[k]}
+   if(topMat&&theme&&D.tema==='clasica'){topMat.map=boardTex(theme);topMat.needsUpdate=true;wake()}
   }).catch(()=>{});
  }
- const tk=th+'|'+D.key;if(TX[tk])return TX[tk];const P=th==='menta'&&D.key==='clasico|clasica'?{...PAL.menta,bg:'#97bda4',c0:'#99bfa6',c1:'#95bba2'}:PAL[th],c=document.createElement('canvas');c.width=c.height=2048;const g=c.getContext('2d'),F='Archivo,"Segoe UI","Noto Sans",system-ui,sans-serif';
+ const tk=th+'|'+D.key;if(TX[tk])return TX[tk];const P=th==='menta'&&D.tema==='clasica'?{...PAL.menta,bg:'#97bda4',c0:'#99bfa6',c1:'#95bba2'}:PAL[th],c=document.createElement('canvas');c.width=c.height=2048;const g=c.getContext('2d'),F='Archivo,"Segoe UI","Noto Sans",system-ui,sans-serif';
  g.fillStyle=P.bg;g.fillRect(0,0,2048,2048);const gr=g.createRadialGradient(1024,1024,80,1024,1024,860);gr.addColorStop(0,P.c0);gr.addColorStop(1,P.c1);g.fillStyle=gr;g.fillRect(256,256,1536,1536);
  // logo en diagonal, como el de la caja
- const us=D.key==='clasico|clasica';
+ const us=D.tema==='clasica';
  // placa del nombre: la de la Clásica (imagen de 1080x232 a -45°) y la de Mérida del mismo tamaño y giro
  g.save();g.translate(1024,1024);g.rotate(-45*Math.PI/180);g.textAlign='center';g.textBaseline='middle';g.font='900 120px '+F;
  const title=us?'MONOPOLY':'MÉRIDA EN VENTA';if(us)g.font='bold 175px Arial,sans-serif';
@@ -57,7 +57,7 @@ function boardTex(th){
  [-1,1].forEach(s=>{g.save();g.translate(1024+s*330,1024+s*330);g.rotate(-Math.PI/4);g.strokeStyle=P.sb;g.globalAlpha=.45;g.setLineDash([22,16]);g.lineWidth=6;g.beginPath();if(g.roundRect)g.roundRect(-150,-98,300,196,22);else g.rect(-150,-98,300,196);g.stroke();g.restore()});
  for(let i=0;i<NB();i++){const s=B[i],[x,z]=cpos(i),cor=MGEO.cor(i),w=TW(i)*K,h=1.5*K;g.save();g.translate((x+6)*K,(z+6)*K);g.rotate(side(i)*Math.PI/2);
   g.fillStyle=P.bg;g.fillRect(-w/2,-h/2,w,h);g.strokeStyle=P.ln;g.lineWidth=5;g.strokeRect(-w/2,-h/2,w,h);g.textAlign='center';g.textBaseline='middle';
-  if(cor&&D.mapa==="clasico"){
+  if(cor){
    loadCorners(th);
    const art=cornerArt[th][i/D.L];
    if(art){g.rotate(-side(i)*Math.PI/2);g.drawImage(art,-w*.46,-h*.46,w*.92,h*.92);g.restore();continue}
@@ -65,17 +65,16 @@ function boardTex(th){
   let symbol,y=-h/2+20;const nm=s.n.toUpperCase();
   if(s.t=='p'){g.fillStyle=D.gcol[s.g];g.fillRect(-w/2,-h/2,w,.3*K);if(window.MTAB&&MTAB.banda)MTAB.banda(g,w,h,i);g.strokeRect(-w/2,-h/2,w,.3*K);y+=.3*K+8}
   else if(!cor){
-   symbol=us&&cornerArt[th]?.[s.t==='tax'&&s.v===200?'diamante':s.t==='tax'&&s.v===100?'lujo':s.t==='u'?(s.n===D.TEMAS.clasica.u[0]?'luz':'agua'):s.t];
+   symbol=us&&cornerArt[th]?.[s.t==='tax'&&s.v===200?'diamante':s.t==='tax'&&s.v===100?'lujo':s.t==='u'?({0:'luz',1:'agua'})[D.TEMAS.clasica.u.indexOf(s.n)]:s.t];
    if(!symbol&&s.t=='r'&&VYV&&D.tema==='merida')symbol=VYV;
-   if(!symbol&&s.t=='u'&&D.tema==='merida')symbol=LOGO[s.n]||null;   // logos de CFE y JAPAY
-   if(!symbol&&(s.t=='s'||s.t=='c')&&D.tema==='merida')symbol=LOGO[s.t]||null;   // Suerte y Comunidad
+   if(!symbol&&D.tema==='merida'&&'u tax s c'.split(' ').includes(s.t))symbol=LOGO[s.t=='s'||s.t=='c'?s.t:s.n]||null;   // logos y dibujos de la edición Mérida
    if(!symbol){MIC.draw(g,MIC.sq(s),0,-h/2+.34*K,70,P.tx);y+=.6*K}}
   const weight=us?500:800,family=us?'MonopolyInline,Arial,sans-serif':F;let fs=cor?40:31;g.font=`${weight} ${fs}px ${family}`;const mw=Math.max(...nm.split(' ').map(t=>g.measureText(t).width)),lim=w-22;if(mw>lim){fs=Math.floor(fs*lim/mw);g.font=`${weight} ${fs}px ${family}`}
   const L=wrapT(g,nm,lim);g.fillStyle=P.tx;
   if(symbol){
    const top=y+12+(L.length-.5)*fs*1.08+3,bottom=h/2-(s.p||s.v?47:9);
    const size=Math.max(0,Math.min(w*.87,bottom-top));
-   {const r=symbol.naturalHeight/symbol.naturalWidth||1,sw=r>1?size/r:size,sh=sw*r;g.drawImage(symbol,-sw/2,(top+bottom-sh)/2,sw,sh)}   // logos anchos: mismo ancho que los íconos de la Clásica
+   {const r=symbol.naturalHeight/symbol.naturalWidth||1,z=size*(symbol.sc||1),sw=r>1?z/r:z,sh=sw*r;g.drawImage(symbol,-sw/2,(top+bottom-sh)/2,sw,sh)}   // logos anchos: mismo ancho que los íconos de la Clásica
   }
   if(cor){L.forEach((l,j)=>g.fillText(l,0,-h/2+40+j*fs*1.08));
    // el ícono va debajo del nombre (con nombres de 3 renglones se encimaba) y se achica si no cabe
