@@ -30,7 +30,7 @@ function m3(THREE,SC,R){
  const lit=m=>new THREE.MeshStandardMaterial({map:m,emissive:0xffffff,emissiveMap:m,emissiveIntensity:.4,roughness:.7});
  ['s','c'].forEach((d,j)=>{backT[d]=tex(backCv(d));const m=new THREE.InstancedMesh(geo,[edge,edge,lit(backT[d]),edge,edge,edge],N3);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;
   const p=(j?1:-1)*P3;m.position.set(p,Y0,p);m.rotation.y=Math.PI/4;m.count=0;SC.add(m);
-  const jit=[...Array(N3)].map((_,i)=>{const f=x=>{const h=Math.sin(x)*43758.5453;return h-Math.floor(h)},a=f((i+1)*(j?91.7:37.3)),b=f((i+1)*12.9898+j*4.1);return {x:(a-.5)*.07,z:(b-.5)*.06,r:(a-b)*.08}});
+  const jit=[...Array(N3)].map((_,i)=>{const f=x=>{const h=Math.sin(x)*43758.5453;return h-Math.floor(h)},a=f((i+1)*(j?91.7:37.3)),b=f((i+1)*12.9898+j*4.1);return {x:(a-.5)*.008,z:(b-.5)*.008,r:0}});
   S[d]={m,jit,dn:0,shT:-1}});
  function lay(s,t){const n=s.dn;s.m.count=n;const a=t>=0&&t<1?Math.sin(t*Math.PI):0;
   for(let i=0;i<n;i++){const q=s.jit[i],sd=i%2?1:-1;O.position.set(q.x+sd*a*CW*.58,CT/2+(i+(Math.floor(i/2)-i)*a)*CT+a*.04,q.z);O.rotation.set(0,q.r+sd*a*.12,0);O.updateMatrix();s.m.setMatrixAt(i,O.matrix)}
