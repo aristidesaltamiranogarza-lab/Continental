@@ -57,3 +57,5 @@ const MSUE=(()=>{
  let pc=0;const pre=()=>{if(pc++)return;Object.keys(IM).forEach(k=>{const i=new Image();i.src=DIR+k+'.webp'})};
  return{caras:(c,cd)=>{pre();return caras(c,cd)},datos,pre};
 })();
+
+window.MSUE=MSUE;   // const no queda en window: sin esto c_meridaui.js nunca usaba las cartas nuevas

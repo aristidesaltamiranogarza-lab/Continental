@@ -166,6 +166,7 @@ function init(){if(ready)return;ready=true;
  ring=new THREE.Mesh(new THREE.TorusGeometry(.36,.035,10,40),new THREE.MeshBasicMaterial({color:0xffd54a}));ring.rotation.x=Math.PI/2;SC.add(ring);
  for(let v=1;v<=6;v++)faces[v]=new THREE.MeshStandardMaterial({map:pipTex(v),roughness:.35});
  for(let j=0;j<2;j++){let d;if(window.CO3K){d=CO3K.dado();d.scale.setScalar(.5);d.userData.k=1}else{d=new THREE.Mesh(box(.5,.5,.5),[1,6,2,5,3,4].map(v=>faces[v]));d.castShadow=true}SC.add(d);dice.push(d)}
+ if(window.MDR){const d=MDR.mesh();d.visible=false;SC.add(d);dice.push(d)}   // Dado Express (regla tri)
  if(window.MPZ)MPZ.m3(THREE,SC,R,CA,()=>{MPZ.cambia(dyn);wake()});
  mz=window.MZ?MZ.m3(THREE,SC,R):null;
  root=document.createElement('div');root.id='m3root';cv=R.domElement;root.appendChild(cv);document.body.appendChild(root);
@@ -320,9 +321,9 @@ function sync(G,sel){if(ready&&theme&&MK!==D.key){MK=D.key;topMat.map=boardTex(t
    else if(d>0&&d<=12&&!(t===J&&G.jail[k]))for(let j=1;j<=d;j++)path.push((shownPos[k]+j)%N);else path.push(t);
    shownPos[k]=t;anim[k]={path,cop,hp:window.MRIT?MRIT.hops(G,k,path,!!cop):null,t0:performance.now(),from:toks[k].position.clone()};if(fol&&!ptr.size&&!FO&&!FT){if(!back)back=Object.assign({},VT);touched=false;anim[k].fol=true}}
   else if(!anim[k]){const [x,z]=slot(k,G);toks[k].position.set(x,.1,z)}});
- if(G.rn!==rollN){if(rollN>=0){rollT=performance.now();dHit=0}rollN=G.rn;setDice(G.dice)}
+ if(G.rn!==rollN){if(rollN>=0){rollT=performance.now();dHit=0}rollN=G.rn;setDice(G.dice,G.d3)}
  rebuild(G);selI=sel;selM.visible=sel>=0;if(sel>=0){const [x,z]=cpos(sel),s=side(sel),w=TW(sel);selM.position.set(x,.106,z);selM.scale.set(s%2?1.5:w,s%2?w:1.5,1)}}
-function setDice(v){dice.forEach((d,j)=>{const n=v[j]||1,m=d.material;d.visible=!j||!!v[1]||!v[0];if(d.userData.k){d.userData.q=CO3K.arriba(n,j?.35:-.2);return}m[2]=faces[n];m[3]=faces[7-n];const o=[1,2,3,4,5,6].filter(x=>x!==n&&x!==7-n);m[0]=faces[o[0]];m[1]=faces[7-o[0]];m[4]=faces[o[1]];m[5]=faces[7-o[1]]})}
+function setDice(v,d3){dice.forEach((d,j)=>{if(d.userData.r){d.visible=!!d3;if(d3)MDR.cara(d,d3);return}const n=v[j]||1,m=d.material;d.visible=!j||!!v[1]||!v[0];if(d.userData.k){d.userData.q=CO3K.arriba(n,j?.35:-.2);return}m[2]=faces[n];m[3]=faces[7-n];const o=[1,2,3,4,5,6].filter(x=>x!==n&&x!==7-n);m[0]=faces[o[0]];m[1]=faces[7-o[0]];m[4]=faces[o[1]];m[5]=faces[7-o[1]]})}
 // ---- dados con peso: entran girando, rebotan tres veces cada vez más bajo (golpe y sacudida leve en el primero) y caen ya en su cara;
 // en dobles sale un aro del color del jugador ----
 const DR=950,REB=[[0,.4,1.25],[.4,.68,.5],[.68,.86,.2],[.86,1,.06]];let dHit=0,dRing=null,dRT=-1e9;
@@ -333,7 +334,7 @@ function dados(now){const t=(now-rollT)/DR,G=G0;
    if(G&&G.dice[0]&&G.dice[0]===G.dice[1]){if(!dRing){dRing=new THREE.Mesh(new THREE.RingGeometry(.34,.5,48),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false}));dRing.rotation.x=-Math.PI/2;dRing.renderOrder=3;SC.add(dRing)}
     dRing.material.color.set(MR.pc(G.turn));dRT=now}}}}
  else dHit=t<1?dHit:0;
- dice.forEach((d,j)=>{const bx=1.05+(j?.3:-.3),bz=1.05+(j?-.24:.24),f=[0,j?.35:-.2,0];
+ dice.forEach((d,j)=>{const bx=j>1?1.3:1.05+(j?.3:-.3),bz=j>1?1.6:1.05+(j?-.24:.24),f=[0,j>1?.9:j?.35:-.2,0];
   if(t<1&&!RMo()){const q=1-Math.min(1,t/.86),r=REB.find(r=>t<r[1])||REB[3],v=(t-r[0])/(r[1]-r[0]),k=q*q*(1+j*.15);
    d.position.set(bx+2*k+Math.sin(now/70+j)*.08*q,.36+r[2]*4*v*(1-v),bz-2*k+Math.cos(now/80+j)*.08*q);d.rotation.set(f[0]+k*(9+j*3),f[1]+k*(7-j*2),f[2]+k*(6+j*4));if(d.userData.q)d.quaternion.multiply(d.userData.q)}
   else{d.position.set(bx,.36,bz);if(d.userData.q)d.quaternion.copy(d.userData.q);else d.rotation.set(f[0],f[1],f[2])}});
