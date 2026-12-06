@@ -2,7 +2,7 @@
 // la patrulla da la vuelta hasta la cárcel, la ficha sale tras las rejas (portazo metálico) y la patrulla se va.
 // POLI.go({THREE,SC,tok,q,cpos,jail:[x,z],cam(x,z),done()}) · POLI.step(now) cada cuadro · POLI.sirena(ms) también la usa el 2D.
 (function(){
-let S=null,car=null,LR=null,LB=null;const CS=2;   // tamaño de la patrulla (antes 1.25: casi no se veía)
+let S=null,car=null,LR=null,LB=null;const CS=1.25;   // tamaño de la patrulla
 const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,smt=t=>t*t*(3-2*t);
 function ac(){try{if(typeof mute!='undefined'&&mute)return null;AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();return AC}catch(_){return null}}
 // sirena de dos tonos que sube, se queda y se apaga

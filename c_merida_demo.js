@@ -13,8 +13,10 @@ function vende(){const G=base(),i=props().find(i=>G.hs[i]>0);if(i==null)return;G
 function tira(G,a,b){G.dice=[a,b];G.rn=(G.rn|0)+1}
 function mueve(){const G=base(),k=me(),a=1+Math.random()*6|0,b=1+Math.random()*6|0;G.jail[k]=0;tira(G,a,b);G.pos[k]=(G.pos[k]+a+b)%MGEO.NB();go()}
 // a la cárcel: desde la casilla anterior para que llegue caminando; con carta, cae en Suerte (27) y sale la carta de la cárcel
-function carcel(carta){const G=base(),k=me();G.jail[k]=0;G.pos[k]=carta?20:23;go();
- setTimeout(()=>{if(DS!==G)return;tira(G,3,4);G.pos[k]=10;G.jail[k]=1;go();if(carta)MRU.carta({d:'s',id:9,k,n:Date.now()},7*180+200)},700)}
+function carcel(carta){const G=base(),k=me(),D=MR.D,N=MGEO.NB(),J=D.jail,L=B();   // casillas del tablero actual (el grande no es de 40)
+ const to=carta?Math.max(0,L.findIndex((s,i)=>s.t=='s'&&i>=7)):D.gtj;G.jail[k]=0;G.pos[k]=(to-7+N)%N;go();
+ setTimeout(()=>{if(DS!==G)return;tira(G,3,4);G.pos[k]=J;G.jail[k]=1;(G.log=G.log||[]).push({k,t:'se va a la cárcel',n:G.ln=(G.ln||0)+1});go();
+  const W=7*180+200;if(carta)MRU.carta({d:'s',id:Math.max(0,D.cards.s.findIndex(c=>c.jail)),k,n:Date.now()},W);if(window.MFXJ)MFXJ.log(G,W)},700)}
 function carta(d){const n=MR.D.cards[d].length;MRU.carta({d,id:Math.random()*n|0,k:me(),n:Date.now()},0)}
 // caer en una colonia ajena con n casas (5 = hotel): saltos lentos al acercarse y caída que sacude (MRIT)
 function caer(n){const G=base(),k=me(),N=G.players.length,o=(k+1)%N,q=[...Array(9)].map((_,j)=>(G.pos[k]+4+j)%MGEO.NB()).find(i=>B()[i].t=='p');if(q==null)return;
