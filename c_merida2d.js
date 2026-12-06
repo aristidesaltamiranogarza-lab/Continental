@@ -30,7 +30,7 @@ let mz=null,MK='';
 const MDIR='modelos/merida/',MV='4',OFF2=/[?&]mtab=no/.test(location.search);
 function horno(){if(!brd)return;const us=D.tema==='clasica';brd.classList.toggle('m2us',us);brd.classList.toggle('m2mer',D.tema==='merida');if(us&&document.fonts)document.fonts.load('500 16px MonopolyInline').then(()=>cells.forEach((e,i)=>{e.querySelector('.m2nm').style.fontSize=`calc(var(--u) * ${fit(i)})`})).catch(()=>{});brd.querySelector('.m2logo b').textContent=us?'MONOPOLY':'Mérida en Venta';brd.querySelector('.m2logo small').textContent=us?'':D.lema||'';if(OFF2)return;let ao=brd.querySelector('.m2ao');if(!ao){const f=new Image();f.className='m2fr';f.alt='';f.decoding='async';f.onload=()=>root.classList.add('m2fra');f.src=MDIR+'plano_marco.webp?v='+MV;brd.prepend(f);
   ao=new Image();ao.className='m2ao';ao.alt='';ao.decoding='async';brd.appendChild(ao)}const u=MDIR+'tablero_'+NB()+'_ao.webp?v='+MV;if(ao.dataset.u!==u){ao.dataset.u=u;ao.src=u}}
-function remap(){MK=MERD.key;brd.querySelectorAll('.m2c').forEach(e=>e.remove());cells.length=0;let h='';for(let i=0;i<NB();i++)h+=cellHtml(i);brd.insertAdjacentHTML('afterbegin',h);brd.querySelectorAll('.m2c').forEach(e=>cells[+e.dataset.i]=e);dynKey='';shownPos.length=0}
+function remap(){MK=MERD.key;brd.querySelectorAll('.m2c').forEach(e=>e.remove());cells.length=0;let h='';for(let i=0;i<NB();i++)h+=cellHtml(i);brd.insertAdjacentHTML('afterbegin',h);brd.querySelectorAll('.m2c').forEach(e=>cells[+e.dataset.i]=e);dynKey='';pv=null;shownPos.length=0}
 function build(){if(ready)return;ready=true;
  root=document.createElement('div');root.id='m2root';root.dataset.t='menta';
  MK=MERD.key;let h='';for(let i=0;i<NB();i++)h+=cellHtml(i);
@@ -102,6 +102,10 @@ function step(now){let busy=false;const G=G0;
   a.path0=a.path[0];const last=a.path.length==1,[x,z]=last?slot(k,G):cpos(a.path[0]),u=Math.min(1,t),w=hp?MRIT.paso(u,hp):u,px=a.from[0]+(x-a.from[0])*w,pz=a.from[1]+(z-a.from[1])*w;
   place(e,px,pz,jh?Math.sin(u*Math.PI)*1.2:hp?MRIT.alto(u,hp)*.32*hp.h:Math.sin(u*Math.PI)*.32);if(a.fol&&!touched){vt.x=-(px/12)*S0*vt.k;vt.y=-(pz/12)*S0*vt.k;clampV()}});
  return busy}
+// casas, hotel y dueño nuevo entran con un brinco; al vender, la franja se encoge y regresa
+let pv=null;function ani2(e,bar,o0,o,h0,h){if(!e.animate)return;const pop=(el,d)=>el&&el.animate([{transform:'scale(0) translateY(-60%)',opacity:0},{transform:'scale(1.35)',opacity:1,offset:.6},{transform:'scale(.92)',offset:.8},{transform:'none'}],{duration:520,delay:d||0,easing:'ease-out',fill:'backwards'});
+ if(o!==o0&&o>=0)pop(e.querySelector('.m2oc'));if(!bar||h===h0)return;const sv=bar.querySelectorAll('svg');
+ if(h>h0){if(window.MSND)MSND.p(h==5?'hotel':'casa');if(h==5)pop(sv[0]);else for(let j=h0;j<h;j++)pop(sv[j],(j-h0)*90)}else bar.animate([{transform:'scale(1)'},{transform:'scale(.7)',opacity:.4},{transform:'none'}],{duration:380,easing:'ease-out'})}
 // la ficha cayó fuerte en una colonia con casas u hotel (MRIT): las casas brincan y la casilla tiembla; entre más casas, más fuerte
 function sacude(i,a){const c=cells[i];if(!c||!c.animate)return;const b=c.querySelector('.m2bar'),q=n=>Array.from({length:7},(_,j)=>{const f=(1-j/6);return {transform:n(j%2?-1:1,f)}});
  if(b)b.animate(q((s,f)=>`translateY(${-(4+10*a)*f*(s>0?1:.3)}px) rotate(${s*(4+10*a)*f}deg)`).concat([{transform:'none'}]),{duration:600+500*a,easing:'ease-out'});
@@ -109,9 +113,11 @@ function sacude(i,a){const c=cells[i];if(!c||!c.animate)return;const b=c.querySe
 // ---- casillas que cambian: dueño, casas, hipoteca ----
 let FG0=null;
 function syncCells(G,sel){const key=JSON.stringify([G.own,G.hs,G.mg]);
- if(key!==dynKey){dynKey=key;for(let i=0;i<NB();i++){const e=cells[i],o=G.own[i],h=G.hs[i];e.classList.toggle('own',o>=0);e.classList.toggle('m2mg',!!G.mg[i]);
+ if(key!==dynKey){dynKey=key;if(pv){let nc=0;for(let i=0;i<NB();i++)if(pv.own[i]!==G.own[i]||(pv.hs[i]||0)!==(G.hs[i]||0))nc++;if(nc>4)pv=null}for(let i=0;i<NB();i++){const e=cells[i],o=G.own[i],h=G.hs[i];e.classList.toggle('own',o>=0);e.classList.toggle('m2mg',!!G.mg[i]);
   if(o>=0){e.style.setProperty('--oc',MR.pc(o));e.querySelector('.m2oc').innerHTML=MR.tk(o)}
-  const bar=e.querySelector('.m2bar');if(bar)bar.innerHTML=h==5?HOTEL:HOUSE.repeat(h)}
+  const bar=e.querySelector('.m2bar');if(bar)bar.innerHTML=h==5?HOTEL:HOUSE.repeat(h);
+  if(pv)ani2(e,bar,pv.own[i],o,pv.hs[i]||0,h||0)}
+  pv={own:G.own.slice(),hs:G.hs.slice()}
   // grupo completo: marco del color del dueño; si se acaba de completar, una luz recorre el grupo
   const FG=[];MR.GR.forEach((L,g)=>{const o=G.own[L[0]];const f=o>=0&&L.every(j=>G.own[j]===o);L.forEach(i=>cells[i].classList.toggle('full',f));if(f)FG.push(g+':'+o)});
   if(FG0&&!RM)FG.forEach(k=>{if(FG0.includes(k))return;const [g,o]=k.split(':').map(Number);MR.GR[g].forEach((i,j)=>cells[i].animate([{boxShadow:'inset 0 0 0 0 transparent'},{boxShadow:'inset 0 0 0 calc(var(--u)*.6) '+MR.pc(o)},{boxShadow:'inset 0 0 0 0 transparent'}],{duration:700,delay:j*160,easing:'ease-out'}));if(typeof msfx=='function')msfx('go')});

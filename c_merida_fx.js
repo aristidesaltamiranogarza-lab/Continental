@@ -61,6 +61,11 @@ const REG=[
  [/aceptó el trato con /,0,(e,m,G)=>{const n=e.t.replace('aceptó el trato con ',''),o=(G.players||[]).findIndex(q=>q&&q.name===n);o>=0?trato(e.k,o):snd('trato');sel('trato','',centro())}],
  [/^barajó/,0,()=>snd('mezcla')],
  [/^compró (.+) en /,1,(e,m,G)=>{snd('compra');sel('vendido','',centro());if(e.k===(typeof V!='undefined'?V.me:-1))return;const p=pill(e.k);if(p)vuela(centro(),mid(p),colorDe(m[1]))}],   // la mía ya vuela a "Mías" (MANI.buy)
+ [/^vendió /,0,()=>snd('martillo')],
+ [/^viajó a |lo lleva a /,0,()=>snd('paso')],
+ [/cada jugador le paga/,1,e=>{snd('cobra');const p=pill(e.k);sel('cobrado',pesos(e.t),p||centro(),!!p)}],
+ [/baja a la mitad/,0,()=>snd('sello')],
+ [/^no le alcanza/,0,()=>snd('error')],
  [/cobra|se lleva el bote/,1,e=>{snd('cobra');const p=pill(e.k);sel('cobrado',pesos(e.t),p||centro(),!!p)}],
  [/^paga |^pagó/,1,e=>{snd('renta');const p=pill(e.k);sel('pagado',pesos(e.t),p||centro(),!!p)}]];
 let ult=-1;
