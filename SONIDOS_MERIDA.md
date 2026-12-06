@@ -25,3 +25,5 @@ Paquetes CC0 de Kenney (casino-audio, impact-sounds, interface-sounds, rpg-audio
 
 ## Agregar o cambiar uno
 Copiar el .mp3 a `modelos/merida/sonidos/` y ponerlo en `lista.json` (`"clave":"archivo.mp3"` o una lista de variantes).
+
+- policia.mp3: sirena al irse a la cárcel (rejas en c_merida_fx.js). Pixabay, "police siren" de dragon-studio (licencia de Pixabay), recortada a 2.9 s.

@@ -35,7 +35,7 @@ function martillo(k,gc){if(RM()){snd("martillo");return}const [x,y]=centro();
   {transform:`translate(${x}px,${y}px) rotate(0deg)`,opacity:1,offset:.85},{transform:`translate(${x}px,${y-20}px) rotate(-10deg) scale(.8)`,opacity:0}],{duration:1500,easing:'ease-in-out',fill:'both'}));
  setTimeout(()=>{snd('martillo');const r=capa('mfxj-ring');fin(r,r.animate([{transform:`translate(${x}px,${y+12}px) scale(.2)`,opacity:.9},{transform:`translate(${x}px,${y+12}px) scale(1.4)`,opacity:0}],{duration:600,easing:'ease-out',fill:'both'}))},740);
  const p=pill(k);if(p)vuela([x,y],mid(p),gc,800,1150)}
-function rejas(k){const p=pill(k);if(!p||RM()){snd('carcel');return}const r=p.getBoundingClientRect();
+function rejas(k){snd('policia');const p=pill(k);if(!p||RM()){snd('carcel');return}const r=p.getBoundingClientRect();
  const e=capa('mfxj-bars','<i></i><i></i><i></i><i></i><i></i>',{width:r.width+'px',height:r.height+'px'});
  fin(e,e.animate([{transform:`translate(${r.left}px,${r.top-r.height}px)`,opacity:0},{transform:`translate(${r.left}px,${r.top+3}px)`,opacity:1,offset:.25},{transform:`translate(${r.left}px,${r.top}px)`,opacity:1,offset:.32},
   {transform:`translate(${r.left}px,${r.top}px)`,opacity:1,offset:.85},{transform:`translate(${r.left}px,${r.top}px)`,opacity:0}],{duration:2200,easing:'ease-out',fill:'both'}));
