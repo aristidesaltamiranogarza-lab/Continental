@@ -35,7 +35,7 @@ function martillo(k,gc){if(RM()){snd("martillo");return}const [x,y]=centro();
   {transform:`translate(${x}px,${y}px) rotate(0deg)`,opacity:1,offset:.85},{transform:`translate(${x}px,${y-20}px) rotate(-10deg) scale(.8)`,opacity:0}],{duration:1500,easing:'ease-in-out',fill:'both'}));
  setTimeout(()=>{snd('martillo');const r=capa('mfxj-ring');fin(r,r.animate([{transform:`translate(${x}px,${y+12}px) scale(.2)`,opacity:.9},{transform:`translate(${x}px,${y+12}px) scale(1.4)`,opacity:0}],{duration:600,easing:'ease-out',fill:'both'}))},740);
  const p=pill(k);if(p)vuela([x,y],mid(p),gc,800,1150)}
-function rejas(k){snd('policia');const p=pill(k);if(!p||RM()){snd('carcel');return}const r=p.getBoundingClientRect();
+function rejas(k){const p=pill(k);if(!p||RM()){snd('carcel');return}const r=p.getBoundingClientRect();
  const e=capa('mfxj-bars','<i></i><i></i><i></i><i></i><i></i>',{width:r.width+'px',height:r.height+'px'});
  fin(e,e.animate([{transform:`translate(${r.left}px,${r.top-r.height}px)`,opacity:0},{transform:`translate(${r.left}px,${r.top+3}px)`,opacity:1,offset:.25},{transform:`translate(${r.left}px,${r.top}px)`,opacity:1,offset:.32},
   {transform:`translate(${r.left}px,${r.top}px)`,opacity:1,offset:.85},{transform:`translate(${r.left}px,${r.top}px)`,opacity:0}],{duration:2200,easing:'ease-out',fill:'both'}));
@@ -45,11 +45,14 @@ function quiebra(k){snd("quiebra");const p=pill(k);if(!p||RM())return;
 const sel=(k,mo,d,ch)=>{if(window.MSEL)MSEL.pon(k,mo,d,ch)},pesos=t=>{const m=t.match(/([\d.,]+) pesos/);return m?'$'+m[1]:''};
 function adjud(k,gc,mo){if(!window.MSEL)return martillo(k,gc);sel('adjudicado',mo,centro());setTimeout(()=>snd('martillo'),260);const p=pill(k);if(p&&!RM())vuela(centro(),mid(p),gc,800,900)}
 function trato(a,b){snd('trato');const pa=pill(a),pb=pill(b);if(!pa||!pb)return;const A=mid(pa),Bm=mid(pb);vuela(A,Bm,'',850);vuela(Bm,A,'',850,120)}
+// a la cárcel: en 3D espera a que la patrulla (POLI) llegue y se vaya; en 2D, a que la ficha salte a la cárcel
+function preso(f){const s=window.MRU&&MRU.stage&&MRU.stage();if(!window.POLI||!s||s!==window.M3)return setTimeout(f,1500);let vio=0;const t0=Date.now();
+ (function w(){const on=POLI.on();if(on)vio=1;if((vio&&!on)||Date.now()-t0>9000)return f();setTimeout(w,150)})()}
 // ---- registro → jugada ----
 // t: 0 = al instante (dados), 1 = cuando la ficha llegó (W)
 const REG=[
  [/^tiró|^sacó \d|orden de salida/,0,()=>snd('dados')],
- [/se va a la cárcel|dobles 3 veces/,1,e=>{rejas(e.k);sel('carcel','',centro())}],
+ [/se va a la cárcel|dobles 3 veces/,1,e=>preso(()=>{rejas(e.k);sel('carcel','',centro())})],
  [/sale de la cárcel|salir de la cárcel|tercer intento|de fianza/,0,()=>{snd('sale_carcel');sel('libre','',centro())}],
  [/^¡Subasta de/,1,()=>snd('subasta')],
  [/ganó la subasta: (.+) por /,0,(e,m)=>adjud(e.k,colorDe(m[1]),pesos(e.t))],

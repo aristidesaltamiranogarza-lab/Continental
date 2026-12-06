@@ -2,11 +2,12 @@
 // la patrulla da la vuelta hasta la cárcel, la ficha sale tras las rejas (portazo metálico) y la patrulla se va.
 // POLI.go({THREE,SC,tok,q,cpos,jail:[x,z],cam(x,z),done()}) · POLI.step(now) cada cuadro · POLI.sirena(ms) también la usa el 2D.
 (function(){
-let S=null,car=null,LR=null,LB=null;
+let S=null,car=null,LR=null,LB=null;const CS=2;   // tamaño de la patrulla (antes 1.25: casi no se veía)
 const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,smt=t=>t*t*(3-2*t);
 function ac(){try{if(typeof mute!='undefined'&&mute)return null;AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();return AC}catch(_){return null}}
 // sirena de dos tonos que sube, se queda y se apaga
-function sirena(ms){const A=ac();if(!A)return;const t=A.currentTime,d=ms/1000,o=A.createOscillator(),o2=A.createOscillator(),f=A.createBiquadFilter(),g=A.createGain();
+function sirena(ms){if(window.MSND){MSND.p('policia');return}sirenaS(ms)}   // la grabación (modelos/merida/sonidos/policia.mp3); sin MSND, la sintetizada
+function sirenaS(ms){const A=ac();if(!A)return;const t=A.currentTime,d=ms/1000,o=A.createOscillator(),o2=A.createOscillator(),f=A.createBiquadFilter(),g=A.createGain();
  o.type='sawtooth';o2.type='square';f.type='lowpass';f.frequency.value=2200;
  for(let i=0,x=0;x<d;i++,x+=.38){const hz=i%2?640:880;o.frequency.setValueAtTime(hz,t+x);o2.frequency.setValueAtTime(hz*1.006,t+x)}
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07,t+.25);g.gain.setValueAtTime(.07,t+Math.max(.3,d-.5));g.gain.exponentialRampToValueAtTime(.0001,t+d);
@@ -29,7 +30,7 @@ function at(R,s){s=Math.max(0,Math.min(R.len,s));let j=1;while(j<R.L.length-1&&R
  return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,Math.atan2(b[1]-a[1],b[0]-a[0])]}
 function place(p,ang){car.position.set(p[0],.1,p[1]);let d=-ang-car.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));car.rotation.y+=d*.35}
 function go(o){if(S)fin();const T=o.THREE,q=o.q,N=MGEO.NB(),J=MGEO.jail(),dir=q>J?-1:1,nB=dir>0?(J-q+N)%N:(q-J+N)%N;
- if(!car){car=mk(T);car.scale.setScalar(1.25)}o.SC.add(car);car.visible=true;car.scale.setScalar(1.25);
+ if(!car){car=mk(T);car.scale.setScalar(CS)}o.SC.add(car);car.visible=true;car.scale.setScalar(CS);
  const A=ring(o.cpos,q-dir*5,5,dir),B=ring(o.cpos,q,nB,dir),C=ring(o.cpos,J,4,dir),now=performance.now(),dA=1100,dB=Math.max(1300,Math.min(2800,B.len*190));
  S={o,A,B,C,dA,dB,t0:now,ph:0,p0:o.tok.position.clone(),s0:o.tok.scale.x};car.rotation.y=-at(A,0)[2];place(at(A,0),at(A,0)[2]);sirena(dA+450+dB+900)}
 function fin(){if(!S)return;const o=S.o;o.tok.visible=true;o.tok.scale.setScalar(S.s0);o.tok.position.set(o.jail[0],.1,o.jail[1]);car.visible=false;if(car.parent)car.parent.remove(car);S=null;o.done&&o.done()}
@@ -41,7 +42,7 @@ function step(now){if(!S)return false;const o=S.o,e=now-S.t0;
  else if(S.ph==2){const u=Math.min(1,e/S.dB),p=at(S.B,ease(u)*S.B.len);place(p,p[2]);car.position.y=.1+Math.abs(Math.sin(u*Math.PI*9))*.015;o.cam&&o.cam(p[0],p[1]);
   if(u>=1){S.ph=3;S.t0=now;o.tok.visible=true;reja();try{if(navigator.vibrate)navigator.vibrate([60,40,60])}catch(_){}}}
  else{const u=Math.min(1,e/900),v=u-1,k=Math.max(.001,1+2.70158*v*v*v+1.70158*v*v);o.tok.position.set(o.jail[0],.1+Math.sin(Math.min(1,u*2)*Math.PI)*.3,o.jail[1]);o.tok.scale.setScalar(Math.max(.001,S.s0*Math.min(1,k)));
-  const p=at(S.C,u*u*S.C.len);place(p,p[2]);car.scale.setScalar(1.25*Math.max(.001,1-Math.max(0,u-.55)/.45));if(u>=1)fin()}
+  const p=at(S.C,u*u*S.C.len);place(p,p[2]);car.scale.setScalar(CS*Math.max(.001,1-Math.max(0,u-.55)/.45));if(u>=1)fin()}
  return true}
-window.POLI={go,step,sirena,reja,on:()=>!!S,stop:fin};
+window.POLI={go,step,sirena,reja,on:()=>!!S,stop:fin,car:()=>car};
 })();
