@@ -2,7 +2,7 @@
 // Solo CSS sobre la interfaz de c_meridaui.js: c_meridaui pone html[data-med] = tema de nombres; aquí todo cuelga de [data-med=clasica].
 // Panel de papel con filete, botones de imprenta con sombra dura, escritura con tabla punteada, marcador como hoja de cuentas.
 (function(){
-const P='html.mrui[data-med=clasica]',AS="'Alfa Slab One',Rockwell,serif",FR="'Fraunces',Georgia,serif",INK='#1a1714',PAP='#fffdf7';
+const P='html.mrui[data-med=clasica]',N=P+'[data-tema=noche]',INKN='#f3ead8',PAPN='#2b2620',AS="'Alfa Slab One',Rockwell,serif",FR="'Fraunces',Georgia,serif",INK='#1a1714',PAP='#fffdf7';
 const GR="url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .08 0 0 0 0 .05 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
 const s=document.createElement('style');s.id='mclaCss';s.textContent=`
 ${P} .mu-hud{--mu-ink:${INK};--mu-sub:#5a4f45;--mu-line:${INK};--mu-card:${PAP};--mu-red:#c0392b;--mu-redd:${INK}}
@@ -41,6 +41,24 @@ ${P} .mfin{background:${PAP} ${GR};color:${INK}}
 ${P} .mfin-r{border-bottom:1px solid rgba(26,23,20,.25);font-family:${FR};font-weight:600}
 ${P} .mfin-r b{font-family:${AS};font-weight:400}
 ${P}[data-tema=noche] .mu-ib,${P}[data-tema=noche] .mu-cb{color:var(--ui-text);border-color:var(--ui-line)}
-${P}[data-tema=noche] .mu-cb.on{background:var(--ui-text);color:var(--ui-sheet)}`;
+${P}[data-tema=noche] .mu-cb.on{background:var(--ui-text);color:var(--ui-sheet)}
+/* de noche: papel oscuro y tinta clara (las escrituras siguen de papel: son cartas) */
+${N} .mu-hud{--mu-ink:${INKN};--mu-sub:#c9b9a4;--mu-line:${INKN};--mu-card:${PAPN}}
+${N} .mu-dockw,${N} .mu-sheet{background:${PAPN} ${GR};color:${INKN};border-top-color:${INKN};box-shadow:0 -1px 0 ${PAPN},0 -6px 18px rgba(0,0,0,.5)}
+${N} .mu-dockw::before,${N} .mu-sheet::before{border-top-color:${INKN}}
+${N} .mu-h{color:${INKN}}${N} .mu-s{color:#c9b9a4}
+${N} .mu-b{background:${PAPN};color:${INKN};border-color:${INKN};box-shadow:4px 4px 0 #000}
+${N} .mu-b:active{box-shadow:1px 1px 0 #000}
+${N} .mu-b.pri,${N} .mu-b.ok{background:#f2c14e;color:${INK};border-color:#000;box-shadow:4px 4px 0 #000}
+${N} .mu-b.danger{border-color:#000;box-shadow:4px 4px 0 #000}
+${N} .mu-b.sm{box-shadow:3px 3px 0 #000}
+${N} .mu-b[disabled],${N} .mu-b.off{box-shadow:2px 2px 0 rgba(0,0,0,.5)}
+${N} .mu-pl{background:${PAPN} ${GR};color:${INKN};border-color:${INKN};box-shadow:3px 3px 0 rgba(0,0,0,.7)}
+${N} .mu-pl.on{border-color:${INKN};box-shadow:0 0 0 3px var(--pc),3px 3px 0 rgba(0,0,0,.7)}
+${N} .mu-tabs button.on{color:#ef7a5e}
+${N} .mu-in{background:${PAPN};color:${INKN};border-color:${INKN}}
+${N} .mu-card{background:${PAPN};color:${INKN};border-color:${INKN};box-shadow:3px 3px 0 rgba(0,0,0,.6)}
+${N} .mfin{background:${PAPN} ${GR};color:${INKN}}
+${N} .mfin-r{border-bottom-color:rgba(243,234,216,.2)}`;
 document.head.appendChild(s);
 })();

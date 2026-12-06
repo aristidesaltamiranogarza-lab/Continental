@@ -18,12 +18,14 @@ const cpos=i=>MGEO.cpos(i),side=i=>MGEO.side(i),sqAt=(x,z)=>MGEO.sqAt(x,z),INW=[
 const PAL={menta:{bg:'#cde6d0',ln:'#18201b',tx:'#18201b',sb:'#33413a',c0:'#d8ecda',c1:'#c3dcc6'},oscuro:{bg:'#1f2a25',ln:'#5f7469',tx:'#e9f0eb',sb:'#a7b8ae',c0:'#28352f',c1:'#1a231f'}},TX={};
 function wrapT(g,t,mw){const w=t.split(' '),L=[];let l='';w.forEach(x=>{const y=l?l+' '+x:x;if(g.measureText(y).width>mw&&l){L.push(l);l=x}else l=y});if(l)L.push(l);return L}
 const cornerArt={};
+// íconos de la Clásica: mismo tamaño respecto a la casilla en todas (y en 2D, c_merida2d.js); SYMK corrige el margen de cada PNG para que se vean parejos
+const SYMK={c:1,s:1.25,r:.9,lujo:1,luz:1.02,agua:1.03,diamante:1};
 function loadCorners(th){
  if(cornerArt[th])return;
  cornerArt[th]={};
  Promise.all(["salida","carcel","parking","policia","logo","c","s","r","lujo","luz","agua","diamante"].map((name,index)=>new Promise(done=>{
   const img=new Image();
-  img.onload=()=>{cornerArt[th][index<5?index:name]=img;done()};
+  img.onload=()=>{if(index>=5){img.cls=1;img.sc=SYMK[name]||1}cornerArt[th][index<5?index:name]=img;done()};
   img.onerror=()=>done();
   img.src=index>=5?"modelos/merida/clasico-ficha-"+name+(name==="r"&&th==="oscuro"?"-oscuro":"")+".png":name==="logo"?"modelos/merida/clasico-logo.png":"modelos/merida/clasico-"+name+(th==="oscuro"?"-oscuro":"")+"-v2.png";
  }))).then(()=>{
@@ -72,7 +74,7 @@ function boardTex(th){
   const L=wrapT(g,nm,lim);g.fillStyle=P.tx;
   if(symbol){
    const top=y+12+(L.length-.5)*fs*1.08+3,bottom=h/2-(s.p||s.v?47:9);
-   const size=Math.max(0,Math.min(w*.87,bottom-top));
+   const size=symbol.cls?w*.56:Math.max(0,Math.min(w*.87,bottom-top));
    {const r=symbol.naturalHeight/symbol.naturalWidth||1,z=size*(symbol.sc||1),sw=r>1?z/r:z,sh=sw*r;g.drawImage(symbol,-sw/2,(top+bottom-sh)/2,sw,sh)}   // logos anchos: mismo ancho que los íconos de la Clásica
   }
   if(cor){L.forEach((l,j)=>g.fillText(l,0,-h/2+40+j*fs*1.08));
