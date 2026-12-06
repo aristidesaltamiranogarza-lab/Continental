@@ -20,6 +20,7 @@ Servidor Node sin dependencias + cliente JS puro. Arranque: `npm start`.
 - Procesos largos (hornear, exportar): que terminen lo más rápido posible es la prioridad. Hornear solo lo que cambió, noche con menos muestras, subir cada nivel al terminar; nunca horas de espera.
 - Horneado: el último (pb, pa, sm, az) salió muy pixeleado en muchas zonas; antes de subir uno nuevo, revisar de cerca dinteles, cantos y rincones (R4 en CASONA.md).
 - Cámara y lo que se ve (pisos, muros, tramas): una sola regla, la de CASONA.md R14. Antes de subir, correr `REV.todas()` en consola (o `?revisar`) y que ninguna toma salga MAL. Cada caso que reporte el usuario se vuelve una marca en CCAM.M (c_casa_marcacam.js); con F3 (?medir) su captura trae la línea "toma" para reproducirla.
+- Nada recortado: anillos de elegido, sombras, puntos o fichas animadas nunca se cortan contra el borde de un desplazable o una caja (dar padding con margen negativo y scroll-padding igual; lo animado en px se escala si la caja se dibuja más chica). Al ver un caso, arreglarlo.
 - Cambios visuales: usar la skill `casa-ui` (estilo Cálida, tokens de ui.css; nunca clases w7…).
 
 ## Gustos del usuario

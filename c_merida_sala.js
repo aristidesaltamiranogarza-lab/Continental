@@ -13,7 +13,7 @@ const css=document.createElement('style');css.textContent=`
 .mrl .mrl-s.on{background:var(--ui-accent);border-color:var(--ui-accent);color:var(--ui-on)}.mrl .mrl-s.on small{color:var(--ui-on);opacity:.85}
 .mrl .mrl-s:active{transform:scale(.95)}
 @media (hover:hover){.mrl .mrl-s:not(.on):hover{transform:translateY(-2px)}}
-.mrl-tb{display:flex;align-items:center;gap:12px}.mrl-tb .mmini{margin:0;flex:0 0 auto;width:96px;height:96px}.mrl-tb .ui-seg{flex:1;flex-direction:column}
+.mrl-tb{display:flex;align-items:center;gap:12px}.mrl-tb .mmini{margin:0;flex:0 0 auto;width:96px;height:96px;--ms:.64}.mrl-tb .ui-seg{flex:1;flex-direction:column}
 .mrl-r{display:flex;align-items:center;gap:8px;min-height:44px;border-bottom:1px solid var(--ui-line)}
 .mrl-r:last-of-type{border-bottom:0}
 .mrl-n{flex:1;font-weight:700;font-size:15px}
@@ -26,7 +26,8 @@ const css=document.createElement('style');css.textContent=`
 .mrl details>summary small{font-weight:700;color:var(--ui-sub)}
 .mrl details>summary i{margin-left:auto;transition:transform .25s}.mrl details[open]>summary i{transform:rotate(180deg)}
 .mrl-v{display:flex;flex-wrap:wrap;gap:6px}.mrl-v span{background:var(--ui-chip);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px}
-.mrl .sl-fi{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 2px 6px;scroll-snap-type:x proximity}
+/* aire para el anillo de elegido (5.5px + sube 2px + sombra): que el desplazable nunca lo recorte */
+.mrl .sl-fi{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:10px 10px 16px;margin:-6px -10px -10px;scroll-padding-inline:10px;scroll-snap-type:x proximity}
 .mrl .sl-fi::-webkit-scrollbar{display:none}
 .mrl .sl-fi .sl-caja{flex:0 0 74px;height:74px;min-height:0;aspect-ratio:auto;scroll-snap-align:start}
 .mrl .sl-fi .sl-caja .ic .sl-spr{width:56px;height:56px}

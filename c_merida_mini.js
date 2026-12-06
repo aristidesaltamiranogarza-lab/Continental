@@ -12,6 +12,7 @@ function css(){if(document.getElementById('mminiCss'))return;const s=document.cr
 .mmini.ent .mmc{animation:mmCt .5s cubic-bezier(.3,1.4,.5,1) both}
 @keyframes mmIn{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}
 @keyframes mmCt{from{opacity:0;transform:scale(.6) rotate(-8deg)}to{opacity:1;transform:none}}
+.mmini .mml{position:absolute;left:0;top:0;width:${W}px;height:${W}px;transform-origin:0 0;transform:scale(var(--ms,1));pointer-events:none}
 .mmini .mmt{position:absolute;left:0;top:0;width:12px;height:12px;margin:-6px 0 0 -6px;offset-rotate:0deg;animation:mmVuelta linear infinite}
 .mmini .mmt i{display:block;width:12px;height:12px;border-radius:50%;background:var(--ui-accent);border:2px solid var(--ui-sheet);box-sizing:border-box;animation:mmSalto ease-out infinite}
 @keyframes mmVuelta{from{offset-distance:0%}to{offset-distance:100%}}
@@ -37,5 +38,5 @@ window.MMINI={html(D,mapa,tema){css();const A=D.armar(mapa,tema),B=A.board,L=A.L
  const r=B.map((q,i)=>celda(q,i,L,A)).join(''),m=C/2,p=`M${W-m} ${W-m}H${m}V${m}H${W-m}Z`;
  return `<div class="mmini${ent?' ent':''}" aria-hidden="true"><svg viewBox="0 0 ${W} ${W}"><rect x="0" y="0" width="${W}" height="${W}" rx="6" fill="var(--ui-line)"/>${r}`
   +`<rect class="mmc" x="${C+1}" y="${C+1}" width="${W-2*C-2}" height="${W-2*C-2}" rx="3" fill="var(--ui-chip)"/></svg>`
-  +`<b class="mmt" style="offset-path:path('${p}');animation-duration:${vuelta}s"><i style="animation-duration:${(vuelta/N).toFixed(3)}s"></i></b></div>`}};
+  +`<div class="mml"><b class="mmt" style="offset-path:path('${p}');animation-duration:${vuelta}s"><i style="animation-duration:${(vuelta/N).toFixed(3)}s"></i></b></div></div>`}};
 })();
