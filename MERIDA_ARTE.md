@@ -23,6 +23,7 @@ Prompt base (cambiar solo [LUGAR] y [MOTIVO]):
 - El texto de la carta cambia por edición (campo `tc` en CARDS para la Clásica); el dibujo no.
 
 ## 3. Esquinas del tablero
+- DECIDIDO 6 dic: las esquinas se quedan como están (la edición Mérida usa las mismas de la Clásica). No hacer esquinas nuevas.
 - Mérida: Salida en Plaza Grande (arcos), Cárcel con rejas, Vacaciones en la playa (palmera), Policía (silbato).
 - Clásica: Salida con flecha, Cárcel con rejas, Vacaciones (sombrilla), Policía (silbato).
 - Se pintan sobre el tablero horneado (MTAB) con los mismos íconos de trazo de MIC si la ilustración no llega.
