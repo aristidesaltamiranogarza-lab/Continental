@@ -233,7 +233,7 @@ function arma(){
   ${c3?`<div class="pt-op" data-q="3d"><button class="pt-go">${rec('3d')}<span class="pt-il pt-mini pt-car"><img class="on" src="iconos/mini_casa1.webp" alt="" decoding="async">${[2,3,4].map(n=>`<img data-src="iconos/mini_casa${n}.webp" alt="" decoding="async">`).join('')}</span><b>Casa</b><small>3D</small></button></div>`:''}`
  :`<div class="pt-ent"><button class="pt-in"><span>Entrar</span>${I('jugar')}</button>
   ${c3?'<div class="pt-modo" role="radiogroup" aria-label="Modo"><i class="pt-mi"></i><button data-m="ligero" role="radio">2D</button><button data-m="3d" role="radio">3D</button></div>':''}</div>`}</div></div><div class="pt-bar" role="progressbar" aria-label="Cargando"><i></i></div>`;
- document.body.appendChild(el);
+ document.body.appendChild(el);if(window.BINT)BINT.pon(el);
  // carrusel de la tarjeta Casa: calle, Continental, casino y billar; las demás se piden cuando la primera ya está
  {const car=el.querySelector('.pt-car');if(car){const ims=[...car.children];let k=0;setTimeout(()=>ims.forEach(i=>{if(i.dataset.src)i.src=i.dataset.src}),900);
   const t=setInterval(()=>{if(!car.isConnected)return clearInterval(t);const n=ims[(k+1)%ims.length];if(!n.complete||!n.naturalWidth)return;ims[k].classList.remove('on');k=(k+1)%ims.length;n.classList.add('on')},3000)}}
