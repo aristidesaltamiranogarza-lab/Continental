@@ -62,6 +62,7 @@ function paso(now,turno){const dt=Math.min(100,now-(tl||now)),f=1-Math.exp(-dt/1
  PJ.forEach((s,i)=>{if(s.perdH&&now>s.perdH){s.perdH=0;if(finI<0){s.perd=false;AV.pose(s.p,'AgarreFrente')}}if(!vis(s)||s.baila)return;const c=silla(i);
   // a quién mira: lo que le pidieron, a sus cartas si es su turno, si no al que tiene el turno
   let a=s.miraT>now?s.mira:null,cx=.06,cy=0;if(s.est&&now-s.est.t<700&&s.est.a)a=s.est.a;
+  AV.cara(s.p,{mira:!a&&turno===i?s.ab:a||tc});   // los ojos: a sus cartas en su turno, si no a quien mira la cabeza
   if(!a&&turno===i)cx=.42;else{const t=a||tc;if(t){P.copy(t);s.p.worldToLocal(P);P.sub(OJO);cy=Math.max(-1.1,Math.min(1.1,Math.atan2(P.x,P.z)));cx=Math.max(-.35,Math.min(.6,Math.atan2(-P.y,Math.hypot(P.x,P.z))))}}
   const ek=s.est?(now-s.est.t)/650:1,est=ek>=0&&ek<1?Math.sin(ek*Math.PI):0,ak=(now-s.arr)/1500,arr=ak>=0&&ak<1?Math.min(1,Math.sin(ak*Math.PI)*1.6)*(.85+.15*Math.sin(ak*25)):0;
   if(s.mano&&now-s.manoT>6000)s.mano=0;const g=s.g;

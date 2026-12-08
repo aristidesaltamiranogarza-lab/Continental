@@ -1,0 +1,68 @@
+// c_av_cara.js — AVCARA: ojos vivos del personaje (AV.cara(p,{mira,emo,cam})).
+// En chibi.glb los ojos vienen dentro de Base pesados al hueso cabeza; al crear cada personaje se separan en dos piezas
+// colgadas de ese hueso, en un pivote que gira como globo ocular (R detrás de la cara), y se esconden los originales.
+// Parpadeo: 0.12 s cada 2–6 s, a veces doble. Mirada a saltos (sacadas), nunca deslizando: mira = Vector3, Object3D o función
+// que da un Vector3; sin mira, vistazos cortos al frente. Con cam (o AVCARA.cam) a más de LEJOS no parpadea ni se mueve.
+// emo se guarda para la cara viva II (cejas y párpados).
+(function(){
+const V=THREE.Vector3,R=.45,LEJOS=12,MY=.13,MP=.08,PAR=.12;
+const tv=new V(),tw=new V(),qe=new THREE.Quaternion(),eu=new THREE.Euler(0,0,0,'YXZ');
+const moldes=new WeakMap();
+// molde(escena): geometría de cada ojo centrada, su centro y el pivote, en el marco del hueso cabeza en reposo
+function molde(esc){if(moldes.has(esc))return moldes.get(esc);let m=null;
+ try{esc.updateMatrixWorld(true);let ojo=null;
+  esc.traverse(o=>{if(!ojo&&o.isSkinnedMesh&&!Array.isArray(o.material)&&o.material.name==='av_ojo')ojo=o});
+  const cab=esc.getObjectByName('cabeza');
+  if(ojo&&cab){const g=ojo.geometry,P=g.attributes.position,n=P.count,w=new Float32Array(n*3);
+   for(let i=0;i<n;i++){tv.fromBufferAttribute(P,i);ojo.applyBoneTransform(i,tv);tv.applyMatrix4(ojo.matrixWorld);tv.toArray(w,i*3)}
+   const idx=g.index?g.index.array:[...Array(n).keys()],lado=i=>w[i*3]<0?0:1,geo=[],E=[];
+   for(const s of [0,1]){const map=new Map(),pos=[],ix=[],c=new V();
+    for(let t=0;t<idx.length;t+=3){const a=idx[t];if(lado(a)!==s)continue;
+     for(let k=0;k<3;k++){const v=idx[t+k];if(!map.has(v)){map.set(v,pos.length/3);pos.push(w[v*3],w[v*3+1],w[v*3+2]);c.x+=w[v*3];c.y+=w[v*3+1];c.z+=w[v*3+2]}ix.push(map.get(v))}}
+    if(!map.size)throw 'ojo vacío';c.divideScalar(map.size);
+    for(let i=0;i<pos.length;i+=3){pos[i]-=c.x;pos[i+1]-=c.y;pos[i+2]-=c.z}
+    const b=new THREE.BufferGeometry();b.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));b.setIndex(ix);b.computeVertexNormals();geo.push(b);E.push(c)}
+   const fz=E[0].z+E[1].z>0?1:-1,C=E[0].clone().add(E[1]).multiplyScalar(.5);C.z-=fz*R;
+   const M=cab.matrixWorld.clone().invert().multiply(new THREE.Matrix4().makeTranslation(C.x,C.y,C.z)),pp=new V(),pq=new THREE.Quaternion(),ps=new V();
+   M.decompose(pp,pq,ps);m={geo,E:E.map(e=>e.sub(C)),pp,pq,ps,fz,mat:ojo.material,nom:ojo.name}}
+ }catch(e){console.warn('[AVCARA] sin ojos vivos',e);m=null}
+ moldes.set(esc,m);return m}
+
+// pon(p,esc): al crear el personaje (AV.crearYa)
+function pon(p,esc){const m=molde(esc),u=p.userData.av;if(!m||!u)return;const cab=p.getObjectByName('cabeza');if(!cab)return;
+ p.traverse(o=>{if(o.isSkinnedMesh&&o.material===m.mat)o.visible=false});
+ const piv=new THREE.Object3D();piv.name='OjosPiv';piv.position.copy(m.pp);piv.quaternion.copy(m.pq);piv.scale.copy(m.ps);cab.add(piv);
+ const ojos=m.geo.map((g,i)=>{const o=new THREE.Mesh(g,m.mat);o.name='Ojo_'+(i?'I':'D');o.position.copy(m.E[i]);o.frustumCulled=false;piv.add(o);return o});
+ u.cara={piv,ojos,q0:piv.quaternion.clone(),fz:m.fz,mira:null,T:new V(),emo:null,cam:null,vivo:true,
+  t:0,tb:.5+Math.random()*3,b:-1,dob:0,dx:0,dy:0,cx:0,cy:0,ts:0}}
+
+function cara(p,o){const c=p&&p.userData.av&&p.userData.av.cara;if(!c||!o)return;
+ if('mira' in o){const m=o.mira;if(m&&m.isVector3){c.T.copy(m);c.mira=c.T}else c.mira=m||null}
+ if('emo' in o)c.emo=o.emo||null;if('cam' in o)c.cam=o.cam||null}
+
+// la cámara de la casa, si el personaje está en su escena
+function camCasa(p){const H=window.CASA3D;if(!H||!H.sc)return null;let r=p;while(r.parent)r=r.parent;return r===H.sc()?H.cam():null}
+const rnd=(a,b)=>a+Math.random()*(b-a),cl=(v,m)=>Math.max(-m,Math.min(m,v));
+// upd(p,u,dt): cada cuadro (también con el personaje dormido)
+function upd(p,u,dt){const c=u.cara;if(!c||!dt)return;const cam=c.cam||AVCARA.cam||camCasa(p);
+ if(cam){p.getWorldPosition(tv);if(tv.distanceTo(cam.position)>LEJOS){if(c.b>=0){c.b=-1;for(const o of c.ojos)o.scale.y=1}return}}
+ c.t+=dt;
+ // parpadeo
+ if(c.b<0&&c.t>=c.tb)c.b=0;
+ if(c.b>=0){c.b+=dt/PAR;let s=1;
+  if(c.b>=1){c.b=-1;if(!c.dob&&Math.random()<.2){c.dob=1;c.tb=c.t+.08}else{c.dob=0;c.tb=c.t+rnd(2,6)}}
+  else s=1-.93*Math.sin(Math.PI*c.b);
+  for(const o of c.ojos)o.scale.y=s}
+ // mirada: a dónde quiere ver (rad), en el marco de la cara
+ let wy=0,wp=0,tg=null;const m=c.mira;
+ if(m){tg=typeof m==='function'?m():m.isObject3D?m.getWorldPosition(tw):m}
+ if(tg){tv.copy(tg);c.piv.worldToLocal(tv);tv.z*=c.fz;tv.x*=c.fz;wy=cl(Math.atan2(tv.x,tv.z),MY);wp=cl(Math.atan2(tv.y,Math.hypot(tv.x,tv.z)),MP)}
+ // sacada: salta cuando el blanco se aleja o cada tanto (con un temblor chico); sin blanco, vistazos cortos
+ if(Math.hypot(wy-c.dx,wp-c.dy)>.025||c.t>c.ts){
+  if(tg){c.dx=wy+rnd(-.012,.012);c.dy=wp+rnd(-.008,.008);c.ts=c.t+rnd(.6,2.4)}
+  else{const v=Math.random()<.6;c.dx=v?0:rnd(-.06,.06);c.dy=v?0:rnd(-.03,.025);c.ts=c.t+rnd(1,3.2)}}
+ const k=Math.min(1,dt*30);c.cx+=(c.dx-c.cx)*k;c.cy+=(c.dy-c.cy)*k;
+ eu.set(-c.cy*c.fz,c.cx,0);c.piv.quaternion.copy(c.q0).multiply(qe.setFromEuler(eu))}
+
+window.AVCARA={pon,cara,upd,cam:null,R,LEJOS};
+})();

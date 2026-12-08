@@ -114,7 +114,12 @@ function vista(cv){const T=THREE,ren=new T.WebGLRenderer({canvas:cv,antialias:tr
  const scn=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.05,50);
  scn.add(new T.HemisphereLight(0xfff4e6,0x6b4a35,1.6));const d=new T.DirectionalLight(0xffffff,1.8);d.position.set(2,3,4);scn.add(d);
  r3={ren,esc:scn,cam,p:null,cv};
- AV.crear(cod()).then(p=>{if(!r3||r3.ren!==ren)return AV.quita(p);r3.p=p;scn.add(p);AV.pose(p,'Reposo',0);AV.calma(p);
+ // los ojos siguen el dedo (o el mouse); quieto 2.5 s, te miran a ti
+ const dedo={x:0,y:0,t:-1e9},mv=new T.Vector3(),dv=new T.Vector3(),sigue=e=>{dedo.x=e.clientX;dedo.y=e.clientY;dedo.t=performance.now()};
+ addEventListener('pointermove',sigue);addEventListener('pointerdown',sigue);r3.suelta=()=>{removeEventListener('pointermove',sigue);removeEventListener('pointerdown',sigue)};
+ r3.mira=()=>{if(performance.now()-dedo.t>2500)return cam.position;const b=cv.getBoundingClientRect();if(!b.width)return cam.position;
+  mv.set((dedo.x-b.left)/b.width*2-1,-(dedo.y-b.top)/b.height*2+1,.5).unproject(cam);dv.copy(mv).sub(cam.position).normalize();return mv.copy(cam.position).addScaledVector(dv,(r3.dist||5)*.6)};
+ AV.crear(cod()).then(p=>{if(!r3||r3.ren!==ren)return AV.quita(p);r3.p=p;scn.add(p);AV.pose(p,'Reposo',0);AV.calma(p);if(AV.cara)AV.cara(p,{mira:r3.mira,cam});
   const b=medir(p),c=b.getCenter(new T.Vector3()),h=b.max.y-b.min.y;
   r3.c=c;r3.h=h;r3.top=b.max.y;r3.dist=h/2/Math.tan(cam.fov*Math.PI/360)*1.25;const [mc,md]=meta();r3.vc=mc.clone();r3.vd=md;if(esc&&esc.listo)esc.listo(p);
   const cg=el&&el.querySelector('.mj-carga');if(cg)cg.remove()})
@@ -128,7 +133,7 @@ function vista(cv){const T=THREE,ren=new T.WebGLRenderer({canvas:cv,antialias:tr
  cv.addEventListener('pointerdown',e=>{arr={x:e.clientX,a:ang};if(giro){giro=false;pinta()}cv.setPointerCapture(e.pointerId)});
  cv.addEventListener('pointermove',e=>{if(arr)ang=arr.a+(e.clientX-arr.x)*.012});
  const suelta=()=>{arr=null};cv.addEventListener('pointerup',suelta);cv.addEventListener('pointercancel',suelta)}
-function apaga(){cancelAnimationFrame(raf);if(!r3)return;if(r3.p)AV.quita(r3.p);r3.ren.dispose();r3.ren.forceContextLoss&&r3.ren.forceContextLoss();r3=null}
+function apaga(){cancelAnimationFrame(raf);if(!r3)return;if(r3.suelta)r3.suelta();if(r3.p)AV.quita(r3.p);r3.ren.dispose();r3.ren.forceContextLoss&&r3.ren.forceContextLoss();r3=null}
 
 function teclas(e){if(e.key==='Escape'&&!esc){e.stopPropagation();MIPJ.cerrar()}}
 window.MIPJ={
