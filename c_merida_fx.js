@@ -5,7 +5,7 @@
 // la casa que cae (tablero) y la escritura que llega a "Mías" (MANI.buy) siguen donde estaban. Funciona igual sobre el 3D y el 2D.
 (function(){
 const RM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(_){return false}};
-const BOT='cubic-bezier(.3,1.4,.5,1)',snd=k=>{if(window.MSND)MSND.p(k)};
+const BOT='cubic-bezier(.3,1.4,.5,1)',snd=k=>{if(window.MSND)MSND.p(k)},ya={},snd1=(k,ms)=>{const t=Date.now();if(t-(ya[k]||0)<ms)return;ya[k]=t;snd(k)};   // snd1: no repite el mismo sonido en ráfaga (bots que hipotecan todo)
 const pill=k=>document.querySelector(`.mu-pl[data-seat="${k}"]`);
 const mid=e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]};
 const centro=()=>{return [innerWidth/2,innerHeight*.48]};
@@ -52,12 +52,15 @@ function preso(f){const s=window.MRU&&MRU.stage&&MRU.stage();if(!window.POLI||!s
 // t: 0 = al instante (dados), 1 = cuando la ficha llegó (W)
 const REG=[
  [/^tiró|^sacó \d|orden de salida/,0,()=>snd('dados')],
- [/se va a la cárcel|dobles 3 veces/,1,e=>preso(()=>{rejas(e.k);sel('carcel','',centro())})],
+ // la carta solo sella lo que cobra o paga ella misma; si mueve la ficha, el sello sale de la jugada que sigue (Salida, renta, cárcel)
+ [/^sacó (?:Suerte|Comunidad): /,1,e=>{const m=e.t.match(/(cobra|paga) \$([\d,]+)(\.| a cada)/);if(!m||/Si pasas|hasta la Salida/.test(e.t))return;
+  const c=m[1]=='cobra',p=pill(e.k);snd(c?'cobra':'renta');sel(c?'cobrado':'pagado','$'+m[2]+(m[3]=='.'?'':' c/u'),p||centro(),!!p)}],
+ [/se va a la cárcel/,1,e=>preso(()=>{rejas(e.k);sel('carcel','',centro())})],
  [/sale de la cárcel|salir de la cárcel|tercer intento|de fianza/,0,()=>{snd('sale_carcel');sel('libre','',centro())}],
  [/^¡Subasta de/,1,()=>snd('subasta')],
  [/ganó la subasta: (.+) por /,0,(e,m)=>adjud(e.k,colorDe(m[1]),pesos(e.t))],
  [/^quebró/,1,e=>{quiebra(e.k);sel('quiebra','',pill(e.k)||centro(),!!pill(e.k))}],
- [/^hipotecó|^deshipotecó/,0,e=>{snd('hipoteca');if(/^hipotecó/.test(e.t))sel('hipoteca','',centro())}],
+ [/^hipotecó|^deshipotecó/,0,e=>{snd1('hipoteca',400);if(/^hipotecó/.test(e.t))sel('hipoteca','',centro())}],
  [/aceptó el trato con /,0,(e,m,G)=>{const n=e.t.replace('aceptó el trato con ',''),o=(G.players||[]).findIndex(q=>q&&q.name===n);o>=0?trato(e.k,o):snd('trato');sel('trato','',centro())}],
  [/^barajó/,0,()=>snd('mezcla')],
  [/^compró (.+) en /,1,(e,m,G)=>{snd('compra');sel('vendido','',centro());if(e.k===(typeof V!='undefined'?V.me:-1))return;const p=pill(e.k);if(p)vuela(centro(),mid(p),colorDe(m[1]))}],   // la mía ya vuela a "Mías" (MANI.buy)
