@@ -15,7 +15,7 @@ const PIPS={1:[[12,12]],2:[[7,7],[17,17]],3:[[6.5,6.5],[12,12],[17.5,17.5]],4:[[
 const die=n=>`<svg viewBox="0 0 24 24"><rect x="1.2" y="1.2" width="21.6" height="21.6" rx="5" fill="#fff" stroke="#18201b" stroke-width="1.6"/>${(PIPS[n]||[]).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${n==1?3:2.3}" fill="${n==1?'#d7261e':'#18201b'}"/>`).join('')}</svg>`;
 // tamaño de letra de cada nombre: que la palabra más larga quepa a lo ancho de la casilla (en unidades del tablero)
 const mc=document.createElement('canvas').getContext('2d');
-function fit(i){const s=B[i],sd=side(i),cor=MGEO.cor(i),w=D.tema==='clasica'&&!cor?MGEO.w()-.12:(cor?1.5:sd%2?1.5:MGEO.w())-(s.t=='p'&&sd%2?.3:0)-.12,base=cor?.2:.19;
+function fit(i){const s=B[i],sd=side(i),cor=MGEO.cor(i),w=!cor?MGEO.w()-.12:(cor?1.5:sd%2?1.5:MGEO.w())-(s.t=='p'&&sd%2?.3:0)-.12,base=cor?.2:.19;
  mc.font=D.tema==='clasica'?'500 100px MonopolyInline,Arial,sans-serif':'800 100px Archivo,system-ui,sans-serif';const ws=s.n.toUpperCase().split(' '),mx=Math.max(...ws.map(x=>mc.measureText(x).width))/100;
  let f=Math.min(base,w/(mx*1.04));const tot=mc.measureText(s.n.toUpperCase()).width/100*f;if(tot/w>(cor?2.2:3))f*=Math.sqrt(3/(tot/w));return Math.max(.08,f).toFixed(3)}
 function cellHtml(i){const s=B[i],sd=side(i),cor=MGEO.cor(i),[x,z]=cpos(i),q=MGEO.w(),w=cor?1.5:sd%2?1.5:q,h=cor?1.5:sd%2?q:1.5;
@@ -36,7 +36,7 @@ function build(){if(ready)return;ready=true;
  MK=MERD.key;let h='';for(let i=0;i<NB();i++)h+=cellHtml(i);
  root.innerHTML=`<div class="m2w"><div class="m2b">${h}<div class="m2ctr">
   <div class="m2logo"><b>Mérida en Venta</b><small>la Ciudad Blanca</small></div><div class="m2dice"></div><div class="m2pot"></div></div><div class="m2tl"></div></div></div>`;
- document.body.appendChild(root);wrap=root.firstChild;brd=wrap.firstChild;diceEl=root.querySelector('.m2dice');potEl=root.querySelector('.m2pot');mz=window.MZ?MZ.m2(root.querySelector('.m2ctr')):null;
+ document.body.appendChild(root);wrap=root.firstChild;brd=wrap.firstChild;if(rot)brd.style.transform=`rotate(${rot}deg)`;diceEl=root.querySelector('.m2dice');potEl=root.querySelector('.m2pot');mz=window.MZ?MZ.m2(root.querySelector('.m2ctr')):null;
  root.querySelectorAll('.m2c').forEach(e=>cells[+e.dataset.i]=e);horno();
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>cells.forEach((e,i)=>{e.querySelector('.m2nm').style.fontSize=`calc(var(--u) * ${fit(i)})`}));
  root.addEventListener('pointermove',e=>{if(!window.MTIP)return;const c=e.pointerType=='mouse'&&!e.buttons&&e.target.closest&&e.target.closest('.m2c');MTIP.show(c?+c.dataset.i:-1,e.clientX,e.clientY)});root.addEventListener('pointerleave',()=>window.MTIP&&MTIP.hide());root.addEventListener('pointerdown',pDown);root.addEventListener('pointermove',pMove);root.addEventListener('pointerup',pUp);root.addEventListener('pointercancel',e=>{ptr.delete(e.pointerId)});
@@ -49,9 +49,12 @@ function clampV(){vt.k=Math.max(1,Math.min(KMAX,vt.k));const mx=Math.max(0,(S0*v
 function apply(){if(!wrap)return;wrap.style.transform=`translate(${cx()-S0*vw.k/2+vw.x}px,${cy()-S0*vw.k/2+vw.y}px) scale(${vw.k})`}
 function zoomAt(px,py,k){k=Math.max(1,Math.min(KMAX,k));const X=cx()-S0*vt.k/2+vt.x,Y=cy()-S0*vt.k/2+vt.y,bx=(px-X)/vt.k,by=(py-Y)/vt.k;
  vt.k=k;vt.x=px-bx*k-cx()+S0*k/2;vt.y=py-by*k-cy()+S0*k/2;clampV();touched=true;kick()}
+// girar el tablero de 90 en 90 (como dar la vuelta a la mesa); el zoom y el arrastre no cambian porque gira por dentro
+let rot=0;
+function girar(){rot+=90;if(!brd)return;brd.style.transition='transform .75s cubic-bezier(.65,0,.35,1)';brd.style.transform=`rotate(${rot}deg)`}
 function home(){Object.assign(vt,{x:0,y:0,k:1});back=null;kick()}
 // mirar un punto del tablero (unidades) con zoom k
-function lookAt(u,v,k){vt.k=Math.max(1,Math.min(KMAX,k));vt.x=-(u/12)*S0*vt.k;vt.y=-(v/12)*S0*vt.k;clampV();kick()}
+function lookAt(u,v,k){const a=rot*Math.PI/180,c=Math.cos(a),sn=Math.sin(a);[u,v]=[u*c-v*sn,u*sn+v*c];vt.k=Math.max(1,Math.min(KMAX,k));vt.x=-(u/12)*S0*vt.k;vt.y=-(v/12)*S0*vt.k;clampV();kick()}
 // ---- dedos y ratón: 1 dedo arrastra, 2 dedos pellizcan; tocar una casilla abre su tarjeta ----
 // tocar el tablero mientras camina la ficha de otro la adelanta
 const prisa=()=>anim.forEach((a,k)=>{if(a&&k!==V.me)a.fast=1});
@@ -136,7 +139,7 @@ window.M2={ok:()=>true,
  layout(i){ins=i;const s=Math.floor(Math.min(visW(),visH())*.98);if(s!==S0){const r=S0?s/S0:1;S0=s;wrap.style.width=wrap.style.height=s+'px';brd.style.setProperty('--u',(s/12)+'px');vt.x*=r;vt.y*=r;vw.x*=r;vw.y*=r}clampV();apply();kick()},
  theme(t){if(root&&root.dataset.t!==t){root.dataset.t=t;for(const img of root.querySelectorAll("img[data-art]"))img.src="modelos/merida/clasico-"+img.dataset.art+(t==="oscuro"?"-oscuro":"")+"-v2.png"}},follow(on){fol=on},
  sync(G,sel){if(ready&&MK!==MERD.key){remap();horno()}G0=G;if(mz)mz.sync(G);syncCells(G,sel);syncToks(G);syncDice(G);if(window.MBOT)MBOT.h2(potEl,G);else potEl.textContent=G.o.pot?'Bote: '+MR.$m(G.pot):'';kick()},
- cam(c){if(c=='home')home();else if(c=='zi')zoomAt(cx(),cy(),vt.k*1.4);else if(c=='zo')zoomAt(cx(),cy(),vt.k/1.4)},
+ cam(c){if(c=='home')home();else if(c=='rr')girar();else if(c=='zi')zoomAt(cx(),cy(),vt.k*1.4);else if(c=='zo')zoomAt(cx(),cy(),vt.k/1.4)},
  look(k){const G=G0;if(!G||G.bk[k])return;const [x,z]=slot(k,G);if(vt.k>1.5&&Math.abs(vt.x+(x/12)*S0*vt.k)<8&&Math.abs(vt.y+(z/12)*S0*vt.k)<8)home();else lookAt(x,z,Math.max(vt.k,2.4))}};
 const css=document.createElement('style');css.textContent=`
 @font-face{font-family:MonopolyInline;src:url('modelos/merida/MONOPOLY_INLINE.ttf') format('truetype');font-weight:500;font-display:swap}
@@ -169,9 +172,9 @@ const css=document.createElement('style');css.textContent=`
 .m2logo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-45deg);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.1)}
 .m2logo b{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:calc(var(--u)*6.33);aspect-ratio:1080/232;white-space:nowrap;background:#d7261e;color:#fff;font-weight:900;font-size:calc(var(--u)*.54);line-height:1;text-transform:uppercase;letter-spacing:.02em;padding:0;border:calc(var(--u)*.06) solid #fff;outline:calc(var(--u)*.06) solid #18201b;box-shadow:0 calc(var(--u)*.12) 0 rgba(0,0,0,.3)}
 #m2root[data-t=menta] .m2b.m2us{--bd:#97bda4}
-.m2us .m2c:not(.cor) .m2tx{inset:auto;left:50%;top:50%;width:calc(var(--u)*.89);height:calc(var(--u)*1.32);box-sizing:border-box;transform:translate(-50%,-50%) rotate(var(--facing,0deg))}
-.m2us .m2c.p .m2tx{padding-top:calc(var(--u)*.28)}
-.m2us .s1{--facing:90deg}.m2us .s2{--facing:180deg}.m2us .s3{--facing:270deg}
+.m2us .m2c:not(.cor) .m2tx,.m2mer .m2c:not(.cor) .m2tx{inset:auto;left:50%;top:50%;width:calc(var(--u)*.89);height:calc(var(--u)*1.32);box-sizing:border-box;transform:translate(-50%,-50%) rotate(var(--facing,0deg))}
+.m2us .m2c.p .m2tx,.m2mer .m2c.p .m2tx{padding-top:calc(var(--u)*.28)}
+.m2us .s1,.m2mer .s1{--facing:90deg}.m2us .s2,.m2mer .s2{--facing:180deg}.m2us .s3,.m2mer .s3{--facing:270deg}
 .m2us .illustrated .m2tx{display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;justify-content:stretch;gap:0}
 .m2us .illustrated .m2nm{grid-row:1}
 .m2us .illustrated .m2ic{grid-row:2;width:100%;height:100%;min-height:0}

@@ -60,7 +60,7 @@ function topBar(){const G=V.G,m=me();
 function camBar(){const m3=stageName()=='3d',b=(c,t,h,o)=>`<button class="mu-cb${o?' on':''}" onclick="${c}" title="${t}" aria-label="${t}">${h}</button>`;
  return `<div class="mu-cam"><button class="mu-cb mu-ib" onclick="MRU.menu(1)" aria-label="Opciones" title="Opciones">${SV.menu}</button><span class="mu-sp"></span>${b('MRU.mode()','Cambiar a vista '+(m3?'2D':'3D'),`<b>${m3?'2D':'3D'}</b>`)}${b("MRU.cam('home')",'Recentrar',SV.home)}`+
   (m3?b("MRU.cam('top')",'Vista desde arriba',SV.top,topv)+b('MRU.follow()','Seguir la ficha que se mueve',SV.follow,follow)+b("MRU.cam('rr')",'Girar',SV.rot)
-   :b("MRU.cam('zi')",'Acercar',SV.zi)+b("MRU.cam('zo')",'Alejar',SV.zo)+b('MRU.follow()','Seguir la ficha que se mueve',SV.follow,follow))+'</div>'}
+   :b("MRU.cam('rr')",'Girar',SV.rot)+b('MRU.follow()','Seguir la ficha que se mueve',SV.follow,follow))+'</div>'}
 // ---- tarjeta de acciones (siempre a la vista) ----
 let dG=null;// estado de prueba (menú de animaciones)
 function dock(){const G=dG||V.G,m=me(),T=G.trade;
