@@ -28,7 +28,12 @@ function caer(n){const G=base(),k=me(),N=G.players.length,o=(k+1)%N,q=[...Array(
 // fin de partida ganada: el resumen (MFIN) con números de ejemplo
 function fin(){const G=structuredClone(V.G),k=me(),N=G.players.length,o=(k+1)%N,L=props(),i=L.find(i=>G.own[i]===k)??L[L.length-1];
  G.phase='final';G.win=k;G.trade=null;G.auc=null;const z=()=>Array(N).fill(0);G.sx={ern:{[i]:1850},rr:z(),rp:z(),jl:z()};
- G.sx.rr[k]=2400;G.sx.rp[o]=2100;G.sx.jl[N>2?(k+2)%N:o]=3;MRU.demo(G)}
+ G.sx.rr[k]=2400;G.sx.rp[o]=2100;G.sx.jl[N>2?(k+2)%N:o]=3;
+ // historial inventado para la gráfica: caminata al azar; los demás quiebran escalonados y el ganador sube al final
+ const RD=34+N*3,h=[],v=G.players.map(()=>1500),bkr=G.players.map((_,j)=>j===k?null:Math.round(RD*(.45+.55*((j+N-k)%N)/N)));
+ for(let r=0;r<=RD;r++){h.push([r,...v.map(x=>Math.max(0,Math.round(x)))]);v.forEach((x,j)=>{v[j]=j===k?x+(Math.random()-.35)*420+r*8:bkr[j]!=null&&r>=bkr[j]?0:Math.max(60,x+(Math.random()-.5)*520-(r>bkr[j]*.7?260:0))})}
+ G.players.forEach((_,j)=>{if(j!==k){G.bk[j]=1;G.cash[j]=0}});
+ Object.assign(G.sx,{h,bkr,db:G.players.map(()=>3+Math.floor(Math.random()*9)),tr:7,vis:{[L[2]]:14,[L[5]]:9},t0:Date.now()-4380000,t1:Date.now()});G.round=RD;MRU.demo(G)}
 function real(){DS=null;if(MRU.demo)MRU.demo(null);try{st().sync(V.G,MRU.selected)}catch(_){}}
 const A=[['Poner casa',casa],['Poner hotel',hotel],['Subir a hacienda',()=>hac(0)],['Subir a rascacielos',()=>hac(1)],['Vender casa',vende],['Tirar y mover',mueve],['Caer en 2 casas',()=>caer(2)],['Caer en hotel',()=>caer(5)],['Cárcel: casilla',()=>carcel(0)],['Cárcel: carta',()=>carcel(1)],['Carta de Suerte',()=>carta('s')],['Carta de Comunidad',()=>carta('c')],['Fin: gané',fin]];
 function abre(){if(sh){cierra();return}if(!ok())return;sh=document.createElement('div');sh.className='ui mdm-sh';

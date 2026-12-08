@@ -44,7 +44,7 @@ function evento(G){if(G.ev&&G.ev.r<G.round)G.ev=null;if(!G.o.eve||G.ev||Math.ran
  else{const o=G.own[GR[g][0]];lg(G,o,nm+' en '+B[GR[g][0]].n+': cada jugador le paga '+$(RX.FIE)+' pesos');alive(G).filter(x=>x!==o&&!comp(G,x,o)).forEach(x=>pay(G,x,RX.FIE,o,EDn(G,RX.ev.fie)))}}
 // ---- orden de salida: un dado cada quien; los empatados vuelven a tirar en su lugar de la fila ----
 function ordNext(G){const O=G.ord;for(;;){const gi=O.g.findIndex(x=>x.length>1);
- if(gi<0){G.seq=O.g.flat();G.phase='play';G.turn=G.seq[0];G.dice=[0,0];lg(G,-1,'orden de salida: '+G.seq.map(x=>pn(G,x)).join(', '));lg(G,G.turn,'empieza la partida');return}
+ if(gi<0){G.seq=O.g.flat();G.phase='play';SX(G).t0=Date.now();sxH(G);G.turn=G.seq[0];G.dice=[0,0];lg(G,-1,'orden de salida: '+G.seq.map(x=>pn(G,x)).join(', '));lg(G,G.turn,'empieza la partida');return}
  const g=O.g[gi],k=g.find(x=>O.w[x]);if(k!=null){G.turn=k;return}
  const P=[];[...g].sort((a,b)=>O.r[b]-O.r[a]).forEach(x=>{const L=P[P.length-1];if(L&&O.r[L[0]]===O.r[x])L.push(x);else P.push([x])});
  P.forEach(p=>{if(p.length>1){p.forEach(x=>O.w[x]=1);lg(G,-1,'empate a '+O.r[p[0]]+' entre '+p.map(x=>pn(G,x)).join(' y ')+': vuelven a tirar')}});O.g.splice(gi,1,...P)}}
@@ -69,11 +69,14 @@ function rent(G,i,x){const s=B[i],o=G.own[i];
  const h=G.hs[i],v=h?(h==5&&G.hd&&G.hd[i]?hacR(s.r[5]):s.r[h]):s.r[0]*(G.o.dbl&&full(G,s.g,o)?2:1);return G.ev&&G.ev.t=='nor'&&G.ev.g===s.g?Math.round(v/20)*10:v}
 // ---- moverse y caer ----
 // números para el resumen final: renta pagada (rp) y cobrada (rr) por jugador, lo que cobró cada colonia (ern) y veces en la cárcel (jl)
-const SX=G=>G.sx||(G.sx={rp:[],rr:[],ern:{},jl:[]}),sxa=(o,k,v)=>{o[k]=(o[k]||0)+v};
+const SX=G=>{const X=G.sx||(G.sx={rp:[],rr:[],ern:{},jl:[]});if(!X.h){X.h=[];X.db=[];X.vis={};X.bkr=[];X.tr=0}return X},sxa=(o,k,v)=>{o[k]=(o[k]||0)+v};
+// historial de fortunas para la gráfica final: [ronda, valor de cada jugador]; si pasa de 120 muestras se queda con una de cada dos
+function sxH(G){const X=SX(G),h=X.h;h.push([G.round,...G.players.map((_,k)=>G.bk[k]?0:valor(G,k))]);if(h.length>120)X.h=h.filter((_,j)=>j%2==0||j==h.length-1)}
+function sxFin(G){const X=SX(G);X.t1=Date.now();sxH(G)}
 function toJail(G,k){sxa(SX(G).jl,k,1);G.pos[k]=JAIL;G.jail[k]=1;G.again=false;lg(G,k,'se va a la cárcel')}
 function moveTo(G,k,to,pass){const pp=pass&&(to===0||to<G.pos[k]);if(pass&&to===0){G.cash[k]+=D.goExact;lg(G,k,'cayó justo en la Salida y cobra '+$(D.goExact)+' pesos')}else if(pass&&to<G.pos[k]){G.cash[k]+=D.go;lg(G,k,'pasó por la Salida y cobra '+$(D.go)+' pesos')}G.pos[k]=to;if(pp)cobraPre(G,k)}
 function cobraPre(G,k){if(G.pr&&G.pr[k]){const v=G.pr[k];G.pr[k]=0;lg(G,k,'paga su préstamo al banco: '+$(v)+' pesos');pay(G,k,v,-1,'préstamo')}}
-function land(R,k,x){const G=R.G,i=G.pos[k],s=B[i];
+function land(R,k,x){const G=R.G,i=G.pos[k],s=B[i];sxa(SX(G).vis,i,1);
  if(s.p){const o=G.own[i];if(o<0){G.st='buy';return}
   if(o===k&&s.t=='r'&&G.o.via&&G.cash[k]>=RX.VIA&&RR.length>1)G.vq=1;
   if(o===k||G.bk[o])return;if(comp(G,k,o))return lg(G,k,'cayó en '+s.n+': es de su equipo, no paga');if(G.mg[i])return lg(G,k,'cayó en '+s.n+' (hipotecada: no paga)');
@@ -99,20 +102,20 @@ function roll(R,k){const G=R.G,a=1+Math.random()*6|0,b=1+Math.random()*6|0,d=a==
  if(G.jail[k]){if(d){G.jail[k]=0;lg(G,k,'sacó dobles y sale de la cárcel')}
   else if(G.jail[k]>=3){G.jail[k]=0;lg(G,k,'tercer intento: paga '+$(BAIL)+' pesos de fianza y sale');pay(G,k,BAIL,-2,'fianza')}
   else{G.jail[k]++;return}}
- else if(d){if(++G.dbl>=3){lg(G,k,'sacó dobles 3 veces seguidas');return toJail(G,k)}G.again=true}
+ else if(d){sxa(SX(G).db,k,1);if(++G.dbl>=3){lg(G,k,'sacó dobles 3 veces seguidas');return toJail(G,k)}G.again=true}
  const n3=G.d3&&G.d3<4?G.d3:0;moveTo(G,k,(G.pos[k]+a+b+n3)%NB,true);
  if(G.d3==4){const L=B.map((x,j)=>j),f=L.map(j=>(G.pos[k]+1+j)%NB),j=f.find(j=>B[j].p&&G.own[j]<0)??f.find(j=>B[j].t=='r');
   if(j!=null){moveTo(G,k,j,true);lg(G,k,'el '+EDn(G,RX.tri)+' lo lleva a '+B[j].n)}}
  land(R,k,{sum:a+b+n3});if(G.st!='buy')G.st=G.vq&&!G.jail[k]?'via':after(G,k)}
 function nextTurn(G){const q=G.seq||G.players.map((_,k)=>k),t0=G.turn;let t=G.turn,j=q.indexOf(t);do t=q[j=(j+1)%q.length];while(G.bk[t]&&t!==G.turn);
- const nr=q.indexOf(t)<=q.indexOf(t0);G.turn=t;G.tc++;G.st='roll';G.dbl=0;G.again=false;G.card=null;G.d3=0;G.vq=0;if(tiempo(G))return;if(nr){G.round++;evento(G)}}
+ const nr=q.indexOf(t)<=q.indexOf(t0);G.turn=t;G.tc++;G.st='roll';G.dbl=0;G.again=false;G.card=null;G.d3=0;G.vq=0;if(tiempo(G))return;if(nr){G.round++;sxH(G);evento(G)}}
 // partida con tiempo: al pasar el turno después de la hora gana quien vale más (dinero + precio de sus colonias, la mitad si están
 // hipotecadas, + lo que costaron sus casas)
 function valor(G,k){let v=G.cash[k];G.own.forEach((o,i)=>{if(o!==k)return;const s=B[i];v+=G.mg[i]?s.p/2:s.p;if(G.hs[i]&&s.t=='p')v+=(G.hs[i]+(G.hd&&G.hd[i]?2:0))*D.hc[s.g]});return v}
 const valE=(G,k)=>G.eq?alive(G).filter(x=>x%2===k%2).reduce((a,x)=>a+valor(G,x),0):valor(G,k);
 function tiempo(G){if(!G.tEnd||Date.now()<G.tEnd||G.phase!='play')return false;const L=alive(G);let w=L[0];L.forEach(k=>{if(valE(G,k)>valE(G,w))w=k});if(G.eq)G.wt=w%2;
- G.phase='final';G.win=w;G.tf=1;G.vf=G.players.map((_,k)=>G.bk[k]?0:valor(G,k));G.auc=null;G.aq=[];G.trade=null;G.debts=[];lg(G,-1,'se acabó el tiempo');lg(G,w,'¡gana con la mayor fortuna: '+$(G.vf[w])+'!');return true}
-function won(G){const L=alive(G);if(G.eq?new Set(L.map(k=>k%2)).size>1:L.length>1)return false;G.phase='final';G.win=L[0]??-1;if(G.eq&&L.length)G.wt=L[0]%2;G.auc=null;G.aq=[];G.trade=null;G.debts=[];
+ G.phase='final';G.win=w;G.tf=1;G.vf=G.players.map((_,k)=>G.bk[k]?0:valor(G,k));G.auc=null;G.aq=[];G.trade=null;G.debts=[];sxFin(G);lg(G,-1,'se acabó el tiempo');lg(G,w,'¡gana con la mayor fortuna: '+$(G.vf[w])+'!');return true}
+function won(G){const L=alive(G);if(G.eq?new Set(L.map(k=>k%2)).size>1:L.length>1)return false;G.phase='final';G.win=L[0]??-1;sxFin(G);if(G.eq&&L.length)G.wt=L[0]%2;G.auc=null;G.aq=[];G.trade=null;G.debts=[];
  if(G.win>=0)lg(G,G.win,G.eq?'¡gana con su equipo!':'¡gana la partida!');return true}
 // ---- subasta: cada puja reinicia el reloj; si nadie puja en AUC_MS, se la lleva el más alto ----
 function aucStart(R,sq){const G=R.G,a=G.auc={sq,bid:0,hi:-1,in:alive(G),t:Date.now()+AUC_MS,id:(G.aid=(G.aid||0)+1)};lg(G,-1,'¡Subasta de '+B[sq].n+'!');aucTimer(R,a)}
@@ -124,7 +127,7 @@ function aucEnd(R){U(R.G);const G=R.G,a=G.auc;G.auc=null;
 function aucCheck(R){const a=R.G.auc;if(a&&(!a.in.length||(a.in.length==1&&a.in[0]===a.hi)))aucEnd(R)}
 // ---- quiebra / abandono: to = acreedor (-1 banco). Las casas se venden al banco a mitad de precio ----
 function broke(R,k,to){const G=R.G;if(G.bk[k])return;let c=G.cash[k];
- B.forEach((s,i)=>{if(G.own[i]===k&&G.hs[i]){c+=(G.hs[i]+(G.hd&&G.hd[i]?2:0))*D.hc[s.g]/2;G.hs[i]=0;if(G.hd)G.hd[i]=0}});if(G.pr)G.pr[k]=0;G.cash[k]=0;G.bk[k]=1;
+ B.forEach((s,i)=>{if(G.own[i]===k&&G.hs[i]){c+=(G.hs[i]+(G.hd&&G.hd[i]?2:0))*D.hc[s.g]/2;G.hs[i]=0;if(G.hd)G.hd[i]=0}});if(G.pr)G.pr[k]=0;G.cash[k]=0;G.bk[k]=1;SX(G).bkr[k]=G.round;
  G.debts=G.debts.filter(d=>d.k!==k);G.debts.forEach(d=>{if(d.to===k)d.to=-1});
  if(to>=0&&!G.bk[to]){G.cash[to]+=c;G.own.forEach((o,i)=>{if(o===k)G.own[i]=to});G.jfc[to].push(...G.jfc[k]);lg(G,k,'quebró: todo lo suyo pasa a '+pn(G,to))}
  else{G.own.forEach((o,i)=>{if(o===k){G.own[i]=-1;G.mg[i]=0;if(G.o.qa)G.aq.push(i)}});G.jfc[k].forEach(d=>disc(G,d,JF[d]));lg(G,k,'quebró: sus propiedades regresan al banco')}
@@ -146,7 +149,7 @@ function trade(G,i,t,m){const T=G.trade;
   G.trade=N;lg(G,i,'le ofrece un trato a '+pn(G,b));return}
  if(!T)return 'No hay trato pendiente.';
  if(t=='tno'){if(i!==T.a&&i!==T.b)return 'Ese trato no es tuyo.';G.trade=null;lg(G,i,i===T.a?'retiró su trato':'rechazó el trato de '+pn(G,T.a));return}
- if(t=='tyes'){if(i!==T.b)return 'Solo '+pn(G,T.b)+' puede aceptarlo.';const e=tcheck(G,T);if(e){G.trade=null;return e}
+ if(t=='tyes'){if(i!==T.b)return 'Solo '+pn(G,T.b)+' puede aceptarlo.';const e=tcheck(G,T);if(e){G.trade=null;return e}SX(G).tr++;
   G.cash[T.a]+=T.bc-T.ac;G.cash[T.b]+=T.ac-T.bc;T.ap.forEach(q=>G.own[q]=T.b);T.bp.forEach(q=>G.own[q]=T.a);
   G.jfc[T.b].push(...G.jfc[T.a].splice(0,T.aj));G.jfc[T.a].push(...G.jfc[T.b].splice(0,T.bj));
   G.trade=null;lg(G,T.b,'aceptó el trato con '+pn(G,T.a));settle(G);return}}
