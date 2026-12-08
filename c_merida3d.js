@@ -228,7 +228,7 @@ function slot(k,G){const i=G.pos[k],[x,z]=cpos(i),s=side(i),[ix,iz]=INW[s],tx=Ma
  const c=same.length<2?0:(n%2)-.5,r=Math.floor(n/2)-(Math.ceil(same.length/2)-1)/2;return [x+tx*c*.44+ix*(r*.4-.12),z+tz*c*.44+iz*(r*.4-.12)]}
 function rebuild(G){const key=JSON.stringify([G.own,G.hs,G.mg,G.hd||0]);if(key===dynKey)return;dynKey=key;
  while(dyn.children.length)dyn.remove(dyn.children[0]);
- const H0=HS0&&!RMo()?HS0:null;HS0=G.hs.slice();HFX.length=0;
+ const H0=HS0&&!RMo()?HS0:null;HS0=G.hs.slice();HD0p=HD0;HD0=(G.hd||[]).slice();HFX.length=0;
  for(let i=0;i<NB();i++){const o=G.own[i];if(o<0)continue;const [x,z]=cpos(i),s=side(i),[ix,iz]=INW[s],w=TW(i);
   const bar=new THREE.Mesh(box(Math.abs(iz)?w*.92:.1,.04,Math.abs(ix)?w*.92:.1),std(MR.pc(o),.45,{transparent:!!G.mg[i],opacity:G.mg[i]?.35:1}));bar.position.set(x-ix*.69,.12,z-iz*.69);dyn.add(bar);
   casas(G,i,H0,x,z,s,ix,iz)}
@@ -240,10 +240,11 @@ function rebuild(G){const key=JSON.stringify([G.own,G.hs,G.mg,G.hd||0]);if(key==
  if(FG0&&FG.some(k=>!FG0.includes(k))&&typeof msfx=='function')msfx('go');FG0=FG}
 let FG0=null;
 // ---- casas que caen con rebote y polvo, se levantan al venderse y se juntan en hotel ----
-let FO=null,FT=null,HS0=null,fxg=null;const HFX=[],BL=[],RMo=()=>typeof RM!=='undefined'&&RM;
+let HD0=null,HD0p=null;let FO=null,FT=null,HS0=null,fxg=null;const HFX=[],BL=[],RMo=()=>typeof RM!=='undefined'&&RM;
 function casas(G,i,H0,x,z,s,ix,iz){const h=G.hs[i],h0=H0?H0[i]:h;if(!h&&!h0)return;const n=h==5?1:h,n0=h0==5?1:h0,now=performance.now(),
   tp=(N,j)=>N<2?0:(j-(N-1)/2)*.22*MGEO.k(),P=t=>[x+ix*.6+Math.abs(iz)*t,.104,z+iz*.6+Math.abs(ix)*t],
   mk=(hot,t,k,o)=>{const m=house(hot),p=P(t);m.userData.sq=i;m.position.set(p[0],p[1],p[2]);m.rotation.y=s*Math.PI/2;dyn.add(m);if(k){m.visible=k!='cae'&&k!='pop'&&k!='hot';HFX.push(Object.assign({m,k,p,t0:now,d:520},o))}return m};
+ if(h===h0&&h==5&&H0&&HD0p&&G.hd&&G.hd[i]&&!HD0p[i]&&window.MPZ){const q=MPZ.hac();if(q){mk(true,0,'sube');const p=P(0);q.position.set(p[0],p[1],p[2]);q.rotation.y=s*Math.PI/2;q.userData.sq=i;q.visible=false;dyn.add(q);HFX.push({m:q,k:'hot',p,t0:now+300,d:1200});return}}
  if(h===h0){for(let j=0;j<n;j++){const m=mk(h==5,tp(n,j));if(h==5&&G.hd&&G.hd[i]){const q=window.MPZ&&MPZ.hac();if(q){q.position.copy(m.position);q.rotation.copy(m.rotation);q.userData.sq=i;dyn.remove(m);dyn.add(q)}else{m.scale.multiplyScalar(1.35);m.userData.hac0=1}}}return}   // regla hac: Hacienda (Mérida) o Rascacielos (Clásica); sin el GLB, el hotel más grande
  if(h==5){for(let j=0;j<n0;j++)mk(false,tp(n0,j),'jun',{b:P(0),d:420});mk(true,0,'hot',{t0:now+380,d:1100});return}
  if(h0==5){mk(true,0,'sube');for(let j=0;j<n;j++)mk(false,tp(n,j),'cae',{t0:now+240+j*100,d:560});return}
@@ -377,7 +378,7 @@ function loop(now){raf=0;if(!shown)return;raf=requestAnimationFrame(loop);const 
 window.M3={ok:()=>!failed,
  fail(){failed=true;this.show(false)},
  show(on){if(on&&!failed){try{init()}catch(e){failed=true;console.warn('Mérida 3D: no se pudo iniciar',e);throw e}}if(!ready||shown===on)return;shown=on;root.style.display=on?'block':'none';
-  if(on){tPrev=0;if(!raf)raf=requestAnimationFrame(loop)}else{if(window.MPZ)MPZ.quita();toks.forEach(t=>t&&SC.remove(t));arrs.forEach(a=>a&&SC.remove(a));toks.length=arrs.length=anim.length=shownPos.length=0;dynKey='';rollN=-1;G0=null;back=null;FO=FT=HS0=null;HFX.length=0;BL.forEach(m=>m.visible=false);if(mz)mz.reset()}},
+  if(on){tPrev=0;if(!raf)raf=requestAnimationFrame(loop)}else{if(window.MPZ)MPZ.quita();toks.forEach(t=>t&&SC.remove(t));arrs.forEach(a=>a&&SC.remove(a));toks.length=arrs.length=anim.length=shownPos.length=0;dynKey='';rollN=-1;G0=null;back=null;FO=FT=HS0=null;HD0=HD0p=null;HFX.length=0;BL.forEach(m=>m.visible=false);if(mz)mz.reset()}},
  cardAt:(d,dl)=>mz&&shown?mz.at(d,dl):null,
  bankAt:()=>shown&&window.MPZ?MPZ.at():null,bankHit:()=>{if(window.MPZ)MPZ.pulso();wake(600)},
  react:(k,kind,a)=>{if(ready&&shown)react(k,kind,a)},
