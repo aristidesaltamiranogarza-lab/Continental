@@ -297,7 +297,7 @@ function ve(q){if(!el){arma();el.classList.add('bnv')}pend=true;elige(q)}
 function show(){if(el||inGame())return;pend=true;arma()}
 // volver a la portada desde la casa o el plano (CHUD "Inicio", logo del plano); la casa sigue armada debajo
 function volver(){if(el||inGame())return;busy=false;if(window.CMESA&&CMESA.cerrar)try{CMESA.cerrar()}catch(e){}show();snd()}
-window.PTDA={pend:()=>pend,show,ve,volver};
+window.PTDA={pend:()=>pend,show,ve,volver,yo(){if(!el)return;const g=el.querySelector(".pt-guia");if(g)g.remove();const pj=el.querySelector(".pt-pj");if(pj)pinta(pj)}};   // yo: repinta tu retrato al volver del creador
 addEventListener('load',()=>{if(el&&!window.CASA3D){const o=el.querySelector('.pt-op[data-q="3d"],.pt-modo');if(o)o.remove();modo='ligero';el.classList.remove('m3d');const b=el.querySelector('.pt-go');if(b)b.classList.add('ult')}});
 // sale al abrir si no hay partida, ni bienvenida, ni enlace de sala (#CODIGO), ni página de prueba
 const salta=inGame()||location.hash.length>1||/prueba/.test(location.pathname)||/[?&](casa|pb|pa|sm|az)=/.test(location.search)||(window.BIEN&&BIEN.pend());

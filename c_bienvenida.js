@@ -131,5 +131,5 @@ window.BIEN={rnd,CARD,a3:()=>set(last3),pend,set,toggled,watch,sel,show:()=>{if(
 const nm=(ls.get('cont_n')||'').trim();
 if((!nm||!saved)&&!inGame())addEventListener('DOMContentLoaded',()=>{if(!(window.PTDA&&PTDA.pend()))show()});   // con portada (c_portada.js) el nombre se pone ahí
 // quien ya tenía nombre y nunca eligió personaje: le sale al cargar
-else if(!ls.get('cont_av_hecho')&&!inGame())addEventListener('load',()=>setTimeout(()=>{if(window.MIPJ&&window.THREE&&!inGame())MIPJ.abrir()},1500));
+else if(!ls.get('cont_av_hecho')&&!inGame())addEventListener('load',()=>setTimeout(()=>{if(window.MIPJ&&window.THREE&&!inGame()&&!(window.BINT&&BINT.manda()))MIPJ.abrir()},1500));
 })();

@@ -30,7 +30,10 @@ const css=document.createElement('style');css.textContent=`
 #port.bi-sac .pt-fl{translate:0 -14px;transition:translate .18s cubic-bezier(.3,0,.6,1)}
 #port.bi .pt-top>:not(.pt-logo),#port.bi .pt-mid{transition:opacity .5s,transform .7s cubic-bezier(.3,1.4,.5,1)}
 #port.bi .pt-mid{transition-delay:.18s}
-#port.bi:not(.bi5) .pt-top>:not(.pt-logo),#port.bi:not(.bi5) .pt-mid{opacity:0;transform:translateY(22px);pointer-events:none}
+#port.bi .pt-fach{transform-origin:51% 79%}
+#port.bi-entra .pt-fach{transform:scale(7);transition:transform 1.1s cubic-bezier(.6,0,.4,1)}
+#port.bi-entra :is(.pt-fl,.pt-nb,.pt-sol,.pt-top){opacity:0!important;transition:opacity .4s!important}
+#port.bi:not(.bi6) .pt-top>:not(.pt-logo),#port.bi:not(.bi6) .pt-mid{opacity:0;transform:translateY(22px);pointer-events:none}
 #port.bi5:not(.bi-cierra) .pt-fach .hj{transform:scaleX(.3)}
 #port.bi5:not(.bi-cierra) .pt-fach .dl{animation:none;opacity:1}
 #port .bi-salta{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:6;font:600 13px var(--ui-font);color:#F3E2C4;opacity:.55;background:none;border:0;padding:10px;transition:opacity .4s}
@@ -60,8 +63,14 @@ function pon(el){if(!el||!toca())return;
   let L=0,b=null;try{L=g.getTotalLength();b=g.getBBox()}catch(e){continue}if(!L||!b)continue;const ch=b.width*b.height<45&&L<45;
   g.style.cssText+=`;--l:${L.toFixed(1)};--d:${(.02+(1-(b.y+b.height)/180)*.6+(b.x+b.width/2)/480*.3+(ch?.28:0)).toFixed(2)}s;--t:${Math.min(.75,.28+L/700).toFixed(2)}s;--w:${L>500?1.6:ch?.75:1.1}`}
  const dos=()=>el.classList.contains('m2d');
+ const crea=()=>(qs.has('intro')||!ls.get('cont_av_hecho'))&&window.BCREA&&window.MIPJ&&window.AV&&window.THREE;
+ let dentro=false;
+ // tras la puerta: el cuarto del creador (c_bnv_crea.js); al salir, la cámara sale por la puerta y entra la interfaz
+ const entra=()=>{if(dentro)return;dentro=true;T.forEach(clearTimeout);el.classList.add('bi1','bi3','bi4','bi5','bi-entra');el.classList.remove('bi-sac');
+  setTimeout(()=>{if(!BCREA.abrir(()=>{if(window.PTDA&&PTDA.yo)PTDA.yo();el.classList.remove('bi-entra');termina()})){el.classList.remove('bi-entra');termina()}},650)};
+ const alFinal=()=>crea()?entra():termina();
  const termina=()=>{if(fin)return;fin=true;T.forEach(clearTimeout);ls.set('gm_intro','1');
-  el.classList.add('bi1','bi3','bi4','bi5');el.classList.remove('bi-sac');
+  el.classList.add('bi1','bi3','bi4','bi5','bi6');el.classList.remove('bi-sac');
   setTimeout(()=>{if(!el.isConnected)return;el.classList.add('bi-fin');el.classList.toggle('traza',dos())},450);
   setTimeout(()=>{if(!el.isConnected)return;el.classList.add('bi-cierra');el.querySelectorAll('.pt-col .w.on').forEach(w=>w.classList.remove('on'));sk.remove()},2200)};
  const corre=()=>{if(fin||!el.isConnected)return;el.classList.add('bi-va');
@@ -72,13 +81,13 @@ function pon(el){if(!el||!toca())return;
  at(6000,()=>el.classList.add('bi4'));                                                          // caen las letras
  at(6420,()=>{el.classList.add('bi-sac');S.cae()});
  at(7000,()=>{el.classList.remove('bi-sac');el.classList.add('bi5');S.acorde()});               // se abre la puerta y entra la interfaz
- at(7400,termina)};
+ at(7500,alFinal)};
  // los scripts que siguen frenan el dibujo: la noche espera quieta y la función empieza cuando la página ya pinta
  const listo=()=>requestAnimationFrame(()=>requestAnimationFrame(corre));
  if(document.readyState==='loading')addEventListener('DOMContentLoaded',listo,{once:true});else listo();
  // tocar adelanta (y de paso deja sonar el resto)
- const ade=e=>{if(fin||el.classList.contains('bi5'))return;if(AC&&AC.state!=='running')try{AC.resume()}catch(_){}
-  if(e.target===sk||el.classList.contains('bi3')){e.stopPropagation();termina()}};
- el.addEventListener('pointerdown',ade,true);sk.onclick=termina}
-window.BINT={pon,activo:()=>!!document.querySelector('#port.bi:not(.bi5)')};
+ const ade=e=>{if(fin||dentro||el.classList.contains('bi5'))return;if(AC&&AC.state!=='running')try{AC.resume()}catch(_){}
+  if(e.target===sk||el.classList.contains('bi3')){e.stopPropagation();el.classList.add('bi1','bi3','bi4','bi5');setTimeout(alFinal,450)}};
+ el.addEventListener('pointerdown',ade,true);sk.onclick=()=>{}}
+window.BINT={pon,nota,manda:()=>!!document.querySelector('#port.bi:not(.bi6)')||!!(window.BCREA&&BCREA.abierto())};
 })();
