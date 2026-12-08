@@ -31,7 +31,9 @@ const SV={menu:ic('<path d="M4 7h16M4 12h16M4 17h16"/>'),x:ic('<path d="M6 6l12 
 const PIPS={1:[[12,12]],2:[[7,7],[17,17]],3:[[6.5,6.5],[12,12],[17.5,17.5]],4:[[7,7],[17,7],[7,17],[17,17]],5:[[6.5,6.5],[17.5,6.5],[12,12],[6.5,17.5],[17.5,17.5]],6:[[7,6],[17,6],[7,12],[17,12],[7,18],[17,18]]};
 const die=n=>`<svg class="mu-die" viewBox="0 0 24 24" aria-label="${n}"><rect x="1.2" y="1.2" width="21.6" height="21.6" rx="5"/>${(PIPS[n]||[]).map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.3"${n==1?' class="r"':''}/>`).join('')}</svg>`;
 const dice=()=>{const G=V.G;return G.dice[0]?`<div class="mu-dice" title="Sacó ${G.dice[0]+G.dice[1]}">${die(G.dice[0])}${G.dice[1]?die(G.dice[1]):''}${window.MREG?MREG.d3(G,die):''}</div>`:''};
-const mini=i=>{const s=B[i];return `<span class="mu-mini${s.t=='p'?'':' ic'}" style="--gc:${s.t=='p'?D.gcol[s.g]:'transparent'}">${s.t=='p'?'':icon(s)}</span>`};
+// rutas con franja negra y servicios con franja verde menta, como una escritura más; abajo su imagen
+const MGC={r:'#18201b',u:'#a9cfb4'};
+const mini=i=>{const s=B[i],gc=s.t=='p'?D.gcol[s.g]:MGC[s.t];return `<span class="mu-mini${gc?'':' ic'}${MGC[s.t]?' bi':''}" style="--gc:${gc||'transparent'}">${s.t=='p'?'':icon(s)}</span>`};
 const chipSq=q=>`<button class="mu-chip" style="--gc:${col(q)}" onclick="MRU.sel(${q})"><i></i>${esc(B[q].n)}${V.G.hs[q]?' '+MIC.h('rancho'):''}</button>`;
 // ---- qué puedo hacer ----
 const canAct=()=>{const G=V.G,m=me();if(m<0||G.bk[m]||G.auc||G.phase!='play')return false;return G.debts.length?G.debts[0].k===m:G.turn===m};
@@ -365,7 +367,7 @@ html.mumodal #chat,html.mumodal #tombtn{visibility:hidden}html.mrui #chat{bottom
 .mu-deed tr.cur td{background:#ffe27a}.mu-deed tr.cur td:first-child{border-radius:6px 0 0 6px}.mu-deed tr.cur td:last-child{border-radius:0 6px 6px 0}
 .mu-deed p{margin:6px 4px;text-align:center}.mu-df{border-top:1.5px solid #18201b;margin-top:8px;padding-top:7px;font-size:12px;text-align:center;color:#45524a}
 .mu-down{margin-top:8px;font-size:13px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}.mu-deed .mu-acts{margin-top:10px}.mu-dlow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding-top:6px;border-top:1px solid rgba(24,32,27,.14);font-size:12.5px;color:#45524a}.mu-lnk{all:unset;cursor:pointer;min-height:44px;padding:0 6px;display:flex;align-items:center;font:800 13px var(--mu-f);color:#18201b;text-decoration:underline;text-underline-offset:3px}.mu-here .mu-tok+.mu-tok{margin-left:-6px}.mu-deed .mu-b{--mu-line:#18201b;--mu-card:#fffef8;--mu-ink:#18201b}
-.mu-mini .mu-art{width:34px;height:34px}.mu-art{width:1.7em;height:1.7em;object-fit:contain;vertical-align:middle;flex:none}.mu-hint{font-size:12px;color:#56635b;margin-top:6px;text-align:center}
+.mu-mini .mu-art{width:34px;height:34px}.mu-mini.bi::after{display:none}.mu-mini.bi .mu-art,.mu-mini.bi>svg{width:26px;height:26px;margin-top:13px;position:relative}.mu-art{width:1.7em;height:1.7em;object-fit:contain;vertical-align:middle;flex:none}.mu-hint{font-size:12px;color:#56635b;margin-top:6px;text-align:center}
 .mu-menu{width:min(380px,92vw);box-sizing:border-box;margin:0;gap:12px}.mu-menu header{display:flex;align-items:center;justify-content:space-between}
 .mu-opt{display:flex;flex-direction:column;gap:6px}.mu-opt>span{font:800 12px var(--mu-f);text-transform:uppercase;letter-spacing:.06em;color:var(--mu-sub)}
 .mu-seg{display:flex;border:2px solid var(--mu-line);border-radius:12px;overflow:hidden}.mu-seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;border:0;background:var(--mu-card);color:var(--mu-ink);font:700 14px var(--mu-f);cursor:pointer}

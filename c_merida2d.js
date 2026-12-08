@@ -172,6 +172,10 @@ const css=document.createElement('style');css.textContent=`
 .m2logo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-45deg);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.1)}
 .m2logo b{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:calc(var(--u)*6.33);aspect-ratio:1080/232;white-space:nowrap;background:#d7261e;color:#fff;font-weight:900;font-size:calc(var(--u)*.54);line-height:1;text-transform:uppercase;letter-spacing:.02em;padding:0;border:calc(var(--u)*.06) solid #fff;outline:calc(var(--u)*.06) solid #18201b;box-shadow:0 calc(var(--u)*.12) 0 rgba(0,0,0,.3)}
 #m2root[data-t=menta] .m2b.m2us{--bd:#97bda4}
+.m2mer .m2c.p .m2tx,.m2us .m2c.p .m2tx{justify-content:flex-start;padding-bottom:calc(var(--u)*.1)}.m2mer .m2pr,.m2us .m2c.p .m2pr{margin-top:auto;font-size:calc(var(--u)*.176)}
+/* mismas medidas que las casillas del 3D (c_merida3d.js): el logo llena el hueco entre nombre y precio, hasta 87% del ancho */
+.m2mer .m2c:not(.cor):not(.p) .m2tx{justify-content:flex-start;padding-bottom:calc(var(--u)*.1)}.m2mer .m2c:not(.cor):not(.p) .m2nm{order:0}.m2mer .m2c:not(.cor):not(.p) .m2ic{order:1;flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*.41)}.m2mer .m2c:not(.cor):not(.p) .m2pr{order:2}
+.m2mer .m2c:not(.cor) .m2ic img{width:87%;height:100%;max-width:none;max-height:none;object-fit:contain}
 .m2us .m2c:not(.cor) .m2tx,.m2mer .m2c:not(.cor) .m2tx{inset:auto;left:50%;top:50%;width:calc(var(--u)*.89);height:calc(var(--u)*1.32);box-sizing:border-box;transform:translate(-50%,-50%) rotate(var(--facing,0deg))}
 .m2us .m2c.p .m2tx,.m2mer .m2c.p .m2tx{padding-top:calc(var(--u)*.28)}
 .m2us .s1,.m2mer .s1{--facing:90deg}.m2us .s2,.m2mer .s2{--facing:180deg}.m2us .s3,.m2mer .s3{--facing:270deg}
