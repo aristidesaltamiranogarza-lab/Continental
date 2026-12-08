@@ -8,7 +8,8 @@ const D=MR.D,B=MR.B,GR=MR.GR,$m=MR.$m,pc=MR.pc,tk=MR.tk,origBody=GM.merida.body,
 const lsg=(k,d)=>{try{const x=localStorage.getItem(k);return x==null?d:x}catch(e){return d}},lss=(k,x)=>{try{localStorage.setItem(k,x)}catch(e){}};
 let theme=lsg('mr_theme','menta')=='oscuro'?'oscuro':'menta',mode=lsg('merida_3d','1')==='0'?'2d':'3d',follow=lsg('mr_follow','1')!=='0',topv=false;
 let tab=null,menu=false,sel=-1,prev=null,keep={},on=false,ok=true,msgSeen='',msgT=0,hintT=0,TR={to:-1,ap:[],bp:[],ac:0,bc:0,aj:0,bj:0},ins={t:0,r:0,b:0,l:0},bMax=0;
-const icon=s=>MIC.s(s);
+// ícono de casilla: la misma imagen del tablero; el trazo solo si no hay imagen
+const icon=s=>{const a=MIC.art(s);return a?`<img class="mu-art" alt="" src="${a}">`:MIC.s(s)};
 // panel a la derecha en compu y en celular acostado; abajo en celular parado
 const land=()=>innerWidth>innerHeight,wide=()=>innerWidth>=900&&innerHeight>=520||land()&&innerWidth>=600;
 const active=()=>!!S&&!!V&&V.game==='merida'&&!!V.G&&(V.G.phase==='play'||V.G.phase==='orden'||V.G.phase==='final');
@@ -123,7 +124,7 @@ function pMias(){if(window.MCAR)return MCAR.mias();const G=V.G,m=me(),L=G.own.ma
  const grp={};L.forEach(i=>{const s=B[i],key=s.t=='p'?'g'+s.g:s.t;(grp[key]=grp[key]||[]).push(i)});
  return Object.keys(grp).map(key=>{const L2=grp[key],s0=B[L2[0]];let hd;
   if(s0.t=='p'){const g=GR[s0.g],n=g.filter(j=>G.own[j]===m).length;hd=`<header style="--gc:${D.gcol[s0.g]}"><i></i><b>${n} de ${g.length}</b><span>${n==g.length?'¡Grupo completo! Puedes construir':'Te '+(g.length-n>1?'faltan '+(g.length-n):'falta 1')+' para construir'}</span><small>Casa ${$m(D.hc[s0.g])}</small></header>`}
-  else hd=`<header><b>${s0.t=='r'?MIC.h(MIC.rr().i)+' '+MIC.rr().n:MIC.h('idea')+' Servicios'}</b><span>${L2.length} de ${s0.t=='r'?4:2}</span></header>`;
+  else hd=`<header><b>${icon(s0)} ${s0.t=='r'?MIC.rr().n:'Servicios'}</b><span>${L2.length} de ${s0.t=='r'?4:2}</span></header>`;
   return `<div class="mu-grp">${hd}${L2.map(i=>{const s=B[i],h=G.hs[i];return `<div class="mu-prop" onclick="MRU.sel(${i})"><b>${esc(s.n)}</b><span>${h==5?MIC.h('hotel')+' Hotel':h?MIC.h('rancho').repeat(h):''}${G.mg[i]?' <em>hipotecada</em>':''}</span>${buildable(i)&&canAct()?`<button class="mu-b sm ok" onclick="event.stopPropagation();MRU.foc(${i})">＋${MIC.h('rancho')} ${$m(D.hc[s.g])}</button>`:''}</div>`}).join('')}</div>`}).join('')}
 function pTrato(){const G=V.G,m=me(),h=G.trade?tradeCard(0):'';
  if(!playing()||G.phase!='play')return h||'<div class="mu-empty">Sin tratos.</div>';
@@ -364,7 +365,7 @@ html.mumodal #chat,html.mumodal #tombtn{visibility:hidden}html.mrui #chat{bottom
 .mu-deed tr.cur td{background:#ffe27a}.mu-deed tr.cur td:first-child{border-radius:6px 0 0 6px}.mu-deed tr.cur td:last-child{border-radius:0 6px 6px 0}
 .mu-deed p{margin:6px 4px;text-align:center}.mu-df{border-top:1.5px solid #18201b;margin-top:8px;padding-top:7px;font-size:12px;text-align:center;color:#45524a}
 .mu-down{margin-top:8px;font-size:13px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}.mu-deed .mu-acts{margin-top:10px}.mu-dlow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding-top:6px;border-top:1px solid rgba(24,32,27,.14);font-size:12.5px;color:#45524a}.mu-lnk{all:unset;cursor:pointer;min-height:44px;padding:0 6px;display:flex;align-items:center;font:800 13px var(--mu-f);color:#18201b;text-decoration:underline;text-underline-offset:3px}.mu-here .mu-tok+.mu-tok{margin-left:-6px}.mu-deed .mu-b{--mu-line:#18201b;--mu-card:#fffef8;--mu-ink:#18201b}
-.mu-hint{font-size:12px;color:#56635b;margin-top:6px;text-align:center}
+.mu-mini .mu-art{width:34px;height:34px}.mu-art{width:1.7em;height:1.7em;object-fit:contain;vertical-align:middle;flex:none}.mu-hint{font-size:12px;color:#56635b;margin-top:6px;text-align:center}
 .mu-menu{width:min(380px,92vw);box-sizing:border-box;margin:0;gap:12px}.mu-menu header{display:flex;align-items:center;justify-content:space-between}
 .mu-opt{display:flex;flex-direction:column;gap:6px}.mu-opt>span{font:800 12px var(--mu-f);text-transform:uppercase;letter-spacing:.06em;color:var(--mu-sub)}
 .mu-seg{display:flex;border:2px solid var(--mu-line);border-radius:12px;overflow:hidden}.mu-seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;border:0;background:var(--mu-card);color:var(--mu-ink);font:700 14px var(--mu-f);cursor:pointer}
