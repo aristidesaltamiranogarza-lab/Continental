@@ -9,6 +9,10 @@ const props=()=>B().map((s,i)=>s.t=='p'?i:-1).filter(i=>i>=0);
 function casa(){const G=base(),L=props(),i=L.find(i=>G.own[i]===me()&&G.hs[i]<4)??L.find(i=>G.hs[i]<4);if(i==null)return;if(G.own[i]<0)G.own[i]=me();G.hs[i]++;go()}
 function hotel(){const G=base(),L=props();let i=L.find(i=>G.hs[i]==4);if(i!=null){G.hs[i]=5;go();return}
  i=L.find(i=>G.hs[i]<4);if(i==null)return;if(G.own[i]<0)G.own[i]=me();G.hs[i]=4;go();setTimeout(()=>{if(DS===G){G.hs[i]=5;go()}},1700)}
+// regla hac: el hotel sube a Hacienda (Mérida) o Rascacielos (Clásica); MPZ.hac() lee la edición de V.G al dibujar
+function goEd(cl){const o=V.G.o,e=o.ed;o.ed=cl?'clasica':(e==='clasica'?'':e);try{go()}finally{o.ed=e}}
+function hac(cl){const G=base(),L=props();G.o.hac=1;G.hd=G.hd||Array(B().length).fill(0);let i=L.find(i=>G.hs[i]==5&&!G.hd[i]);const sube=()=>{G.hd[i]=1;goEd(cl)};if(i!=null){sube();return}
+ i=L.find(i=>G.hs[i]<5&&!G.hd[i]);if(i==null)return;if(G.own[i]<0)G.own[i]=me();G.hs[i]=5;goEd(cl);setTimeout(()=>{if(DS===G)sube()},1700)}
 function vende(){const G=base(),i=props().find(i=>G.hs[i]>0);if(i==null)return;G.hs[i]--;go()}
 function tira(G,a,b){G.dice=[a,b];G.rn=(G.rn|0)+1}
 function mueve(){const G=base(),k=me(),a=1+Math.random()*6|0,b=1+Math.random()*6|0;G.jail[k]=0;tira(G,a,b);G.pos[k]=(G.pos[k]+a+b)%MGEO.NB();go()}
@@ -26,7 +30,7 @@ function fin(){const G=structuredClone(V.G),k=me(),N=G.players.length,o=(k+1)%N,
  G.phase='final';G.win=k;G.trade=null;G.auc=null;const z=()=>Array(N).fill(0);G.sx={ern:{[i]:1850},rr:z(),rp:z(),jl:z()};
  G.sx.rr[k]=2400;G.sx.rp[o]=2100;G.sx.jl[N>2?(k+2)%N:o]=3;MRU.demo(G)}
 function real(){DS=null;if(MRU.demo)MRU.demo(null);try{st().sync(V.G,MRU.selected)}catch(_){}}
-const A=[['Poner casa',casa],['Poner hotel',hotel],['Vender casa',vende],['Tirar y mover',mueve],['Caer en 2 casas',()=>caer(2)],['Caer en hotel',()=>caer(5)],['Cárcel: casilla',()=>carcel(0)],['Cárcel: carta',()=>carcel(1)],['Carta de Suerte',()=>carta('s')],['Carta de Comunidad',()=>carta('c')],['Fin: gané',fin]];
+const A=[['Poner casa',casa],['Poner hotel',hotel],['Subir a hacienda',()=>hac(0)],['Subir a rascacielos',()=>hac(1)],['Vender casa',vende],['Tirar y mover',mueve],['Caer en 2 casas',()=>caer(2)],['Caer en hotel',()=>caer(5)],['Cárcel: casilla',()=>carcel(0)],['Cárcel: carta',()=>carcel(1)],['Carta de Suerte',()=>carta('s')],['Carta de Comunidad',()=>carta('c')],['Fin: gané',fin]];
 function abre(){if(sh){cierra();return}if(!ok())return;sh=document.createElement('div');sh.className='ui mdm-sh';
  sh.innerHTML=`<div class="mdm-hd"><b>Animaciones</b><button class="mdm-x" aria-label="Cerrar">${UI.ico('x')}</button></div><div class="mdm-gr">${A.map((a,j)=>`<button class="ui-btn sec" data-j="${j}">${a[0]}</button>`).join('')}</div><button class="ui-btn mdm-rl">Volver a la partida</button>`;
  sh.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('mdm-x'))return cierra();if(b.classList.contains("mdm-rl")){cierra();return real()}const a=A[+b.dataset.j];cierra();if(a&&ok())a[1]()};
