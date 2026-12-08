@@ -174,6 +174,37 @@ def vista(png):
     cam.location = (cx + .0, -1.6, 1.0); d = Vector((cx, 0, .06)) - cam.location; cam.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
     sc.render.filepath = png; bpy.ops.render.render(write_still=True); print('vista', png)
 
+def iconos():
+    # íconos 2D = las mismas piezas 3D vistas de frente (un poco desde arriba), fondo transparente → modelos/merida/ico_<pieza>.webp
+    obs = {o.name: o for o in armar()}
+    sc = bpy.context.scene
+    for e in ('BLENDER_EEVEE_NEXT', 'BLENDER_EEVEE'):
+        try: sc.render.engine = e; break
+        except TypeError: pass
+    sc.render.film_transparent = True
+    try: sc.view_settings.view_transform = 'Standard'
+    except TypeError: pass
+    w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True
+    bg = next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND'); bg.inputs[0].default_value = (1, 1, 1, 1); bg.inputs[1].default_value = .9
+    sun = bpy.data.objects.new('sol', bpy.data.lights.new('sol', 'SUN')); sun.data.energy = 2.6; sun.rotation_euler = (.85, 0, -.5); sc.collection.objects.link(sun)
+    cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam; cam.data.type = 'ORTHO'
+    fmts = [i.identifier for i in bpy.types.ImageFormatSettings.bl_rna.properties['file_format'].enum_items]
+    sc.render.image_settings.file_format = 'WEBP' if 'WEBP' in fmts else 'PNG'; sc.render.image_settings.color_mode = 'RGBA'
+    el = math.radians(12)
+    for n in ('casa', 'hotel', 'hacienda', 'rascacielos'):
+        for o in obs.values(): o.hide_render = o.name != n
+        o = obs[n]; o.location = (0, 0, 0); bpy.context.view_layer.update()
+        xs = [ (o.matrix_world @ Vector(c)) for c in o.bound_box ]
+        x0, x1 = min(v.x for v in xs), max(v.x for v in xs); y0, y1 = min(v.y for v in xs), max(v.y for v in xs); z0, z1 = min(v.z for v in xs), max(v.z for v in xs)
+        up = Vector((0, math.sin(el), math.cos(el))); us = [v.dot(up) for v in xs]; u0, u1 = min(us), max(us)
+        wd = (x1 - x0) * 1.04; hp = (u1 - u0) * 1.04
+        sc.render.resolution_x = 512; sc.render.resolution_y = max(64, round(512 * hp / wd)); cam.data.ortho_scale = max(wd, hp)
+        d = Vector((0, -math.cos(el), math.sin(el))); c = Vector(((x0 + x1) / 2, 0, 0)) + up * ((u0 + u1) / 2)
+        cam.location = c + d * 10; cam.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
+        p = os.path.join(RAIZ, 'modelos', 'merida', 'ico_' + n + ('.webp' if 'WEBP' in fmts else '.png'))
+        sc.render.filepath = p; bpy.ops.render.render(write_still=True); print('icono', p, sc.render.resolution_y)
+
 a = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 if a and a[0] == 'exportar': exportar()
+elif a and a[0] == 'iconos': iconos()
 elif a and a[0] == 'vista': vista(a[1] if len(a) > 1 else os.path.join(RAIZ, 'blender', 'merida_piezas.png'))

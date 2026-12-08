@@ -107,20 +107,23 @@ function step(now){let busy=false;const G=G0;
  return busy}
 // casas, hotel y dueño nuevo entran con un brinco; al vender, la franja se encoge y regresa
 let pv=null;function ani2(e,bar,o0,o,h0,h){if(!e.animate)return;const pop=(el,d)=>el&&el.animate([{transform:'scale(0) translateY(-60%)',opacity:0},{transform:'scale(1.35)',opacity:1,offset:.6},{transform:'scale(.92)',offset:.8},{transform:'none'}],{duration:520,delay:d||0,easing:'ease-out',fill:'backwards'});
- if(o!==o0&&o>=0)pop(e.querySelector('.m2oc'));if(!bar||h===h0)return;const sv=bar.querySelectorAll('svg');
- if(h>h0){if(window.MSND)MSND.p(h==5?'hotel':'casa');if(h==5)pop(sv[0]);else for(let j=h0;j<h;j++)pop(sv[j],(j-h0)*90)}else bar.animate([{transform:'scale(1)'},{transform:'scale(.7)',opacity:.4},{transform:'none'}],{duration:380,easing:'ease-out'})}
+ if(o!==o0&&o>=0)pop(e.querySelector('.m2oc'));if(!bar||h===h0)return;const sv=bar.querySelectorAll('svg,img');
+ if(h>h0){if(window.MSND)MSND.p(h>=5?'hotel':'casa');if(h>=5)pop(sv[0]);else for(let j=h0;j<h;j++)pop(sv[j],(j-h0)*90)}else bar.animate([{transform:'scale(1)'},{transform:'scale(.7)',opacity:.4},{transform:'none'}],{duration:380,easing:'ease-out'})}
 // la ficha cayó fuerte en una colonia con casas u hotel (MRIT): las casas brincan y la casilla tiembla; entre más casas, más fuerte
 function sacude(i,a){const c=cells[i];if(!c||!c.animate)return;const b=c.querySelector('.m2bar'),q=n=>Array.from({length:7},(_,j)=>{const f=(1-j/6);return {transform:n(j%2?-1:1,f)}});
  if(b)b.animate(q((s,f)=>`translateY(${-(4+10*a)*f*(s>0?1:.3)}px) rotate(${s*(4+10*a)*f}deg)`).concat([{transform:'none'}]),{duration:600+500*a,easing:'ease-out'});
  c.animate(q((s,f)=>`translate(${s*(1+3*a)*f}px,0)`).concat([{transform:'none'}]),{duration:400+300*a});if(typeof msfx=='function')msfx('place');try{if(navigator.vibrate)navigator.vibrate(30+60*a)}catch(_){}}
 // ---- casillas que cambian: dueño, casas, hipoteca ----
 let FG0=null;
-function syncCells(G,sel){const key=JSON.stringify([G.own,G.hs,G.mg]);
+// piezas en la franja: en Mérida las mismas piezas 3D vistas de frente (merida_piezas.py -- iconos); en la Clásica casas y hoteles dibujados y el rascacielos del 3D
+const PZI=n=>`<img class="m2pz m2pz-${n}" alt="" src="modelos/merida/ico_${n}.webp?v=1">`;
+const pieza=(h,hd)=>{const me=D.tema==='merida';if(h==5&&hd)return PZI(me?'hacienda':'rascacielos');if(!me)return h==5?HOTEL:HOUSE.repeat(h);return h==5?PZI('hotel'):PZI('casa').repeat(h)};
+function syncCells(G,sel){const key=JSON.stringify([G.own,G.hs,G.mg,G.hd,D.tema]);
  if(key!==dynKey){dynKey=key;if(pv){let nc=0;for(let i=0;i<NB();i++)if(pv.own[i]!==G.own[i]||(pv.hs[i]||0)!==(G.hs[i]||0))nc++;if(nc>4)pv=null}for(let i=0;i<NB();i++){const e=cells[i],o=G.own[i],h=G.hs[i];e.classList.toggle('own',o>=0);e.classList.toggle('m2mg',!!G.mg[i]);
   if(o>=0){e.style.setProperty('--oc',MR.pc(o));e.querySelector('.m2oc').innerHTML=MR.tk(o)}
-  const bar=e.querySelector('.m2bar');if(bar)bar.innerHTML=h==5?HOTEL:HOUSE.repeat(h);
-  if(pv)ani2(e,bar,pv.own[i],o,pv.hs[i]||0,h||0)}
-  pv={own:G.own.slice(),hs:G.hs.slice()}
+  const bar=e.querySelector('.m2bar');if(bar)bar.innerHTML=pieza(h,G.hd&&G.hd[i]);
+  if(pv)ani2(e,bar,pv.own[i],o,(pv.hs[i]||0)+(pv.hd&&pv.hd[i]?1:0),(h||0)+(G.hd&&G.hd[i]?1:0))}
+  pv={own:G.own.slice(),hs:G.hs.slice(),hd:(G.hd||[]).slice()}
   // grupo completo: marco del color del dueño; si se acaba de completar, una luz recorre el grupo
   const FG=[];MR.GR.forEach((L,g)=>{const o=G.own[L[0]];const f=o>=0&&L.every(j=>G.own[j]===o);L.forEach(i=>cells[i].classList.toggle('full',f));if(f)FG.push(g+':'+o)});
   if(FG0&&!RM)FG.forEach(k=>{if(FG0.includes(k))return;const [g,o]=k.split(':').map(Number);MR.GR[g].forEach((i,j)=>cells[i].animate([{boxShadow:'inset 0 0 0 0 transparent'},{boxShadow:'inset 0 0 0 calc(var(--u)*.6) '+MR.pc(o)},{boxShadow:'inset 0 0 0 0 transparent'}],{duration:700,delay:j*160,easing:'ease-out'}));if(typeof msfx=='function')msfx('go')});
@@ -156,6 +159,7 @@ const css=document.createElement('style');css.textContent=`
 .m2bar{position:absolute;display:flex;align-items:center;justify-content:center;gap:4%;border:0 solid var(--ln)}
 .s0 .m2bar{left:0;right:0;top:0;height:20%;border-bottom-width:calc(var(--u)*.025)}.s2 .m2bar{left:0;right:0;bottom:0;height:20%;border-top-width:calc(var(--u)*.025)}
 .s1 .m2bar{top:0;bottom:0;right:0;width:20%;flex-direction:column;border-left-width:calc(var(--u)*.025)}.s3 .m2bar{top:0;bottom:0;left:0;width:20%;flex-direction:column;border-right-width:calc(var(--u)*.025)}
+.m2pz{height:calc(var(--u)*.31);width:auto;flex:none;margin:0 calc(var(--u)*-.025);rotate:var(--facing,0deg);filter:drop-shadow(0 1px 0 rgba(0,0,0,.35))}.m2pz-hotel{height:calc(var(--u)*.3)}.m2pz-hacienda{height:calc(var(--u)*.4)}.m2pz-rascacielos{height:calc(var(--u)*.44)}.m2bar:has(.m2pz){overflow:visible;z-index:2}.s1 .m2pz,.s3 .m2pz{margin:calc(var(--u)*-.045) 0}
 .m2bar svg{width:calc(var(--u)*.22);height:calc(var(--u)*.22);flex:none;filter:drop-shadow(0 1px 0 rgba(0,0,0,.4))}.m2bar svg[viewBox$="16 10"]{width:calc(var(--u)*.36)}
 .s1 .m2bar svg[viewBox$="16 10"],.s3 .m2bar svg[viewBox$="16 10"]{transform:rotate(90deg)}
 .m2tx{position:absolute;inset:5% 5% 6%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;gap:2%}
