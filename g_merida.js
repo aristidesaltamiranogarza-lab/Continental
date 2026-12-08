@@ -125,12 +125,14 @@ function aucEnd(R){U(R.G);const G=R.G,a=G.auc;G.auc=null;
  else lg(G,-1,'Nadie compró '+B[a.sq].n+': sigue siendo del banco');
  while(G.aq.length&&G.own[G.aq[0]]>=0)G.aq.shift();if(G.aq.length)aucStart(R,G.aq.shift());settle(G);misChk(G)}
 function aucCheck(R){const a=R.G.auc;if(a&&(!a.in.length||(a.in.length==1&&a.in[0]===a.hi)))aucEnd(R)}
-// ---- quiebra / abandono: to = acreedor (-1 banco). Las casas se venden al banco a mitad de precio ----
+// ---- quiebra / abandono: to = acreedor (-1 banco). Casas al banco a mitad de precio; con acreedor también hipoteca lo libre y le paga todo; sus propiedades siempre regresan al banco (subasta si qa) ----
 function broke(R,k,to){const G=R.G;if(G.bk[k])return;let c=G.cash[k];
  B.forEach((s,i)=>{if(G.own[i]===k&&G.hs[i]){c+=(G.hs[i]+(G.hd&&G.hd[i]?2:0))*D.hc[s.g]/2;G.hs[i]=0;if(G.hd)G.hd[i]=0}});if(G.pr)G.pr[k]=0;G.cash[k]=0;G.bk[k]=1;SX(G).bkr[k]=G.round;
  G.debts=G.debts.filter(d=>d.k!==k);G.debts.forEach(d=>{if(d.to===k)d.to=-1});
- if(to>=0&&!G.bk[to]){G.cash[to]+=c;G.own.forEach((o,i)=>{if(o===k)G.own[i]=to});G.jfc[to].push(...G.jfc[k]);lg(G,k,'quebró: todo lo suyo pasa a '+pn(G,to))}
- else{G.own.forEach((o,i)=>{if(o===k){G.own[i]=-1;G.mg[i]=0;if(G.o.qa)G.aq.push(i)}});G.jfc[k].forEach(d=>disc(G,d,JF[d]));lg(G,k,'quebró: sus propiedades regresan al banco')}
+ const ac=to>=0&&!G.bk[to];if(ac&&G.o.mort)B.forEach((s,i)=>{if(G.own[i]===k&&!G.mg[i])c+=s.p/2});
+ G.own.forEach((o,i)=>{if(o===k){G.own[i]=-1;G.mg[i]=0;if(G.o.qa)G.aq.push(i)}});G.jfc[k].forEach(d=>disc(G,d,JF[d]));
+ if(ac){c=Math.floor(c);G.cash[to]+=c;lg(G,k,'quebró: vende e hipoteca todo y paga '+$(c)+' pesos a '+pn(G,to)+'; sus propiedades regresan al banco')}
+ else lg(G,k,'quebró: sus propiedades regresan al banco')
  G.jfc[k]=[];if(G.trade&&(G.trade.a===k||G.trade.b===k))G.trade=null;
  const a=G.auc;if(a){a.in=a.in.filter(x=>x!==k);if(a.hi===k){a.hi=-1;a.bid=0}}
  if(won(G))return;if(G.turn===k)nextTurn(G);if(a)aucCheck(R);else if(G.aq.length)aucStart(R,G.aq.shift());settle(G)}
