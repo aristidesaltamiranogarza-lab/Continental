@@ -123,7 +123,7 @@ function pMias(){if(window.MCAR)return MCAR.mias();const G=V.G,m=me(),L=G.own.ma
  const grp={};L.forEach(i=>{const s=B[i],key=s.t=='p'?'g'+s.g:s.t;(grp[key]=grp[key]||[]).push(i)});
  return Object.keys(grp).map(key=>{const L2=grp[key],s0=B[L2[0]];let hd;
   if(s0.t=='p'){const g=GR[s0.g],n=g.filter(j=>G.own[j]===m).length;hd=`<header style="--gc:${D.gcol[s0.g]}"><i></i><b>${n} de ${g.length}</b><span>${n==g.length?'¡Grupo completo! Puedes construir':'Te '+(g.length-n>1?'faltan '+(g.length-n):'falta 1')+' para construir'}</span><small>Casa ${$m(D.hc[s0.g])}</small></header>`}
-  else hd=`<header><b>${s0.t=='r'?MIC.h('bus')+' Va y Ven':MIC.h('idea')+' Servicios'}</b><span>${L2.length} de ${s0.t=='r'?4:2}</span></header>`;
+  else hd=`<header><b>${s0.t=='r'?MIC.h(MIC.rr().i)+' '+MIC.rr().n:MIC.h('idea')+' Servicios'}</b><span>${L2.length} de ${s0.t=='r'?4:2}</span></header>`;
   return `<div class="mu-grp">${hd}${L2.map(i=>{const s=B[i],h=G.hs[i];return `<div class="mu-prop" onclick="MRU.sel(${i})"><b>${esc(s.n)}</b><span>${h==5?MIC.h('hotel')+' Hotel':h?MIC.h('rancho').repeat(h):''}${G.mg[i]?' <em>hipotecada</em>':''}</span>${buildable(i)&&canAct()?`<button class="mu-b sm ok" onclick="event.stopPropagation();MRU.foc(${i})">＋${MIC.h('rancho')} ${$m(D.hc[s.g])}</button>`:''}</div>`}).join('')}</div>`}).join('')}
 function pTrato(){const G=V.G,m=me(),h=G.trade?tradeCard(0):'';
  if(!playing()||G.phase!='play')return h||'<div class="mu-empty">Sin tratos.</div>';
@@ -146,8 +146,8 @@ function deed(i){const G=V.G,s=B[i],o=G.own[i],h=G.hs[i],m=me();let head,body=''
   const cur=o<0?-1:h?(G.o.dbl?h+1:h):(G.o.dbl&&full(s.g,o)?1:0);
   body=`<table>${rows.map((r,j)=>`<tr${j===cur?' class="cur"':''}><td>${r[0]}</td><td>${$m(r[1])}</td></tr>`).join('')}</table>`;
 }
- else if(s.t=='r'){const n=o>=0?B.reduce((a,x,j)=>a+(x.t=='r'&&G.own[j]===o?1:0),0):0;head=`<div class="mu-dh pl"><span>${MIC.h('bus')}</span><b>${esc(s.n)}</b><small>Va y Ven</small></div>`;
-  body=`<table>${[1,2,3,4].map(k=>`<tr${k===n?' class="cur"':''}><td>Con ${k} ruta${k>1?'s':''}</td><td>${$m(25*2**(k-1))}</td></tr>`).join('')}</table>`}
+ else if(s.t=='r'){const n=o>=0?B.reduce((a,x,j)=>a+(x.t=='r'&&G.own[j]===o?1:0),0):0;const R=MIC.rr();head=`<div class="mu-dh pl"><span>${MIC.h(R.i)}</span><b>${esc(s.n)}</b><small>${R.n}</small></div>`;
+  body=`<table>${[1,2,3,4].map(k=>`<tr${k===n?' class="cur"':''}><td>Con ${k} ${k>1?R.us:R.u}</td><td>${$m(25*2**(k-1))}</td></tr>`).join('')}</table>`}
  else if(s.t=='u'){head=`<div class="mu-dh pl"><span>${icon(s)}</span><b>${esc(s.n)}</b><small>Servicio</small></div>`;
   body=`<p>Si alguien cae aquí, paga <b>4 veces</b> lo que sacó en los dados.</p><p>Si el dueño tiene <b>CFE y JAPAY</b>, paga <b>10 veces</b>.</p>`}
  else{const T={go:'Cobras '+$m(D.go)+' cada vez que pasas por aquí.',jail:'Si solo caes aquí, vienes de visita.',free:'Descanso en la playa.'+(G.o.pot?' Te llevas el bote: '+$m(G.pot)+'.':''),gtj:'Te vas directo a la cárcel, sin pasar por la Salida.',s:'Saca una carta de Suerte.',c:'Saca una carta de Comunidad.',tax:'Pagas '+$m(s.v)+' al banco.'};
