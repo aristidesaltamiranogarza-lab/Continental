@@ -32,5 +32,20 @@ const SQ={go:'salida',jail:'carcel',free:'playa',gtj:'policia',s:'suerte',c:'reg
 // rutas: Va y Ven con nombres de Mérida; trenes y estaciones en los demás
 const rr=()=>window.MERD&&MERD.tema==='merida'?{i:'bus',n:'Va y Ven',u:'ruta',us:'rutas'}:{i:'tren',n:'Estación de tren',u:'estación',us:'estaciones'};
 const sq=s=>s.t=='u'?UT[s.n]||'idea':s.t=='r'?rr().i:SQ[s.t]||'';
-window.MIC={sq,rr,h:(n,c)=>n?HZI.h(n,c):'',s:(s,c)=>{const n=sq(s);return n?HZI.h(n,c):''},draw:HZI.draw};
+// esquinas en las cartas: dibujos propios, rellenos y de buen tamaño
+const sv=b=>'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'+b+'</svg>',K='stroke="#18201b" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"';
+const ESQ={
+ go:sv(`<path d="M6 32 26 13v11h30v16H26v11z" fill="#c8402e" ${K}/><path d="M33 28h4v8h-4zM41 28h4v8h-4zM49 28h4v8h-4z" fill="#fff3e0"/>`),
+ jail:sv(`<rect x="8" y="8" width="48" height="48" rx="7" fill="#e07a3c" ${K}/><rect x="16" y="16" width="32" height="32" rx="3" fill="#fff3e0" ${K}/><path d="M24 16v32M32 16v32M40 16v32M16 32h32" ${K} fill="none"/>`),
+ free:sv(`<path d="M33 20 24 58" ${K} fill="none"/><path d="M8 26C14 10 44 4 58 18z" fill="#c8402e" ${K}/><path d="M20 22c5-9 15-14 22-14M33 20c2-6 5-10 9-12" stroke="#fff3e0" stroke-width="5" fill="none"/><path d="M8 26C14 10 44 4 58 18z" fill="none" ${K}/><path d="M6 58h52" ${K}/><path d="M10 58c6-6 16-6 22 0" fill="#e8c98a" ${K}/>`),
+ gtj:sv(`<path d="M30 22h22v12H38" fill="#2d4a7a" ${K}/><circle cx="26" cy="38" r="16" fill="#2d4a7a" ${K}/><circle cx="26" cy="38" r="5" fill="#fff3e0" ${K}/><path d="M12 30C6 22 8 12 16 8" fill="none" ${K}/>`)};
+// imagen de la casilla (la misma del tablero) para las cartas: '' si no tiene
+const CO={go:'salida',jail:'carcel',free:'parking',gtj:'policia'},MD='modelos/merida/';
+const art=(s,dk)=>{const D=window.MERD;if(!D)return '';const cl=D.tema!=='merida';
+ if(CO[s.t])return 'data:image/svg+xml,'+encodeURIComponent(ESQ[s.t]);
+ if(cl){if('csr'.includes(s.t)&&s.t.length==1)return MD+'clasico-ficha-'+s.t+'.png';if(s.t=='tax')return s.v===200?MD+'clasico-ficha-diamante.png':s.v===100?MD+'clasico-ficha-lujo.png':'';
+  if(s.t=='u'){const k=({0:'luz',1:'agua'})[D.TEMAS.clasica.u.indexOf(s.n)];return k?MD+'clasico-ficha-'+k+'.png':''}return ''}
+ if(s.t=='r')return MD+'vayven.webp?v=2';if(s.t=='s')return MD+'suerte.webp';if(s.t=='c')return MD+'comunidad.webp';
+ if(s.t=='tax')return MD+(s.n=='Pago al SAT'?'sat':'predial')+'.webp';if(s.t=='u'&&/^(CFE|JAPAY|Gas)$/.test(s.n))return MD+s.n.toLowerCase()+'.webp';return ''};
+window.MIC={sq,rr,art,h:(n,c)=>n?HZI.h(n,c):'',s:(s,c)=>{const n=sq(s);return n?HZI.h(n,c):''},draw:HZI.draw};
 })();

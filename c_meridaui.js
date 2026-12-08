@@ -140,18 +140,19 @@ function pHist(){const G=V.G;
  return `<div class="mu-log">${(G.log||[]).slice().reverse().map(e=>`<div>${e.k>=0?tok(e.k,'xs'):'<span class="mu-tok xs bank">'+MIC.h('banco')+'</span>'}<span>${e.k>=0?`<b>${nm(e.k)}</b> `:''}${esc(e.t)}</span></div>`).join('')}</div>
   <details class="mu-det"><summary>Reglas</summary>${String(GM.merida.rules||'').replace(/<\/?details>|<summary>[^<]*<\/summary>/g,'')}</details>`}
 // ---- título de propiedad (tocar una casilla) ----
+const ih=s=>{const src=MIC.art(s);return src?`<img alt="" src="${src}">`:`<span>${icon(s)}</span>`};
 function deed(i){const G=V.G,s=B[i],o=G.own[i],h=G.hs[i],m=me();let head,body='',foot='';
  if(s.t=='p'){const c=D.gcol[s.g];head=`<div class="mu-dh" style="background:${c};color:${onCol(c)}"><small>Título de propiedad</small><b>${esc(s.n)}</b></div>`;
   const rows=[['Renta',s.r[0]]];if(G.o.dbl)rows.push(['Con todo el grupo',s.r[0]*2]);[1,2,3,4].forEach(n=>rows.push(['Con '+n+' casa'+(n>1?'s':''),s.r[n]]));rows.push(['Con HOTEL',s.r[5]]);
   const cur=o<0?-1:h?(G.o.dbl?h+1:h):(G.o.dbl&&full(s.g,o)?1:0);
-  body=`<table>${rows.map((r,j)=>`<tr${j===cur?' class="cur"':''}><td>${r[0]}</td><td>${$m(r[1])}</td></tr>`).join('')}</table>`;
+  foot=`<div class="mu-df">Cada casa cuesta <b>${$m(D.hc[s.g])}</b><br>Hotel: <b>${$m(D.hc[s.g])}</b> más 4 casas${G.o.mort?`<br>Hipoteca <b>${$m(s.p/2)}</b>`:''}</div>`;body=`<table>${rows.map((r,j)=>`<tr${j===cur?' class="cur"':''}><td>${r[0]}</td><td>${$m(r[1])}</td></tr>`).join('')}</table>`;
 }
- else if(s.t=='r'){const n=o>=0?B.reduce((a,x,j)=>a+(x.t=='r'&&G.own[j]===o?1:0),0):0;const R=MIC.rr();head=`<div class="mu-dh pl"><span>${MIC.h(R.i)}</span><b>${esc(s.n)}</b><small>${R.n}</small></div>`;
+ else if(s.t=='r'){const n=o>=0?B.reduce((a,x,j)=>a+(x.t=='r'&&G.own[j]===o?1:0),0):0;const R=MIC.rr();head=`<div class="mu-dh ic">${ih(s)}<b>${esc(s.n)}</b><small>${R.n}</small></div>`;
   body=`<table>${[1,2,3,4].map(k=>`<tr${k===n?' class="cur"':''}><td>Con ${k} ${k>1?R.us:R.u}</td><td>${$m(25*2**(k-1))}</td></tr>`).join('')}</table>`}
- else if(s.t=='u'){head=`<div class="mu-dh pl"><span>${icon(s)}</span><b>${esc(s.n)}</b><small>Servicio</small></div>`;
+ else if(s.t=='u'){head=`<div class="mu-dh ic">${ih(s)}<b>${esc(s.n)}</b><small>Servicio</small></div>`;
   body=`<p>Si alguien cae aquí, paga <b>4 veces</b> lo que sacó en los dados.</p><p>Si el dueño tiene <b>CFE y JAPAY</b>, paga <b>10 veces</b>.</p>`}
  else{const T={go:'Cobras '+$m(D.go)+' cada vez que pasas por aquí.',jail:'Si solo caes aquí, vienes de visita.',free:'Descanso en la playa.'+(G.o.pot?' Te llevas el bote: '+$m(G.pot)+'.':''),gtj:'Te vas directo a la cárcel, sin pasar por la Salida.',s:'Saca una carta de Suerte.',c:'Saca una carta de Comunidad.',tax:'Pagas '+$m(s.v)+' al banco.'};
-  head=`<div class="mu-dh pl"><span>${icon(s)}</span><b>${esc(s.n)}</b>${s.s?`<small>${esc(s.s)}</small>`:''}</div>`;body=`<p>${T[s.t]||''}</p>`}
+  head=`<div class="mu-dh ic${MGEO.cor(i)?' co':''}">${ih(s)}<b>${esc(s.n)}</b>${s.s?`<small>${esc(s.s)}</small>`:''}</div>`;body=`<p>${T[s.t]||''}</p>`}
  const here=G.players.map((_,k)=>k).filter(k=>!G.bk[k]&&G.pos[k]===i);
  let own=s.p?`<div class="mu-down">${o>=0?`${tok(o,'xs')} Dueño: <b>${nm(o)}</b>${h?' · '+(h==5?'hotel':h+(h>1?' casas':' casa')):''}${G.mg[i]?' <em>hipotecada</em>':''}`:`Sin dueño · cuesta <b>${$m(s.p)}</b>`}</div>`:'';
  if(here.length)own+=`<div class="mu-down mu-here">Aquí: ${here.map(k=>tok(k,'xs')).join('')}${here.length==1?' '+nm(here[0]):''}</div>`;
@@ -358,7 +359,7 @@ html.mumodal #chat,html.mumodal #tombtn{visibility:hidden}html.mrui #chat{bottom
 .mu-mw{display:flex;flex-direction:column;align-items:center;gap:12px;max-height:100%;overflow:auto;animation:mupop .22s cubic-bezier(.2,1.4,.5,1)}
 .mu-deed{width:min(300px,84vw);background:#fffef8;color:#18201b;border:2px solid #18201b;border-radius:10px;padding:10px;box-shadow:0 12px 40px rgba(0,0,0,.45);font:500 14px/1.35 var(--mu-f);box-sizing:border-box}
 .mu-dh{border:2px solid #18201b;text-align:center;padding:8px 6px 9px;margin-bottom:8px;display:flex;flex-direction:column;align-items:center;gap:3px}
-.mu-dh small{font:700 10px var(--mu-f);letter-spacing:.14em;text-transform:uppercase}.mu-dh b{font:900 21px/1.1 var(--mu-f);text-transform:uppercase}.mu-dh.pl{background:#fff}.mu-dh span{font-size:36px;line-height:1.1}
+.mu-dh small{font:700 10px var(--mu-f);letter-spacing:.14em;text-transform:uppercase}.mu-dh b{font:900 21px/1.1 var(--mu-f);text-transform:uppercase}.mu-dh.pl{background:#fff}.mu-dh.ic{border:0;border-bottom:2px solid currentColor;border-radius:0;padding:4px 4px 8px;gap:4px}.mu-dh.ic img{width:104px;height:104px;object-fit:contain;margin-bottom:4px}.mu-dh.ic.co img{width:132px;height:132px}.mu-dh.ic span{font-size:64px}.mu-dh.ic span svg{width:72px;height:72px}.mu-dh.ic b{font-size:20px}.mu-dh:not(.ic){margin:2px 2px 10px;border-radius:2px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35)}.mu-dh:not(.ic) b{font-size:22px}.mu-deed tr:first-child td{font-size:16px}.mu-dh span{font-size:36px;line-height:1.1}
 .mu-deed table{width:100%;border-collapse:collapse;font:inherit}.mu-deed td{padding:3px 6px;text-align:left}.mu-deed td:last-child{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
 .mu-deed tr.cur td{background:#ffe27a}.mu-deed tr.cur td:first-child{border-radius:6px 0 0 6px}.mu-deed tr.cur td:last-child{border-radius:0 6px 6px 0}
 .mu-deed p{margin:6px 4px;text-align:center}.mu-df{border-top:1.5px solid #18201b;margin-top:8px;padding-top:7px;font-size:12px;text-align:center;color:#45524a}
