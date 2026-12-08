@@ -134,7 +134,9 @@ function syncDice(G){if(G.rn===rollN)return;const first=rollN<0;rollN=G.rn;if(!G
 // ---- ciclo: solo corre mientras hay algo moviéndose ----
 function kick(){if(!raf&&shown)raf=requestAnimationFrame(loop)}
 function loop(now){raf=0;if(!shown||!G0)return;let busy=step(now);
- const f=ptr.size?1:.2;['x','y','k'].forEach(q=>{const d=vt[q]-vw[q];if(Math.abs(d)>(q=='k'?1e-4:.3)){vw[q]+=d*f;busy=true}else vw[q]=vt[q]});apply();if(busy)kick()}
+ const f=ptr.size?1:.2;['x','y','k'].forEach(q=>{const d=vt[q]-vw[q];if(Math.abs(d)>(q=='k'?1e-4:.3)){vw[q]+=d*f;busy=true}else vw[q]=vt[q]});apply();if(busy)kick();nitido(busy||ptr.size)}
+// con will-change el navegador pinta el tablero una vez y lo estira al hacer zoom (se ve borroso); al quedarse quieto se vuelve a pintar a la escala real
+let nT=0;function nitido(mov){if(!wrap)return;clearTimeout(nT);if(mov){wrap.style.willChange='transform';return}nT=setTimeout(()=>{wrap.style.willChange='auto'},120)}
 window.M2={ok:()=>true,
  show(on){if(on)build();if(shown===on)return;shown=on;if(root)root.style.display=on?'block':'none';if(on)kick();else if(mz)mz.reset()},
  cardAt:(d,dl)=>mz&&shown?mz.at(d,dl):null,
@@ -149,7 +151,7 @@ const css=document.createElement('style');css.textContent=`
 #m2root{position:fixed;inset:0;z-index:1;display:none;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;background:var(--pg);font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
 #m2root[data-t=menta]{--bd:#cde6d0;--ln:#18201b;--tx:#18201b;--sb:#3e4c43;--pg:radial-gradient(ellipse at 50% 40%,#f3f7f1 0%,#d6e3d4 65%,#b9cbb9 100%)}
 #m2root[data-t=oscuro]{--bd:#1f2a25;--ln:#5a6d63;--tx:#e9f0eb;--sb:#a3b5aa;--pg:radial-gradient(ellipse at 50% 40%,#1b2521 0%,#0c110f 75%)}
-.m2w{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.m2w{position:absolute;left:0;top:0;transform-origin:0 0}
 .m2fr{position:absolute;left:-5%;top:-5%;width:110%;height:110%;pointer-events:none;z-index:0;max-width:none}.m2ao{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;mix-blend-mode:multiply;opacity:.85}
 .m2fra .m2b{border-color:transparent;border-radius:0}
 .m2b{position:relative;width:100%;height:100%;box-sizing:border-box;background:var(--bd);color:var(--tx);border:calc(var(--u)*.09) solid var(--ln);border-radius:calc(var(--u)*.14);box-shadow:0 calc(var(--u)*.25) calc(var(--u)*.9) rgba(0,0,0,.35)}
