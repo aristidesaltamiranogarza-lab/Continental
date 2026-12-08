@@ -30,7 +30,7 @@ function molde(esc){if(moldes.has(esc))return moldes.get(esc);let m=null;
 
 // pon(p,esc): al crear el personaje (AV.crearYa)
 function pon(p,esc){const m=molde(esc),u=p.userData.av;if(!m||!u)return;const cab=p.getObjectByName('cabeza');if(!cab)return;
- p.traverse(o=>{if(o.isSkinnedMesh&&o.material===m.mat)o.visible=false});
+ p.traverse(o=>{if(o.isSkinnedMesh&&o.material===m.mat){o.visible=false;o.userData.avOculto=1}});   // avOculto: nadie lo vuelve a prender
  const piv=new THREE.Object3D();piv.name='OjosPiv';piv.position.copy(m.pp);piv.quaternion.copy(m.pq);piv.scale.copy(m.ps);cab.add(piv);
  const ojos=m.geo.map((g,i)=>{const o=new THREE.Mesh(g,m.mat);o.name='Ojo_'+(i?'I':'D');o.position.copy(m.E[i]);o.frustumCulled=false;piv.add(o);return o});
  u.cara={piv,ojos,q0:piv.quaternion.clone(),fz:m.fz,mira:null,T:new V(),emo:null,cam:null,vivo:true,

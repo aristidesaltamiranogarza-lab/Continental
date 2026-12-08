@@ -73,7 +73,7 @@ function reac(k){const r=R[k];if(r)G.push({t0:performance.now(),d:r[0]*1000,f:r[
 function son(fs,d,g){if(window.BINT&&BINT.nota)fs.forEach((f,i)=>BINT.nota(f,i*.06,d||.5,g||.04,'triangle'))}
 function destello(){const f=raiz&&raiz.querySelector('.bc-fl');if(!f)return;f.classList.remove('va');void f.offsetWidth;f.classList.add('va');rebote=performance.now()}
 function revela(paso){const cs=CAT[paso];if(!cs||cs.every(c=>ver.has(c)))return;cs.forEach(c=>ver.add(c));
- const p=raiz&&raiz._p;if(p){if(cs.includes('ojo'))p.traverse(m=>{if(m.isMesh&&cat(m)==='ojo')m.visible=true});const c=MIPJ.codigo();if(c)AV.cambiar(p,c)}
+ const p=raiz&&raiz._p;if(p){if(cs.includes('ojo'))p.traverse(m=>{if(m.isMesh&&cat(m)==='ojo'&&!m.userData.avOculto)m.visible=true});const c=MIPJ.codigo();if(c)AV.cambiar(p,c)}
  destello();reac({cuerpo:'despierta',pelo:'pelo',cara:'cara',ropa:'ropa'}[paso]);son({cuerpo:[392,523,659],pelo:[523,659,784],cara:[587,740,880],ropa:[659,784,988]}[paso],.7,.045)}
 function cuadro(p){raiz._p=p;maniqui(p);const t=performance.now(),g=ver.has('cuerpo')?{}:{cx:.5};let hay=!ver.has('cuerpo');
  G=G.filter(x=>{const u=(t-x.t0)/x.d;if(u>=1)return false;const o=x.f(Math.max(0,u));for(const k in o){g[k]=(g[k]||0)+o[k]}hay=true;return true});
