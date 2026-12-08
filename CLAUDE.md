@@ -22,6 +22,7 @@ Servidor Node sin dependencias + cliente JS puro. Arranque: `npm start`.
 - Cámara y lo que se ve (pisos, muros, tramas): una sola regla, la de CASONA.md R14. Antes de subir, correr `REV.todas()` en consola (o `?revisar`) y que ninguna toma salga MAL. Cada caso que reporte el usuario se vuelve una marca en CCAM.M (c_casa_marcacam.js); con F3 (?medir) su captura trae la línea "toma" para reproducirla.
 - Nada recortado: anillos de elegido, sombras, puntos o fichas animadas nunca se cortan contra el borde de un desplazable o una caja (dar padding con margen negativo y scroll-padding igual; lo animado en px se escala si la caja se dibuja más chica). Al ver un caso, arreglarlo.
 - Cambios visuales: usar la skill `casa-ui` (estilo Cálida, tokens de ui.css; nunca clases w7…).
+- Vara de calidad: Mérida en Venta y Colonos. Antes de diseñar o mejorar cualquier juego, pantalla, animación, modelo o sonido, usar la skill `nivel-colonos` (diagnóstico contra ellos, adaptar sin copiar). GPU: Ultra a 60 FPS en una integrada de laptop más modesta que la 780M (Iris Xe / Vega 8); Medio para Android débil; versión celular y laptop distintas si el juego lo pide.
 
 ## Gustos del usuario
 - Flujos cortos y completos: lo frecuente (crear sala, jugar, unirse) en el menor número de toques, en el mismo lugar de la pantalla, sin pasos que no eligen nada; cada cambio de pantalla con su animación de entrada y salida. Sin códigos de sala visibles (se invita con enlace y QR).
