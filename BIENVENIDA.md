@@ -9,12 +9,11 @@ Meta: que quien entra por primera vez diga "wow", se haga su personaje y su nomb
 ## Rehacer
 - Aparición del maniquí (hoy sube con un fundido) → cae del techo (paso 3).
 - Reacciones al elegir y el festejo (hoy huesos por código: se ven pobres; el festejo parece señalar) → clips (paso 3).
-- Cono del foco: se corta con orilla dura (paso 1).
 
 ## Pasos
 | # | Paso | Esfuerzo | Necesita |
 |---|------|----------|----------|
-| 1 | **Foco suave**: el cono se desvanece hacia el piso y se funde con el charco de luz, bordes suaves, polvo flotando en la luz. | low | — |
+| 1 | [x] **Foco suave**: el cono se desvanece hacia el piso y se funde con el charco de luz, bordes suaves, polvo flotando en la luz. | low | — |
 | 2 | **Cara viva I**: ojos como piezas propias con hueso (cara.py / rig.py, reexportar); en el juego `AV.cara(p,{mira,emo})`: parpadeo (0.12 s cada 2–6 s, a veces doble) y mirada con saltos (en el creador te mira y sigue el dedo; en la mesa mira a quien juega). Los lejanos no parpadean. | high | — |
 | 3 | **Clips nuevos**: bajar de Mixamo (lista abajo), pasarlos al Rig con anim_retarget.py; caída del techo con aterrizaje en rodilla + polvo + golpe; levantarse al despertar; saludo, mirarse la ropa, tocarse el pelo, festejo, asentir. Quitar las reacciones por código. | medium | el usuario baja los FBX |
 | 4 | **Cara viva II**: cejas con hueso (sube, baja, ladea), párpado de piel que baja sobre el ojo (aburrido, sospecha, enojo), 3–4 formas por boca. Emociones = las de AV2D.CARAS (feliz, sorpresa, enojo, triste) para que 2D y 3D digan lo mismo. Antes: hoja de expresiones para aprobar. | high | paso 2 |
@@ -35,3 +34,4 @@ Falling Idle · Superhero Landing (o Hard Landing) · Kneeling Idle · Kneel to 
 
 ## Registro
 - 8 dic 2026: P1 hecho. P2–P3 hechos (arreglado choque de nombre `esc` en la vista de MIPJ).
+- 8 dic 2026: paso 1 (foco suave: cono con máscara cónica difusa, charco difuminado, polvo flotando).
