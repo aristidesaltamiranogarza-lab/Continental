@@ -5,7 +5,7 @@
 // (los gestos no lo apagan; AVG.fondo(p,null) sí).
 // Clips: Cae, Aterriza, Saluda, Mira, Sorpresa, Asiente, Niega, Aplaude, Gusto, Presume, Piensa, Enterado, Espera (quieto).
 (function(){
-const URL_G=new URL('modelos/personaje/anim_gestos.glb?v=2',location.href).href;
+const URL_G=new URL('modelos/personaje/anim_gestos.glb?v=3',location.href).href;
 const HUESO=/^(cadera|columna|cabeza|(hombro|brazo|antebrazo|mano|muslo|pierna|pie)_[ID])$/;
 let clips=null,prom=null;
 function carga(){return prom||(prom=CGLB.cargador().then(L=>new Promise(ok=>L.load(URL_G,g=>{clips={};for(const c of g.animations)clips[c.name]=c;ok(clips)},null,

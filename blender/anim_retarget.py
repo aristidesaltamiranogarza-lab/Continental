@@ -26,8 +26,9 @@ K = dict(
     RIG='Rig', GLB=r'C:/Users/aris1/code/Continental/modelos/personaje/anim.glb', EXPORTA=True,
     # cuánto del giro del original se queda (el chibi tiene la cabeza grande: inclinarla se ve como mirar al piso)
     PESO={'columna': .5, 'cabeza': .35},
-    PESO_MX={'columna': .7, 'cabeza': .75},   # en los gestos la cabeza dice mucho (asentir, negar)
+    PESO_MX={'columna': .7, 'cabeza': .75, 'hombro_I': .5, 'hombro_D': .5},   # hombros a la mitad: completos se ven caídos;   # en los gestos la cabeza dice mucho (asentir, negar)
     ABRE=18.0,   # grados que se abren los brazos (hacia afuera) para que las manos no crucen la panza
+    ABRE_MX=10.0,   # lo mismo para los clips de Mixamo (con 18 los codos se separan; con menos de 8 las manos entran al cuerpo)
     VER=None)   # nombre de una acción nueva para dejarla puesta en el Rig (revisar con look); None = deja lo que había
 K.update(globals().get('PRM', {}))
 
@@ -52,9 +53,9 @@ def gira(s):   # nombre del hueso del otro lado
 def carga(ruta):   # importa una fuente (glb del paquete o fbx de Mixamo) y prepara G, A y escala para hornea()
   global src, acts, nuevos, SB, MAPA, G, Gi, A, escala, antes
   antes = (set(bpy.data.objects), set(bpy.data.actions), set(bpy.data.meshes), set(bpy.data.armatures), set(bpy.data.materials))
-  global PESO
-  if ruta.lower().endswith('.fbx'): bpy.ops.import_scene.fbx(filepath=ruta); MAPA = dict(MAPA_MX); PESO = K['PESO_MX']
-  else: bpy.ops.import_scene.gltf(filepath=ruta); MAPA = dict(MAPA_UAL); PESO = K['PESO']
+  global PESO, ABRE
+  if ruta.lower().endswith('.fbx'): bpy.ops.import_scene.fbx(filepath=ruta); MAPA = dict(MAPA_MX); PESO = K['PESO_MX']; ABRE = K['ABRE_MX']
+  else: bpy.ops.import_scene.gltf(filepath=ruta); MAPA = dict(MAPA_UAL); PESO = K['PESO']; ABRE = K['ABRE']
   nuevos = [o for o in bpy.data.objects if o not in antes[0]]
   src = next(o for o in nuevos if o.type == 'ARMATURE')
   acts = {a.name: a for a in bpy.data.actions if a not in antes[1]}
@@ -102,7 +103,7 @@ def hornea(nombre, accion):
             if b.name in PESO: D = Quaternion().slerp(D.to_quaternion(), PESO[b.name]).to_matrix()
             if b.name.startswith('brazo_'):
                 lx = 1 if b.name.endswith('_I') else -1   # +x = izquierda del chibi
-                D = Matrix.Rotation(math.radians(K['ABRE']) * lx, 3, (rig.matrix_world.to_3x3() @ Vector((0, -1, 0))).normalized()) @ D
+                D = Matrix.Rotation(math.radians(ABRE) * lx, 3, (rig.matrix_world.to_3x3() @ Vector((0, -1, 0))).normalized()) @ D
             rot = (Mi.to_3x3() @ D @ A[b.name] @ (rig.matrix_world @ R).to_3x3()).normalized()
             loc = hereda.translation
             if b.name == 'cadera':
