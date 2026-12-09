@@ -5,7 +5,7 @@
 // que da un Vector3; sin mira, vistazos cortos al frente. Con cam (o AVCARA.cam) a más de LEJOS no parpadea ni se mueve.
 // emo se guarda para la cara viva II (cejas y párpados).
 (function(){
-const V=THREE.Vector3,R=.45,LEJOS=12,MY=.13,MP=.08,PAR=.12,SAC=.22,MB=.04,BIAS=.025;
+const V=THREE.Vector3,R=.45,LEJOS=12,MY=.07,MP=.05,PAR=.12,SAC=.22,MB=.04,BIAS=.025;
 const tv=new V(),tw=new V(),qe=new THREE.Quaternion(),eu=new THREE.Euler(0,0,0,'YXZ');
 const moldes=new WeakMap();
 // molde(escena): geometría de cada ojo centrada, su centro y el pivote, en el marco del hueso cabeza en reposo

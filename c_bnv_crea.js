@@ -11,7 +11,7 @@ const css=document.createElement('style');css.textContent=`
 #bcrea .bc-tit b{opacity:0;filter:blur(8px);transform:translateY(10px);transition:opacity .8s,filter .8s,transform .8s cubic-bezier(.2,.8,.3,1)}
 #bcrea .bc-tit b.on{opacity:1;filter:none;transform:none}#bcrea .bc-tit b+b{color:var(--ui-accent)}
 #bcrea .bc-tit.va{opacity:0;transform:translateY(-30px)}
-.mj-raiz.esc{position:fixed;inset:0;z-index:1003;transition:opacity .6s}
+.mj-raiz.esc{position:fixed;inset:0;z-index:1003;overflow:hidden;transition:opacity .6s}
 .mj-raiz.esc.sale{opacity:0}
 .mj-raiz.esc .ui-sheet.mj{position:absolute;inset:0;left:0;top:0;right:0;bottom:0;width:auto;height:auto;max-height:none;transform:none;border:0;border-radius:0;background:transparent;box-shadow:none;animation:none;
  padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
@@ -24,7 +24,7 @@ const css=document.createElement('style');css.textContent=`
 .mj-raiz.esc .bc-golpe.va{animation:bcGol .9s cubic-bezier(.15,.8,.3,1)}.mj-raiz.esc .mj-vista.sac{animation:bcSac .32s}
 @keyframes bcGol{0%{opacity:0;transform:scale(.35,.5)}15%{opacity:1}100%{opacity:0;transform:scale(1.35,1.1) translateY(-12%)}}
 @keyframes bcSac{0%,100%{transform:none}25%{transform:translateY(5px)}55%{transform:translateY(-2px)}80%{transform:translateY(1px)}}
-.mj-raiz.esc .mj-vista::before{content:'';position:absolute;left:50%;top:-12%;bottom:2%;width:min(96%,70vmin);translate:-50% 0;background:linear-gradient(180deg,rgba(255,226,175,.05),rgba(255,226,175,.16) 70%,rgba(255,226,175,.1));-webkit-mask:conic-gradient(from 151deg at 50% 0,transparent 0deg,#000 14deg,#000 44deg,transparent 58deg),linear-gradient(180deg,transparent,#000 18%,#000 72%,transparent);-webkit-mask-composite:source-in;mask:conic-gradient(from 151deg at 50% 0,transparent 0deg,#000 14deg,#000 44deg,transparent 58deg),linear-gradient(180deg,transparent,#000 18%,#000 72%,transparent);mask-composite:intersect;opacity:0}
+.mj-raiz.esc .mj-vista::before{content:'';position:absolute;left:50%;top:-12%;bottom:2%;width:300vmax;translate:-50% 0;background:linear-gradient(180deg,rgba(255,226,175,.05),rgba(255,226,175,.16) 70%,rgba(255,226,175,.1));-webkit-mask:conic-gradient(from 151deg at 50% 0,transparent 0deg,#000 14deg,#000 44deg,transparent 58deg),linear-gradient(180deg,transparent,#000 18%,#000 72%,transparent);-webkit-mask-composite:source-in;mask:conic-gradient(from 151deg at 50% 0,transparent 0deg,#000 14deg,#000 44deg,transparent 58deg),linear-gradient(180deg,transparent,#000 18%,#000 72%,transparent);mask-composite:intersect;opacity:0}
 .mj-raiz.esc .bc-polvo{position:absolute;left:50%;top:-6%;bottom:6%;width:min(70%,50vmin);translate:-50% 0;pointer-events:none;opacity:0;background:radial-gradient(1.5px 1.5px at 20% 30%,#ffe9c4,transparent),radial-gradient(1px 1px at 65% 15%,#ffe9c4,transparent),radial-gradient(2px 2px at 45% 70%,rgba(255,233,196,.8),transparent),radial-gradient(1px 1px at 80% 55%,#ffe9c4,transparent),radial-gradient(1.5px 1.5px at 35% 90%,rgba(255,233,196,.7),transparent),radial-gradient(1px 1px at 55% 40%,#fff,transparent);background-size:100% 50%;-webkit-mask:conic-gradient(from 160deg at 50% 0,transparent,#000 12deg 28deg,transparent 40deg),linear-gradient(transparent,#000 25%,#000 70%,transparent);-webkit-mask-composite:source-in;mask:conic-gradient(from 160deg at 50% 0,transparent,#000 12deg 28deg,transparent 40deg),linear-gradient(transparent,#000 25%,#000 70%,transparent);mask-composite:intersect;animation:bcPolvo 26s linear infinite}
 .mj-raiz.esc.luz .bc-polvo{opacity:.55;transition:opacity 2s 1s}
 @keyframes bcPolvo{to{background-position:14px -100%}}
@@ -56,8 +56,9 @@ const css=document.createElement('style');css.textContent=`
 @media (orientation:landscape) and (max-height:420px){.mj-pasos i{width:28px;height:28px}.mj-pasos button{font-size:11px}.mj-raiz.esc .mj-panel{padding:10px;gap:8px}.mj-raiz.esc .mj-ft .ui-btn{min-height:42px}}`;
 document.head.appendChild(css);
 // gestos de cuerpo entero (AVG): reacción al tomar cada parte y al cambiar una opción
-const GES={despierta:['Aterriza',{desde:.85,fade:.2}],pelo:['Presume'],cara:['Enterado'],ropa:['Mira',{hasta:2.8}],
- si:['Asiente',{hasta:1.3}],mira:['Mira',{hasta:1.9}],sacude:['Gusto',{hasta:1.7}]};
+const TORSO=/^(columna|cabeza)$/;   // mirarse la ropa: solo torso y cabeza (los brazos del clip bajan de más)
+const GES={despierta:['Aterriza',{desde:.85,fade:.2}],pelo:['Presume'],cara:['Enterado'],ropa:['Mira',{hasta:2.8,solo:TORSO}],
+ si:['Asiente',{hasta:1.3}],mira:['Mira',{hasta:1.9,solo:TORSO}],sacude:['Gusto',{hasta:1.7}]};
 const CAE=.55,PISO=.85;   // segundos de caída; segundo del aterrizaje donde queda en cuclillas
 const CAT={cuerpo:['cuerpo','ojo'],pelo:['pelo'],cara:['cara'],ropa:['ropa']},ESCONDE={pelo:1,cara:1,ojo:1};
 let raiz=null,cuarto=null,piezas=null,ver=new Set(),rebote=0,gris=new Map(),caida=0,alto=0;
@@ -67,7 +68,7 @@ const grisDe=o=>{let g=gris.get(o.type);if(!g){const C=THREE[o.type]||THREE.Mesh
 function maniqui(p){if(!piezas){piezas=[];p.traverse(m=>{if(m.isMesh&&!Array.isArray(m.material)){m.userData.bcOrig=m.material;piezas.push([m,cat(m)])}})}
  for(const [m,c] of piezas){if(ver.has(c)){if(m.material!==m.userData.bcOrig)m.material=m.userData.bcOrig}
   else if(ESCONDE[c])m.visible=false;else if(m.material===m.userData.bcOrig)m.material=grisDe(m.material)}}
-function reac(k){const g=GES[k],p=raiz&&raiz._p;if(g&&p&&!caida)AVG.pon(p,g[0],g[1])}
+function reac(k){const g=GES[k],p=raiz&&raiz._p;if(!g||!p||caida)return;if(k==='despierta')AVG.fondo(p,'Espera',{fade:.8});AVG.pon(p,g[0],g[1])}
 function golpe(){const v=raiz&&raiz.querySelector('.mj-vista'),g=raiz&&raiz.querySelector('.bc-golpe');if(!v)return;
  for(const e of [v,g]){const c=e===v?'sac':'va';e.classList.remove(c);void e.offsetWidth;e.classList.add(c)}son([82,62],.35,.09)}
 function son(fs,d,g){if(window.BINT&&BINT.nota)fs.forEach((f,i)=>BINT.nota(f,i*.06,d||.5,g||.04,'triangle'))}
@@ -94,7 +95,7 @@ function abrir(alSalir){if(raiz||!window.MIPJ||!window.AV||!window.THREE)return 
   cambio:t=>reac(t==='ropa'?'mira':t==='pelo'?'sacude':'si'),
   fin:cierra=>{raiz.classList.add('fin');const p=raiz._p;if(p){AVG.pon(p,'Aplaude',{loop:true,fade:.2});setTimeout(()=>{if(raiz)AVG.pon(p,'Saluda',{desde:.2,fade:.3})},1250)}son([523,659,784,1047],1.4,.05);
    setTimeout(()=>{raiz.classList.add('sale');cuarto.classList.add('sale')},2500);setTimeout(cierra,3150)},
-  cerrado:()=>{const c=cuarto;raiz=null;cuarto=null;if(c)setTimeout(()=>c.remove(),900);if(alSalir)alSalir()}}});
+  cerrado:()=>{const c=cuarto;if(raiz&&raiz._p){AVG.fondo(raiz._p,null);AVG.pon(raiz._p,null)}raiz=null;cuarto=null;if(c)setTimeout(()=>c.remove(),900);if(alSalir)alSalir()}}});
  raiz=document.querySelector('.mj-raiz.esc');if(!raiz){cuarto.remove();cuarto=null;return false}
  raiz.querySelector('.mj-vista').insertAdjacentHTML('beforeend','<i class="bc-polvo"></i><i class="bc-golpe"></i><i class="bc-fl"></i>');
  const tit=cuarto.querySelectorAll('.bc-tit b'),at=(ms,f)=>setTimeout(()=>{if(raiz)f()},ms);

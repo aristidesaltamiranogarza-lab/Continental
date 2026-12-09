@@ -16,7 +16,7 @@ K = dict(
     GESTOS={'Cae': 'mx:Falling Idle', 'Aterriza': 'mx:Hard Landing', 'Saluda': 'mx:Waving (1)',
            'Mira': 'mx:Looking Down', 'Sorpresa': 'mx:Surprised', 'Asiente': 'mx:hard head nod', 'Niega': 'mx:shaking head no',
            'Aplaude': 'mx:Clapping', 'Gusto': 'mx:happy hand gesture', 'Presume': 'mx:being cocky', 'Enterado': 'mx:acknowledging',
-           'Piensa': 'mx:thoughtful head shake'},
+           'Piensa': 'mx:thoughtful head shake', 'Espera': 'mx:Idle'},   # Espera: quieto de fondo (AVG.fondo)
     # otros en anim_mixamo: Kneeling, Falling To Landing, Standing Clap, Chicken Dance, Reacting, Idle, weight shift, relieved sigh,
     # angry gesture, dismissing gesture, annoyed head shake, sarcastic/lengthy/head nod yes, look away gesture
     GLB_GESTOS=r'C:/Users/aris1/code/Continental/modelos/personaje/anim_gestos.glb',
