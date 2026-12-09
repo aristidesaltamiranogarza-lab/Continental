@@ -76,7 +76,7 @@ function cambia(){pinta();if(r3&&r3.p)AV.cambiar(r3.p,cod());if(esc&&esc.cambio)
 // pasos de la escena: puntos con su nombre; los ya vistos se pueden volver a abrir
 function pasos(){const T=TB(),i=T.findIndex(x=>x[0]===tab);
  el.querySelector('.mj-t').innerHTML=`<div class="mj-pasos" role="tablist">${T.map(([v,ic,t],j)=>`<button type="button" role="tab" class="${j===i?'on':j<i||j<=esc.max?'hecho':''}" aria-selected="${j===i}" ${j>esc.max?'disabled':''} onclick="MIPJ.tab('${v}')"><i>${I(ic)}</i><span>${t}</span></button>`).join('')}</div>`;
- const b=el.querySelector('.mj-ft .ui-btn');if(b){const u=i===T.length-1;b.innerHTML=u?'Listo':'<span>Siguiente</span>'+I('sig');b.classList.toggle('fin',u)}}
+ const a=el.querySelector('.mj-ft .ui-btn.sec');if(a)a.hidden=i<1;const b=el.querySelector('.mj-ft .ui-btn:not(.sec)');if(b){const u=i===T.length-1;b.innerHTML=u?'Listo':'<span>Siguiente</span>'+I('sig');b.classList.toggle('fin',u)}}
 
 // ---------- miniaturas (una a la vez; si cambia algo, la tanda vieja se abandona) ----------
 const calvo=p=>p.traverse(x=>{if(/^Pelo_/.test(x.name))x.visible=false});
@@ -124,7 +124,8 @@ function vista(cv){const T=THREE,ren=new T.WebGLRenderer({canvas:cv,antialias:tr
   .catch(e=>{console.warn('[MIPJ]',e);const cg=el&&el.querySelector('.mj-carga');if(cg)cg.textContent='No se pudo cargar el personaje.'});
  const cuadro=()=>{if(!r3)return;raf=requestAnimationFrame(cuadro);const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
   if(cv.width!==Math.round(w*ren.getPixelRatio())){ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
-  if(r3.p){if(esc&&esc.cuadro)esc.cuadro(r3.p,r3);if(giro&&!arr)ang+=.008;if(esc){const ta=esc.ang!=null?esc.ang:ang;r3.p.rotation.y+=(ta-r3.p.rotation.y)*.12}else r3.p.rotation.y=ang;   // esc.ang: la escena lo pone de frente (al caer)const [mc,md]=meta();r3.vc.lerp(mc,.12);r3.vd+=(md-r3.vd)*.12;
+  if(r3.p){if(esc&&esc.cuadro)esc.cuadro(r3.p,r3);if(giro&&!arr)ang+=.008;if(esc){const ta=esc.ang!=null?esc.ang:ang;r3.p.rotation.y+=(ta-r3.p.rotation.y)*.12}else r3.p.rotation.y=ang;   // esc.ang: la escena lo pone de frente (al caer)
+   const [mc,md]=meta();r3.vc.lerp(mc,.12);r3.vd+=(md-r3.vd)*.12;
    const c=r3.vc;cam.position.set(c.x,c.y+r3.vd*.08,c.z+r3.vd);cam.lookAt(c)}
   ren.render(scn,cam)};cuadro();
  // arrastrar para girar
@@ -138,7 +139,7 @@ window.MIPJ={
  abrir(op){if(el||!window.AV)return;css();esc=op&&op.escena||null;if(esc)esc.max=0;o=AV.leer(AV.mio());prev=cod();tab=esc?'cuerpo':'pelo';giro=!esc;
   el=document.createElement('div');el.className='ui mj-raiz'+(esc?' esc':'');
   if(esc){el.innerHTML=`<div class="ui ui-sheet mj" role="dialog" aria-label="Tu personaje"><div class="mj-bd"><div class="mj-vista"><canvas aria-label="Tu personaje (arrastra para girar)"></canvas><div class="mj-carga"></div><div class="mj-fl ab"><button type="button" class="mj-rb" aria-label="Al azar" title="Al azar" onclick="MIPJ.azar()">${I('dado')}</button></div></div>
-<div class="mj-panel"><div class="mj-t"></div><div class="mj-c ui-desl"></div><div class="mj-ft"><button class="ui-btn" onclick="MIPJ.sig()"></button></div></div></div></div>`;
+<div class="mj-panel"><div class="mj-t"></div><div class="mj-c ui-desl"></div><div class="mj-ft"><button class="ui-btn sec" aria-label="Atrás" title="Atrás" onclick="MIPJ.ant()" hidden>${I('atras')}</button><button class="ui-btn" onclick="MIPJ.sig()"></button></div></div></div></div>`;
    document.body.appendChild(el);pinta();vista(el.querySelector('canvas'));return}
   el.innerHTML=`<div class="ui-scrim" onclick="MIPJ.cerrar()"></div><div class="ui ui-sheet mid mj" role="dialog" aria-label="Mi personaje">
 <div class="ui-hd"><h2 class="ui-h">Mi personaje</h2><button class="ui-x" onclick="MIPJ.cerrar()" aria-label="Cerrar">${I('x')}</button></div>
@@ -159,6 +160,7 @@ window.MIPJ={
  azar(){o=AV.leer(AV.azar(o.s));cambia()},
  // escena: Siguiente / Listo (el final lo anima c_bnv_crea.js y luego cierra)
  sig(){if(!esc)return MIPJ.cerrar();const T=TB(),i=T.findIndex(x=>x[0]===tab);if(i<T.length-1)return MIPJ.tab(T[i+1][0]);if(esc.fin)esc.fin(()=>MIPJ.cerrar());else MIPJ.cerrar()},
+ ant(){if(!esc)return;const T=TB(),i=T.findIndex(x=>x[0]===tab);if(i>0)MIPJ.tab(T[i-1][0])},
  escena:()=>esc,codigo:()=>o?cod():null
 };
 })();

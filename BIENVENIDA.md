@@ -4,7 +4,7 @@ Meta: que quien entra por primera vez diga "wow", se haga su personaje y su nomb
 
 ## Hecho
 - **P1 La fachada despierta** — c_bnv_intro.js (BINT): noche y trazo, amanecer, ventanas con su juego, letras que caen, sacudida, puerta. Sonido sintetizado (suena tras el primer toque).
-- **P2–P3 Cuarto y creador** — c_bnv_crea.js (BCREA) + MIPJ.abrir({escena}) en c_mipj.js: cuarto oscuro con foco, "Falta alguien. Tú.", maniquí gris que toma color por pasos (Cuerpo, Pelo, Cara, Ropa), reacciones por código con AV.gesto, festeja y vuelve a la portada por la puerta.
+- **P2–P3 Cuarto y creador** — c_bnv_crea.js (BCREA) + MIPJ.abrir({escena}) en c_mipj.js: cuarto oscuro con foco, "¿Cómo quieres verte?", maniquí gris que toma color por pasos (Cuerpo, Pelo, Cara, Ropa), reacciones por código con AV.gesto, festeja y vuelve a la portada por la puerta.
 
 ## Rehacer
 - (hecho en el paso 3: caída del techo y reacciones con clips)
