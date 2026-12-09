@@ -3,7 +3,7 @@
 // colgadas de ese hueso, en un pivote que gira como globo ocular (R detrás de la cara), y se esconden los originales.
 // Parpadeo: 0.12 s cada 2–6 s, a veces doble. Mirada: sigue suave lo que mira y salta (sacada) si brinca lejos: mira = Vector3, Object3D o función
 // que da un Vector3; sin mira, vistazos cortos al frente. Con cam (o AVCARA.cam) a más de LEJOS no parpadea ni se mueve.
-// emo se guarda para la cara viva II (cejas y párpados).
+// emo: cejas, párpados y boca por emoción (c_av_emo.js AVEMO).
 (function(){
 const V=THREE.Vector3,R=.45,LEJOS=12,MY=.07,MP=.05,PAR=.12,SAC=.22,MB=.04,BIAS=.025;
 const tv=new V(),tw=new V(),qe=new THREE.Quaternion(),eu=new THREE.Euler(0,0,0,'YXZ');
@@ -61,18 +61,19 @@ function pon(p,esc){const m=molde(esc),u=p.userData.av;if(!m||!u)return;const ca
  const piv=new THREE.Object3D();piv.name='OjosPiv';piv.position.copy(m.pp);piv.quaternion.copy(m.pq);piv.scale.copy(m.ps);cab.add(piv);
  const ojos=m.geo.map((g,i)=>{const o=new THREE.Mesh(g,m.mo);o.name='Ojo_'+(i?'I':'D');o.position.copy(m.E[i]);o.userData.e0=m.E[i];o.userData.hu=m.hu[i];o.frustumCulled=false;piv.add(o);return o});
  u.cara={piv,ojos,q0:piv.quaternion.clone(),q0i:piv.quaternion.clone().invert(),fz:m.fz,mira:null,T:new V(),emo:null,cam:null,vivo:true,
-  t:0,tb:.5+Math.random()*3,b:-1,dob:0,dx:0,dy:0,cx:0,cy:0,vx:0,vy:0,w:22,jx:0,jy:0,ts:0,tu:-1}}
+  t:0,tb:.5+Math.random()*3,b:-1,dob:0,dx:0,dy:0,cx:0,cy:0,vx:0,vy:0,w:22,jx:0,jy:0,ts:0,tu:-1};
+ if(window.AVEMO)AVEMO.pon(p,u.cara)}
 
 function cara(p,o){const c=p&&p.userData.av&&p.userData.av.cara;if(!c||!o)return;
  if('mira' in o){const m=o.mira;if(m&&m.isVector3){c.T.copy(m);c.mira=c.T}else c.mira=m||null}
- if('emo' in o)c.emo=o.emo||null;if('cam' in o)c.cam=o.cam||null}
+ if('emo' in o){if(c.em)AVEMO.cara(c,o);else c.emo=o.emo||null}if('cam' in o)c.cam=o.cam||null}
 
 // la cámara de la casa, si el personaje está en su escena
 function camCasa(p){const H=window.CASA3D;if(!H||!H.sc)return null;let r=p;while(r.parent)r=r.parent;return r===H.sc()?H.cam():null}
 const abre=(o,s)=>{o.scale.y=s;o.position.copy(o.userData.e0).multiplyScalar(1+o.userData.hu*(1-s))};
 const rnd=(a,b)=>a+Math.random()*(b-a),cl=(v,m)=>Math.max(-m,Math.min(m,v));
 // upd(p,u,dt): cada cuadro (también con el personaje dormido)
-function upd(p,u,dt){const c=u.cara;if(!c||!dt)return;const cam=c.cam||AVCARA.cam||camCasa(p);
+function upd(p,u,dt){const c=u.cara;if(!c||!dt)return;if(c.em)AVEMO.upd(c,dt);const cam=c.cam||AVCARA.cam||camCasa(p);
  if(cam){p.getWorldPosition(tv);if(tv.distanceTo(cam.position)>LEJOS){if(c.b>=0){c.b=-1;for(const o of c.ojos)abre(o,1)}return}}
  c.t+=dt;
  // parpadeo

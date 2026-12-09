@@ -49,14 +49,14 @@ function roba(i,de,w){const s=PJ.get(i);if(!s||!vis(s)||!mesa)return;estira(i,de
  const m=cartaM();m.quaternion.copy(PLANA);m.position.copy(de).setY(.03);m.scale.setScalar((w||1)/CWm);mesa.g.add(m);s.pend++;s.vu.push({m,t0:performance.now()+220,de:de.clone()})}
 function estira(i,a){const s=PJ.get(i);if(!s||!vis(s))return;s.est={t:performance.now(),a:a?a.clone():null}}
 function compra(i,si){const s=PJ.get(i);if(!s)return;s.mano=si?1:0;s.manoT=performance.now()}
-function festeja(i){const s=PJ.get(i);if(s)s.arr=performance.now()}
+function festeja(i){const s=PJ.get(i);if(s){s.arr=performance.now();AV.cara(s.p,{emo:'feliz',ms:2600})}}
 function mira(i,a,ms){const s=PJ.get(i);if(s&&a){s.mira=a.clone();s.miraT=performance.now()+(ms||1500)}}
 function fin(g){if(g===finI)return;finI=g;PJ.forEach((s,i)=>{const c=silla(i);
- if(g>=0&&i===g){s.baila=true;AV.gesto(s.p,null);AV.sentar(s.p,false);s.p.position.set(.85,-1.55,-.65);s.ab.visible=false;AV.emote(s.p,['Twerk','Capoeira','Macarena','House','HipHop','Footwork','Freezes','Clasico'][Math.random()*8|0])}
- else if(g>=0){s.perd=true;AV.pose(s.p,'ManoCabeza')}
- else{if(s.baila){AV.emote(s.p,null,0);AV.sentar(s.p,true);s.p.position.copy(s.p.userData.sit||SEAT);s.ab.visible=true;s.baila=false}s.perd=false;AV.pose(s.p,'AgarreFrente')}})}
+ if(g>=0&&i===g){s.baila=true;AV.gesto(s.p,null);AV.sentar(s.p,false);s.p.position.set(.85,-1.55,-.65);s.ab.visible=false;AV.cara(s.p,{emo:'feliz'});AV.emote(s.p,['Twerk','Capoeira','Macarena','House','HipHop','Footwork','Freezes','Clasico'][Math.random()*8|0])}
+ else if(g>=0){s.perd=true;AV.pose(s.p,'ManoCabeza');AV.cara(s.p,{emo:'triste'})}
+ else{AV.cara(s.p,{emo:null});if(s.baila){AV.emote(s.p,null,0);AV.sentar(s.p,true);s.p.position.copy(s.p.userData.sit||SEAT);s.ab.visible=true;s.baila=false}s.perd=false;AV.pose(s.p,'AgarreFrente')}})}
 // cabeza(i,ms): se lleva la mano a la cabeza un rato (Uno: robar de castigo)
-function cabeza(i,ms){const s=PJ.get(i);if(!s||s.baila||finI>=0)return;s.perd=true;s.perdH=performance.now()+(ms||2500);AV.pose(s.p,'ManoCabeza')}
+function cabeza(i,ms){const s=PJ.get(i);if(!s||s.baila||finI>=0)return;s.perd=true;s.perdH=performance.now()+(ms||2500);AV.pose(s.p,'ManoCabeza');AV.cara(s.p,{emo:'triste',ms:ms||2500})}
 // cada cuadro: cabezas al turno, brazos según las reacciones, cartas en las manos y las que vuelan
 function paso(now,turno){const dt=Math.min(100,now-(tl||now)),f=1-Math.exp(-dt/140);tl=now;const tc=turno>=0&&PJ.has(turno)?cabezaEn(turno,v3(0,0,0)):null;
  PJ.forEach((s,i)=>{if(s.perdH&&now>s.perdH){s.perdH=0;if(finI<0){s.perd=false;AV.pose(s.p,'AgarreFrente')}}if(!vis(s)||s.baila)return;const c=silla(i);

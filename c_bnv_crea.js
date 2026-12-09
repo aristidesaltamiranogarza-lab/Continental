@@ -68,7 +68,9 @@ const grisDe=o=>{let g=gris.get(o.type);if(!g){const C=THREE[o.type]||THREE.Mesh
 function maniqui(p){if(!piezas){piezas=[];p.traverse(m=>{if(m.isMesh&&!Array.isArray(m.material)){m.userData.bcOrig=m.material;piezas.push([m,cat(m)])}})}
  for(const [m,c] of piezas){if(ver.has(c)){if(m.material!==m.userData.bcOrig)m.material=m.userData.bcOrig}
   else if(ESCONDE[c])m.visible=false;else if(m.material===m.userData.bcOrig)m.material=grisDe(m.material)}}
-function reac(k){const g=GES[k],p=raiz&&raiz._p;if(!g||!p||caida)return;if(k==='despierta')AVG.fondo(p,'Espera',{fade:.8});AVG.pon(p,g[0],g[1])}
+// la cara acompaña cada reacción (AVEMO): [emoción, ms]
+const EMOS={despierta:['sorpresa',1600],pelo:['feliz',1800],cara:['sorpresa',1300],si:['feliz',1300],sacude:['feliz',1700]};
+function reac(k){const g=GES[k],p=raiz&&raiz._p;if(!g||!p||caida)return;if(k==='despierta')AVG.fondo(p,'Espera',{fade:.8});AVG.pon(p,g[0],g[1]);const e=EMOS[k];if(e&&AV.cara)AV.cara(p,{emo:e[0],ms:e[1]})}
 function golpe(){const v=raiz&&raiz.querySelector('.mj-vista'),g=raiz&&raiz.querySelector('.bc-golpe');if(!v)return;
  for(const e of [v,g]){const c=e===v?'sac':'va';e.classList.remove(c);void e.offsetWidth;e.classList.add(c)}son([82,62],.35,.09)}
 function son(fs,d,g){if(window.BINT&&BINT.nota)fs.forEach((f,i)=>BINT.nota(f,i*.06,d||.5,g||.04,'triangle'))}
@@ -93,7 +95,7 @@ function abrir(alSalir){if(raiz||!window.MIPJ||!window.AV||!window.THREE)return 
   cuadro,
   paso:t=>{if(raiz.classList.contains('ve'))revela(t)},
   cambio:t=>reac(t==='ropa'?'mira':t==='pelo'?'sacude':'si'),
-  fin:cierra=>{raiz.classList.add('fin');const p=raiz._p;if(p){AVG.pon(p,'Aplaude',{loop:true,fade:.2});setTimeout(()=>{if(raiz)AVG.pon(p,'Saluda',{desde:.2,fade:.3})},1250)}son([523,659,784,1047],1.4,.05);
+  fin:cierra=>{raiz.classList.add('fin');const p=raiz._p;if(p){AVG.pon(p,'Aplaude',{loop:true,fade:.2});if(AV.cara)AV.cara(p,{emo:'feliz'});setTimeout(()=>{if(raiz)AVG.pon(p,'Saluda',{desde:.2,fade:.3})},1250)}son([523,659,784,1047],1.4,.05);
    setTimeout(()=>{raiz.classList.add('sale');cuarto.classList.add('sale')},2500);setTimeout(cierra,3150)},
   cerrado:()=>{const c=cuarto;if(raiz&&raiz._p){AVG.fondo(raiz._p,null);AVG.pon(raiz._p,null)}raiz=null;cuarto=null;if(c)setTimeout(()=>c.remove(),900);if(alSalir)alSalir()}}});
  raiz=document.querySelector('.mj-raiz.esc');if(!raiz){cuarto.remove();cuarto=null;return false}
