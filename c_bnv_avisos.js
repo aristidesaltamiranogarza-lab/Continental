@@ -48,5 +48,6 @@ function cuadro(){raf=requestAnimationFrame(cuadro);if(!window.THREE)return;
  el.style.opacity='';el.style.pointerEvents='';el.style.transform=`translate(${s[0].toFixed(1)}px,${s[1].toFixed(1)}px)`}
 function arranca(){if(!raf&&falta())raf=requestAnimationFrame(cuadro)}
 window.BAVI={arranca,reset(){AVISOS.forEach(a=>{try{localStorage.removeItem('bav_'+a.k)}catch(e){}});toco=false;arranca()}};
+if(/[?&]avisos/.test(location.search))AVISOS.forEach(a=>{try{localStorage.removeItem('bav_'+a.k)}catch(e){}});   // ?avisos: los vuelve a poner
 if(document.readyState==='loading')addEventListener('DOMContentLoaded',arranca);else arranca();
 })();

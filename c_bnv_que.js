@@ -71,4 +71,6 @@ function cierra(){if(!el||el.classList.contains('sale'))return;T.forEach(clearTi
  setTimeout(()=>{if(r){cancelAnimationFrame(r.raf);if(r.p){if(window.AVG){AVG.fondo(r.p,null);AVG.pon(r.p,null)}AV.quita(r.p)}r.ren.dispose();r.ren.forceContextLoss&&r.ren.forceContextLoss();r=null}
   e.remove();if(el===e)el=null;marca();const f=alFin;alFin=null;if(f)f()},750)}
 window.BQUE={abrir,cierra,abierto:()=>!!el};
+// ?que: abre solo esta escena al cargar (para probarla)
+if(/[?&]que/.test(location.search))addEventListener('load',()=>setTimeout(()=>abrir(),1500));
 })();
