@@ -2,7 +2,7 @@
 // Usa el cargador de CGLB (GLTF + meshopt) y SkeletonUtils. Cada personaje es un clon con sus propios materiales de color.
 //   AV.crear('s1p3c1b2n1a2d3-2051').then(p=>escena.add(p));   AV.pose(p,'PistolaSien');   AV.agarre(p,'D',1);   AV.sentar(p,true);   AV.quita(p);
 // Código: s cuerpo (1 H, 2 M), p pelo 1–7, c cejas, b boca, n nariz, a arriba (1 manga larga, 2 sudadera, 3 camisa, 4 crupier,
-// 5 playera, 6 chamarra, 7 vestido solo M), d abajo (1 pantalón, 2 short, 3 falda solo M, 4 cargo); tras el guion, índices base 36
+// 5 playera, 6 chamarra, 7 vestido solo M), d abajo (1 pantalón, 2 short, 3 falda solo M, 4 cargo), o ojos 1–5; tras el guion, índices base 36
 // en las paletas: pelo, piel, arriba, abajo. Lo que venga mal se cambia por el valor por defecto.
 (function(){
 const URL_GLB=new URL('modelos/personaje/chibi.glb?v=13',location.href).href;
@@ -14,24 +14,25 @@ const PAL={
  piel:['#f6dcc6','#efc9a8','#e3b48c','#d19c72','#b97f56','#9a6442','#7a4c32','#5a3624'],
  ropa:['#c8643c','#d9a441','#7d8a4a','#8fae8b','#2f6f73','#2e3f5c','#7a2f3a','#efe3cf','#3a3634','#d9a3a0']
 };
-const LET='spcbnad',MAX={s:2,p:7,c:3,b:3,n:3,a:7,d:4};   // a4 = atuendo de crupier (camisa, chaleco vino y moño; solo para los crupieres)
+const LET='spcbnado',MAX={s:2,p:7,c:3,b:3,n:3,a:7,d:4,o:5};   // o: forma de ojos (AVCARA.FORMAS)
+   // a4 = atuendo de crupier (camisa, chaleco vino y moño; solo para los crupieres)
 // lo que ofrece Mi personaje por cuerpo (falda y vestido solo M); MANGA: qué mangas lleva cada prenda de arriba
 const OPC={a:{1:[1,5,2,3,6],2:[1,5,2,3,6,7]},d:{1:[1,4,2],2:[1,4,2,3]}},MANGA={1:1,2:2,3:1,4:1,5:5,6:6,7:5};
 const permite=(k,v,s)=>(k==='a'&&v===4)||OPC[k][s].includes(v);
-const DEF={s:1,p:1,c:1,b:1,n:1,a:1,d:1,col:[1,1,0,5]};
+const DEF={s:1,p:1,c:1,b:1,n:1,a:1,d:1,o:1,col:[1,1,0,5]};
 const NCOL=[PAL.pelo.length,PAL.piel.length,PAL.ropa.length,PAL.ropa.length];
 const RANURA=['av_pelo','av_piel','av_arriba','av_abajo'];
 const DEDOS=/^(dedos\d|pulgar\d)_([ID])\./;
 
 function leer(cod){const o={...DEF,col:DEF.col.slice()};const [a,b]=String(cod||'').split('-');
- for(const m of (a||'').matchAll(/([scpbnad])(\d)/g)){const v=+m[2];if(v>=1&&v<=MAX[m[1]])o[m[1]]=v}
+ for(const m of (a||'').matchAll(/([scpbnado])(\d)/g)){const v=+m[2];if(v>=1&&v<=MAX[m[1]])o[m[1]]=v}
  [...(b||'')].slice(0,4).forEach((ch,i)=>{const v=parseInt(ch,36);if(v>=0&&v<NCOL[i])o.col[i]=v});
  for(const k of 'ad')if(!permite(k,o[k],o.s))o[k]=1;
  return o}
 function codificar(o){o=leer(Object.keys(MAX).map(k=>k+(o&&o[k])).join('')+'-'+((o&&o.col)||[]).map(v=>(+v).toString(36)).join(''));
  return [...LET].map(k=>k+o[k]).join('')+'-'+o.col.map(v=>v.toString(36)).join('')}
 function azar(s){const r=n=>1+(Math.random()*n|0),u=l=>l[Math.random()*l.length|0];s=s||r(2);
- const o={s,p:r(7),c:r(3),b:r(3),n:r(3),a:u(OPC.a[s]),d:u(OPC.d[s]),col:NCOL.map(n=>Math.random()*n|0)};return codificar(o)}
+ const o={s,p:r(7),c:r(3),b:r(3),n:r(3),o:r(5),a:u(OPC.a[s]),d:u(OPC.d[s]),col:NCOL.map(n=>Math.random()*n|0)};return codificar(o)}
 
 // ---------- carga única ----------
 let baseP=null,alto=2.6;
@@ -53,6 +54,7 @@ function aplica(p,cod){const u=p.userData.av,o=leer(cod),M=o.s===2?'_M':'',vest=
  if(!vest)ver['Abajo_'+o.d+M]=1;   // el vestido va solo, con las piernas
  if(vest||o.d===2||o.d===3)ver['Piernas'+M]=1;
  for(const [n,obj] of u.piezas)obj.visible=!!ver[n];
+ if(u.cara&&window.AVCARA)AVCARA.forma(p);
  RANURA.forEach((r,i)=>{const m=u.mat[r];if(m)m.color.set(i<2?PAL[i?'piel':'pelo'][o.col[i]]:PAL.ropa[o.col[i]])});
  return p}
 

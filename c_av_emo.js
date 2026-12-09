@@ -103,6 +103,6 @@ async function hoja(cod,ver){cod=cod||(()=>{try{return localStorage.cont_av}catc
  const v=document.createElement('div');v.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6)';
  H.style.cssText='max-width:100vw;max-height:100vh;border-radius:12px';v.appendChild(H);v.onclick=()=>v.remove();document.body.appendChild(v);return H}
 
-window.AVEMO={EMO,pon,upd,cara,fija,hoja,BOCA,CEJA,OJO};
+window.AVEMO={EMO,pon,ojo:o=>{formasOjo(o);o.updateMorphTargets()},upd,cara,fija,hoja,BOCA,CEJA,OJO};
 if(/[?&]caras\b/.test(location.search))addEventListener('load',()=>{const q=(location.search.match(/[?&]caras=(\w+)/)||[])[1],go=()=>window.AV&&AV.crear?hoja(null,q):setTimeout(go,300);setTimeout(go,800)});
 })();

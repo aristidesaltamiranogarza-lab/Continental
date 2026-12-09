@@ -4,13 +4,13 @@
 // solo para mujer (AV.OPC). MIPJ.abrir(); al cerrar guarda con AV.mio(código) y, si estás en una sala, avisa al servidor (act 'av').
 (function(){
 const TABS0=[['pelo','pelo','Pelo'],['cara','cara','Cara'],['ropa','ropa','Ropa']],TABSE=[['cuerpo','persona','Cuerpo'],...TABS0];
-let esc=null;const TB=()=>esc?TABSE:TABS0;   // esc: modo escena de la primera vez (c_bnv_crea.js): pasos en vez de pestañas y ganchos
+let esc=null;const TB=()=>esc?[...TABSE,...(esc.extra||[])]:TABS0;   // esc: modo escena de la primera vez (c_bnv_crea.js): pasos en vez de pestañas y ganchos
 const PAL=['pelo','piel','ropa','ropa'];
 const NOM={s:{1:'Hombre',2:'Mujer'},a:{1:'Manga larga',2:'Sudadera',3:['Camisa','Blusa'],4:'Crupier',5:'Playera',6:'Chamarra',7:'Vestido'},
- d:{1:'Pantalón',2:'Short',3:'Falda',4:'Cargo'},p:'Peinado',c:'Cejas',b:'Boca',n:'Nariz'};
+ d:{1:'Pantalón',2:'Short',3:'Falda',4:'Cargo'},p:'Peinado',c:'Cejas',b:'Boca',n:'Nariz',o:'Ojos'};
 // recorte de cada miniatura: centro y medio alto (fracción del alto sin pelo), giro, y si se esconde el pelo
 // (pz: se encuadra en esa pieza, pad = cuantas veces su tamano)
-const REC={s:{c:.5,w:.52,giro:.35},p:{plano:'cara',giro:.55},c:{pz:'Cejas',pad:1.25,giro:0,calvo:1},b:{pz:'Boca',pad:2.6,giro:0,calvo:1},n:{pz:'Nariz',medio:.14,giro:1.45,calvo:1,dx:-.04},
+const REC={s:{c:.5,w:.52,giro:.35},p:{plano:'cara',giro:.55},c:{pz:'Cejas',pad:1.25,giro:0,calvo:1},o:{pz:'Ojo',pad:1.35,giro:0,calvo:1},b:{pz:'Boca',pad:2.6,giro:0,calvo:1},n:{pz:'Nariz',medio:.14,giro:1.45,calvo:1,dx:-.04},
  a:{c:.5,w:.19,giro:.35,calvo:1},a7:{c:.4,w:.27,giro:.35,calvo:1},d:{c:.22,w:.23,giro:.35,calvo:1}};
 let el=null,o=null,tab='pelo',r3=null,raf=0,ang=.5,giro=false,arr=null,prev='',gen=0;
 const I=n=>window.UI&&UI.ico?UI.ico(n):'';
@@ -51,8 +51,8 @@ const cod=()=>AV.codificar(o);
 const nom=(k,v)=>{const n=NOM[k];const t=typeof n==='string'?n+' '+v:n[v];return Array.isArray(t)?t[o.s-1]:t};
 // miniaturas: botón con un <img> que se llena cuando AV2D termina de dibujarla
 // lo que no se ve en el recorte se deja fijo (así la miniatura sirve aunque cambies otra cosa)
-const vars=(k,v)=>{if(k==='s'){const x=AV.leer(AV.codificar({...o,col:o.col.slice(),s:v}));return AV.codificar(x)}const x={...o,col:o.col.slice()};if('cbn'.includes(k)){x.p=1;x.a=1;x.d=1}if(k==='p'){x.a=1;x.d=1}
- if(k==='a'&&v!==7)x.d=1;if(k==='d')x.a=1;if(k!=='p'&&k!=='a'&&k!=='d'){x.c=k==='c'?x.c:1;x.b=k==='b'?x.b:1;x.n=k==='n'?x.n:1}
+const vars=(k,v)=>{if(k==='s'){const x=AV.leer(AV.codificar({...o,col:o.col.slice(),s:v}));return AV.codificar(x)}const x={...o,col:o.col.slice()};if('cbno'.includes(k)){x.p=1;x.a=1;x.d=1}if(k==='p'){x.a=1;x.d=1}
+ if(k==='a'&&v!==7)x.d=1;if(k==='d')x.a=1;if(k!=='p'&&k!=='a'&&k!=='d'){x.c=k==='c'?x.c:1;x.b=k==='b'?x.b:1;x.n=k==='n'?x.n:1;x.o=k==='o'?x.o:1}
  x[k]=v;return AV.codificar(x)};
 const llave=(c,r)=>c+'|'+r;
 function op(k,v,big){const r=k==='a'&&v===7?'a7':k,c=vars(k,v),src=cache.get(llave(c,r)),on=o[k]===v,off=k==='d'&&o.a===7;
@@ -61,17 +61,17 @@ const ops=(k,lista,big)=>`<div class="mj-ops">${lista.map(v=>op(k,v,big)).join('
 const n=(k,m)=>Array.from({length:m},(_,i)=>i+1);
 const sw=(i,t)=>`<div class="mj-ops">${AV.PAL[PAL[i]].map((c,j)=>`<button type="button" class="mj-sw ${o.col[i]===j?'on':''}" style="background:${c}" aria-label="${t} ${j+1}" aria-pressed="${o.col[i]===j}" onclick="MIPJ.col(${i},${j})"></button>`).join('')}</div>`;
 const grp=(t,h)=>`<div class="mj-g"><span class="ui-lbl">${t}</span>${h}</div>`;
-function cuerpo(){
+function cuerpo(){if(esc&&esc.panel){const h=esc.panel(tab);if(h!=null)return h}   // pasos propios de la escena (Nombre)
  if(tab==='cuerpo')return grp('Cuerpo',ops('s',[1,2],1))+grp('Piel',sw(1,'Piel'));
  if(tab==='pelo')return grp('Peinado',ops('p',n('p',7)))+grp('Color',sw(0,'Color de pelo'));
- if(tab==='cara')return (esc?'':grp('Piel',sw(1,'Piel')))+grp('Cejas',ops('c',n('c',3)))+grp('Boca',ops('b',n('b',3)))+grp('Nariz',ops('n',n('n',3)));
+ if(tab==='cara')return (esc?'':grp('Piel',sw(1,'Piel')))+grp('Ojos',ops('o',n('o',5)))+grp('Cejas',ops('c',n('c',3)))+grp('Boca',ops('b',n('b',3)))+grp('Nariz',ops('n',n('n',3)));
  return grp('Arriba',ops('a',AV.OPC.a[o.s],1)+sw(2,'Color de arriba'))+grp('Abajo',ops('d',AV.OPC.d[o.s],1)+sw(3,'Color de abajo'))}
 const rb=(ic,on,fn,t)=>`<button type="button" class="mj-rb ${on?'on':''}" aria-pressed="${!!on}" aria-label="${t}" title="${t}" onclick="MIPJ.${fn}">${I(ic)}</button>`;
 function pinta(){if(!el)return;
  if(esc)pasos();else{el.querySelector('.mj-fl.iz').innerHTML=rb('hombre',o.s===1,"cuerpo(1)",'Hombre')+rb('mujer',o.s===2,"cuerpo(2)",'Mujer');
  el.querySelector('.mj-fl.de').innerHTML=rb('girar',giro,'gira()',giro?'Dejar de girar':'Girar');
 el.querySelector('.mj-t').innerHTML=`<div class="ui-seg full" role="tablist">${TB().map(([v,ic,t])=>`<button type="button" role="tab" class="${v===tab?'on':''}" aria-selected="${v===tab}" onclick="MIPJ.tab('${v}')">${I(ic)}<span>${t}</span></button>`).join('')}</div>`}
- const c=el.querySelector('.mj-c'),y=c.scrollTop;c.innerHTML=cuerpo();c.scrollTop=y;miniaturas()}
+ const c=el.querySelector('.mj-c'),y=c.scrollTop;c.innerHTML=cuerpo();c.scrollTop=y;if(esc&&esc.pintado)esc.pintado(tab,c);miniaturas()}
 function cambia(){pinta();if(r3&&r3.p)AV.cambiar(r3.p,cod());if(esc&&esc.cambio)esc.cambio(tab)}
 // pasos de la escena: puntos con su nombre; los ya vistos se pueden volver a abrir
 function pasos(){const T=TB(),i=T.findIndex(x=>x[0]===tab);
@@ -108,6 +108,7 @@ function medir(p){const T=THREE,b=new T.Box3(),v=new T.Vector3();p.updateMatrixW
   for(let i=0;i<g.count;i+=5){m.getVertexPosition(i,v);b.expandByPoint(v.applyMatrix4(m.matrixWorld))}});return b}
 // encuadre por pestaña: [centro, distancia]; se acerca suave
 function meta(){const c=r3.c.clone(),h=r3.h;if(tab==='ropa'||tab==='cuerpo')return [c,r3.dist];
+ if(tab==='nombre'){c.y=r3.top-h*.4;return [c,r3.dist*.7]}   // cabeza y gafete
  c.y=r3.top-h*.21;return [c,r3.dist*.66]}
 function vista(cv){const T=THREE,ren=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});ren.setPixelRatio(Math.min(2,devicePixelRatio||1));
  if('outputColorSpace' in ren)ren.outputColorSpace=T.SRGBColorSpace;
@@ -150,7 +151,7 @@ window.MIPJ={
   if(c!==prev&&typeof S!=='undefined'&&S&&S.c&&typeof api==='function')api('act',{c:S.c,t:S.t,m:{t:'av',av:c}}).catch(()=>{});
   removeEventListener('keydown',teclas,true);apaga();el.remove();el=null;if(MIPJ.onCambio&&c!==prev)MIPJ.onCambio(c);if(E&&E.cerrado)E.cerrado(c)},
  abierto:()=>!!el,
- tab(t){tab=t;giro=t==='pelo'&&!esc;if(esc){esc.max=Math.max(esc.max,TB().findIndex(x=>x[0]===t));if(esc.paso)esc.paso(t)}if(t!=='pelo')ang=.5;const c=el&&el.querySelector('.mj-c');if(c)c.scrollTop=0;pinta()},
+ tab(t){tab=t;giro=t==='pelo'&&!esc;if(esc){esc.max=Math.max(esc.max,TB().findIndex(x=>x[0]===t));if(esc.paso)esc.paso(t)}if(t!=='pelo')ang=t==='nombre'?0:.5;const c=el&&el.querySelector('.mj-c');if(c)c.scrollTop=0;pinta()},
  cuerpo(s){o.s=+s;o=AV.leer(cod());cambia()},
  gira(){giro=!giro;pinta()},
  pon(k,v){if(k==='s')return MIPJ.cuerpo(v);o[k]=v;if(k==='d'&&o.a===7)o.a=1;cambia()},

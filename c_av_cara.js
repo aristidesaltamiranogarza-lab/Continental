@@ -55,14 +55,36 @@ function matOjo(m0){const m=m0.clone();m.name='av_ojo';   // mismo nombre: el cr
  m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 bq=projectionMatrix*(mvPosition+vec4(0.,0.,'+BIAS.toFixed(4)+',0.));gl_Position.z=bq.z/bq.w*gl_Position.w;}')};
  m.customProgramCacheKey=()=>'av_ojo_vivo';return m}
 
+// FORMAS de ojo (letra o del código): u,v en [-1,1] a lo ancho y alto, s lado (-1/1; u*s>0 es la orilla de afuera), hx/hy medio ancho/alto
+// del ojo base, W el mayor. Todos negros sólidos, sin brillo; se reproyectan sobre la esfera de la cara como los párpados.
+const FORMAS=[null,null,
+ (u,v,s,hx,hy,W)=>[u*W*.9,v*W*.9],                                         // 2 redondos
+ (u,v,s,hx,hy,W)=>[u*W*1.12,v*W*.5*(1-.3*u*u)+W*.2*u*s],                    // 3 rasgados (orilla de afuera arriba)
+ (u,v,s,hx,hy,W)=>[u*hx*1.06,Math.min(v*hy*.9,hy*.12)],                     // 4 entrecerrados (párpado recto)
+ (u,v,s,hx,hy,W)=>[u*hx*.66,v*hy*.66]];                                    // 5 pequeños
+function hund(g,e){const P=g.attributes.position;let h=0;for(let j=0;j<P.count;j++)h=Math.max(h,Math.abs(P.getY(j)));const r=e.length();return r>h?(r-Math.sqrt(r*r-h*h))/r:0}
+// geoForma(m,k,i): geometría del ojo i con la forma k (una por molde, la comparten todos)
+function geoForma(m,k,i){const f=FORMAS[k];if(!f)return m.geo[i];m.fg=m.fg||{};const K=k+'_'+i;if(m.fg[K])return m.fg[K];
+ const g=m.geo[i].clone(),P=g.attributes.position,e=m.E[i],s=e.x<0?-1:1;let hx=0,hy=0;
+ for(let j=0;j<P.count;j++){hx=Math.max(hx,Math.abs(P.getX(j)));hy=Math.max(hy,Math.abs(P.getY(j)))}
+ const W=Math.max(hx,hy),A=new V(),B=new V();
+ for(let j=0;j<P.count;j++){const x=P.getX(j),y=P.getY(j),z=P.getZ(j),r=f(x/hx,y/hy,s,hx,hy,W);
+  A.set(e.x+x,e.y+y,e.z+z);B.set(e.x+r[0],e.y+r[1],e.z+z);B.multiplyScalar(A.length()/B.length()).sub(e);P.setXYZ(j,B.x,B.y,B.z)}
+ g.computeVertexNormals();g.morphAttributes={};return m.fg[K]=g}
+// forma(p): pone a los ojos la forma del código (AV.aplica la llama al cambiar)
+function forma(p){const u=p.userData.av,c=u&&u.cara;if(!c||!c.m)return;const k=(u.o&&u.o.o)||1;if(c.k===k)return;c.k=k;
+ c.ojos.forEach((o,i)=>{o.geometry=geoForma(c.m,k,i);o.userData.hu=hund(o.geometry,o.userData.e0);
+  if(c.em&&window.AVEMO&&AVEMO.ojo){AVEMO.ojo(o);const t=o.morphTargetInfluences;if(t)for(let j=0;j<t.length;j++)t[j]=c.em.w[j]||0}});
+ if(c.b>=0){c.b=-1;for(const o of c.ojos)abre(o,1)}}
+
 // pon(p,esc): al crear el personaje (AV.crearYa)
 function pon(p,esc){const m=molde(esc),u=p.userData.av;if(!m||!u)return;const cab=p.getObjectByName('cabeza');if(!cab)return;
  p.traverse(o=>{if(o.isSkinnedMesh&&o.material===m.mat){o.visible=false;o.userData.avOculto=1}});   // avOculto: nadie lo vuelve a prender
  const piv=new THREE.Object3D();piv.name='OjosPiv';piv.position.copy(m.pp);piv.quaternion.copy(m.pq);piv.scale.copy(m.ps);cab.add(piv);
  const ojos=m.geo.map((g,i)=>{const o=new THREE.Mesh(g,m.mo);o.name='Ojo_'+(i?'I':'D');o.position.copy(m.E[i]);o.userData.e0=m.E[i];o.userData.hu=m.hu[i];o.frustumCulled=false;piv.add(o);return o});
  u.cara={piv,ojos,q0:piv.quaternion.clone(),q0i:piv.quaternion.clone().invert(),fz:m.fz,mira:null,T:new V(),emo:null,cam:null,vivo:true,
-  t:0,tb:.5+Math.random()*3,b:-1,dob:0,dx:0,dy:0,cx:0,cy:0,vx:0,vy:0,w:22,jx:0,jy:0,ts:0,tu:-1};
- if(window.AVEMO)AVEMO.pon(p,u.cara)}
+  m,k:1,t:0,tb:.5+Math.random()*3,b:-1,dob:0,dx:0,dy:0,cx:0,cy:0,vx:0,vy:0,w:22,jx:0,jy:0,ts:0,tu:-1};
+ if(window.AVEMO)AVEMO.pon(p,u.cara);forma(p)}
 
 function cara(p,o){const c=p&&p.userData.av&&p.userData.av.cara;if(!c||!o)return;
  if('mira' in o){const m=o.mira;if(m&&m.isVector3){c.T.copy(m);c.mira=c.T}else c.mira=m||null}
@@ -98,5 +120,5 @@ function upd(p,u,dt){const c=u.cara;if(!c||!dt)return;if(c.em)AVEMO.upd(c,dt);co
   c.vx+=(w*w*(c.dx-c.cx)-2*w*c.vx)*e;c.vy+=(w*w*(c.dy-c.cy)-2*w*c.vy)*e;c.cx+=c.vx*e;c.cy+=c.vy*e}
  eu.set(-c.cy*c.fz,c.cx,0);c.piv.quaternion.copy(c.q0).multiply(qe.setFromEuler(eu))}
 
-window.AVCARA={pon,cara,upd,cam:null,R,LEJOS};
+window.AVCARA={pon,cara,upd,forma,FORMAS,cam:null,R,LEJOS};
 })();
