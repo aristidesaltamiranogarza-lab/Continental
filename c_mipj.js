@@ -27,6 +27,7 @@ function css(){if(document.getElementById('mjCss'))return;const s=document.creat
 .mj .ui-seg button{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:800}
 .mj .ui-seg button svg{width:20px;height:20px;flex:none}
 .mj-c{flex:1;min-height:0;overflow:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:flex;flex-direction:column;gap:14px;padding:7px}
+.mj-op.gen{width:auto;height:auto;min-height:48px;padding:0 18px 0 14px;display:flex;align-items:center;gap:8px;font:700 15px var(--ui-font);color:var(--ui-text);overflow:visible}.mj-op.gen svg{width:22px;height:22px}
 .mj-g{display:flex;flex-direction:column;gap:6px}
 .mj-ops{display:flex;flex-wrap:wrap;gap:8px}
 .mj-op{position:relative;width:64px;height:64px;border-radius:16px;border:1px solid var(--ui-line);background:var(--ui-field);cursor:pointer;padding:0;overflow:hidden;flex:none}
@@ -62,7 +63,7 @@ const n=(k,m)=>Array.from({length:m},(_,i)=>i+1);
 const sw=(i,t)=>`<div class="mj-ops">${AV.PAL[PAL[i]].map((c,j)=>`<button type="button" class="mj-sw ${o.col[i]===j?'on':''}" style="background:${c}" aria-label="${t} ${j+1}" aria-pressed="${o.col[i]===j}" onclick="MIPJ.col(${i},${j})"></button>`).join('')}</div>`;
 const grp=(t,h)=>`<div class="mj-g"><span class="ui-lbl">${t}</span>${h}</div>`;
 function cuerpo(){if(esc&&esc.panel){const h=esc.panel(tab);if(h!=null)return h}   // pasos propios de la escena (Nombre)
- if(tab==='cuerpo')return grp('Cuerpo',ops('s',[1,2],1))+grp('Piel',sw(1,'Piel'));
+ if(tab==='cuerpo')return grp('Género',`<div class="mj-ops">${[[1,'hombre','Hombre'],[2,'mujer','Mujer']].map(([v,ic,t])=>`<button type="button" class="mj-op gen ok ${o.s===v?'on':''}" aria-pressed="${o.s===v}" onclick="MIPJ.cuerpo(${v})">${I(ic)}<span>${t}</span></button>`).join('')}</div>`)+grp('Piel',sw(1,'Piel'));
  if(tab==='pelo')return grp('Peinado',ops('p',n('p',7)))+grp('Color',sw(0,'Color de pelo'));
  if(tab==='cara')return (esc?'':grp('Piel',sw(1,'Piel')))+grp('Ojos',ops('o',n('o',5)))+grp('Cejas',ops('c',n('c',3)))+grp('Boca',ops('b',n('b',3)))+grp('Nariz',ops('n',n('n',3)));
  return grp('Arriba',ops('a',AV.OPC.a[o.s],1)+sw(2,'Color de arriba'))+grp('Abajo',ops('d',AV.OPC.d[o.s],1)+sw(3,'Color de abajo'))}

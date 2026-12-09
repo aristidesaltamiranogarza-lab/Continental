@@ -31,7 +31,7 @@ const css=document.createElement('style');css.textContent=`
 #port.bi .pt-top>:not(.pt-logo),#port.bi .pt-mid{transition:opacity .5s,transform .7s cubic-bezier(.3,1.4,.5,1)}
 #port.bi .pt-mid{transition-delay:.18s}
 #port.bi .pt-fach{transform-origin:51% 79%}
-#port.bi-entra .pt-fach{transform:scale(7);transition:transform 1.1s cubic-bezier(.6,0,.4,1)}
+#port.bi-entra .pt-fach{transform:scale(2.4);opacity:0;transition:transform .9s cubic-bezier(.5,0,.6,1),opacity .55s .2s}#port.bi-vuelve .pt-fach{transition:none!important}
 #port.bi-entra :is(.pt-fl,.pt-nb,.pt-sol,.pt-top){opacity:0!important;transition:opacity .4s!important}
 #port.bi:not(.bi6) .pt-top>:not(.pt-logo),#port.bi:not(.bi6) .pt-mid{opacity:0;transform:translateY(22px);pointer-events:none}
 #port.bi5:not(.bi-cierra) .pt-fach .hj{transform:scaleX(.3)}
@@ -67,7 +67,7 @@ function pon(el){if(!el||!toca())return;
  let dentro=false;
  // tras la puerta: el cuarto del creador (c_bnv_crea.js); al salir, la cámara sale por la puerta y entra la interfaz
  const entra=()=>{if(dentro)return;dentro=true;T.forEach(clearTimeout);el.classList.add('bi1','bi3','bi4','bi5','bi-entra');el.classList.remove('bi-sac');
-  setTimeout(()=>{if(!BCREA.abrir(()=>{if(window.PTDA&&PTDA.yo)PTDA.yo();el.classList.remove('bi-entra');termina()})){el.classList.remove('bi-entra');termina()}},650)};
+  setTimeout(()=>{if(!BCREA.abrir(()=>{if(window.PTDA&&PTDA.yo)PTDA.yo();el.classList.add('bi-vuelve');el.classList.remove('bi-entra');void el.offsetWidth;el.classList.remove('bi-vuelve');termina()})){el.classList.remove('bi-entra');termina()}},650)};
  const alFinal=()=>crea()?entra():termina();
  const termina=()=>{if(fin)return;fin=true;T.forEach(clearTimeout);ls.set('gm_intro','1');
   el.classList.add('bi1','bi3','bi4','bi5','bi6');el.classList.remove('bi-sac');
