@@ -114,11 +114,8 @@ function vista(cv){const T=THREE,ren=new T.WebGLRenderer({canvas:cv,antialias:tr
  const scn=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.05,50);
  scn.add(new T.HemisphereLight(0xfff4e6,0x6b4a35,1.6));const d=new T.DirectionalLight(0xffffff,1.8);d.position.set(2,3,4);scn.add(d);
  r3={ren,esc:scn,cam,p:null,cv};
- // los ojos siguen el dedo (o el mouse); quieto 2.5 s, te miran a ti
- const dedo={x:0,y:0,t:-1e9},mv=new T.Vector3(),dv=new T.Vector3(),sigue=e=>{dedo.x=e.clientX;dedo.y=e.clientY;dedo.t=performance.now()};
- addEventListener('pointermove',sigue);addEventListener('pointerdown',sigue);r3.suelta=()=>{removeEventListener('pointermove',sigue);removeEventListener('pointerdown',sigue)};
- r3.mira=()=>{if(performance.now()-dedo.t>2500)return cam.position;const b=cv.getBoundingClientRect();if(!b.width)return cam.position;
-  mv.set((dedo.x-b.left)/b.width*2-1,-(dedo.y-b.top)/b.height*2+1,.5).unproject(cam);dv.copy(mv).sub(cam.position).normalize();return mv.copy(cam.position).addScaledVector(dv,(r3.dist||5)*.6)};
+ // los ojos te miran a ti (con sus vistazos); ya no siguen el dedo ni el mouse
+ r3.mira=cam;r3.suelta=()=>{};
  AV.crear(cod()).then(p=>{if(!r3||r3.ren!==ren)return AV.quita(p);r3.p=p;scn.add(p);AV.pose(p,'Reposo',0);AV.calma(p);if(AV.cara)AV.cara(p,{mira:r3.mira,cam});
   const b=medir(p),c=b.getCenter(new T.Vector3()),h=b.max.y-b.min.y;
   r3.c=c;r3.h=h;r3.top=b.max.y;r3.dist=h/2/Math.tan(cam.fov*Math.PI/360)*1.25;const [mc,md]=meta();r3.vc=mc.clone();r3.vd=md;if(esc&&esc.listo)esc.listo(p);
