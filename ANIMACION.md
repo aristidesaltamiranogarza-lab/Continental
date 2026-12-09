@@ -33,6 +33,8 @@ Meta: animaciones como de juego bien hecho (quieto, caminar, sentarse, brincar, 
 - [x] Levantarse sin salto: SENT.paso deja `a.lev` y walk (c_casa3d.js) desliza el grupo del asiento al frente (1.2) durante el clip, con suavizado.
 - [x] Quitado el sube/baja por código de c_casa3d.js cuando hay clips (doble con la cadera del clip).
 
+- [x] Gestos de Mixamo (8 dic): `K['GESTOS']` en anim_retarget.py → anim_gestos.glb (`SOLO:'gestos'` lo rehace solo a él; corre sin abrir Blender: `blender.exe -b <Untitled.blend> --python-expr "exec(...{'PRM':{'ABRE':18.0,'SOLO':'gestos'}})"`). En el juego `AVG.pon(p,'Saluda',{loop,fade,desde,hasta,queda,fin})`.
+
 ## Siguiente
 - [ ] Revisar en teléfono: sentarse/levantarse en asientos de la casa y el trote al caminar (solo revisado en Blender y por datos).
 - [ ] Brincar.

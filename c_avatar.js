@@ -100,12 +100,13 @@ const QS=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-Math.
 function upd(p,dt){const u=p.userData.av;if(u.cara)AVCARA.upd(p,u,dt);if(u.toc)for(const [b,q] of u.toc)b.quaternion.copy(q);if(u.tocP)u.tocP[0].position.copy(u.tocP[1]);
  pesa(u,dt);u.mixer.update(dt);const m=u.mov,ob=quieto(u)?Math.max(0,1-(m&&m.dn||0)):0;
  u.ti=(u.ti||Math.random()*30)+dt;u.idl=(u.idl||0)+(ob-(u.idl||0))*Math.min(1,dt*6);
- if(!u.sentado&&!u.tran&&!u.mov&&!u.ges&&u.idl<.002){u.toc=null;if(u.post)u.post(dt);return}
+ const un=u.unos&&u.unos.length;
+ if(!u.sentado&&!u.tran&&!u.mov&&!u.ges&&!un&&u.idl<.002){u.toc=null;if(u.post)u.post(dt);return}
  if(!u.toc){u.toc=new Map();for(const n of HM){const b=p.getObjectByName(n);if(b)u.toc.set(b,new THREE.Quaternion())}}
  for(const [b,q] of u.toc)q.copy(b.quaternion);
  if(u.capa){if(!u.tocP){const b=p.getObjectByName('cadera');u.tocP=b&&[b,new THREE.Vector3()]}if(u.tocP)u.tocP[1].copy(u.tocP[0].position)}
  if(u.capa&&u.capa.Sentado)sit(u,dt);else if(u.sentado)for(const l of 'ID'){const m=u.hueso['muslo_'+l],r=u.hueso['pierna_'+l];if(m)m.quaternion.multiply(QR);if(r)r.quaternion.multiply(QS)}
- if(u.mov||u.idl>=.002)mov(p,u);if(u.ges)ges(p,u);if(u.post)u.post(dt)}
+ if(u.mov||u.idl>=.002)mov(p,u);if(u.ges)ges(p,u);if(un&&window.AVG)AVG.upd(p,u,dt);if(u.post)u.post(dt)}
 // parado en 'Reposo' (sin sentar ni bailar) respira: pecho y hombros suben, se mece un poco, ladea la cabeza y de vez en cuando voltea;
 // Los brazos se acercan al cuerpo (la pose de Blender los trae abiertos 24°), un poco al frente y con el codo flojo; eso se queda
 // al caminar y el resto se apaga (u.idl, 0–1, con fundido, solo baja al sentarse o bailar). Cada personaje con su propia fase.
@@ -211,7 +212,7 @@ function encoge(p,k){if(!p||k===1)return;p.updateMatrixWorld(true);const a=p.get
  p.position.add(h.multiplyScalar(p.scale.x*(1-k)).applyQuaternion(p.quaternion));p.scale.multiplyScalar(k)}
 // AV.cara(p,{mira,emo,cam}): ojos vivos (c_av_cara.js)
 function cara(p,o){const u=p&&p.userData.av;if(!u||!u.cara)return;AVCARA.cara(p,o);if(!vivos.has(p))despierta(p,0)}
-window.AV={cara,encoge,calma,K:.8,PAL,OPC,permite,RP,GE,gesto,mezcla,amartilla,post,leer,codificar,azar,listo:()=>listo().then(b=>{base=b;return b}),crear,crearYa,ya:()=>!!base,cambiar,pose,emote,dur,sentar,mueve,agarre,sien,pistola,quita,
+window.AV={vivo:(p,ms)=>{if(p&&p.userData.av)despierta(p,ms)},cara,encoge,calma,K:.8,PAL,OPC,permite,RP,GE,gesto,mezcla,amartilla,post,leer,codificar,azar,listo:()=>listo().then(b=>{base=b;return b}),crear,crearYa,ya:()=>!!base,cambiar,pose,emote,dur,sentar,mueve,agarre,sien,pistola,quita,
  get codigoDef(){return codificar(DEF)},get alto(){return alto},
  // código propio guardado en localStorage (cont_av); si no hay, uno al azar que se queda
  mio(nuevo){let c=null;try{if(nuevo){const v=codificar(leer(nuevo)),cambia=localStorage.getItem('cont_av')!==v;localStorage.setItem('cont_av',v);if(cambia)setTimeout(()=>dispatchEvent(new Event('av-mio')))}c=localStorage.getItem('cont_av')}catch(e){}
