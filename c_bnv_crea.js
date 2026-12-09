@@ -79,7 +79,7 @@ function destello(){const f=raiz&&raiz.querySelector('.bc-fl');if(!f)return;f.cl
 function revela(paso){const cs=CAT[paso];if(!cs||cs.every(c=>ver.has(c)))return;cs.forEach(c=>ver.add(c));
  const p=raiz&&raiz._p;if(p){if(cs.includes('ojo'))p.traverse(m=>{if(m.isMesh&&cat(m)==='ojo'&&!m.userData.avOculto)m.visible=true});const c=MIPJ.codigo();if(c)AV.cambiar(p,c)}
  destello();reac({cuerpo:'despierta',pelo:'pelo',cara:'cara',ropa:'ropa'}[paso]);son({cuerpo:[392,523,659],pelo:[523,659,784],cara:[587,740,880],ropa:[659,784,988]}[paso],.7,.045)}
-function cuadro(p,r3){raiz._p=p;maniqui(p);const t=performance.now();if(window.BGAF)BGAF.upd(p,tPrev?(t-tPrev)/1000:0);tPrev=t;
+function cuadro(p,r3){if(!raiz)return;raiz._p=p;maniqui(p);const t=performance.now();if(window.BGAF)BGAF.upd(p,tPrev?(t-tPrev)/1000:0);tPrev=t;
  if(caida){const u=(t-caida)/(CAE*1000);if(u>=1){caida=0;p.position.y=0;AVG.pon(p,'Aterriza',{hasta:PISO,queda:true,fade:.06});golpe()}
   else p.position.y=alto*(1-u*u)}
  else if(alto&&!raiz.classList.contains('pj'))p.position.y=alto;
@@ -104,7 +104,7 @@ function cae(){const p=raiz&&raiz._p;if(!p)return;caida=performance.now();AVG.po
 function abrir(alSalir){if(raiz||!window.MIPJ||!window.AV||!window.THREE)return false;
  piezas=null;ver=new Set();caida=0;alto=0;tPrev=0;nom='';AVG.carga();
  cuarto=document.createElement('div');cuarto.id='bcrea';cuarto.innerHTML='<div class="bc-tit" aria-live="polite"><b>Falta alguien.</b><b>Tú.</b></div>';document.body.appendChild(cuarto);
- requestAnimationFrame(()=>cuarto.classList.add('ve'));
+ requestAnimationFrame(()=>cuarto&&cuarto.classList.add('ve'));
  let listoPj=false,listoT=false;const muestra=()=>{if(listoPj&&listoT&&raiz&&!raiz.classList.contains('pj')){cae();raiz.classList.add('pj')}};
  MIPJ.abrir({escena:{
   listo:p=>{listoPj=true;raiz._p=p;maniqui(p);AVG.carga().then(muestra)},
@@ -113,7 +113,7 @@ function abrir(alSalir){if(raiz||!window.MIPJ||!window.AV||!window.THREE)return 
    paso:t=>{if(!raiz.classList.contains('ve'))return;if(t==='nombre')gafete();else revela(t)},
   cambio:t=>reac(t==='ropa'?'mira':t==='pelo'?'sacude':'si'),
   fin:cierra=>{raiz.classList.add('fin');const p=raiz._p;guardaN();if(p){AVG.pon(p,'Saluda',{desde:.2,fade:.3});if(AV.cara)AV.cara(p,{emo:'feliz'});if(window.BGAF&&p.userData.gaf)p.userData.gaf.vs+=1.6}son([523,659,784,1047],1.4,.05);
-   setTimeout(()=>{raiz.classList.add('sale');cuarto.classList.add('sale')},2500);setTimeout(cierra,3150)},
+   setTimeout(()=>{if(window.BQUE)BQUE.abrir()},2200);setTimeout(()=>{raiz.classList.add('sale');cuarto.classList.add('sale')},2500);setTimeout(cierra,3150)},
   cerrado:()=>{const c=cuarto;if(raiz&&raiz._p){if(window.BGAF)BGAF.quita(raiz._p);AVG.fondo(raiz._p,null);AVG.pon(raiz._p,null)}raiz=null;cuarto=null;if(c)setTimeout(()=>c.remove(),900);if(alSalir)alSalir()}}});
  raiz=document.querySelector('.mj-raiz.esc');if(!raiz){cuarto.remove();cuarto=null;return false}
  raiz.querySelector('.mj-vista').insertAdjacentHTML('beforeend','<i class="bc-polvo"></i><i class="bc-golpe"></i><i class="bc-fl"></i>');

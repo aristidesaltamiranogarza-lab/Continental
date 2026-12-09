@@ -227,13 +227,13 @@ function arma(){
  const debil=matchMedia('(pointer:coarse)').matches&&((navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4),rec=t=>(debil?'ligero':'3d')===t&&c3?'<i class="pt-rec">Recomendado</i>':'';
  const F=fach();el.innerHTML=`<i class="pt-sol"></i>${nb}${fl}<div class="pt-fach"><div class="pt-fz"><i class="pt-cuad"></i><div class="pt-col">${F}</div><div class="pt-ln">${F.replace(/ptArco/g,'ptArcoL')}</div></div></div>
  <header class="pt-top"><h1 class="pt-logo" aria-label="gamemash">${[...'gamemash'].map((c,i)=>`<span style="animation-delay:${(.05+i*.05).toFixed(2)}s">${c}</span>`).join('')}</h1>
-  <div class="pt-yo"><button class="pt-pjb" aria-label="Mi personaje"><i class="pt-pj"></i></button><input class="pt-nm" maxlength="14" autocomplete="nickname" spellcheck="false" aria-label="Tu nombre" value="${es(nm||(window.BIEN&&BIEN.rnd?BIEN.rnd():''))}"><button class="pt-dado" aria-label="Otro nombre al azar">${I('dado')}</button>${ls.get('cont_av_hecho')?'':'<div class="pt-guia" aria-hidden="true"><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M22 31C10 28 8 18 12 6"/><path d="M5 12l7-7 7 6"/></svg><span>Cambia tu personaje y tu nombre</span></div>'}</div><button class="pt-tema" aria-label="Día o noche">${I(noche()?'sol':'luna')}</button></header>
+  <div class="pt-yo"><button class="pt-pjb" aria-label="Mi personaje"><i class="pt-pj"></i></button><input class="pt-nm" maxlength="14" autocomplete="nickname" spellcheck="false" aria-label="Tu nombre" value="${es(nm||(window.BIEN&&BIEN.rnd?BIEN.rnd():''))}"><button class="pt-dado" aria-label="Otro nombre al azar">${I('dado')}</button></div><button class="pt-tema" aria-label="Día o noche">${I(noche()?'sol':'luna')}</button></header>
  <div class="pt-mid"><div class="pt-ops">${pri?`
   <div class="pt-op" data-q="ligero"><button class="pt-go">${rec('ligero')}<span class="pt-il pt-mini"><img src="iconos/mini_plano.webp" alt="" decoding="async"></span><b>Plano</b><small>2D, ligero</small></button></div>
   ${c3?`<div class="pt-op" data-q="3d"><button class="pt-go">${rec('3d')}<span class="pt-il pt-mini pt-car"><img class="on" src="iconos/mini_casa1.webp" alt="" decoding="async">${[2,3,4].map(n=>`<img data-src="iconos/mini_casa${n}.webp" alt="" decoding="async">`).join('')}</span><b>Casa</b><small>3D</small></button></div>`:''}`
  :`<div class="pt-ent"><button class="pt-in"><span>Entrar</span>${I('jugar')}</button>
   ${c3?'<div class="pt-modo" role="radiogroup" aria-label="Modo"><i class="pt-mi"></i><button data-m="ligero" role="radio">2D</button><button data-m="3d" role="radio">3D</button></div>':''}</div>`}</div></div><div class="pt-bar" role="progressbar" aria-label="Cargando"><i></i></div>`;
- document.body.appendChild(el);if(window.BINT)BINT.pon(el);
+ document.body.appendChild(el);if(window.BINT)BINT.pon(el);if(window.PPJ)PPJ.pon(el);
  // carrusel de la tarjeta Casa: calle, Continental, casino y billar; las demás se piden cuando la primera ya está
  {const car=el.querySelector('.pt-car');if(car){const ims=[...car.children];let k=0;setTimeout(()=>ims.forEach(i=>{if(i.dataset.src)i.src=i.dataset.src}),900);
   const t=setInterval(()=>{if(!car.isConnected)return clearInterval(t);const n=ims[(k+1)%ims.length];if(!n.complete||!n.naturalWidth)return;ims[k].classList.remove('on');k=(k+1)%ims.length;n.classList.add('on')},3000)}}
@@ -297,7 +297,7 @@ function ve(q){if(!el){arma();el.classList.add('bnv')}pend=true;elige(q)}
 function show(){if(el||inGame())return;pend=true;arma()}
 // volver a la portada desde la casa o el plano (CHUD "Inicio", logo del plano); la casa sigue armada debajo
 function volver(){if(el||inGame())return;busy=false;if(window.CMESA&&CMESA.cerrar)try{CMESA.cerrar()}catch(e){}show();snd()}
-window.PTDA={pend:()=>pend,show,ve,volver,yo(){if(!el)return;const g=el.querySelector(".pt-guia");if(g)g.remove();const pj=el.querySelector(".pt-pj");if(pj)pinta(pj)}};   // yo: repinta tu retrato al volver del creador
+window.PTDA={pend:()=>pend,show,ve,volver,yo(){if(!el)return;const g=el.querySelector(".pt-guia");if(g)g.remove();const pj=el.querySelector(".pt-pj");if(pj)pinta(pj);if(window.PPJ)PPJ.cambia()}};   // yo: repinta tu retrato al volver del creador
 addEventListener('load',()=>{if(el&&!window.CASA3D){const o=el.querySelector('.pt-op[data-q="3d"],.pt-modo');if(o)o.remove();modo='ligero';el.classList.remove('m3d');const b=el.querySelector('.pt-go');if(b)b.classList.add('ult')}});
 // sale al abrir si no hay partida, ni bienvenida, ni enlace de sala (#CODIGO), ni página de prueba
 const salta=inGame()||location.hash.length>1||/prueba/.test(location.pathname)||/[?&](casa|pb|pa|sm|az)=/.test(location.search)||(window.BIEN&&BIEN.pend());
