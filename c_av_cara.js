@@ -1,11 +1,11 @@
 // c_av_cara.js — AVCARA: ojos vivos del personaje (AV.cara(p,{mira,emo,cam})).
 // En chibi.glb los ojos vienen dentro de Base pesados al hueso cabeza; al crear cada personaje se separan en dos piezas
 // colgadas de ese hueso, en un pivote que gira como globo ocular (R detrás de la cara), y se esconden los originales.
-// Parpadeo: 0.12 s cada 2–6 s, a veces doble. Mirada a saltos (sacadas), nunca deslizando: mira = Vector3, Object3D o función
+// Parpadeo: 0.12 s cada 2–6 s, a veces doble. Mirada: sigue suave lo que mira y salta (sacada) si brinca lejos: mira = Vector3, Object3D o función
 // que da un Vector3; sin mira, vistazos cortos al frente. Con cam (o AVCARA.cam) a más de LEJOS no parpadea ni se mueve.
 // emo se guarda para la cara viva II (cejas y párpados).
 (function(){
-const V=THREE.Vector3,R=.45,LEJOS=12,MY=.13,MP=.08,PAR=.12,SAC=.22;
+const V=THREE.Vector3,R=.45,LEJOS=12,MY=.13,MP=.08,PAR=.12,SAC=.22,MB=.04,BIAS=.025;
 const tv=new V(),tw=new V(),qe=new THREE.Quaternion(),eu=new THREE.Euler(0,0,0,'YXZ');
 const moldes=new WeakMap();
 // molde(escena): geometría de cada ojo centrada, su centro y el pivote, en el marco del hueso cabeza en reposo
@@ -29,8 +29,7 @@ function molde(esc){if(moldes.has(esc))return moldes.get(esc);let m=null;
    M.decompose(pp,pq,ps);E.forEach(e=>e.sub(C));
    // al parpadear el ojo se aplasta en y: sus orillas (más hundidas en la esfera) quedarían bajo la piel; se adelanta lo que se hunden
    const hu=E.map((e,i)=>{const P=geo[i].attributes.position;let h=0;for(let j=0;j<P.count;j++)h=Math.max(h,Math.abs(P.getY(j)));const r=e.length();return r>h?(r-Math.sqrt(r*r-h*h))/r:0});
-   ojo.material.polygonOffset=true;ojo.material.polygonOffsetFactor=-2;ojo.material.polygonOffsetUnits=-2;
-   m={geo,E,hu,pp,pq,ps,fz,mat:ojo.material,nom:ojo.name}}
+   m={geo,E,hu,pp,pq,ps,fz,mat:ojo.material,mo:matOjo(ojo.material),nom:ojo.name}}
  }catch(e){console.warn('[AVCARA] sin ojos vivos',e);m=null}
  moldes.set(esc,m);return m}
 
@@ -50,13 +49,19 @@ function esfera(P){const A=[[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0],[0,0,0,0,0]];
   for(let k=0;k<4;k++)if(k!==i){const f=A[k][i]/A[i][i];for(let j=i;j<5;j++)A[k][j]-=f*A[i][j]}}
  const x=A.map((r,i)=>r[4]/r[i]),c=new V(x[0],x[1],x[2]),q=x[3]+c.lengthSq();return q>0?{c,r:Math.sqrt(q)}:null}
 
+// matOjo: copia del material con la profundidad adelantada BIAS en el espacio de la cámara. La piel cerca de los ojos
+// no es una esfera exacta (hasta 2 cm más afuera), y al girar se los comía a pedazos; así gana a la piel pero no al pelo ni a las manos.
+function matOjo(m0){const m=m0.clone();m.name='av_ojo';   // mismo nombre: el creador y AV2D reconocen los ojos por él
+ m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 bq=projectionMatrix*(mvPosition+vec4(0.,0.,'+BIAS.toFixed(4)+',0.));gl_Position.z=bq.z/bq.w*gl_Position.w;}')};
+ m.customProgramCacheKey=()=>'av_ojo_vivo';return m}
+
 // pon(p,esc): al crear el personaje (AV.crearYa)
 function pon(p,esc){const m=molde(esc),u=p.userData.av;if(!m||!u)return;const cab=p.getObjectByName('cabeza');if(!cab)return;
  p.traverse(o=>{if(o.isSkinnedMesh&&o.material===m.mat){o.visible=false;o.userData.avOculto=1}});   // avOculto: nadie lo vuelve a prender
  const piv=new THREE.Object3D();piv.name='OjosPiv';piv.position.copy(m.pp);piv.quaternion.copy(m.pq);piv.scale.copy(m.ps);cab.add(piv);
- const ojos=m.geo.map((g,i)=>{const o=new THREE.Mesh(g,m.mat);o.name='Ojo_'+(i?'I':'D');o.position.copy(m.E[i]);o.userData.e0=m.E[i];o.userData.hu=m.hu[i];o.frustumCulled=false;piv.add(o);return o});
+ const ojos=m.geo.map((g,i)=>{const o=new THREE.Mesh(g,m.mo);o.name='Ojo_'+(i?'I':'D');o.position.copy(m.E[i]);o.userData.e0=m.E[i];o.userData.hu=m.hu[i];o.frustumCulled=false;piv.add(o);return o});
  u.cara={piv,ojos,q0:piv.quaternion.clone(),q0i:piv.quaternion.clone().invert(),fz:m.fz,mira:null,T:new V(),emo:null,cam:null,vivo:true,
-  t:0,tb:.5+Math.random()*3,b:-1,dob:0,dx:0,dy:0,cx:0,cy:0,ts:0,tu:-1}}
+  t:0,tb:.5+Math.random()*3,b:-1,dob:0,dx:0,dy:0,cx:0,cy:0,vx:0,vy:0,w:22,jx:0,jy:0,ts:0,tu:-1}}
 
 function cara(p,o){const c=p&&p.userData.av&&p.userData.av.cara;if(!c||!o)return;
  if('mira' in o){const m=o.mira;if(m&&m.isVector3){c.T.copy(m);c.mira=c.T}else c.mira=m||null}
@@ -82,13 +87,14 @@ function upd(p,u,dt){const c=u.cara;if(!c||!dt)return;const cam=c.cam||AVCARA.ca
  // en el marco del pivote SIN su giro actual (si no, al voltear ve el blanco al frente, regresa, y así en bucle)
  if(tg){tv.copy(tg);c.piv.parent.worldToLocal(tv).sub(c.piv.position).applyQuaternion(c.q0i).divide(c.piv.scale);tv.z*=c.fz;tv.x*=c.fz;
   if(tv.z<tv.length()*.35)tg=null;   // detrás o muy de lado: no lo sigue (antes saltaba de un lado a otro sin parar)
-  else{wy=cl(Math.atan2(tv.x,tv.z),MY);wp=cl(Math.atan2(tv.y,Math.hypot(tv.x,tv.z)),MP)}}
- // sacada: salta cuando el blanco se aleja o cada tanto (con un temblor chico); sin blanco, vistazos cortos.
- // Entre sacadas al menos SAC s: con un blanco que se mueve (el dedo) va a saltitos, no tiembla cada cuadro.
- if(c.t-c.tu>SAC&&((tg&&Math.hypot(wy-c.dx,wp-c.dy)>.04)||c.t>c.ts)){c.tu=c.t;
-  if(tg){c.dx=wy+rnd(-.012,.012);c.dy=wp+rnd(-.008,.008);c.ts=c.t+rnd(.6,2.4)}
-  else{const v=Math.random()<.6;c.dx=v?0:rnd(-.06,.06);c.dy=v?0:rnd(-.03,.025);c.ts=c.t+rnd(1,3.2)}}
- const k=Math.min(1,dt*30);c.cx+=(c.dx-c.cx)*k;c.cy+=(c.dy-c.cy)*k;
+  else{wy=cl(Math.atan2(tv.x,tv.z),MY);wp=Math.max(-MB,Math.min(MP,Math.atan2(tv.y,Math.hypot(tv.x,tv.z))))}}   // hacia abajo menos (MB)
+ // Con blanco: lo sigue suave (persecución) con un desvío chico que cambia cada tanto; si el blanco brinca lejos, sacada rápida.
+ // Sin blanco: vistazos cortos al frente. Todo con un resorte amortiguado: arranca y frena suave, nunca de golpe.
+ if(tg){if(c.t>c.ts){c.jx=rnd(-.01,.01);c.jy=rnd(-.006,.006);c.ts=c.t+rnd(.6,2.4)}
+  const nx=wy+c.jx,ny=wp+c.jy;if(c.t-c.tu>SAC&&Math.hypot(nx-c.cx,ny-c.cy)>.05){c.tu=c.t;c.w=30}else if(c.t-c.tu>.25)c.w=11;c.dx=nx;c.dy=ny}
+ else if(c.t>c.ts&&c.t-c.tu>SAC){c.tu=c.t;c.w=22;const v=Math.random()<.6;c.dx=v?0:rnd(-.06,.06);c.dy=v?0:rnd(-.02,.025);c.ts=c.t+rnd(1,3.2)}
+ for(let h=dt;h>1e-6;h-=1/120){const e=Math.min(h,1/120),w=c.w;   // pasos chicos: estable aunque el cuadro tarde
+  c.vx+=(w*w*(c.dx-c.cx)-2*w*c.vx)*e;c.vy+=(w*w*(c.dy-c.cy)-2*w*c.vy)*e;c.cx+=c.vx*e;c.cy+=c.vy*e}
  eu.set(-c.cy*c.fz,c.cx,0);c.piv.quaternion.copy(c.q0).multiply(qe.setFromEuler(eu))}
 
 window.AVCARA={pon,cara,upd,cam:null,R,LEJOS};
