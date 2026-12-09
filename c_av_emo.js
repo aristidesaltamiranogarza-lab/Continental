@@ -29,7 +29,7 @@ const tapa=(y,t)=>Math.min(y,t);
 const OJO={
  feliz:(x,y,u,k,s,h)=>[x,y*.38+h*(.32*(1-u*u)-.12)],
  sorpresa:(x,y)=>[x*1.12,y*1.2],
- enojo:(x,y,u,k,s,h)=>[x,tapa(y*.92,h*(.25-.5*k))],
+ enojo:(x,y,u,k,s,h)=>[x,cl(y*.85,-h*.7,h*(.32-.22*k))],
  triste:(x,y,u,k,s,h)=>[x,tapa(y*.9,h*(.45+.35*k))],
  aburrido:(x,y,u,k,s,h)=>[x,tapa(y,h*.05)],
  sospecha:(x,y,u,k,s,h)=>[x,cl(y,-h*.55,s<0?-h*.05:h*.3)]};
@@ -41,7 +41,7 @@ function caja(a){let hx=0,hy=0,zc=0,nc=0,zo=0,no=0;for(let i=0;i<a.count;i++){co
  return {hx:hx||1,hy:hy||1,fz:nc&&no&&zc/nc<zo/no?-1:1}}
 // formas sobre una geometría (una vez por geometría: la comparten todos los personajes)
 function formas(g,f){if(hechas.has(g))return;hechas.add(g);const a=g.attributes.position,n=a.count,b=caja(a);
- g.morphAttributes.position=EMO.map(k=>{const d=new Float32Array(n*3);for(let i=0;i<n;i++){const x=a.getX(i),y=a.getY(i),z=a.getZ(i),r=f(k,x,y,z,b);d[i*3]=r[0]-x;d[i*3+1]=r[1]-y;d[i*3+2]=(r.length>2?r[2]:z)-z}
+ g.morphAttributes.position=EMO.map(k=>{const d=new Float32Array(n*3);for(let i=0;i<n;i++){const x=a.getX(i),y=a.getY(i),z=a.getZ(i),r=f(k,x,y,z,b,i);d[i*3]=r[0]-x;d[i*3+1]=r[1]-y;d[i*3+2]=(r.length>2?r[2]:z)-z}
   const at=new THREE.Float32BufferAttribute(d,3);at.name=k;return at});
  g.morphTargetsRelative=true}
 function formasOjo(o){const g=o.geometry,e=o.userData.e0;if(!e)return;
@@ -51,14 +51,25 @@ function formasOjo(o){const g=o.geometry,e=o.userData.e0;if(!e)return;
   return [Q.x-e.x,Q.y-e.y,Q.z-e.z]})}
 
 // la boca está pegada a la piel: al doblarse se hundía a pedazos. Su copia del material adelanta la profundidad un poco (como los ojos de AVCARA)
-const sesgadas=new WeakMap(),BB=.012;
-function sesgo(m0){if(Array.isArray(m0))return m0;let m=sesgadas.get(m0);if(m)return m;m=m0.clone();m.name=m0.name;
- m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 bq=projectionMatrix*(mvPosition+vec4(0.,0.,'+BB.toFixed(4)+',0.));gl_Position.z=bq.z/bq.w*gl_Position.w;}')};
- m.customProgramCacheKey=()=>'av_boca_viva';sesgadas.set(m0,m);sesgadas.set(m,m);return m}
+const sesgadas=new WeakMap(),BB=.012,BC=.006;
+function sesgo(m0,cu){cu=cu||BB;if(Array.isArray(m0))return m0;let m=cu===BB&&sesgadas.get(m0);if(m)return m;m=m0.clone();m.name=m0.name;
+ m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 bq=projectionMatrix*(mvPosition+vec4(0.,0.,'+cu.toFixed(4)+',0.));gl_Position.z=bq.z/bq.w*gl_Position.w;}')};
+ m.customProgramCacheKey=()=>'av_rasgo_'+cu;if(cu===BB){sesgadas.set(m0,m);sesgadas.set(m,m)}return m}
 // pon(p,c): al crear el personaje (AVCARA.pon)
-function pon(p,c){const ms=[];
- p.traverse(o=>{if(!o.isSkinnedMesh)return;const B=/^Boca_/.test(o.name),C=/^Cejas_/.test(o.name);if(!B&&!C)return;
-  formas(o.geometry,(k,x,y,z,b)=>{const r=(B?BOCA:CEJA)[k](x,y,b);return r});if(B)o.material=sesgo(o.material);o.updateMorphTargets();ms.push(o)});
+// pegado(o,C): las formas de una pieza de la cara (boca, cejas) se calculan en el mundo y cada punto se regresa a la esfera
+// de la cara (centro C, el mismo pivote de los ojos) a la distancia que tenía: al subir o bajar sigue la curva y no se hunde ni flota.
+// Es lo mismo que hacen los ojos; la profundidad adelantada (sesgo) cubre lo que la cara no es esfera exacta.
+function pegado(o,C,F){const V=THREE.Vector3,e=[new V(),new V(1,0,0),new V(0,1,0),new V(0,0,1)],w=e.map(()=>new V()),M=new THREE.Matrix4(),Mi=new THREE.Matrix4(),P=new V(),Q=new V();
+ const mundo=(i,v,out)=>{out.copy(v);o.applyBoneTransform(i,out);return out.applyMatrix4(o.matrixWorld)};
+ return (k,x,y,z,b,i)=>{const r=F[k](x,y,b);
+  e.forEach((v,j)=>mundo(i,v,w[j]));M.set(w[1].x-w[0].x,w[2].x-w[0].x,w[3].x-w[0].x,w[0].x, w[1].y-w[0].y,w[2].y-w[0].y,w[3].y-w[0].y,w[0].y, w[1].z-w[0].z,w[2].z-w[0].z,w[3].z-w[0].z,w[0].z, 0,0,0,1);
+  P.set(x,y,z).applyMatrix4(M).sub(C);Q.set(r[0],r[1],r.length>2?r[2]:z).applyMatrix4(M).sub(C);const L=Q.length();if(L>1e-6)Q.multiplyScalar(P.length()/L);
+  Q.add(C).applyMatrix4(Mi.copy(M).invert());return [Q.x,Q.y,Q.z]}}
+// las cejas usan el material de pelo de cada personaje: su copia con sesgo comparte el mismo color (lo cambia AV.aplica)
+function sesgoPelo(u,m0){if(!u.matCeja){const m=sesgo(m0,BC);m.color=m0.color;u.matCeja=m}return u.matCeja}
+function pon(p,c){const ms=[];p.updateMatrixWorld(true);const C=c.piv.getWorldPosition(new THREE.Vector3());
+ p.traverse(o=>{if(!o.isSkinnedMesh)return;const B=/^Boca_/.test(o.name),J=/^Cejas_/.test(o.name);if(!B&&!J)return;
+  o.skeleton.update();formas(o.geometry,pegado(o,C,B?BOCA:CEJA));o.material=B?sesgo(o.material):sesgoPelo(p.userData.av,o.material);o.updateMorphTargets();ms.push(o)});
  for(const o of c.ojos){formasOjo(o);o.updateMorphTargets();ms.push(o)}
  c.em={ms,w:new Float32Array(EMO.length),sucio:false};c.emo=null;c.emoF=1;c.emoH=0}
 function aplica(E){for(const o of E.ms){const t=o.morphTargetInfluences;if(t)for(let i=0;i<E.w.length;i++)t[i]=E.w[i]}}
@@ -93,5 +104,5 @@ async function hoja(cod,ver){cod=cod||(()=>{try{return localStorage.cont_av}catc
  H.style.cssText='max-width:100vw;max-height:100vh;border-radius:12px';v.appendChild(H);v.onclick=()=>v.remove();document.body.appendChild(v);return H}
 
 window.AVEMO={EMO,pon,upd,cara,fija,hoja,BOCA,CEJA,OJO};
-if(/[?&]caras\b/.test(location.search))addEventListener('load',()=>{const q=(location.search.match(/[?&]caras=(w+)/)||[])[1],go=()=>window.AV&&AV.crear?hoja(null,q):setTimeout(go,300);setTimeout(go,800)});
+if(/[?&]caras\b/.test(location.search))addEventListener('load',()=>{const q=(location.search.match(/[?&]caras=(\w+)/)||[])[1],go=()=>window.AV&&AV.crear?hoja(null,q):setTimeout(go,300);setTimeout(go,800)});
 })();
