@@ -109,6 +109,7 @@ function abrir(alSalir){if(raiz||!window.MIPJ||!window.AV||!window.THREE)return 
  MIPJ.abrir({escena:{
   listo:p=>{listoPj=true;raiz._p=p;maniqui(p);AVG.carga().then(muestra)},
   cuadro,
+  ang:0,   // de frente al caer y en cuclillas: de lado, la cabeza se sale del cuadro
   extra:[['nombre','teclado','Nombre']],panel:panelN,pintado:pintadoN,
    paso:t=>{if(!raiz.classList.contains('ve'))return;if(t==='nombre')gafete();else revela(t)},
   cambio:t=>reac(t==='ropa'?'mira':t==='pelo'?'sacude':'si'),
@@ -123,6 +124,7 @@ function abrir(alSalir){if(raiz||!window.MIPJ||!window.AV||!window.THREE)return 
  at(1500,()=>{listoT=true;muestra()});
  at(2100,()=>tit[1].classList.add('on'));
  at(3500,()=>{cuarto.querySelector('.bc-tit').classList.add('va');raiz.classList.add('ve');revela('cuerpo')});
+  at(5000,()=>{const e=MIPJ.escena();if(e)e.ang=null});
  return true}
 window.BCREA={abrir,abierto:()=>!!raiz};
 })();

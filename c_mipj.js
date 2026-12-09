@@ -124,7 +124,7 @@ function vista(cv){const T=THREE,ren=new T.WebGLRenderer({canvas:cv,antialias:tr
   .catch(e=>{console.warn('[MIPJ]',e);const cg=el&&el.querySelector('.mj-carga');if(cg)cg.textContent='No se pudo cargar el personaje.'});
  const cuadro=()=>{if(!r3)return;raf=requestAnimationFrame(cuadro);const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
   if(cv.width!==Math.round(w*ren.getPixelRatio())){ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
-  if(r3.p){if(esc&&esc.cuadro)esc.cuadro(r3.p,r3);if(giro&&!arr)ang+=.008;r3.p.rotation.y=ang;const [mc,md]=meta();r3.vc.lerp(mc,.12);r3.vd+=(md-r3.vd)*.12;
+  if(r3.p){if(esc&&esc.cuadro)esc.cuadro(r3.p,r3);if(giro&&!arr)ang+=.008;if(esc){const ta=esc.ang!=null?esc.ang:ang;r3.p.rotation.y+=(ta-r3.p.rotation.y)*.12}else r3.p.rotation.y=ang;   // esc.ang: la escena lo pone de frente (al caer)const [mc,md]=meta();r3.vc.lerp(mc,.12);r3.vd+=(md-r3.vd)*.12;
    const c=r3.vc;cam.position.set(c.x,c.y+r3.vd*.08,c.z+r3.vd);cam.lookAt(c)}
   ren.render(scn,cam)};cuadro();
  // arrastrar para girar
