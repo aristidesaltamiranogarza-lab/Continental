@@ -35,10 +35,10 @@ function coPrueba(R,M,q){R.opts={n:R.players.length};M.start(R);const G=R.G;if(q
  G.turn=0;G.st="main";G.played=false;G.res[0]=[3,3,2,3,3];G.offers=[];G.und=[];if(q.get("rob")){G.ret="main";G.st="robber"};if(q.get("robo")){G.ret="main";G.st="steal";G.cand=[1,2];G.res[1]=[1,1,1,1,1];G.res[2]=[1,1,1,1,1]};if(q.get("dev"))G.dev[0]=Object.keys(require("./colonos_data.js").DEV).map(c=>({c,t:-1}))}
 module.exports=(req,res,q,{rooms,GAMES,mkP,rnd,cr,bump})=>{
  const ip=req.socket.remoteAddress||'';if(!/^(::1|127\.|::ffff:127\.)/.test(ip)){res.writeHead(404);return res.end()}
- const c=rnd(5),t=cr.randomBytes(12).toString('hex'),n=Math.max(2,Math.min(q.get('g')==='uno'?8:q.get('g')==='colonos'?6:5,+q.get('n')||5));
- const col=q.get('g')==='colonos',uno=q.get('g')==='uno',md=q.get('g')==='md',mer=q.get('g')==='merida',rr=q.get('g')==='ruleta',ru=q.get('g')==='rummy',R=rooms[c]={code:c,gt:col?'colonos':rr?'ruleta':ru?'rummy':uno?'uno':md?'monopolydeal':mer?'merida':'continental',opts:md?{sets:3}:{},host:t,players:[mkP(t,q.get('name')||'Tío Lentejas')],G:null,v:1,w:[],cl:{},kk:[],pb:null,chat:[],lc:{},ts:Date.now()};
+ const c=rnd(5),t=cr.randomBytes(12).toString('hex'),n=Math.max(2,Math.min(q.get('g')==='botella'?10:q.get('g')==='uno'?8:q.get('g')==='colonos'?6:5,+q.get('n')||5));
+ const col=q.get('g')==='colonos',uno=q.get('g')==='uno',md=q.get('g')==='md',mer=q.get('g')==='merida',rr=q.get('g')==='ruleta',bt=q.get('g')==='botella',ru=q.get('g')==='rummy',R=rooms[c]={code:c,gt:col?'colonos':bt?'botella':rr?'ruleta':ru?'rummy':uno?'uno':md?'monopolydeal':mer?'merida':'continental',opts:md?{sets:3}:{},host:t,players:[mkP(t,q.get('name')||'Tío Lentejas')],G:null,v:1,w:[],cl:{},kk:[],pb:null,chat:[],lc:{},ts:Date.now()};
  R.poke=()=>bump(R);
- if(rr){R.opts={n,vel:2};GAMES.ruleta.start(R)}else
+ if(bt){R.opts={n,vidas:2,vel:2};GAMES.botella.start(R)}else if(rr){R.opts={n,vel:2};GAMES.ruleta.start(R)}else
  ['Lupe','Toño','Paty','Memo','Chuy','Rosa','Beto'].slice(0,n-1).forEach(nm=>R.players.push(Object.assign(mkP(cr.randomBytes(12).toString('hex'),nm,require('./bots_nombres.js').avDe(nm)),uno||md||ru||col||(mer&&!q.get('aus'))||(q.get('mano')&&!mer)?{bot:true}:{})));
  if(col)coPrueba(R,GAMES.colonos,q);else if(mer){if(q.get('mapa'))R.opts.mapa=q.get('mapa');if(q.get('tema'))R.opts.tema=q.get('tema');if(q.get('ed'))R.opts.ed=q.get('ed');(q.get('rx')||'').split(',').forEach(k=>{if(typeof GAMES.merida.opts[k]=='boolean')R.opts[k]=true});GAMES.merida.start(R);const G=R.G;let k=0;while(G.phase=='orden'&&G.turn!==0&&k++<50)GAMES.merida.act(R,R.players[G.turn].tok,{t:'roll'});
   if(q.get('casas')){k=0;while(G.phase=='orden'&&k++<80)GAMES.merida.act(R,R.players[G.turn].tok,{t:'roll'});const B=require('./merida_data.js').board;
@@ -49,7 +49,7 @@ module.exports=(req,res,q,{rooms,GAMES,mkP,rnd,cr,bump})=>{
    [37,39,26,28,29].forEach(i=>G.own[i]=b);Object.assign(G.hs,{37:4,39:5,26:1,28:1,29:0});G.cash[b]=560}
   // grupos=1: cada jugador con grupos de color completos (0..7 repartidos) y dinero de sobra, para ver construir casas y hoteles
   if(q.get('grupos')){k=0;while(G.phase=='orden'&&k++<80)GAMES.merida.act(R,R.players[G.turn].tok,{t:'roll'});const B=require('./merida_data.js').board,np=R.players.length;
-   B.forEach((s,i)=>{if(s.t=='p')G.own[i]=s.g%np});G.cash=G.cash.map(()=>999999);if(G.seq){const j=G.seq.indexOf(0);G.seq=G.seq.slice(j).concat(G.seq.slice(0,j))}G.turn=0}}else if(ru)GAMES.rummy.start(R);else if(md)mdPrueba(R,GAMES.monopolydeal,q.get('mesa'),+q.get('disc')||0);else if(uno)GAMES.uno.start(R);else if(!rr){GAMES.continental.start(R,{round:+q.get('r')||0});if(!q.get('mano'))bajaTodos(R)}
+   B.forEach((s,i)=>{if(s.t=='p')G.own[i]=s.g%np});G.cash=G.cash.map(()=>999999);if(G.seq){const j=G.seq.indexOf(0);G.seq=G.seq.slice(j).concat(G.seq.slice(0,j))}G.turn=0}}else if(ru)GAMES.rummy.start(R);else if(md)mdPrueba(R,GAMES.monopolydeal,q.get('mesa'),+q.get('disc')||0);else if(uno)GAMES.uno.start(R);else if(!rr&&!bt){GAMES.continental.start(R,{round:+q.get('r')||0});if(!q.get('mano'))bajaTodos(R)}
  // &mano=N: tu mano con N cartas sacadas del mazo (Continental sin bajarse nadie), para probar manos grandes
  {const mn=+q.get('mano'),G=R.G;if(mn&&G&&G.hands&&Array.isArray(G.hands[0])&&Array.isArray(G.deck)){const h=G.hands[0];while(h.length<mn&&G.deck.length)h.push(G.deck.pop())}}
  res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});
