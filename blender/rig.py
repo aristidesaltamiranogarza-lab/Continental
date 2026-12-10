@@ -32,7 +32,9 @@ K = dict(
     # ya es del todo, medio hueco entre perneras); se traslapaban y al abrir las piernas salia una tira entre ellas (en M hay hueco)
     ANGOSTA=(0.80, 0.62, 0.012),
     CABEZA=0.88,       # escala de la cabeza (cara, pelo) alrededor del cuello; el crupier la hereda
-    FALDA_Z=(0.97, 0.80),   # falda y vestido: de aqui hacia abajo pasan de la cadera a los muslos (se doblan al sentarse)
+    FALDA_Z=(0.82, 0.72),   # falda y vestido: de aqui hacia abajo pasan de la cadera a los muslos (arriba de la articulacion se volteaba como aro)
+    SIENTA_Z=(0.88, 0.84, 0.80, 0.76, 0.72, 0.68, 0.64, 0.60, 0.56, 0.52, 0.48, 0.44, 0.40, 0.36),   # anillos de cadera y rodilla
+    SIENTA_NALGA=(0.10, 0.26),   # la nalga sigue a la cadera hasta 0.10 abajo de la articulacion y pasa al muslo a 0.26
     CENTRO=(0.0, 0.0, 2.15), SIEN=(1.0, -0.35, 0.1),
     SUBE=0.035,   # mano mas arriba en la cacha (hacia el martillo), para que el pulgar lo alcance
     # PistolaSien: el canon apunta a la sien (alto = grados hacia arriba); el alcance sale de ladear tronco y cabeza
@@ -263,6 +265,19 @@ for suf, ob in partes.items():
         kin = min(1.0, (abs(cx) - _ka) / ri)
         u = min(1.0, (_z0 - v.co.z) / (_z0 - _z1)); k = 1 - (1 - kin) * u * u * (3 - 2 * u)
         v.co.x = cx + (v.co.x - cx) * k
+# anillos para sentarse: el pantalon de H no tenia vertices entre la cintura (0.90) y la rodilla (0.54), ni el short y las
+# piernas en la cadera; sin ellos no hay donde doblar y al sentarse salian pliegues y pedazos sueltos. Corta solo caras largas.
+def anillos(ob, zs, salto=0.05):
+    bm = bmesh.new(); bm.from_mesh(ob.data)
+    for z in zs:
+        fs = [f for f in bm.faces if min(v.co.z for v in f.verts) < z - 0.004 < z + 0.004 < max(v.co.z for v in f.verts)
+              and max(v.co.z for v in f.verts) - min(v.co.z for v in f.verts) > salto]
+        if fs:
+            bmesh.ops.bisect_plane(bm, geom=fs + list({e for f in fs for e in f.edges}) + list({v for f in fs for v in f.verts}),
+                                   plane_co=V((0, 0, z)), plane_no=V((0, 0, 1)))
+    bm.to_mesh(ob.data); bm.free(); ob.data.update()
+for suf, ob in partes.items():
+    if CL[suf] in ('Pantalon', 'Short', 'Piernas'): anillos(ob, K['SIENTA_Z'])
 def lado_pesos(ob):
     # bajo la entrepierna, cada vertice solo con los huesos de pierna de su lado (sin esto la bastilla se estiraba hacia la otra)
     gi = {g.index: g for g in ob.vertex_groups}; L = lados(ob.data)
@@ -308,6 +323,26 @@ def falda_pesos(ob):
         lado = max(0.0, min(1.0, 0.5 + v.co.x / 0.16))
         if t * lado > 0: mI.add([v.index], t * lado, 'REPLACE')
         if t * (1 - lado) > 0: mD.add([v.index], t * (1 - lado), 'REPLACE')
+def sienta_pesos(ob):
+    # cadera/muslo para sentarse: al frente el pliegue va en la articulacion (CADERA); atras la nalga se queda con la cadera
+    # hasta SIENTA_NALGA abajo de ella (asi se sienta en las nalgas y no en los muslos). Las piernas (pierna_x) no se tocan.
+    J = K['CADERA']; n0, n1 = K['SIENTA_NALGA']
+    def ss(a, b, x):
+        t = max(0.0, min(1.0, (x - a) / (b - a))); return t * t * (3 - 2 * t)
+    gi = {g.index: g for g in ob.vertex_groups}
+    G = {n: (ob.vertex_groups.get(n) or ob.vertex_groups.new(name=n)) for n in ('cadera', 'muslo_I', 'muslo_D')}
+    for v in ob.data.vertices:
+        z, y, x = v.co.z, v.co.y, v.co.x
+        if z > J + 0.2: continue
+        w = {gi[g.group].name: g.weight for g in v.groups}
+        c, mI, mD = w.get('cadera', 0), w.get('muslo_I', 0), w.get('muslo_D', 0); tot = c + mI + mD
+        if tot < 1e-4: continue
+        u = ss(-0.05, 0.07, y)                      # 0 frente, 1 atras (+y)
+        tf = 1 - ss(J - 0.06, J + 0.04, z); tb = 1 - ss(J - n1, J - n0, z); T = tf + (tb - tf) * u
+        lado = mI / (mI + mD) if mI + mD > 1e-3 else max(0.0, min(1.0, 0.5 + x / 0.04))
+        for n, val in (('cadera', tot * (1 - T)), ('muslo_I', tot * T * lado), ('muslo_D', tot * T * (1 - lado))):
+            if val > 1e-4: G[n].add([v.index], val, 'REPLACE')
+            else: G[n].remove([v.index])
 for suf, ob in partes.items():
     if CL[suf] in auto:
         for b in ad.bones: b.use_deform = b.name in auto[CL[suf]]
@@ -316,6 +351,7 @@ for suf, ob in partes.items():
         bpy.ops.object.parent_set(type='ARMATURE_AUTO')
         if CL[suf] in ('Falda', 'Vestido'): falda_pesos(ob)
         if CL[suf] in PIERNA_H and not suf.endswith('_M'): lado_pesos(ob)
+        if CL[suf] in PIERNA_H + ('Piernas',): sienta_pesos(ob)
         sin = [v for v in ob.data.vertices if sum(g.weight for g in v.groups) < 1e-3]
         if sin: print('sin peso', suf, len(sin))
     else:
