@@ -5,10 +5,10 @@
 const nRAF=window.requestAnimationFrame.bind(window),nCAF=window.cancelAnimationFrame.bind(window);
 const mob=matchMedia('(pointer:coarse)').matches,IDLE=4000;
 let modo='auto';try{modo=localStorage.getItem('fps_modo')||'auto'}catch(e){}
-let cola=new Map(),sig=1,pend=0,ultIn=performance.now();
+let cola=new Map(),sig=1,pend=0,ultIn=performance.now(),vivoT=0;   // vivoT: una escena animada pide ritmo activo sin que nadie toque (FPS.vivo)
 const toque=()=>{ultIn=performance.now()};
 ['pointerdown','pointermove','keydown','wheel','touchstart'].forEach(e=>addEventListener(e,toque,{passive:true,capture:true}));
-function tope(t){if(modo==='max')return 0;const act=t-ultIn<IDLE||!!document.pointerLockElement;return act?(mob?1000/60:0):1000/30}   // celular: 60 mientras tocas (tope 60 aunque la pantalla sea de 120), 30 en reposo
+function tope(t){if(modo==='max')return 0;const act=t-ultIn<IDLE||t<vivoT||!!document.pointerLockElement;return act?(mob?1000/60:0):1000/30}   // celular: 60 mientras tocas (tope 60 aunque la pantalla sea de 120), 30 en reposo
 // medidor
 let ver=false,box=null,nCu=0,tCpu=0,t1=0,luces=0,tLuz=0,ren=null;
 let est=1000/60,acc=0,tN=0,tEj=0,mAct=1000/60,nAct=0;   // mAct: promedio de los cuadros con jugador activo (FPS.lento)   // tope por refrescos de pantalla (cada 2 a 60 Hz): parejo aunque las marcas de tiempo bailen
@@ -53,5 +53,6 @@ window.FPS={modo(m){if(m){modo=m;try{localStorage.setItem('fps_modo',m)}catch(e)
  lento(f){return nAct>90&&1000/mAct<(f||50)},   // cuadros activos promedian menos de f FPS (Ultra de Colonos baja a Alto)
  lentoCero(){nAct=0;mAct=1000/60},
  ritmo:()=>({hz:+(1000/est).toFixed(0),div}),
+ vivo:ms=>{vivoT=Math.max(vivoT,performance.now()+(ms||500))},   // animación que se mira sin tocar (intro, creador): 60 como al tocar; no cuenta como toque para quieto()
  quieto:ms=>performance.now()-ultIn>(ms||1500)};   // nadie toca desde hace ms: para trabajo pesado que puede esperar
 })();

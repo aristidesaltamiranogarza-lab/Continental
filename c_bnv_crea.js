@@ -79,7 +79,7 @@ function destello(){const f=raiz&&raiz.querySelector('.bc-fl');if(!f)return;f.cl
 function revela(paso){const cs=CAT[paso];if(!cs||cs.every(c=>ver.has(c)))return;cs.forEach(c=>ver.add(c));
  const p=raiz&&raiz._p;if(p){if(cs.includes('ojo'))p.traverse(m=>{if(m.isMesh&&cat(m)==='ojo'&&!m.userData.avOculto)m.visible=true});const c=MIPJ.codigo();if(c)AV.cambiar(p,c)}
  destello();reac({cuerpo:'despierta',pelo:'pelo',cara:'cara',ropa:'ropa'}[paso]);son({cuerpo:[392,523,659],pelo:[523,659,784],cara:[587,740,880],ropa:[659,784,988]}[paso],.7,.045)}
-function cuadro(p,r3){if(!raiz)return;raiz._p=p;maniqui(p);const t=performance.now();if(window.BGAF)BGAF.upd(p,tPrev?(t-tPrev)/1000:0);tPrev=t;
+function cuadro(p,r3){if(!raiz)return;raiz._p=p;if(window.FPS&&FPS.vivo)FPS.vivo(400);maniqui(p);const t=performance.now();if(window.BGAF)BGAF.upd(p,tPrev?(t-tPrev)/1000:0);tPrev=t;
  if(caida){const u=(t-caida)/(CAE*1000);if(u>=1){caida=0;p.position.y=0;AVG.pon(p,'Aterriza',{hasta:PISO,queda:true,fade:.06});golpe();setTimeout(despierta,450)}
   else p.position.y=alto*(1-u*u)}
  else if(alto&&!raiz.classList.contains('pj'))p.position.y=alto;
