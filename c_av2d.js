@@ -4,6 +4,7 @@
 //   extra(p,THREE): se llama ya puesta la pose (mover huesos, colgar objetos). marco:[y0,y1] recorte en metros (centrado en x=0,
 //   o en cx: número o fn(caja)). lineasCara: contorno también en nariz, cejas y boca.
 (function(){
+let CED=0;   // último respiro de o.ceder: solo cede si ya van más de 10 ms de trabajo seguido
 const S0=4,TINTA='#3A2416';   // S0 (o.ss en retrato): sobremuestreo (se dibuja grande y se reduce, eso da el suavizado)
 let R=null;
 function motor(){if(R)return R;const T=THREE,cv=document.createElement('canvas');
@@ -38,7 +39,7 @@ const PLANO={cara:.43,busto:.6,cuerpo:1};
 function cxCab(p,y,vis){const v=new THREE.Vector3();let x0=Infinity,x1=-Infinity;p.traverse(m=>{if(!m.isMesh||!vis(m))return;const n=m.geometry.attributes.position.count;for(let i=0;i<n;i++){m.getVertexPosition(i,v);v.applyMatrix4(m.matrixWorld);if(v.y>y){if(v.x<x0)x0=v.x;if(v.x>x1)x1=v.x}}});return x0<x1?(x0+x1)/2:0}
 async function retrato(cod,o={}){const T=THREE;
  // o.ceder: reparte el trabajo en varios cuadros (miniaturas mientras corre una animación); window.__av2dT = {} mide cada fase
- const Tm=window.__av2dT,Y=async k=>{if(Tm){const n=performance.now();Tm[k]=(Tm[k]||0)+n-Tm._}if(o.ceder)await new Promise(r=>requestAnimationFrame(r));if(Tm)Tm._=performance.now()};if(Tm)Tm._=performance.now();
+ const Tm=window.__av2dT,Y=async k=>{if(Tm){const n=performance.now();Tm[k]=(Tm[k]||0)+n-Tm._}if(o.ceder&&performance.now()-CED>10){await new Promise(r=>setTimeout(r,0));CED=performance.now()};if(Tm)Tm._=performance.now()};if(Tm)Tm._=performance.now();
  o={tam:256,plano:'busto',giro:.3,pose:'Reposo',t:0,fondo:null,borde:.022,linea:.006,...o};
  const p=await AV.crear(cod);const u=p.userData.av,R=motor();
  await Y('crear');

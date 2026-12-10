@@ -103,7 +103,7 @@ async function miniaturas(){if(!window.AV2D)return;const g=++gen,tam=Math.round(
    try{const cv=await AV2D.retrato(c,ops);const bl=await new Promise(f=>cv.toBlob(f,'image/png'));src=URL.createObjectURL(bl);cache.set(k,src);if(cache.size>160){const v=cache.keys().next().value;URL.revokeObjectURL(cache.get(v));cache.delete(v)}}catch(e){console.warn('[MIPJ] miniatura',e);return}}
   if(g!==gen||!el)return;
   for(const x of el.querySelectorAll(`.mj-op[data-r="${r}"]`))if(x.dataset.c===c&&!x.classList.contains('ok')){x.classList.add('ok');x.innerHTML=`<img alt="" src="${src}">`}
-  await new Promise(f=>requestAnimationFrame(f))}}
+  await new Promise(f=>setTimeout(f,0))}}
 
 // ---------- vista previa ----------
 // caja de lo visible ya con huesos y pose (setFromObject mide la pose de enlace y piezas ocultas)
