@@ -40,6 +40,8 @@ const css=document.createElement('style');css.textContent=`
 #port.bi5 .bi-salta{opacity:0;pointer-events:none}`;
 document.head.appendChild(css);
 const qs=new URLSearchParams(location.search);
+// por ahora en localhost siempre sale (para probar la bienvenida); ?nointro la quita
+if(/^(localhost|127.0.0.1)$/.test(location.hostname)&&!qs.has('nointro'))qs.set('intro','');
 const toca=()=>qs.has('intro')||(!ls.get('gm_intro')&&!ls.get('casa_cal')&&!matchMedia('(prefers-reduced-motion: reduce)').matches);
 // sonido sintetizado propio (suena solo si el navegador ya dejó: en la primera visita casi siempre tras el primer toque)
 let AC=null;const vol=()=>{if(typeof mute!=='undefined'&&mute)return 0;const v=parseFloat(ls.get('cont_sfxv'));return isNaN(v)?.6:v};
