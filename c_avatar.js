@@ -5,7 +5,7 @@
 // 5 playera, 6 chamarra, 7 vestido solo M), d abajo (1 pantalón, 2 short, 3 falda solo M, 4 cargo), o ojos 1–5; tras el guion, índices base 36
 // en las paletas: pelo, piel, arriba, abajo. Lo que venga mal se cambia por el valor por defecto.
 (function(){
-const URL_GLB=new URL('modelos/personaje/chibi.glb?v=13',location.href).href;
+const URL_GLB=new URL('modelos/personaje/chibi.glb?v=14',location.href).href;
 // animaciones de cuerpo completo (blender/anim_retarget.py, Universal Animation Library CC0): Quieto y Camina se mezclan por código
 // encima de la pose (CAPA); si no carga, se usa el respiro y el paso hechos a mano
 const URL_ANIM=new URL('modelos/personaje/anim.glb?v=3',location.href).href,CAPA=['Quieto','Camina','Trota','Sentarse','Sentado','Levantarse'];   // ?v: subir al cambiar el GLB (se guarda en caché un año)

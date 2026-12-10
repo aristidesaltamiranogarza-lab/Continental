@@ -19,7 +19,6 @@ K2 = dict(
     DOBLADILLO=(0.008, 2.2),     # dobladillo de la playera
     PUNO=(0.008, 2.0, 0.93),     # punos: radio, alto/grueso, donde (0 hombro, 1 muneca)
     BASTILLA=(0.007, 2.0, 0.165), # bastilla del pantalon: radio, alto/grueso, z
-    BOLSA_ATRAS=(0.068, 0.75, 0.87, 0.04, 0.004),   # centro x, z abajo, z arriba, medio ancho, grosor
     CARGO=(0.012, 0.03),         # cargo: inflado arriba / abajo
     CARGO_BOLSA=(0.50, 0.66, 0.05, 0.008),           # bolsa lateral: z abajo, z arriba, medio ancho (en y), grosor
     CARGO_PUNO=(0.012, 2.0, 0.17),
@@ -145,12 +144,6 @@ def bastillas(me_pant, z, r, aplana, bm):
     for pts in seccion(me_pant, (0, 0, z), (0, 0, 1)):
         if abs(sum(p.x for p in pts) / len(pts)) > 0.03: aro(bm, reduce(pts, 18), r, (0, 0, 1), aplana, lados=5)
 
-def bolsas_atras(T, bm):
-    cx, z0, z1, w, g = K2['BOLSA_ATRAS']
-    for s in (1, -1):
-        parche_dir(bm, T, lambda u, v: V((s * cx + u * w * (1 - 0.45 * suave((v - 0.6) / 0.4)), 0.4, z1 + (z0 - z1) * v)),
-                   (0, -1, 0), w, 0, g)
-
 def piernas_sin_cadera(me):
     bm = bm_me(me); cad = max(componentes(bm), key=lambda cc: max(v.co.z for v in cc))
     return bm, cad
@@ -184,8 +177,7 @@ def prendas(c):
     rib1 = malla('ropa_ribete_1' + sf, bm, M_ARRIBA)
     bm = bmesh.new(); r, ap, t = K2['PUNO']; punos(bm, brz, t, r, ap); puno1 = malla('ropa_puno_1' + sf, bm, M_ARRIBA)
     bm = bmesh.new(); r, ap, z = K2['BASTILLA']; bastillas(pan, z, r, ap, bm); bast1 = malla('ropa_bastilla_1' + sf, bm, M_ABAJO)
-    bm = bmesh.new(); bolsas_atras(T_pan, bm); bol1 = malla('ropa_bolsillo_1' + sf, bm, M_ABAJO)
-    out[1] = {'Ribete': rib1, 'Puno': puno1, 'Bastilla': bast1, 'Bolsillo': bol1}
+    out[1] = {'Ribete': rib1, 'Puno': puno1, 'Bastilla': bast1}   # sin bolsas atras (se veian chuecas)
 
     # 2: bastilla del short
     sh = bpy.data.meshes['ropa_short' + sf]; bm = bmesh.new()
@@ -206,7 +198,6 @@ def prendas(c):
     for s in (1, -1):
         parche_dir(bm, T_c, lambda u, v: V((s * 0.5, u * w, z1 + (z0 - z1) * v)), (-s, 0, 0), w, 0, g)
         parche_dir(bm, T_c, lambda u, v: V((s * 0.5, u * w * 1.1, z1 + 0.012 - 0.03 * v)), (-s, 0, 0), w, 0, g * 0.7, nv=1)  # solapa
-    bolsas_atras(T_c, bm)
     out[4] = {'Pantalon': cargo, 'Bastilla': malla('ropa_cargo_det' + sf, bm, M_ABAJO)}
 
     # 5: playera manga corta
@@ -302,6 +293,8 @@ for c in CUERPOS2:
     fuente = bpy.data.objects[c['fuente']]
     for n, partes in prendas(c).items():
         nmE = '%s_%d' % (c['fig'], n); E = bpy.data.objects.get(nmE)
+        _vj = bpy.data.objects.get(nmE + '_Bolsillo')   # bolsas atras quitadas: borrar la figura vieja
+        if _vj: bpy.data.objects.remove(_vj, do_unlink=True)
         if not E:
             E = bpy.data.objects.new(nmE, None); col.objects.link(E)
             E.location = (c['x0'] + K2['DX'] * n, 0, 0)
