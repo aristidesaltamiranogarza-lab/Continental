@@ -80,7 +80,7 @@ function revela(paso){const cs=CAT[paso];if(!cs||cs.every(c=>ver.has(c)))return;
  const p=raiz&&raiz._p;if(p){if(cs.includes('ojo'))p.traverse(m=>{if(m.isMesh&&cat(m)==='ojo'&&!m.userData.avOculto)m.visible=true});const c=MIPJ.codigo();if(c)AV.cambiar(p,c)}
  destello();reac({cuerpo:'despierta',pelo:'pelo',cara:'cara',ropa:'ropa'}[paso]);son({cuerpo:[392,523,659],pelo:[523,659,784],cara:[587,740,880],ropa:[659,784,988]}[paso],.7,.045)}
 function cuadro(p,r3){if(!raiz)return;raiz._p=p;maniqui(p);const t=performance.now();if(window.BGAF)BGAF.upd(p,tPrev?(t-tPrev)/1000:0);tPrev=t;
- if(caida){const u=(t-caida)/(CAE*1000);if(u>=1){caida=0;p.position.y=0;AVG.pon(p,'Aterriza',{hasta:PISO,queda:true,fade:.06});golpe()}
+ if(caida){const u=(t-caida)/(CAE*1000);if(u>=1){caida=0;p.position.y=0;AVG.pon(p,'Aterriza',{hasta:PISO,queda:true,fade:.06});golpe();setTimeout(despierta,450)}
   else p.position.y=alto*(1-u*u)}
  else if(alto&&!raiz.classList.contains('pj'))p.position.y=alto;
  if(!alto&&r3)alto=r3.h*1.6;
@@ -100,6 +100,8 @@ function gafete(){const p=raiz&&raiz._p;if(!p||!window.BGAF||p.userData.gaf)retu
  const i=raiz.querySelector('.bc-nm input');if(i)i.value=nom}
 function guardaN(){const n=nom.trim();if(!n)return;try{pname=n}catch(e){}try{localStorage.setItem('cont_n',n)}catch(e){}
  const i=document.querySelector('#port .pt-nm');if(i){i.value=n;i.style.width=Math.max(4,n.length+1)+'ch'}}
+// se levanta de la cuclilla (una sola vez): sin pausa congelada tras el golpe
+function despierta(){if(!raiz||!cuarto||raiz.classList.contains('ve'))return;cuarto.querySelector('.bc-tit').classList.add('va');raiz.classList.add('ve');revela('cuerpo')}
 function cae(){const p=raiz&&raiz._p;if(!p)return;caida=performance.now();AVG.pon(p,'Cae',{loop:true,fade:.05})}
 function abrir(alSalir){if(raiz||!window.MIPJ||!window.AV||!window.THREE)return false;
  piezas=null;ver=new Set();caida=0;alto=0;tPrev=0;nom='';AVG.carga();
@@ -122,7 +124,7 @@ function abrir(alSalir){if(raiz||!window.MIPJ||!window.AV||!window.THREE)return 
  at(350,()=>raiz.classList.add('luz'));
  at(800,()=>tit[0].classList.add('on'));
  at(1500,()=>{listoT=true;muestra()});
-  at(3500,()=>{cuarto.querySelector('.bc-tit').classList.add('va');raiz.classList.add('ve');revela('cuerpo')});
+  at(4500,despierta);   // por si no llegó a caer; normalmente se levanta 450 ms tras el golpe
   at(5000,()=>{const e=MIPJ.escena();if(e)e.ang=null});
  return true}
 window.BCREA={abrir,abierto:()=>!!raiz};
