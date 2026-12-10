@@ -14,7 +14,7 @@ const PAL={
  piel:['#f6dcc6','#efc9a8','#e3b48c','#d19c72','#b97f56','#9a6442','#7a4c32','#5a3624'],
  ropa:['#c8643c','#d9a441','#7d8a4a','#8fae8b','#2f6f73','#2e3f5c','#7a2f3a','#efe3cf','#3a3634','#d9a3a0']
 };
-const LET='spcbnado',MAX={s:2,p:7,c:3,b:3,n:3,a:7,d:4,o:5};   // o: forma de ojos (AVCARA.FORMAS)
+const LET='spcbnado',MAX={s:2,p:8,c:3,b:3,n:3,a:7,d:4,o:5};   // o: forma de ojos (AVCARA.FORMAS)
    // a4 = atuendo de crupier (camisa, chaleco vino y moño; solo para los crupieres)
 // lo que ofrece Mi personaje por cuerpo (falda y vestido solo M); MANGA: qué mangas lleva cada prenda de arriba
 const OPC={a:{1:[1,5,2,3,6],2:[1,5,2,3,6,7]},d:{1:[1,4,2],2:[1,4,2,3]}},MANGA={1:1,2:2,3:1,4:1,5:5,6:6,7:5};

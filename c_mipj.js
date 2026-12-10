@@ -7,7 +7,7 @@ const TABS0=[['pelo','pelo','Pelo'],['cara','cara','Cara'],['ropa','ropa','Ropa'
 let esc=null;const TB=()=>esc?[...TABSE,...(esc.extra||[])]:TABS0;   // esc: modo escena de la primera vez (c_bnv_crea.js): pasos en vez de pestañas y ganchos
 const PAL=['pelo','piel','ropa','ropa'];
 const NOM={s:{1:'Hombre',2:'Mujer'},a:{1:'Manga larga',2:'Sudadera',3:['Camisa','Blusa'],4:'Crupier',5:'Playera',6:'Chamarra',7:'Vestido'},
- d:{1:'Pantalón',2:'Short',3:'Falda',4:'Cargo'},p:'Peinado',c:'Cejas',b:'Boca',n:'Nariz',o:'Ojos'};
+ d:{1:'Pantalón',2:'Short',3:'Falda',4:'Cargo'},p:{...Object.fromEntries([1,2,3,4,5,6,7].map(i=>[i,'Peinado '+i])),8:'Calvo'},c:'Cejas',b:'Boca',n:'Nariz',o:'Ojos'};
 // recorte de cada miniatura: centro y medio alto (fracción del alto sin pelo), giro, y si se esconde el pelo
 // (pz: se encuadra en esa pieza, pad = cuantas veces su tamano)
 const REC={s:{c:.5,w:.52,giro:.35},p:{plano:'cara',giro:.55},c:{pz:'Cejas',pad:1.25,giro:0,calvo:1},o:{pz:'Ojo',pad:1.35,giro:0,calvo:1},b:{pz:'Boca',pad:2.6,giro:0,calvo:1},n:{pz:'Nariz',medio:.14,giro:1.45,calvo:1,dx:-.04},
@@ -64,7 +64,7 @@ const sw=(i,t)=>`<div class="mj-ops">${AV.PAL[PAL[i]].map((c,j)=>`<button type="
 const grp=(t,h)=>`<div class="mj-g"><span class="ui-lbl">${t}</span>${h}</div>`;
 function cuerpo(){if(esc&&esc.panel){const h=esc.panel(tab);if(h!=null)return h}   // pasos propios de la escena (Nombre)
  if(tab==='cuerpo')return grp('Género',`<div class="mj-ops">${[[1,'hombre','Hombre'],[2,'mujer','Mujer']].map(([v,ic,t])=>`<button type="button" class="mj-op gen ok ${o.s===v?'on':''}" aria-pressed="${o.s===v}" onclick="MIPJ.cuerpo(${v})">${I(ic)}<span>${t}</span></button>`).join('')}</div>`)+grp('Piel',sw(1,'Piel'));
- if(tab==='pelo')return grp('Peinado',ops('p',n('p',7)))+grp('Color',sw(0,'Color de pelo'));
+ if(tab==='pelo')return grp('Peinado',ops('p',n('p',8)))+grp('Color',sw(0,'Color de pelo'));
  if(tab==='cara')return (esc?'':grp('Piel',sw(1,'Piel')))+grp('Ojos',ops('o',n('o',5)))+grp('Cejas',ops('c',n('c',3)))+grp('Boca',ops('b',n('b',3)))+grp('Nariz',ops('n',n('n',3)));
  return grp('Arriba',ops('a',AV.OPC.a[o.s],1)+sw(2,'Color de arriba'))+grp('Abajo',ops('d',AV.OPC.d[o.s],1)+sw(3,'Color de abajo'))}
 const rb=(ic,on,fn,t)=>`<button type="button" class="mj-rb ${on?'on':''}" aria-pressed="${!!on}" aria-label="${t}" title="${t}" onclick="MIPJ.${fn}">${I(ic)}</button>`;
@@ -79,6 +79,9 @@ function pasos(){const T=TB(),i=T.findIndex(x=>x[0]===tab);
  el.querySelector('.mj-t').innerHTML=`<div class="mj-pasos" role="tablist">${T.map(([v,ic,t],j)=>`<button type="button" role="tab" class="${j===i?'on':j<i||j<=esc.max?'hecho':''}" aria-selected="${j===i}" ${j>esc.max?'disabled':''} onclick="MIPJ.tab('${v}')"><i>${I(ic)}</i><span>${t}</span></button>`).join('')}</div>`;
  const a=el.querySelector('.mj-ft .ui-btn.sec');if(a)a.hidden=i<1;const b=el.querySelector('.mj-ft .ui-btn:not(.sec)');if(b){const u=i===T.length-1;b.innerHTML=u?'Listo':'<span>Siguiente</span>'+I('sig');b.classList.toggle('fin',u)}}
 
+// todas las piezas (peinados, prendas, ojos) se compilan en paralelo al abrir: al cambiar de paso o de pieza no se traba
+function precompila(ren,scn,cam,p){if(!ren.compileAsync)return;const oc=[];p.traverse(x=>{if(!x.visible){oc.push(x);x.visible=true}});
+ try{ren.compileAsync(scn,cam).catch(()=>{})}catch(e){}for(const x of oc)x.visible=false}
 // ---------- miniaturas (una a la vez; si cambia algo, la tanda vieja se abandona) ----------
 const calvo=p=>p.traverse(x=>{if(/^Pelo_/.test(x.name))x.visible=false});
 // la nariz es del mismo material que la cara: en su miniatura va un tono más oscura (así tiene contorno)
@@ -91,13 +94,13 @@ async function miniaturas(){if(!window.AV2D)return;const g=++gen,tam=Math.round(
  for(const b of [...el.querySelectorAll('.mj-op:not(.ok)')]){if(g!==gen||!el)return;
   const c=b.dataset.c,r=b.dataset.r,k=llave(c,r);let src=cache.get(k);
   if(!src){const R=REC[r];
-   const ops={tam,giro:R.giro,linea:.008,borde:.01,lineasCara:!!R.lineas,extra:R.calvo?calvo:null};
+   const ops={tam,ss:2,ceder:1,giro:R.giro,linea:.008,borde:.01,lineasCara:!!R.lineas,extra:R.calvo?calvo:null};
    if(R.plano)ops.plano=R.plano;
    else if(R.pz){let pb=null;ops.extra=p=>{calvo(p);if(R.tono)entona(p,R.pz,R.tono);pb=caja(p,R.pz)};
     ops.marco=()=>{const c=pb.getCenter(new THREE.Vector3()),z=pb.getSize(new THREE.Vector3()),s=R.medio||Math.max(z.x,z.y)*R.pad/2;return [c.y-s,c.y+s]};
     ops.cx=()=>pb.getCenter(new THREE.Vector3()).x+(R.dx||0)}
    else ops.marco=box=>{const h=box.max.y-box.min.y;return [box.min.y+h*(R.c-R.w),box.min.y+h*(R.c+R.w)]};
-   try{const cv=await AV2D.retrato(c,ops);src=cv.toDataURL('image/png');cache.set(k,src);if(cache.size>160)cache.delete(cache.keys().next().value)}catch(e){console.warn('[MIPJ] miniatura',e);return}}
+   try{const cv=await AV2D.retrato(c,ops);const bl=await new Promise(f=>cv.toBlob(f,'image/png'));src=URL.createObjectURL(bl);cache.set(k,src);if(cache.size>160){const v=cache.keys().next().value;URL.revokeObjectURL(cache.get(v));cache.delete(v)}}catch(e){console.warn('[MIPJ] miniatura',e);return}}
   if(g!==gen||!el)return;
   for(const x of el.querySelectorAll(`.mj-op[data-r="${r}"]`))if(x.dataset.c===c&&!x.classList.contains('ok')){x.classList.add('ok');x.innerHTML=`<img alt="" src="${src}">`}
   await new Promise(f=>requestAnimationFrame(f))}}
@@ -118,7 +121,7 @@ function vista(cv){const T=THREE,ren=new T.WebGLRenderer({canvas:cv,antialias:tr
  r3={ren,esc:scn,cam,p:null,cv};
  // los ojos te miran a ti (con sus vistazos); ya no siguen el dedo ni el mouse
  r3.mira=cam;r3.suelta=()=>{};
- AV.crear(cod()).then(p=>{if(!r3||r3.ren!==ren)return AV.quita(p);r3.p=p;scn.add(p);AV.pose(p,'Reposo',0);AV.calma(p);if(AV.cara)AV.cara(p,{mira:r3.mira,cam});
+ AV.crear(cod()).then(p=>{if(!r3||r3.ren!==ren)return AV.quita(p);r3.p=p;scn.add(p);AV.pose(p,'Reposo',0);AV.calma(p);precompila(ren,scn,cam,p);if(AV.cara)AV.cara(p,{mira:r3.mira,cam});
   const b=medir(p),c=b.getCenter(new T.Vector3()),h=b.max.y-b.min.y;
   r3.c=c;r3.h=h;r3.top=b.max.y;r3.dist=h/2/Math.tan(cam.fov*Math.PI/360)*1.25;const [mc,md]=meta();r3.vc=mc.clone();r3.vd=md;if(esc&&esc.listo)esc.listo(p);
   const cg=el&&el.querySelector('.mj-carga');if(cg)cg.remove()})
