@@ -14,7 +14,7 @@ function toca(ray){let best=null,bd=1e9;L.forEach(o=>{if(!vis(o))return;const r=
  pend=best;return best?spot(best).p.setY(0):null}   // caminas al asiento mismo (solve te deja junto a él)
 function llega(a){const o=pend;pend=null;if(!o||!a)return false;const s=spot(o);if(Math.hypot(a.pos.x-s.p.x,a.pos.z-s.p.z)>3.2)return false;
  const h=o.userData.sent.h,g=a.g,b=s.p.clone().addScaledVector(s.f,-.05);on={s};a.lev=null;a.pos.set(s.p.x,a.pos.y,s.p.z);a.yaw=s.yaw;g.rotation.y=s.yaw;a.w=0;
- if(g.userData.av&&window.AV){AV.sentar(g,true,true);AV.pose(g,"Reposo",0);g.position.set(b.x,h-.5,b.z)}else g.position.set(s.p.x,h+.25,s.p.z);on.gp=g.position.clone();return true}
+ if(g.userData.av&&window.AV){AV.sentar(g,true,true);AV.pose(g,"Reposo",0);g.position.set(b.x,h-.5,b.z);if(AV.asienta)AV.asienta(g,h)}else g.position.set(s.p.x,h+.25,s.p.z);on.gp=g.position.clone();return true}
 function paso(a,mover){if(!on)return false;if(!mover){if(a&&on.gp)a.g.position.copy(on.gp);return true}const s=on.s;on=null;if(a){a.pos.set(s.front.x,a.pos.y,s.front.z);const u=a.g.userData.av,C=u&&u.capa&&u.capa.Levantarse;if(C){const p=a.g.position.clone().addScaledVector(s.f,.22*a.g.scale.x);a.lev={p,t:performance.now(),d:C.d*1000}}if(u&&window.AV)AV.sentar(a.g,false,true)}return false}
 window.SENT={reg,toca,llega,paso,sentado:()=>!!on,lista:()=>L};
 })();

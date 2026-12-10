@@ -212,9 +212,15 @@ function quita(p){const u=p&&p.userData.av;if(!u)return;vivos.delete(p);u.mixer.
 function encoge(p,k){if(!p||k===1)return;p.updateMatrixWorld(true);const a=p.getObjectByName('muslo_D'),b=p.getObjectByName('muslo_I');if(!a||!b){p.scale.multiplyScalar(k);return}
  const V=THREE.Vector3,h=a.getWorldPosition(new V()).add(b.getWorldPosition(new V())).multiplyScalar(.5);p.worldToLocal(h);
  p.position.add(h.multiplyScalar(p.scale.x*(1-k)).applyQuaternion(p.quaternion));p.scale.multiplyScalar(k)}
+// asienta(p,y): sube o baja a p para que sus nalgas toquen un asiento a la altura y (mundo). Sentado, lo más bajo queda NALGA abajo
+// de la articulación de la cadera (medido en Blender con chibi.glb v15, todas las prendas); la escala sale de la distancia entre muslos (.19).
+const NALGA=.15;
+function asienta(p,y){if(!p)return;p.updateWorldMatrix(true,true);const a=p.getObjectByName('muslo_D'),b=p.getObjectByName('muslo_I');if(!a||!b)return;
+ const V=THREE.Vector3,A=a.getWorldPosition(new V()),B=b.getWorldPosition(new V()),d=y-((A.y+B.y)/2-NALGA*A.distanceTo(B)/.19),w=p.getWorldPosition(new V());
+ w.y+=d;if(p.parent)p.parent.worldToLocal(w);p.position.copy(w)}
 // AV.cara(p,{mira,emo,cam}): ojos vivos (c_av_cara.js)
 function cara(p,o){const u=p&&p.userData.av;if(!u||!u.cara)return;AVCARA.cara(p,o);if(!vivos.has(p))despierta(p,0)}
-window.AV={vivo:(p,ms)=>{if(p&&p.userData.av)despierta(p,ms)},cara,encoge,calma,K:.8,PAL,OPC,permite,RP,GE,gesto,mezcla,amartilla,post,leer,codificar,azar,listo:()=>listo().then(b=>{base=b;return b}),crear,crearYa,ya:()=>!!base,cambiar,pose,emote,dur,sentar,mueve,agarre,sien,pistola,quita,
+window.AV={vivo:(p,ms)=>{if(p&&p.userData.av)despierta(p,ms)},cara,encoge,asienta,calma,K:.8,PAL,OPC,permite,RP,GE,gesto,mezcla,amartilla,post,leer,codificar,azar,listo:()=>listo().then(b=>{base=b;return b}),crear,crearYa,ya:()=>!!base,cambiar,pose,emote,dur,sentar,mueve,agarre,sien,pistola,quita,
  get codigoDef(){return codificar(DEF)},get alto(){return alto},
  // código propio guardado en localStorage (cont_av); si no hay, uno al azar que se queda
  mio(nuevo){let c=null;try{if(nuevo){const v=codificar(leer(nuevo)),cambia=localStorage.getItem('cont_av')!==v;localStorage.setItem('cont_av',v);if(cambia)setTimeout(()=>dispatchEvent(new Event('av-mio')))}c=localStorage.getItem('cont_av')}catch(e){}

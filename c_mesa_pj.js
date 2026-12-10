@@ -7,7 +7,8 @@
 (function(){
 if(typeof THREE==='undefined')return;
 function fab(){   // MPJ.nueva() da otra instancia (cada mesa del sótano lleva la suya)
-const v3=(x,y,z)=>new THREE.Vector3(x,y,z),PJ=new Map(),SEAT=v3(0,-1.27,-.25),OJO=v3(0,2.02,.25),CWm=.22,CHm=.31,P=v3(0,0,0),Q=v3(0,0,0),U=v3(0,1,0);
+// COJIN: altura de la cara de arriba del cojín de la silla (c_mesa3d.js, -.635) menos 1 cm que se hunde; AV.asienta pone ahí las nalgas.
+const v3=(x,y,z)=>new THREE.Vector3(x,y,z),PJ=new Map(),SEAT=v3(0,-1.27,-.25),COJIN=-.645,OJO=v3(0,2.02,.25),CWm=.22,CHm=.31,P=v3(0,0,0),Q=v3(0,0,0),U=v3(0,1,0);
 const TILT=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-.4),PLANA=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-Math.PI/2),qq=new THREE.Quaternion();
 let mesa=null,geo=null,mats=null,dorso=null,carga=null,finI=-2,tl=0;
 const RMo=()=>typeof RM!=='undefined'&&RM;
@@ -19,7 +20,7 @@ const agrupa=(g,P)=>{const ix=g.index.array,G=g.groups.slice(),o=[];g.clearGroup
 function cartaM(){if(!geo){geo=agrupa(new THREE.BoxGeometry(CWm,CHm,.008),[[[4],4],[[0,1,2,3,5],5]]);const ed=new THREE.MeshStandardMaterial({color:0xe9e6dc,roughness:.6});
   mats=[ed,ed,ed,ed,new THREE.MeshStandardMaterial({roughness:.6}),new THREE.MeshStandardMaterial({color:0xf2efe6,roughness:.7})]}
  if(mats[4].map!==dorso){mats[4].map=dorso;mats[4].needsUpdate=true}const m=new THREE.Mesh(geo,mats);m.castShadow=true;return m}
-function nuevo(w){const p=AV.crearYa(w.cod);if(!p)return null;AV.sentar(p,true);AV.pose(p,'AgarreFrente',0);AV.agarre(p,'I',.55);AV.agarre(p,'D',.55);p.position.copy(SEAT);AV.encoge(p,AV.K);p.userData.sit=p.position.clone();
+function nuevo(w){const p=AV.crearYa(w.cod);if(!p)return null;AV.sentar(p,true);AV.pose(p,'AgarreFrente',0);AV.agarre(p,'I',.55);AV.agarre(p,'D',.55);p.position.copy(SEAT);AV.encoge(p,AV.K);if(AV.asienta)AV.asienta(p,COJIN);p.userData.sit=p.position.clone();
  const hit=new THREE.Mesh(new THREE.BoxGeometry(1.1,2.3,1.05),new THREE.MeshBasicMaterial({visible:false}));hit.position.set(0,.25,-.2);hit.userData.hit={t:'seat',k:w.k};
  const ab=new THREE.Group();
  return {p,hit,ab,k:w.k,cod:w.cod,i:w.i,mi:p.getObjectByName('mano_I'),md:p.getObjectByName('mano_D'),cs:[],n:0,pend:0,vu:[],
