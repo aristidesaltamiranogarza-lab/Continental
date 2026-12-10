@@ -58,9 +58,9 @@ const css=document.createElement('style');css.textContent=`
 document.head.appendChild(css);
 // gestos de cuerpo entero (AVG): reacción al tomar cada parte y al cambiar una opción
 const TORSO=/^(columna|cabeza)$/;   // mirarse la ropa: solo torso y cabeza (los brazos del clip bajan de más)
-const GES={despierta:['Aterriza',{desde:.85,fade:.2}],pelo:['Presume'],cara:['Enterado'],ropa:['Mira',{hasta:2.8,solo:TORSO}],
+const GES={despierta:['Aterriza',{desde:.85,fade:.25,vel:.7}],pelo:['Presume'],cara:['Enterado'],ropa:['Mira',{hasta:2.8,solo:TORSO}],
  si:['Asiente',{hasta:1.3}],mira:['Mira',{hasta:1.9,solo:TORSO}],sacude:['Gusto',{hasta:1.7}]};
-const CAE=.55,PISO=.85;   // segundos de caída; segundo del aterrizaje donde queda en cuclillas
+const CAE=.8,PISO=.85;   // segundos de caída; segundo del aterrizaje donde queda en cuclillas
 const CAT={cuerpo:['cuerpo','ojo'],pelo:['pelo'],cara:['cara'],ropa:['ropa']},ESCONDE={pelo:1,cara:1,ojo:1};
 let tPrev=0,nom='',raiz=null,cuarto=null,piezas=null,ver=new Set(),rebote=0,gris=new Map(),caida=0,alto=0;
 const cat=m=>{const n=m.name,mt=(m.userData.bcOrig||m.material).name||'';
@@ -80,7 +80,7 @@ function revela(paso){const cs=CAT[paso];if(!cs||cs.every(c=>ver.has(c)))return;
  const p=raiz&&raiz._p;if(p){if(cs.includes('ojo'))p.traverse(m=>{if(m.isMesh&&cat(m)==='ojo'&&!m.userData.avOculto)m.visible=true});const c=MIPJ.codigo();if(c)AV.cambiar(p,c)}
  destello();reac({cuerpo:'despierta',pelo:'pelo',cara:'cara',ropa:'ropa'}[paso]);son({cuerpo:[392,523,659],pelo:[523,659,784],cara:[587,740,880],ropa:[659,784,988]}[paso],.7,.045)}
 function cuadro(p,r3){if(!raiz)return;raiz._p=p;if(window.FPS&&FPS.vivo)FPS.vivo(400);maniqui(p);const t=performance.now();if(window.BGAF)BGAF.upd(p,tPrev?(t-tPrev)/1000:0);tPrev=t;
- if(caida){const u=(t-caida)/(CAE*1000);if(u>=1){caida=0;p.position.y=0;AVG.pon(p,'Aterriza',{hasta:PISO,queda:true,fade:.06});golpe();setTimeout(despierta,450)}
+ if(caida){const u=(t-caida)/(CAE*1000);if(u>=1){caida=0;p.position.y=0;AVG.pon(p,'Aterriza',{hasta:PISO,queda:true,fade:.06,vel:.7});golpe();setTimeout(despierta,1400)}
   else p.position.y=alto*(1-u*u)}
  else if(alto&&!raiz.classList.contains('pj'))p.position.y=alto;
  if(!alto&&r3)alto=r3.h*1.6;
@@ -124,7 +124,7 @@ function abrir(alSalir){if(raiz||!window.MIPJ||!window.AV||!window.THREE)return 
  at(350,()=>raiz.classList.add('luz'));
  at(800,()=>tit[0].classList.add('on'));
  at(1500,()=>{listoT=true;muestra()});
-  at(4500,despierta);   // por si no llegó a caer; normalmente se levanta 450 ms tras el golpe
+  at(5500,despierta);   // por si no llegó a caer; normalmente se levanta 1.4 s tras el golpe (cuclilla a vel .7 ~1.2 s)
   at(5000,()=>{const e=MIPJ.escena();if(e)e.ang=null});
  return true}
 window.BCREA={abrir,abierto:()=>!!raiz};
