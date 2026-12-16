@@ -15,7 +15,7 @@ function peso(G){if(G._w)return G._w;const P=[0,0,0,0,0];G.hx.forEach(x=>{if(D.p
 function portAt(G,v){const g=geo(G);let r=null;G.ports.forEach(p=>{if(g.E[p.e].v.includes(v))r=p.r});return r}
 // qué tan buena es una esquina para k
 function vScore(G,k,v,first){const g=geo(G),w=peso(G),pr=prodOf(G,k);let s=0;const gain=[0,0,0,0,0];
- g.V[v].h.forEach(h=>{const x=G.hx[h];if(!D.prod(x.t))return;const p=PIP(x.n)*(h===G.rob?.3:1);gain[x.t]+=p;
+ g.V[v].h.forEach(h=>{const x=G.hx[h];if(x.t===D.ORO){s+=PIP(x.n)*(h===G.rob?.3:1.1);return}if(!D.prod(x.t))return;const p=PIP(x.n)*(h===G.rob?.3:1);gain[x.t]+=p;
   s+=p*w[x.t]*(pr[x.t]?1:1.35)*(first&&(x.t<2)?1.15:1)});
  const pt=portAt(G,v);if(pt!=null)s+=pt<0?1.5:.35*(pr[pt]+gain[pt]);return s}
 function bestOf(L,f){let b=null,bs=-1e9;L.forEach(x=>{const s=f(x);if(s>bs){bs=s;b=x}});return b==null?null:{x:b,s:bs}}
@@ -33,10 +33,12 @@ function meta(G,k,R){const r=G.res[k],lf=D.left(G,k),s=sty(R,k),C=[];
  else if(lf.p>0&&lf.c>0){const rp=roadPick(G,k,D.spots(G,k,'c'),lrRace);if(rp&&rp.s>0)C.push({w:'c',v:2+(s=='camino'?.8:0),e:rp.x})}
  if(lrRace&&!C.some(c=>c.w=='c')){const rp=roadPick(G,k,D.spots(G,k,'c'),true);if(rp&&rp.s>0)C.push({w:'c',v:2.2,e:rp.x})}
  if(G.deck.length)C.push({w:'d',v:1.4+(s=='carta'?1:0)});
+ X.hbot('meta',G,G,k,C,R);   // expansiones: barcos...
  const b=bestOf(C,c=>-miss(r,COST[c.w])+.6*c.v);return b&&b.x}
-function where(G,k,g0,R){const g=geo(G);
+function where(G,k,g0,R){const g=geo(G);if(g0.at!=null)return g0.at;
  if(g0.w=='u')return bestOf(D.spots(G,k,'u'),v=>g.V[v].h.reduce((s,h)=>s+(h===G.rob?0:PIP(G.hx[h].n)),0)).x;
  if(g0.w=='p')return bestOf(D.spots(G,k,'p'),v=>vScore(G,k,v)).x;
+ if(g0.w=='b')return g0.e;
  if(g0.w=='c')return g0.e!=null?g0.e:(roadPick(G,k,D.spots(G,k,'c'),false)||{}).x}
 // ladrón: donde más le duele a los demás (más al que va ganando), nunca en un hex propio si se puede
 function robberPick(G,k){const g=geo(G);
@@ -72,6 +74,7 @@ function bankFor(G,k,g0){const r=G.res[k],need=COST[g0.w];
 const SPD=900;
 function bot(R,k){const G=R.G;if(!G||G.phase!='play'||G.out[k])return null;const ms=(a)=>Math.round((a||SPD)*(0.8+Math.random()*.4));
  if(G.st=='discard'){if(G.dis[k]==null)return null;return {m:{t:'discard',r:discardPick(G,k)},ms:ms(900)}}
+ const xb=X.hbot('bot',G,R,k,ms);if(xb!==undefined)return xb;
  const rs=respond(G,k,R);if(rs)return rs;
  if(actor(G)!==k)return null;const g=geo(G);
  if(G.st=='setup'){if(G.sv<0)return {m:{t:'build',w:'p',at:bestOf(D.spots(G,k,'p'),v=>vScore(G,k,v,G.si<G.players.length)).x},ms:ms(1100)};
@@ -102,4 +105,4 @@ function bot(R,k){const G=R.G;if(!G||G.phase!='play'||G.out[k])return null;const
  const H=R.hz||(R.hz={});if(H.mt==null||H.mtc!==G.tc){H.mtc=G.tc;H.mt=Date.now()}
  if(R.players.some((p,j)=>j!==k&&!p.bot&&!p.out&&!G.out[j])){const t0=Math.max(H.mt,...G.offers.map(o=>o.at||0)),w=8000-(Date.now()-t0);if(w>700)return {m:{t:'end'},ms:w}}
  return {m:{t:'end'},ms:ms(700)}}
-return {bot,botn}};
+return {bot,botn,_:{vScore,bestOf,roadPick,meta,prodOf,peso,other}}};

@@ -4,7 +4,8 @@
 // Capas: discard (con un 7, descartan todos a la vez) · robber (mover el ladrón) · steal (elegir a quién robar) · roads (caminos gratis) · sbp (construcción entre turnos, 5–6).
 // Al acabar robber/steal/roads se vuelve a G.ret. Esquinas: G.vo dueño (-1 libre), G.vt pieza ('p','u'); orillas: G.eo dueño, G.et pieza ('c').
 // Deshacer (G.und): construir y cambiar con el banco se pueden deshacer hasta que pase algo al azar (dados, robar carta), un trato o el fin del turno.
-// Expansiones: COL.usar({id, vp(G,k), prod(G,h,owed), siete(G), construido(G,k,w,at)}) y escenarios con ex:[id] en colonos_data.js.
+// Expansiones: COL.usar({id, vp(G,k), prod(G,s,owed), tras(G,s), siete(G), construido(G,k,w,at), inicio(G,b), act(G,i,t,m), bot(R,k,B), meta(G,k,C,R)})
+// y escenarios con ex:[id] en colonos_data.js. Navegantes: g_colonos_nav.js (barcos, pirata, oro, islas, niebla).
 const cr=require('crypto'),D=require('./colonos_data.js'),NB=require('./bots_nombres.js'),{COST,PZ,ESC}=D,IDLE_MS=60000,OFF_MS=35000;
 // opciones: pts para ganar · fijo tablero de la primera partida (3–4) · hl límite de cartas con el 7 · n lugares en la mesa (los bots llenan)
 const OPTS={pts:10,fijo:false,hl:7,n:4},RNG={pts:[6,15],hl:[7,12],n:[3,6]};
@@ -15,12 +16,15 @@ const isR=x=>Number.isInteger(x)&&x>=0&&x<5;
 const lg=(G,k,t,d)=>{(G.log=G.log||[]).push(Object.assign({k,t,n:G.ln=(G.ln||0)+1},d||{}));if(G.log.length>40)G.log.shift()};
 // ---- ganchos de expansión: solo corren los módulos que el escenario pide en G.ex ----
 const MODS=[];
+// hka: acción de un módulo (undefined si ningún módulo la toma; null o '' bien; texto = error)
+const hka=(G,i,t,m)=>{for(const M of MODS)if(M.act&&G.ex.includes(M.id)){const r=M.act(G,i,t,m);if(r!==undefined)return r}};
 const hk=(G,nm,...a)=>{let s=0;for(const m of MODS)if(m[nm]&&G.ex.includes(m.id)){const x=m[nm](G,...a);if(typeof x=='number')s+=x}return s};
 const vp=(G,k,hid)=>D.vp(G,k,hid)+hk(G,'vp',k);
 function start(R){const o=Object.assign({},OPTS,R.opts),want=Math.max(R.players.length,Math.min(6,Math.max(3,o.n|0)));
  for(const nm of NB.BOTN){if(R.players.length>=want)break;if(R.players.some(p=>p.name==nm))continue;
   R.players.push({tok:cr.randomBytes(12).toString('hex'),id:cr.randomBytes(4).toString('hex'),name:nm,av:NB.avDe(nm),seen:Date.now(),bot:true})}
- const n=R.players.length,esc=ESC[o.esc]&&n>=ESC[o.esc].jug[0]&&n<=ESC[o.esc].jug[1]?o.esc:n>4?'grande':'base',S=ESC[esc];
+ const n=R.players.length,fit=e=>ESC[e]&&n>=ESC[e].jug[0]&&n<=ESC[e].jug[1],esc=fit(o.esc)?o.esc:ESC[o.esc]&&fit(ESC[o.esc].par)?ESC[o.esc].par:n>4?'grande':'base',S=ESC[esc];
+ if(S.pts&&!(R.opts&&R.opts.pts))o.pts=S.pts;
  const b=D.board(esc,o.fijo,Math.random),g=D.geo(b.hx),t0=Math.random()*n|0,sq=[];
  for(let i=0;i<n;i++)sq.push((t0+i)%n);for(let i=n-1;i>=0;i--)sq.push((t0+i)%n);
  R.G={phase:'play',esc,ex:(S.ex||[]).slice(),sbp:!!S.sbp,round:0,tc:0,turn:t0,first:t0,players:R.players.map(p=>({id:p.id,name:p.name})),o,
@@ -29,9 +33,9 @@ function start(R){const o=Object.assign({},OPTS,R.opts),want=Math.max(R.players.
   deck:D.shuf(D.mazo(esc)),out:Array(n).fill(0),st:'setup',sq,si:0,sv:-1,dice:[0,0],played:false,dis:null,cand:null,ret:null,free:0,
   offers:[],oid:0,sb:null,got:null,sl:null,lr:-1,ll:Array(n).fill(0),ga:-1,win:-1,und:[],ac:0,
   stats:{prod:Array(n).fill(0),tr:Array(n).fill(0),bk:Array(n).fill(0),rob:Array(n).fill(0),lost:Array(n).fill(0),dice:Array(13).fill(0)}};
- R.hz={nd:{},ato:{},need:[]};lg(R.G,t0,'empieza');arm(R)}
+ hk(R.G,'inicio',b);R.hz={nd:{},ato:{},need:[]};lg(R.G,t0,'empieza');arm(R)}
 // ---- deshacer: foto del estado antes de construir o cambiar con el banco ----
-const SNAP=['vo','vt','eo','et','res','bank','lr','ll','st','sv','si','free','ret','sb','phase','win','got','xp'];
+const SNAP=['vo','vt','eo','et','res','bank','lr','ll','st','sv','si','free','ret','sb','phase','win','got','xp','nv'];
 const foto=(G,k)=>{const f={k};SNAP.forEach(x=>{if(G[x]!==undefined)f[x]=JSON.parse(JSON.stringify(G[x]))});G.und.push(f);if(G.und.length>20)G.und.shift()};
 const sinDeshacer=G=>{G.und=[]};
 // ---- medallas y victoria ----
@@ -49,8 +53,8 @@ function setup(G,i,m){if(m.t!='build')return 'Primero pon tu poblado y tu camino
   G.vo[m.at]=i;G.vt[m.at]='p';G.sv=m.at;lg(G,i,'pone',{w:'p',at:m.at});
   if(G.si>=G.players.length){const got=[0,0,0,0,0];g.V[m.at].h.forEach(h=>{const t=G.hx[h].t;if(D.prod(t)&&G.bank[t]>0){got[t]++;G.bank[t]--}});add(G.res[i],got);G.got={[i]:got}}
   return}
- if(m.w!='c'||!D.okE(G,i,m.at,G.sv))return 'El camino tiene que salir de tu poblado nuevo.';
- G.eo[m.at]=i;G.et[m.at]='c';lg(G,i,'pone',{w:'c',at:m.at});updLR(G);G.si++;advSetup(G)}
+ if(!(m.w=='c'&&D.okE(G,i,m.at,G.sv))&&!(m.w=='b'&&D.okB(G,i,m.at,G.sv)))return 'El camino tiene que salir de tu poblado nuevo.';
+ G.eo[m.at]=i;G.et[m.at]=m.w;lg(G,i,'pone',{w:m.w,at:m.at});updLR(G);G.si++;advSetup(G)}
 // ---- dados y cosecha (si el banco no alcanza para todos un recurso, nadie lo cobra, salvo que solo lo deba a uno) ----
 function produce(G,s){const g=geo(G),owed=G.players.map(()=>[0,0,0,0,0]);
  G.hx.forEach((x,h)=>{if(x.n!==s||h===G.rob||!D.prod(x.t))return;g.H[h].v.forEach(v=>{const o=G.vo[v];if(o>=0&&!G.out[o])owed[o][x.t]+=G.vt[v]=='u'?2:1})});
@@ -59,7 +63,7 @@ function produce(G,s){const g=geo(G),owed=G.players.map(()=>[0,0,0,0,0]);
   if(need>G.bank[r]&&who.length>1){owed.forEach(o=>o[r]=0);continue}owed.forEach(o=>{o[r]=Math.min(o[r],G.bank[r])})}
  owed.forEach((o,k)=>{const n=tot(o);if(!n)return;add(G.res[k],o);sub(G.bank,o);got[k]=o;G.stats.prod[k]+=n});G.got=got}
 function roll(G,k){const a=G.siete?3:1+Math.random()*6|0,b=G.siete?4:1+Math.random()*6|0,s=a+b;G.dice=[a,b];G.stats.dice[s]++;sinDeshacer(G);G.got=null;lg(G,k,'tira',{s});
- if(s!==7){produce(G,s);G.st='main';return}
+ if(s!==7){produce(G,s);G.st='main';hk(G,'tras',s);return}
  hk(G,'siete');G.ret='main';const dis={};G.res.forEach((r,j)=>{const n=tot(r);if(n>G.o.hl&&!G.out[j])dis[j]=Math.floor(n/2)});
  if(Object.keys(dis).length){G.dis=dis;G.st='discard'}else G.st='robber'}
 function steal(G,a,b){const r=G.res[b],n=tot(r);if(!n)return;let x=Math.random()*n|0,i=0;while(x>=r[i]){x-=r[i];i++}
@@ -85,7 +89,7 @@ function play(G,i,m){if(G.st!='roll'&&G.st!='main')return 'Ahora no puedes jugar
 function build(G,i,m){const w=m.w,P=PZ[w],free=G.st=='roads';if(!P)return 'Esa pieza no existe.';
  if(free&&w!='c')return 'Ahora solo puedes poner caminos.';if(G.st!='main'&&G.st!='sbp'&&!free)return 'Ahora no puedes construir.';
  if(!(D.left(G,i)[w]>0))return 'Ya no te quedan '+P.nm+'s.';if(!D.spots(G,i,w).includes(m.at))return 'Ahí no se puede.';
- if(!free&&!has(G.res[i],COST[w]))return 'Te falta para '+({c:'el camino',p:'el poblado',u:'la ciudad'}[w]||P.nm)+'.';
+ if(!free&&!has(G.res[i],COST[w]))return 'Te falta para '+({c:'el camino',p:'el poblado',u:'la ciudad',b:'el barco'}[w]||P.nm)+'.';
  foto(G,i);if(!free){sub(G.res[i],COST[w]);add(G.bank,COST[w])}
  if(P.en=='o'){G.eo[m.at]=i;G.et[m.at]=w}else{G.vo[m.at]=i;G.vt[m.at]=w}lg(G,i,'pone',{w,at:m.at});
  if(w!='u')updLR(G);hk(G,'construido',i,w,m.at);
@@ -113,7 +117,7 @@ function trade(G,i,t,m){if(G.st!='main')return 'Solo se comercia en el turno de 
  if(t=='close'){if(o.from!==i||i!==T)return 'Esa oferta no es tuya.';if(!o.si.includes(m.k))return 'Esa persona no aceptó.';
   if(!has(G.res[i],o.give)||!has(G.res[m.k],o.want))return 'Ya no les alcanzan las cartas.';swap(G,o,i,m.k);return}}
 // ---- fin de turno; con 5–6, antes pasa la fase de construcción de los demás (solo quien puede pagar algo) ----
-const puede=(G,k)=>['c','p','u'].some(w=>has(G.res[k],COST[w])&&D.spots(G,k,w).length)||(G.deck.length&&has(G.res[k],COST.d));
+const puede=(G,k)=>['c','p','u','b'].some(w=>has(G.res[k],COST[w])&&D.spots(G,k,w).length)||(G.deck.length&&has(G.res[k],COST.d));
 function endTurn(G){sinDeshacer(G);G.offers=[];G.got=null;
  if(G.sbp&&G.st!='sbp'){const n=G.players.length,q=[];for(let d=1;d<n;d++){const k=(G.turn+d)%n;if(!G.out[k]&&puede(G,k))q.push(k)}
   if(q.length){G.st='sbp';G.sb=q;return}}
@@ -134,7 +138,8 @@ function inner(G,i,t,m){
   if(!r||tot(r)!==G.dis[i])return 'Tienes que descartar '+G.dis[i]+' cartas.';if(!has(G.res[i],r))return 'No tienes esas cartas.';
   sub(G.res[i],r);add(G.bank,r);delete G.dis[i];lg(G,i,'descarta',{n:tot(r)});if(!Object.keys(G.dis).length){G.dis=null;G.st='robber'}return}
  if(t=='offer'||t=='accept'||t=='reject'||t=='close'||t=='cancel')return trade(G,i,t,m);
- if(G.st=='discard')return 'Esperando a que todos descarten.';
+ const x=hka(G,i,t,m);if(x!==undefined)return x;
+ if(G.st=='discard')return 'Esperando a que todos descarten.';if(G.st=='oro')return 'Esperando a que elijan su oro.';
  if(actor(G)!==i)return 'No es tu turno.';
  if(t=='undo'){const f=G.und[G.und.length-1];if(!f||f.k!==i)return 'No hay nada que deshacer.';G.und.pop();SNAP.forEach(x=>{if(x in f)G[x]=f[x]});lg(G,i,'deshace');return}
  if(G.st=='setup')return setup(G,i,m);
@@ -149,7 +154,7 @@ function inner(G,i,t,m){
  if(t=='end'){if(G.st=='sbp'){nextSb(G);return}if(G.st!='main')return G.st=='roll'?'Primero tira los dados.':'Termina primero lo que estás haciendo.';endTurn(G);return}
  return 'Esa acción no existe.'}
 // quién tiene que actuar ahora (los demás solo pueden responder ofertas)
-function needers(G){if(G.phase!='play')return [];if(G.st=='discard')return Object.keys(G.dis).map(Number);return [actor(G)]}
+function needers(G){if(G.phase!='play')return [];if(G.st=='discard')return Object.keys(G.dis).map(Number);if(G.st=='oro')return Object.keys(G.oro).map(Number);return [actor(G)]}
 // ---- reloj: si quien debe actuar pasa IDLE_MS sin hacer nada (o se desconecta), un bot actúa por él. server.js pregunta auto(R,k) ----
 const hz=R=>R.hz||(R.hz={nd:{},ato:{},need:[]});
 function awake(R,k){const H=hz(R);H.nd[k]=Date.now();delete H.ato[k]}
@@ -165,6 +170,7 @@ function tick(R){const G=R.G;if(!G||G.phase!='play')return;if(!R.bt&&R.poke&&nee
 function kick(R,k){const G=R.G;if(!G||G.phase!='play'||G.out[k])return;G.out[k]=1;lg(G,k,'sale');
  G.offers=G.offers.filter(o=>o.from!==k&&o.to!==k);
  if(G.dis&&G.dis[k]!=null){delete G.dis[k];if(!Object.keys(G.dis).length){G.dis=null;G.st='robber'}}
+ if(G.oro&&G.oro[k]!=null){delete G.oro[k];if(!Object.keys(G.oro).length){G.oro=null;G.st='main'}}
  const L=G.players.map((_,j)=>j).filter(j=>!G.out[j]);if(L.length==1){G.phase='final';G.win=L[0];lg(G,L[0],'gana');return}
  if(G.st=='sbp'){if(G.sb[0]===k)nextSb(G);else G.sb=G.sb.filter(x=>x!==k)}
  else if(G.turn===k){sinDeshacer(G);if(G.st=='setup'){if(G.sv>=0){G.vo[G.sv]=-1;G.vt[G.sv]=''}G.si++;advSetup(G)}else nextTurn(G)}
@@ -174,9 +180,10 @@ function view(R,tok,me,now){const G=R.G,fin=G.phase!='play',v=Object.assign({},G
  v.res=G.res.map((r,k)=>k===me||fin?r:null);v.nres=G.res.map(tot);v.dev=G.dev.map((d,k)=>k===me||fin?d:null);v.ndev=G.dev.map(d=>d.length);
  v.deck=G.deck.length;v.vp=G.players.map((_,k)=>vp(G,k,k===me||fin));v.left=G.players.map((_,k)=>D.left(G,k));
  v.auto=R.players.map((p,k)=>!p.bot&&auto(R,k));v.actor=actor(G);if(me>=0&&!fin)v.rates=[0,1,2,3,4].map(r=>D.rate(G,me,r));
- v.undo=!!(G.und.length&&G.und[G.und.length-1].k===me);delete v.und;delete v.sq;
+ v.undo=!!(G.und.length&&G.und[G.und.length-1].k===me);delete v.und;delete v.sq;if(G.nb){v.nb=G.nb.length;v.nbn=G.nbn.length}
  if(G.sl&&me!==G.sl.a&&me!==G.sl.b&&!fin){v.sl=Object.assign({},G.sl);delete v.sl.r}return {G:v,claim:false,pend:false}}
 const usar=m=>{if(!MODS.some(x=>x.id===m.id))MODS.push(m)};
-const X={D,geo,tot,has,vp,needers,actor,puede};
-const B=require('./g_colonos_bot.js')(X);
+const hbot=(nm,G,...a)=>{for(const M of MODS)if(M[nm]&&G.ex.includes(M.id)){const r=M[nm](...a);if(r!==undefined)return r}};
+const X={D,geo,tot,has,add,sub,vp,needers,actor,puede,lg,foto,sinDeshacer,updLR,steal,back,hbot};
+const B=require('./g_colonos_bot.js')(X);usar(require('./g_colonos_nav.js')(X,B));
 module.exports={id:'colonos',name:'Colonos',min:1,max:6,opts:OPTS,rng:RNG,start,view,act,kick,tick,auto,reanuda,bot:B.bot,botn:B.botn,usar,_:X};

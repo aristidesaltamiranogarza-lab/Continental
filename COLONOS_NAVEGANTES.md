@@ -35,7 +35,8 @@ Que salir al mar se sienta como una aventura: zarpar, descubrir una isla tapada 
 - Android: el tablero crece a ~40–50 hexágonos; medir en el teléfono antes de cerrar el paso 3.
 
 ## Siguiente
-Paso 1.
+Paso 2.
 
 ## Registro
 - 16 dic 2026: plan escrito.
+- 16 dic 2026: paso 1 hecho. g_colonos_nav.js (módulo nav: barco, mover, pirata, oro con capa 'oro', islas G.xp, niebla G.nb), escenarios islas/islas6/niebla/niebla6 en colonos_data.js (mapa de letras; par elige el de 5–6), bot explora con un campo de valor por mar; pruebas en tests/colonos.js. Para el cliente: acciones {t:'build',w:'b'}, {t:'mover',de,at}, {t:'robber',h:mar}, {t:'oro',r}; registro niebla {h,ter,num,r}, isla, pirata, mueve, oro; G.nb llega como cuántas quedan.
