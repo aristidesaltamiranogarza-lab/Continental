@@ -1,6 +1,6 @@
-# Colonos: Mar adentro (expansión de barcos e islas)
+# Colonos: Navegantes (expansión de barcos e islas)
 
-Nombre de trabajo: **Mar adentro** (no usar el nombre oficial de la expansión). Mecánicas de género, arte y nombres propios.
+Nombre: **Navegantes**. Arte, piezas y escenarios propios.
 
 ## Meta
 Que salir al mar se sienta como una aventura: zarpar, descubrir una isla tapada y ganar el punto por llegar primero. Momento estrella: la loseta de niebla que se voltea.
@@ -22,7 +22,7 @@ Que salir al mar se sienta como una aventura: zarpar, descubrir una isla tapada 
 ## Pasos
 | # | Paso | Esfuerzo | Necesita |
 |---|------|----------|----------|
-| 1 | Reglas en `g_colonos_mar.js` (barco, mover, pirata, oro, islas, niebla, ruta mixta), escenarios en `colonos_data.js`, bot que explora, pruebas en `tests/colonos.js` | medium | nada |
+| 1 | Reglas en `g_colonos_nav.js` (barco, mover, pirata, oro, islas, niebla, ruta mixta), escenarios en `colonos_data.js`, bot que explora, pruebas en `tests/colonos.js` | medium | nada |
 | 2 | 2D: tablero de forma libre, barcos, pirata, oro, niebla tapada (`colonos_plano.py` para el plano nuevo) y botones de barco/mover | medium | paso 1 |
 | 3 | 3D: agua dentro del tablero entre islas, marco horneado que sigue la forma, barcos/pirata/oro/niebla en la mesa; medir en Medio y Ultra | **high** | paso 1; avisar antes |
 | 4 | Piezas en Blender: barco por color, pirata, loseta de oro, loseta de niebla (QA y LOD) | medium | capturas para aprobar |
