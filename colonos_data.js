@@ -114,6 +114,12 @@ function spots(G,k,w){const g=gG(G),L=[];
  if(w=='p')g.V.forEach((_,v)=>{if(okV(G,k,v))L.push(v)});
  if(w=='u')G.vt.forEach((t,v)=>{if(t=='p'&&G.vo[v]===k)L.push(v)});
  return L}
+// barco que se puede mover (Navegantes): tuyo, no hecho en este turno (G.nv), lejos del pirata y en una punta abierta; a dónde puede ir
+const nvT=G=>G.nv&&G.nv.tc===G.tc?G.nv:{bt:[],mv:false},esB=(G,k,e)=>G.eo[e]===k&&G.et[e]=='b';
+function abiB(G,k,e){const g=gG(G),E=g.E[e];if(!E||!esB(G,k,e)||nvT(G).bt.includes(e)||E.h.includes(G.pir))return false;
+ return E.v.some(v=>G.vo[v]!==k&&!g.V[v].e.some(x=>x!==e&&esB(G,k,x)))}
+const movB=(G,k)=>nvT(G).mv?[]:G.et.map((t,e)=>t=='b'&&abiB(G,k,e)?e:-1).filter(e=>e>=0);
+function dstB(G,k,e){const L=[],eo=G.eo.slice(),et=G.et.slice();eo[e]=-1;et[e]='';const H=Object.assign({},G,{eo,et});gG(G).E.forEach((_,x)=>{if(x!==e&&okB(H,k,x))L.push(x)});return L}
 // cambio con el banco: 4:1, 3:1 con puerto genérico, 2:1 con puerto de ese recurso
 function rate(G,k,r){const g=gG(G);let b=4;G.ports.forEach(p=>{if(g.E[p.e].v.some(v=>G.vo[v]===k))b=Math.min(b,p.r===r?2:p.r<0?3:4)});return b}
 // ruta más larga: el camino seguido más largo sin repetir orilla; una pieza rival en una esquina lo corta; de camino a barco solo se pasa en un poblado o ciudad propios
@@ -127,4 +133,4 @@ function vp(G,k,hid){let p=0;G.vt.forEach((t,v)=>{if(t&&G.vo[v]===k)p+=PZ[t].pts
  if(G.lr===k)p+=2;if(G.ga===k)p+=2;if(hid)p+=G.dev[k].filter(c=>c.c=='v').length;return p+(G.xp?G.xp[k]||0:0)}
 // colores de jugador (sin verde ni amarillo, que son de los terrenos)
 const PCOL=['#2F6DB5','#C8382E','#EFE6D2','#E07B22','#7D52B8','#E8C12E'];
-return {RES,TER,DES,MAR,ORO,NIE,DIR,COST,PZ,DEV,PIP,ESC,PCOL,mazo,shuf,geo,board,land,prod,numd,left,okV,okE,okB,spots,rate,roadLen,vp}});
+return {RES,TER,DES,MAR,ORO,NIE,DIR,COST,PZ,DEV,PIP,ESC,PCOL,mazo,shuf,geo,board,land,prod,numd,left,okV,okE,okB,abiB,movB,dstB,spots,rate,roadLen,vp}});

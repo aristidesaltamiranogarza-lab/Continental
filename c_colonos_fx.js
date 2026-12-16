@@ -63,9 +63,9 @@ function paso(x,Gn,fast){const k=x.k,g=D.geo(Gn.hx),sp=fast?.55:1;
     const src=[];Gn.hx.forEach((h,hi)=>{if(h.n===x.s&&h.t===r&&hi!==Gn.rob)g.H[hi].v.forEach(v=>{if(Gn.vo[v]===j)src.push([hi,v,Gn.vt[v]=='u'?2:1])})});
     let i=0;for(const[hi,v,m]of src)for(let q=0;q<m&&i<n;q++,i++){vuela(r,BD().pos('h',hi),BD().pos('v',v),quien(j,r),dl,1050);if(j===ME){const c=nc++;setTimeout(()=>SND('cobra',{i:c}),dl+900)}dl+=70}})});   // tu cosecha sube de tono carta por carta
     if(dl)setTimeout(()=>SND('carta'),380)},700);return 1700*sp}
- if(x.t=='pone'){const at=x.w=='c'?BD().pos('e',x.at):BD().pos('v',x.at),pago=Gn.stats.dice.some(n=>n)&&!(free.k===k&&x.w=='c'&&free.n>0&&free.n--);
+ if(x.t=='pone'){const at=x.w=='c'||x.w=='b'?BD().pos('e',x.at):BD().pos('v',x.at),pago=Gn.stats.dice.some(n=>n)&&!(free.k===k&&x.w=='c'&&free.n>0&&free.n--);
   if(pago){const c=D.COST[x.w];let dl=0;c.forEach((n,r)=>{for(let q=0;q<n;q++){vuela(k===ME?r:-1,quien(k,r),bco(r)?at:null,bco(r)||at,dl,bco(r)?900:620);dl+=70}})}
-  if(es2d())aro(at,'co-puff',x.w=='c'?220:330,pc(k));globo(k,pz(x.w,k));if(es2d())setTimeout(()=>SND(x.w=='c'?'camino':x.w=='u'?'ciudad':'poblado'),x.w=='c'?200:300);/* en 3D suena cuando cae (CO3) */return 600*sp}
+  if(es2d())aro(at,'co-puff',x.w=='c'||x.w=='b'?220:330,pc(k));globo(k,pz(x.w,k));if(es2d())setTimeout(()=>SND(x.w=='c'?'camino':x.w=='u'?'ciudad':'poblado'),x.w=='c'?200:300);/* en 3D suena cuando cae (CO3) */return 600*sp}
  if(x.t=='compra'){const m=BD().mid(),mz=BD().mazo&&BD().mazo()||m;let dl=0;D.COST.d.forEach((n,r)=>{if(n){vuela(k===ME?r:-1,quien(k,r),null,bco(r)||mz,dl,560);dl+=70}});SND('paga');
    const nv=k===ME&&!fast?((Gn.dev[ME]||[]).slice(-1)[0]||{}).c:null;   // la tuya se voltea al centro antes de irse a tu mano; la de otro va de espaldas a su lugar
    if(nv){setTimeout(()=>carta(nv,mz,ctr(document.querySelector('#app .co2d .co-devs'))||quien(ME),700),300);return 2000*sp}

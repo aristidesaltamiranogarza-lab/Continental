@@ -14,10 +14,8 @@ function nueva(G,k,v){const g=geo(G),I=isla(G,g.V[v].h);if(!I.size)return false;
 // niebla: un camino o barco que la toca la voltea; quien la descubre gana 1 de ese terreno
 function voltea(G,k,e){geo(G).E[e].h.forEach(h=>{const x=G.hx[h];if(x.t!==NIE||!G.nb.length)return;x.t=G.nb.pop();x.n=D.numd(x.t)&&G.nbn.length?G.nbn.pop():0;
  let r=-1;if(D.prod(x.t)&&G.bank[x.t]>0){r=x.t;G.bank[r]--;G.res[k][r]++}sinDeshacer(G);lg(G,k,'niebla',{h,ter:x.t,num:x.n,r})})}
-// barco que se puede mover: tuyo, no hecho en este turno, lejos del pirata y en una punta abierta (sin pieza tuya ni otro barco tuyo)
-function abierto(G,k,e){const g=geo(G),E=g.E[e];if(!E||!mio(G,k,e)||nv(G).bt.includes(e)||E.h.includes(G.pir))return false;
- return E.v.some(v=>G.vo[v]!==k&&!g.V[v].e.some(x=>x!==e&&mio(G,k,x)))}
-function destinos(G,k,e){const L=[];G.eo[e]=-1;G.et[e]='';geo(G).E.forEach((_,x)=>{if(x!==e&&D.okB(G,k,x))L.push(x)});G.eo[e]=k;G.et[e]='b';return L}
+// barco que se puede mover y a dónde: en colonos_data.js (D.abiB, D.dstB), también para el cliente
+const abierto=(G,k,e)=>D.abiB(G,k,e),destinos=(G,k,e)=>D.dstB(G,k,e);
 const M={id:'nav'};
 M.inicio=(G,b)=>{Object.assign(G,{pir:-1,casa:b.casa||null,nb:b.nb||[],nbn:b.nbn||[],xp:G.players.map(()=>0),oro:null,nv:null})};
 // oro: 1 (2 con ciudad) del recurso que elijas; se elige después de la cosecha

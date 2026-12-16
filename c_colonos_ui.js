@@ -21,19 +21,21 @@ const PZS={c:'<line x1="-8" y1="6" x2="8" y2="-6" stroke="var(--pd)" stroke-widt
  p:'<path d="M-8 7V-2l8-7 8 7V7Z" fill="var(--pc)" stroke="var(--pd)" stroke-width="1.6" stroke-linejoin="round"/>',
  u:'<path d="M-11 8V-2l5.5-5.5 5.5 5.5v-1h2v-7l4.5-3.5 4.5 3.5V8Z" fill="var(--pc)" stroke="var(--pd)" stroke-width="1.6" stroke-linejoin="round"/>',
  d:'<rect x="-6.5" y="-9" width="13" height="18" rx="2.4" fill="#8C3B2E" stroke="#F1E4CC" stroke-width="1.3"/><circle r="3.4" fill="none" stroke="#F1E4CC" stroke-width="1.1" opacity=".75"/>'};
-const pzs=(w,k)=>w!=='d'&&w in{c:1,p:1,u:1}&&window.CO2&&CO2.pzSvg?CO2.pzSvg(w,k>=0?k:me()):`<img class="co-pz" src="${w!=='d'&&w in{c:1,p:1,u:1}?ICO('pz_'+w+'_'+((k>=0?k:me())%6+6)%6):ICO('carta')}" alt="" draggable="false">`;   // poblado, ciudad y camino: las piezas de la mesa con el color de quien las tiene (blender/colonos_iconos_piezas.py)
+const pzs=(w,k)=>w!=='d'&&w in{c:1,p:1,u:1,b:1}&&window.CO2&&CO2.pzSvg?CO2.pzSvg(w,k>=0?k:me()):`<img class="co-pz" src="${w!=='d'&&w in{c:1,p:1,u:1}?ICO('pz_'+w+'_'+((k>=0?k:me())%6+6)%6):ICO('carta')}" alt="" draggable="false">`;   // poblado, ciudad y camino: las piezas de la mesa con el color de quien las tiene (blender/colonos_iconos_piezas.py)
 const medal=t=>`<i class="co-md" title="${t=='lr'?'Ruta más larga':'Ejército más grande'}">${t=='lr'?'<svg viewBox="0 0 24 24"><path d="M5 19L19 5" stroke="#5A3A0E" stroke-width="3" stroke-linecap="round"/></svg>':'<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z" fill="none" stroke="#5A3A0E" stroke-width="2.4"/></svg>'}</i>`;
 const CART='modelos/colonos/cartas/',devIlu=(c,gr)=>iluD()&&DEVC[c]?` ilu" style="--img:url(${CART}${gr?'':'chica/'}dev_${c}.webp?v=2);`:'" style="';   // ilustradas con el marco de las de recurso (blender/colonos_cartas_dev.py); chica/ en la mano
 const devCard=(c,n,cls,on)=>`<button class="co-dv ${cls||''}${devIlu(c)}--dc:${DEVC[c]}" ${on?`onclick="COU.dev('${c}')"`:'tabindex="-1"'} aria-label="${DEVN[c]}"><span>${DEVN[c]}</span>${n>1?`<b>${n}</b>`:''}</button>`;
 const die=v=>`<i class="co-die" data-v="${v}">${'<u></u>'.repeat(v)}</i>`;
 // ---------- quién y qué ----------
 const BD=()=>window.COB?COB():CO2,der=()=>window.CO3&&CO3.usa()!=null?(CO3.usa()&&window.MCAM?MCAM.boton(CO3.top,'CO3.arriba()'):''):'',vista=()=>window.CO3?`<div class="ui-row"><span>Vista</span>${calSeg()}</div>`:'';   // la calidad vive en el menú
-const G=()=>V.G,me=()=>V.me,act=()=>V.G.actor,mine=()=>V.G.phase==='play'&&act()===me()&&me()>=0;
+const nav=()=>(V.G.ex||[]).includes('nav'),G=()=>V.G,me=()=>V.me,act=()=>V.G.actor,mine=()=>V.G.phase==='play'&&act()===me()&&me()>=0;
 function spots(){const g=G(),k=me();if(!mine())return null;const st=g.st;
  if(st=='setup')return g.sv<0?{w:'p',L:D.spots(g,k,'p')}:{w:'c',L:D.spots(g,k,'c')};
  if(st=='roads')return {w:'c',L:D.spots(g,k,'c')};
- if(st=='robber')return {w:'h',L:g.hx.map((x,i)=>i).filter(i=>i!==g.rob&&D.land(g.hx[i].t))};
+ if(st=='robber')return {w:'h',L:g.hx.map((x,i)=>i).filter(i=>i!==g.rob&&D.land(g.hx[i].t)||nav()&&i!==g.pir&&g.hx[i].t===D.MAR)};   // Navegantes: también el pirata
+ if(st=='main'&&sel=='m')return mvDe==null?{w:'m',L:D.movB(g,k)}:{w:'b',L:D.dstB(g,k,mvDe)};
  if((st=='main'||st=='sbp')&&sel)return {w:sel,L:D.spots(g,k,sel)};return null}
+let mvDe=null,oro=null;   // mvDe: barco elegido para mover · oro: lo que eliges del oro
 const ghW=sp=>sp?sp.w:null;
 function canB(w){const g=G(),k=me();if(!mine()||(g.st!='main'&&g.st!='sbp'))return false;const r=g.res[k];
  if(w=='d')return g.deck>0&&has(r,D.COST.d);return has(r,D.COST[w])&&D.spots(g,k,w).length>0}
@@ -55,9 +57,9 @@ function mano(){const g=G(),k=me(),r=g.res[k]||[0,0,0,0,0],dv=g.dev[k]||[],m=mat
 let ve=null,veT=0;   // ve: botón que no alcanza y se tocó: muestra su costo un momento
 function veCosto(w){ve=w;clearTimeout(veT);veT=setTimeout(()=>{ve=null;rr()},1800);rr()}
 function tray(){const g=G(),k=me(),r=g.res[k]||[0,0,0,0,0],lf=D.left(g,k);
- return `<div class="co-tray">`+['c','p','u','d'].map((w,j)=>{const cost=D.COST[w],h=r.slice();const dots=cost.map((x,i)=>Array(x).fill(i)).flat().map(i=>{const ok=h[i]-->0;return rico(i,0,ok?null:.3)}).join('');
+ return `<div class="co-tray">`+(nav()?['c','b','p','u','d']:['c','p','u','d']).map((w,j)=>{const cost=D.COST[w],h=r.slice();const dots=cost.map((x,i)=>Array(x).fill(i)).flat().map(i=>{const ok=h[i]-->0;return rico(i,0,ok?null:.3)}).join('');
   const ok=canB(w);
-  return `<button class="co-tb${sel===w?' on':''}${ok?' si':' no'}${ve===w?' ve':''}" style="--d:${80+j*50}ms" onclick="COU.tray('${w}')" aria-label="${{c:'Camino',p:'Poblado',u:'Ciudad',d:'Carta'}[w]}" ${ok||sel===w?'':'aria-disabled="true"'}>${pzs(w,k)}<span class="co-cost">${dots}</span></button>`}).join('')+'</div>'}
+  return `<button class="co-tb${sel===w?' on':''}${ok?' si':' no'}${ve===w?' ve':''}" style="--d:${80+j*50}ms" onclick="COU.tray('${w}')" aria-label="${{c:'Camino',b:'Barco',p:'Poblado',u:'Ciudad',d:'Carta'}[w]}" ${ok||sel===w?'':'aria-disabled="true"'}>${pzs(w,k)}<span class="co-cost">${dots}</span></button>`}).join('')+'</div>'}
 // tirada automática: si no hay carta que jugar antes de tirar, tira sola tras un momento (una vez por turno)
 let autoTc=-1;function autoT(g){if(autoTc===g.tc)return;const k=me(),x=(g.dev[k]||[]).some(d=>d.c!='v'&&d.t!==g.tc);if(x&&!g.played)return;autoTc=g.tc;setTimeout(()=>{const h=G();if(h&&h.tc===g.tc&&h.st=='roll'&&mine())COU.a({t:'roll'})},700)}
 function myOffer(){const g=G();return (g.offers||[]).find(o=>o.from===me())}
@@ -71,21 +73,25 @@ function acciones(){const g=G(),k=me(),st=g.st,sp=spots();let main='',sec='';
  else if(mine()&&st=='roads')main=`<button class="ui-btn co-main sec" onclick="COU.a({t:'skip'})">Saltar</button>`;
  else main=`<span class="co-main co-esp" style="--c:${pc(act())}"><i></i>${act()===k?'Tú':nm(act())}</span>`;
  if(sel||gh)sec+=`<button class="ui-rb" onclick="COU.cancel()" aria-label="Cancelar">${ico('x')}</button>`;
+ if(mine()&&st=='main'&&nav()&&(sel=='m'||D.movB(g,k).length))sec+=`<button class="ui-rb${sel=='m'?' on':''}" onclick="COU.mover()" aria-label="Mover barco">${MOV}</button>`;
  if(g.undo&&!gh)sec+=`<button class="ui-rb" onclick="COU.a({t:'undo'})" aria-label="Deshacer">${UNDO}</button>`;
  const T=g.turn,canTr=st=='main'&&!g.out[k];
  if(canTr)sec+=`<button class="ui-rb${mat?' on':''}" onclick="COU.mat()" aria-label="Comerciar">${SWAP}</button>`;
  return `<div class="co-acc">${sec}${main}</div>`}
 const CHK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
 const SWAP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h13l-3-3M18 8l-3 3M19 16H6l3 3M6 16l3-3"/></svg>';
+const MOV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15h12l-2 4H5zM9 15V5l5 8H9M16 8h5M18.5 5.5L21 8l-2.5 2.5"/></svg>';
 const UNDO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg>';
 const dieI=()=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.3" fill="currentColor"/><circle cx="15" cy="15" r="1.3" fill="currentColor"/><circle cx="15" cy="9" r="1.3" fill="currentColor"/><circle cx="9" cy="15" r="1.3" fill="currentColor"/></svg>';
 // la frase de ayuda solo cuando hay que elegir algo en el tablero
 function hint(){const g=G(),st=g.st,k=me();if(g.phase!=='play')return '';
  if(st=='discard'&&g.dis&&g.dis[k]==null)return 'Esperando descartes';
+ if(st=='oro'&&(!g.oro||g.oro[k]==null))return 'Eligen su oro';
  if(!mine())return '';
  if(st=='setup')return gh?'':g.sv<0?'Pon tu poblado':'Pon tu camino';
- if(st=='robber')return gh?'':'Mueve el ladrón';if(st=='steal')return mine()?'':'Elige a quién robar';if(st=='roads')return gh?'':'Camino gratis';
- if(sel&&!gh)return {c:'Elige dónde va el camino',p:'Elige dónde va el poblado',u:'Elige qué poblado crece'}[sel]||'';return ''}
+ if(st=='robber')return gh?'':nav()?'Mueve el ladrón o el pirata':'Mueve el ladrón';if(st=='steal')return mine()?'':'Elige a quién robar';if(st=='roads')return gh?'':'Camino gratis';
+ if(sel=='m'&&!gh)return mvDe==null?'Elige qué barco mueves':'Elige a dónde va';
+ if(sel&&!gh)return {c:'Elige dónde va el camino',b:'Elige dónde va el barco',p:'Elige dónde va el poblado',u:'Elige qué poblado crece'}[sel]||'';return ''}
 // últimas jugadas como íconos (arriba, sin registro que abrir)
 function tira(){const g=G(),L=(g.log||[]).filter(x=>['tira','pone','compra','juega','roba','trato','banco','ladron'].includes(x.t)).slice(-5);
  const ic=x=>x.t=='tira'?`<b>${x.s}</b>`:x.t=='pone'?pzs(x.w,x.k):x.t=='compra'?pzs('d',x.k):x.t=='juega'?`<i class="co-mj" style="--dc:${DEVC[x.c]}"></i>`:x.t=='roba'||x.t=='ladron'?'<i class="co-mr"></i>':x.t=='trato'||x.t=='banco'?SWAP:'';
@@ -132,6 +138,11 @@ function descarte(){const g=G(),k=me();if(g.st!='discard'||!g.dis||g.dis[k]==nul
  return `<div class="co-dis ui-card"><div class="co-dt"><svg class="co-ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"/><circle class="v" cx="18" cy="18" r="15" style="stroke-dasharray:${(t/n*94.2).toFixed(1)} 94.2"/></svg><b>${t}/${n}</b></div>
  <div class="co-ls">${dis.map((x,i)=>x?`<button class="co-ch" style="--bg:${CBG[i]};--bd:${CBD[i]}" onclick="COU.dd(${i})">${rico(i)}<b>${x}</b></button>`:'').join('')||'<span class="co-sub">Toca tus cartas</span>'}</div>
  <button class="ui-btn" ${t===n?'':'disabled'} onclick="COU.a({t:'discard',r:COU.dis})">Descartar</button></div>`}
+// oro: eliges los recursos (1 por poblado, 2 por ciudad junto al oro); toca de nuevo uno elegido para quitarlo
+function oroC(){const g=G(),k=me();if(g.st!='oro'||!g.oro||g.oro[k]==null)return '';if(!oro)oro=[0,0,0,0,0];const n=Math.min(g.oro[k],tot(g.bank)),t=tot(oro);
+ return `<div class="co-dis co-oro ui-card"><div class="co-dt"><svg class="co-ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"/><circle class="v" cx="18" cy="18" r="15" style="stroke-dasharray:${(n?t/n*94.2:0).toFixed(1)} 94.2"/></svg><b>${t}/${n}</b></div>
+ <div class="co-ls">${[0,1,2,3,4].map(i=>`<button class="co-ch" style="--bg:${CBG[i]};--bd:${CBD[i]}" ${oro[i]||(t<n&&g.bank[i]>oro[i])?'':'disabled'} onclick="COU.og(${i})" aria-label="${RN[i]}">${rico(i)}${oro[i]?`<b>${oro[i]}</b>`:''}</button>`).join('')}</div>
+ <button class="ui-btn" ${t===n?'':'disabled'} onclick="COU.a({t:'oro',r:COU.oro})">Tomar</button></div>`}
 // a quién robar: tarjeta al centro con un botón por rival (antes solo se iluminaban sus etiquetas y parecía que el juego seguía)
 function robo(){const g=G();if(!mine()||g.st!='steal')return '';
  return `<div class="co-dvs co-robo ui-card"><p><b>¿A quién le robas?</b></p><div class="co-mb">${(g.cand||[]).map(j=>`<button class="ui-btn" style="box-shadow:inset 4px 0 0 ${pc(j)}" onclick="COU.seat(${j})">${nm(j)}</button>`).join('')}</div></div>`}
@@ -155,7 +166,7 @@ function mesa(){const g=G(),k=me(),n=g.players.length,ks=[];
  const h=hint(),sp=spots();
  const capa=`<div class="co-ui${sp?' pick':''}"><div class="co-riv">${ks.map((x,j)=>`<div class="co-in" style="--d:${j*60}ms">${tag(x)}</div>`).join('')}</div>
  ${k>=0?mano()+`<div class="co-der">${tray()}${acciones()}</div>`:''}
- ${h?`<div class="co-hint ui-pill" role="status">${h}</div>`:''}${ofertas()}${mio()}${tapete()}${descarte()}${cartaSheet()}${robo()}</div>`;
+ ${h?`<div class="co-hint ui-pill" role="status">${h}</div>`:''}${ofertas()}${mio()}${tapete()}${descarte()}${oroC()}${cartaSheet()}${robo()}</div>`;
  return M2D.mesa({cls:'co2d',estilo:edl(),top:tira(),der:der(),capa,rules:GM.colonos.rules,menu:vista()})}
 // vista del tablero: 2D (Ligero), Medio (kit) o Alto (isla horneada)
 const calSeg=()=>{const q=CO3.usa()?coCal():'2d';return `<div class="ui-dim co-cal" role="group" aria-label="Vista del tablero">${[['2d','2D'],['medio','Medio'],['alto','Alto'],['ultra','Ultra']].map(([k,t])=>`<button type="button" class="${q===k?'on':''}" aria-pressed="${q===k}" onclick="CO3.cal('${k}')">${t}</button>`).join('')}</div>`};
@@ -173,11 +184,14 @@ function encaja(){const q=s=>document.querySelector('#app .co2d '+s),R=s=>{const
  BD().fit({t:Math.round(i.t),r:Math.round(i.r),b:Math.round(i.b),l:Math.round(i.l)})}
 // ---------- acciones ----------
 const rr=()=>{if(typeof render=='function')render()},tick=()=>{if(window.COSND)COSND.p('toque');else if(typeof sfx=='function')sfx('tick')};
-CO2.onTap=(w,id)=>{const sp=spots();if(!sp||sp.w!==w)return;if(gh&&gh.at===id){COU.ok();return}gh={w:w=='h'?'h':G().st=='setup'?(G().sv<0?'p':'c'):G().st=='roads'?'c':sel,at:id};tick();rr()};
+CO2.onTap=(w,id)=>{const sp=spots();if(!sp||sp.w!==w)return;if(sel=='m'&&mvDe==null){mvDe=id;tick();rr();return}if(gh&&gh.at===id){COU.ok();return}gh={w:w=='h'?'h':sel=='m'?'m':G().st=='setup'?(G().sv<0?'p':'c'):G().st=='roads'?'c':sel,at:id};tick();rr()};
 const COU=window.COU={rico,pzs,ilu,iluD,CIMG,
- async a(m){tick();const ok=await send(m);if(m.t=='discard'&&ok)dis=null;return ok},
- ok(){if(!gh)return;const x=gh;gh=null;if(x.w=='h')COU.a({t:'robber',h:x.at});else{COU.a({t:'build',w:x.w,at:x.at});if(G().st!='roads'&&G().st!='setup')sel=null}},
- cancel(){sel=null;gh=null;tick();rr()},
+ async a(m){tick();const ok=await send(m);if(m.t=='discard'&&ok)dis=null;if(m.t=='oro'&&ok)oro=null;return ok},
+ ok(){if(!gh)return;const x=gh;gh=null;if(x.w=='h')COU.a({t:'robber',h:x.at});else if(x.w=='m'){COU.a({t:'mover',de:mvDe,at:x.at});mvDe=null;sel=null}else{COU.a({t:'build',w:x.w,at:x.at});if(G().st!='roads'&&G().st!='setup')sel=null}},
+ cancel(){sel=null;gh=null;mvDe=null;tick();rr()},
+ mover(){if(sel=='m'){sel=null;mvDe=null}else{sel='m';mvDe=null;mat=null;const L=D.movB(G(),me());if(L.length==1)mvDe=L[0]}gh=null;tick();rr()},
+ og(i){const g=G(),k=me();if(!oro||!g.oro||g.oro[k]==null)return;const n=Math.min(g.oro[k],tot(g.bank));if(tot(oro)<n&&g.bank[i]>oro[i])oro[i]++;else if(oro[i])oro[i]--;tick();rr()},
+ get oro(){return oro},
  tray(w){if(w=='d'){if(canB('d'))COU.a({t:'buy'});else{(window.COSND?COSND.p('error'):typeof sfx=='function'&&sfx('bad'));veCosto(w)}return}
   if(sel===w){sel=null;gh=null}else if(canB(w)){sel=w;gh=null;mat=null}else{(window.COSND?COSND.p('error'):typeof sfx=='function'&&sfx('bad'));veCosto(w);return}tick();rr()},
  fin(){sel=null;gh=null;mat=null;COU.a({t:'end'})},
@@ -210,8 +224,8 @@ const COU=window.COU={rico,pzs,ilu,iluD,CIMG,
 // ---------- enganche con game.js ----------
 GM.colonos.body=function(){if(!active())return b0();try{
   const g=G();if(!on){on=true;t0=Date.now();finX=false;BD().show(true)}
-  const key=g.st+'|'+g.tc;if(key!==lastSt){lastSt=key;gh=null;if(g.st!='main'&&g.st!='sbp')sel=null;if(g.st!='discard')dis=null;if(g.st!='main')mat=null}
-  if(sel&&!canB(sel))sel=null;pk=pk&&(g.dev[me()]||[]).some(d=>d.c===pk.c)?pk:null;
+  const key=g.st+'|'+g.tc;if(key!==lastSt){lastSt=key;gh=null;if(g.st!='main'&&g.st!='sbp')sel=null;if(g.st!='discard')dis=null;if(g.st!='oro')oro=null;if(g.st!='main')mat=null;mvDe=null;if(sel=='m')sel=null}
+  if(sel&&sel!='m'&&!canB(sel))sel=null;if(sel=='m'&&mvDe==null&&!D.movB(g,me()).length)sel=null;pk=pk&&(g.dev[me()]||[]).some(d=>d.c===pk.c)?pk:null;
   return mesa()}catch(e){console.warn('Colonos UI:',e);return b0()}};
 GM.colonos.after=function(){if(!active()){off();return}const g=G(),sp=spots();
  BD().sync(g,me(),{spots:sp,ghost:gh,col:pc(Math.max(0,me()))});requestAnimationFrame(encaja);
