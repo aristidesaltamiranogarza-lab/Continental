@@ -105,7 +105,8 @@ function barco(col,vela){const k=col+'|'+(vela||'');if(GT['b'+k])return new THRE
  f(B.bola,col,0,.04,0,.26,.075,.1);f(B.caja,'#C09A6A',0,.085,0,.36,.02,.1);f(B.cil,'#5A3519',0,.2,0,.012,.24,.012);
  f(B.caja,vela||'#F4EBDA',.02,.21,0,.16,.17,.012);f(B.caja,vela||'#F4EBDA',-.09,.16,0,.07,.1,.01);
  const ge=GT['b'+k]=junta(f.L),m=new THREE.Mesh(ge,MJ.bco||(MJ.bco=std(0xffffff,.6,{vertexColors:true})));return m}
-const piezaB=col=>{const m=barco(col);m.castShadow=true;return m},pirata=()=>{const m=barco('#2A221E','#3A302A');m.scale.setScalar(1.45);m.castShadow=true;const g=new THREE.Group();g.add(m);return g};
+const nP=()=>window.CO3P&&CO3P.ok&&CO3P.on();   // Navegantes de Blender (nav.glb) en Alto y Ultra
+const piezaB=col=>{const b=nP()&&CO3P.pieza('b',col);if(b)return b;const m=barco(col);m.castShadow=true;return m},pirata=()=>{const q=nP()&&CO3P.pirata();if(q)return q;const m=barco('#2A221E','#3A302A');m.scale.setScalar(1.45);m.castShadow=true;const g=new THREE.Group();g.add(m);return g};
 function ladron(){const p=[[0,0],[.14,0],[.15,.03],[.11,.07],[.085,.19],[.11,.22],[.1,.245],[.06,.26],[.09,.3],[.1,.35],[.08,.4],[.04,.43],[0,.44]].map(q=>new THREE.Vector2(q[0],q[1]));
  const m=new THREE.Mesh(GT.lad||(GT.lad=new THREE.LatheGeometry(p,14)),MJ.lad||(MJ.lad=std("#2A221E",.55)));m.castShadow=true;return m}
 function dado(){const g=GT.dado||(GT.dado=new THREE.BoxGeometry(1,1,1)),M=MJ.dado||(MJ.dado=[3,4,1,6,2,5].map(v=>new THREE.MeshStandardMaterial({map:cara(v),roughness:.45})));
