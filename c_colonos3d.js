@@ -12,7 +12,7 @@ const pc=k=>D.PCOL[k%D.PCOL.length],CS=()=>(window.MESA&&MESA.CASA_S)||2.74,sfx_
 const ALTO=()=>!!window.coCal&&coCal()!=='medio'&&!RMo();   // en Alto la cámara tiene peso: resorte, inercia al soltar, pulso de mano y sacudida al caer algo
 let sala0=null,quiere=lsG('co_3d')!=='0',ok=true,ready=false,shown=false,R,SC,CA,root,cv,shR=false,fz=0,W=0,H=0,sun,lastNow=0;
 let IS=null,mesa=null,tbl=null,bkey='',G0=null,me0=-1,ins={t:0,r:0,b:0,l:0},spots=null,spKey='',spG=null,dirty=4,rollT=-1e9,rollS=0,arr=false;
-let islaN='',orb=false,rob=null,robAt=-1,hx=5,hz=6,BOX=[],BOXI=[],drag=null,pinch=null,pzN=0,szOk=false;
+let islaN='',orb=false,rob=null,robAt=-1,pir=null,pirAt=-1,hx=5,hz=6,BOX=[],BOXI=[],drag=null,pinch=null,pzN=0,szOk=false;
 const piezas=new Map(),anim=[],dados=[],ptr=new Map(),ray=new THREE.Raycaster(),P2=new THREE.Vector2(),PL=new THREE.Plane(v3(0,1,0),-YT),TMP=v3(0,0,0),QT=new THREE.Quaternion();
 const VW={x:0,z:0,k:1,e:EL,a:0},VT={x:0,z:0,k:1,e:EL,a:0},FC={k:'',d:16,ox:0,oy:0},VV={x:0,z:0,k:0,e:0,a:0},IN={x:0,z:0,e:0,a:0,on:false},SH={t:0,amp:0};let lastV=null;
 const MS={peg:new THREE.MeshBasicMaterial({color:'#FDF6E9',transparent:true,opacity:.88,depthWrite:false}),on:new THREE.MeshBasicMaterial({color:'#C2512A'})},GH=new Map();
@@ -34,7 +34,7 @@ function init(){if(ready)return ok;ready=true;
 const nSeats=()=>{const n=G0?G0.players.length:4;return me0>=0?n-1:n};
 const seatDe=k=>{const n=G0.players.length;return me0>=0?((k-me0)%n+n)%n:k+1};   // 0 = tú (sin personaje)
 const wx=p=>(p.x-IS.c[0])*HS,wz=p=>(p.y-IS.c[1])*HS;
-function arma(G){const key=G.hx.map(h=>h.q+','+h.r+','+h.t+','+h.n).join(';')+'|'+G.ports.map(p=>p.e+':'+p.r).join(',')+'|'+nSeats();if(key===bkey)return;bkey=key;islaN=key;orb=false;
+function arma(G){const nav=(G.ex||[]).includes('nav'),key=G.hx.map(h=>h.q+','+h.r+(nav?'':','+h.t+','+h.n)).join(';')+(nav?G.esc:'')+'|'+G.ports.map(p=>p.e+':'+p.r).join(',')+'|'+nSeats();if(key===bkey)return;bkey=key;islaN=key;orb=false;
  if(window.MPJ)MPJ.suelta();if(tbl){SC.remove(tbl);if(IS)IS.tierra.forEach(T=>T&&T.g.children[0].geometry.dispose())}
  tbl=new THREE.Group();SC.add(tbl);IS=K.isla(G);IS.g.scale.setScalar(HS);tbl.add(IS.g);IS.tierra.forEach(T=>{if(T){T.x0=T.g.position.x;T.base=1}});if(window.CO3A){const re=()=>{if(IS&&G0&&CO3A.pon(IS,G0,re))dirty=4};CO3A.pon(IS,G,re)}
  const ax=Math.max(...IS.box.map(p=>Math.abs(p[0])))*HS,az=Math.max(...IS.box.map(p=>Math.abs(p[1])))*HS;hx=Math.max(4.2,ax+.75);hz=Math.max(hx+1,az+1.5);
@@ -56,7 +56,7 @@ function fit(e,ya){ya=ya||0;const key=W+'x'+H+'|'+ins.t+','+ins.r+','+ins.b+','+
  // la distancia solo depende de la inclinación: se calcula en una rejilla de e (paso .02) y se interpola. Antes eran 72 proyecciones de la isla en cada cuadro al girar o inclinar: tirones al mover la cámara
  const DK=key.split('|').filter((_,i)=>i!=2&&i!=3).join('|');if(FD.k!==DK){FD.k=DK;FD.m.clear()}
  const dE=E=>{const q=Math.round(E*50);let v=FD.m.get(q);if(v==null){v=0;const e1=q/50,ex=(y,dd)=>{CA.position.set(Math.sin(y)*Math.cos(e1)*dd,Math.sin(e1)*dd,Math.cos(y)*Math.cos(e1)*dd);CA.lookAt(0,0,0);CA.updateMatrixWorld();let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;BOX.forEach(p=>{TMP.copy(p).project(CA);x0=Math.min(x0,TMP.x);x1=Math.max(x1,TMP.x);y0=Math.min(y0,TMP.y);y1=Math.max(y1,TMP.y)});return [x0,x1,y0,y1]};
-  for(let j=0;j<12;j++){let dj=16;for(let it=0;it<6;it++){const b=ex(j*PI/6,dj);dj*=Math.max((b[1]-b[0])*W/2/aw,(b[3]-b[2])*H/2/ah)*1.02}v=Math.max(v,dj)}FD.m.set(q,v)}return v};
+  for(const j of (G0&&(G0.ex||[]).includes('nav')?[0,6]:[0,1,2,3,4,5,6,7,8,9,10,11])){let dj=16;   /* Navegantes: tablero largo, solo de frente */for(let it=0;it<6;it++){const b=ex(j*PI/6,dj);dj*=Math.max((b[1]-b[0])*W/2/aw,(b[3]-b[2])*H/2/ah)*1.02}v=Math.max(v,dj)}FD.m.set(q,v)}return v};
  const e0=Math.floor(e*50)/50,fr=(e-e0)*50;let d=dE(e0)*(1-fr)+(fr>1e-6?dE(e0+.02)*fr:0),cx=0,cy=0;
  {const b=ext(ya,d);cx=(b[0]+b[1])/2;cy=(b[2]+b[3])/2}
  let ox=fx-(W/2+cx*W/2),oy=fy-(H/2-cy*H/2);if(ins.ob&&ins.ob.length){const r=libraRef(key.split('|').filter((_,i)=>i!=2&&i!=3).join('|'));if(r){d/=r.s;const c=caja(proy(e,ya,d));ox=r.X-c.mx;oy=r.Y-c.my}}
@@ -125,7 +125,7 @@ function up(e){if(!ptr.has(e.pointerId))return;if(window.TOQ){const f=TOQ.fin(e.
  if(ptr.size==1&&pinch){const[q]=[...ptr.values()];drag={x:q.x,y:q.y,v:Object.assign({},VT),p:suelo(q.x,q.y,VT),mv:true,dedo:true,orb:false}}   // al soltar un dedo, el otro sigue desde donde está, sin saltar
  if(ptr.size<2)pinch=null;if(!ptr.size){const fr=lastV&&performance.now()-lastV.t<90;IN.on=fr&&ALTO();if(IN.on){const L=.004;IN.a=Math.max(-L,Math.min(L,IN.a));IN.e=Math.max(-L/2,Math.min(L/2,IN.e))}}if(!ptr.size&&drag){const d=drag;drag=null;if(!d.mv)tap(e.clientX,e.clientY,d.dedo)}}
 // tocar cerca de un lugar válido lo elige: el más cercano en pantalla (los puntitos flotan sobre la esquina)
-function spotW(w,id){const g=D.geo(G0.hx),p=w=='h'?g.H[id]:w=='c'?g.E[id]:g.V[id];return p&&v3(wx(p),w=='h'||w=='c'?YT:YT+.22,wz(p))}
+function spotW(w,id){const g=D.geo(G0.hx),e='cbm'.includes(w),p=w=='h'?g.H[id]:e?g.E[id]:g.V[id];return p&&v3(wx(p),w=='b'||w=='m'||w=='h'&&G0.hx[id].t===D.MAR?YW:w=='h'||e?YT:YT+.22,wz(p))}
 function pxHex(){const a=scr(v3(0,YT,0)),b=scr(v3(HS,YT,0));return Math.hypot(a.x-b.x,a.y-b.y)||1}
 function tap(x,y,dedo){if(!spots||!G0||!IS)return;let best=-1,bd=1e9;spots.L.forEach(id=>{const p=spotW(spots.w,id);if(!p)return;const s=scr(p),d=Math.hypot(s.x-x,s.y-y);if(d<bd){bd=d;best=id}});
  const lim=Math.max(dedo?44:30,pxHex()*(spots.w=='h'?.95:.55));if(best>=0&&bd<=lim&&CO2.onTap)CO2.onTap(spots.w,best)}
@@ -166,11 +166,18 @@ function gana(k){if(!G0||!tbl||RMo())return;orb=true;const L=[];piezas.forEach(p
 function tiembla(i){const T=IS&&IS.tierra[i];if(!T||RMo())return;anim.push({ty:'tile',o:T.g,t0:performance.now(),dur:460,x0:T.x0})}
 const fantasma=m=>{m.traverse(o=>{if(o.isMesh){o.material=ghost(o.material);o.castShadow=false}});return m};
 const nP=()=>window.CO3P&&CO3P.ok&&CO3P.on()?1:0,pzN0=(w,c)=>(nP()&&CO3P.pieza(w,c))||K.pieza(w,c);   // piezas nuevas (CO3P) o las del kit
-function pzSync(G,me){const g=D.geo(G.hx),vivo=new Set(),nuevas=pzN++>0;
+// Navegantes: la loseta cuyo terreno cambió (niebla que se voltea, o partida nueva con la misma forma) se cambia sola, cayendo
+function retile(G){if(!IS)return;let n=0;G.hx.forEach((h,i)=>{const T=IS.tierra[i];if(T?T.t===h.t&&T.n===h.n:h.t===D.MAR)return;
+ if(T){IS.g.remove(T.g);T.g.children[0].geometry.dispose()}const N=h.t===D.MAR?null:K.terreno(h,i);IS.tierra[i]=N;n++;if(!N)return;N.t=h.t;N.n=h.n;
+ const p=D.geo(G.hx).H[i];N.g.position.set(p.x-IS.c[0],0,p.y-IS.c[1]);N.x0=N.g.position.x;N.base=1;IS.g.add(N.g);
+ cae(N.g,60)});
+ if(n&&window.CO3A){const re=()=>{if(IS&&G0&&CO3A.pon(IS,G0,re))dirty=4};CO3A.pon(IS,G,re)}if(n)dirty=4}
+const YW=.125*HS;   // el agua (Z_AGUA de la isla): ahí flotan barcos y pirata
+function pzSync(G,me){const g=D.geo(G.hx),vivo=new Set(),nuevas=pzN++>0;if((G.ex||[]).includes('nav'))retile(G);
  if(window.CO3P&&!CO3P.ok&&CO3P.on()){const pr=CO3P.baja();if(pr&&!pr._co){pr._co=1;pr.then(ok=>{if(ok&&G0&&IS){pzSync(G0,me0);spKey='';dirty=4}})}}   // las piezas de Blender llegan después: se cambian en su lugar
- G.eo.forEach((k,e)=>{if(k<0)return;const key='e'+e;vivo.add(key);let p=piezas.get(key);const p0=p;if(p&&p.userData.k===k&&p.userData.n===nP())return;if(p)tbl.remove(p);
-  const E=g.E[e],A=g.V[E.v[0]],B=g.V[E.v[1]],own=v=>G.vo[v]===k||g.V[v].e.some(e2=>e2!==e&&G.eo[e2]===k),st=own(E.v[1])&&!own(E.v[0])?B:A;p=pzN0('c',pc(k));p.scale.setScalar(HS);p.position.set(wx(E),YT,wz(E));p.rotation.y=-Math.atan2(B.y-A.y,B.x-A.x);
-  p.userData={k,e,n:nP()};tbl.add(p);piezas.set(key,p);if(nuevas&&!(p0&&p0.userData.k===k))cae(p,0,'c',v3(wx(st),YT,wz(st)))});
+ G.eo.forEach((k,e)=>{if(k<0)return;const key='e'+e;vivo.add(key);let p=piezas.get(key);const p0=p;if(p&&p.userData.k===k&&p.userData.n===nP()&&p.userData.w===G.et[e])return;if(p)tbl.remove(p);
+  const E=g.E[e],A=g.V[E.v[0]],B=g.V[E.v[1]],bt=G.et[e]=='b',own=v=>G.vo[v]===k||g.V[v].e.some(e2=>e2!==e&&G.eo[e2]===k),st=own(E.v[1])&&!own(E.v[0])?B:A;p=bt?K.piezaB(pc(k)):pzN0('c',pc(k));p.scale.setScalar(HS);p.position.set(wx(E),bt?YW:YT,wz(E));p.rotation.y=-Math.atan2(B.y-A.y,B.x-A.x);
+  p.userData={k,e,n:nP(),w:G.et[e]};tbl.add(p);piezas.set(key,p);if(nuevas&&!(p0&&p0.userData.k===k))bt?cae(p):cae(p,0,'c',v3(wx(st),YT,wz(st)))});
  G.vo.forEach((k,v)=>{if(k<0)return;const key='v'+v,t=G.vt[v]=='u'?'u':'p';vivo.add(key);let p=piezas.get(key);const p0=p;if(p&&p.userData.k===k&&p.userData.t===t&&p.userData.n===nP())return;
   const sube=nuevas&&p0&&p0.userData.k===k&&p0.userData.t==='p'&&t==='u'&&!RMo();if(p){if(sube){const o=p0;anim.push({ty:'hunde',o,t0:performance.now(),dur:240,s0:o.scale.clone(),y0:o.position.y,fin:()=>tbl&&tbl.remove(o)})}else tbl.remove(p)}   // el poblado se hunde
   p=pzN0(t,pc(k));p.scale.setScalar(HS*(t=='u'&&!nP()?1.05:1));p.position.set(wx(g.V[v]),YT,wz(g.V[v]));p.rotation.y=((v*37)%11-5)*.035;p.userData={k,t,v,n:nP()};tbl.add(p);piezas.set(key,p);if(sube)cae(p,0,'uc');else if(nuevas&&!(p0&&p0.userData.k===k&&p0.userData.t===t))cae(p)});
@@ -178,6 +185,9 @@ function pzSync(G,me){const g=D.geo(G.hx),vivo=new Set(),nuevas=pzN++>0;
  if(G.rob>=0&&G.hx[G.rob]){const h=g.H[G.rob],x=wx(h)+(G.hx[G.rob].n?-.5*HS:0),z=wz(h);if(!rob){rob=K.ladron();rob.scale.setScalar(HS);tbl.add(rob);robAt=-1}
   if(robAt!==G.rob){if(robAt>=0&&!RMo()){for(let q=anim.length-1;q>=0;q--)if(anim[q].o===rob)anim.splice(q,1);anim.push({ty:'salta',o:rob,t0:performance.now(),dur:980,a:rob.position.clone(),b:v3(x,YT,z),s:v3(HS,HS,HS),r0:rob.rotation.y,pol:1,h:G.rob})}else rob.position.set(x,YT,z);robAt=G.rob}rob.visible=true}
  else if(rob)rob.visible=false;
+ if(G.pir>=0&&G.hx[G.pir]){const h=g.H[G.pir];if(!pir){pir=K.pirata();pir.scale.setScalar(HS);tbl.add(pir);pirAt=-1}
+  if(pirAt!==G.pir){const b=v3(wx(h),YW,wz(h));pir.position.copy(b);if(pirAt>=0)cae(pir);pirAt=G.pir}pir.visible=true}
+ else if(pir)pir.visible=false;
  IS.tierra.forEach((T,i)=>{if(T){T.base=i===G.rob?.75:1;if(!rollS)T.mat.color.setScalar(T.base)}});
  // tus números: borde de tu color sobre la cara de la ficha (dos con ciudad); va encima, el terreno no lo tapa
  const ring=G.hx.map(()=>0),col=pc(Math.max(0,me));if(me>=0)G.vo.forEach((k,v)=>{if(k===me)g.V[v].h.forEach(h=>ring[h]=Math.max(ring[h],G.vt[v]=='u'?2:1))});
@@ -190,13 +200,15 @@ function spSync(G,me,o){const sp=o.spots&&o.spots.L&&o.spots.L.length?o.spots:nu
  const base=sp?sp.w+':'+sp.L.join(','):'',key=base+'|'+(gh?gh.w+gh.at:'');if(key===spKey)return;const nuevo=!spKey.startsWith(base+'|')||!base;spKey=key;
  if(spG)tbl.remove(spG);spG=null;if(!sp)return;spG=new THREE.Group();tbl.add(spG);const g=D.geo(G.hx),now=performance.now();
  sp.L.forEach((id,j)=>{const on=!!gh&&gh.at===id;let m;
-  if(sp.w=='h'){const h=g.H[id];m=new THREE.Mesh(CO3.GA||(CO3.GA=new THREE.RingGeometry(.52*HS,.64*HS,40)),on?MS.on:MS.peg);m.rotation.x=-PI/2;m.position.set(wx(h),YT+.02,wz(h));if(!on)m.userData.ola=Math.hypot(wx(h),wz(h))}
-  else if(sp.w=='c'){const E=g.E[id],A=g.V[E.v[0]],B=g.V[E.v[1]];m=K.pieza('c','#FDF6E9');m.material=on?MS.on:MS.peg;m.castShadow=false;m.scale.set(HS*1.08,HS*.5,HS*1.25);m.position.set(wx(E),YT+.012,wz(E));m.rotation.y=-Math.atan2(B.y-A.y,B.x-A.x);if(!on)m.userData.ola=Math.hypot(wx(E),wz(E))}
+  if(sp.w=='h'){const h=g.H[id];m=new THREE.Mesh(CO3.GA||(CO3.GA=new THREE.RingGeometry(.52*HS,.64*HS,40)),on?MS.on:MS.peg);m.rotation.x=-PI/2;m.position.set(wx(h),(G.hx[id].t===D.MAR?YW:YT)+.02,wz(h));if(!on)m.userData.ola=Math.hypot(wx(h),wz(h))}
+  else if('cbm'.includes(sp.w)){const E=g.E[id],A=g.V[E.v[0]],B=g.V[E.v[1]];m=K.pieza('c','#FDF6E9');m.material=on?MS.on:MS.peg;m.castShadow=false;m.scale.set(HS*1.08,HS*.5,HS*1.25);m.position.set(wx(E),(sp.w=='c'?YT:YW)+.012,wz(E));m.rotation.y=-Math.atan2(B.y-A.y,B.x-A.x);if(!on)m.userData.ola=Math.hypot(wx(E),wz(E))}
   else{if(on)return;const V=g.V[id];m=new THREE.Sprite(new THREE.SpriteMaterial({map:luz(),transparent:true,depthTest:false,depthWrite:false}));m.renderOrder=5;m.scale.setScalar(.3);m.position.set(wx(V),YT+.14,wz(V));m.userData.ola=Math.hypot(wx(V),wz(V))}
   m.userData.s0=m.scale.clone();spG.add(m);if(nuevo&&!RMo()){const s=m.scale.clone();m.scale.multiplyScalar(.01);anim.push({ty:'sube',o:m,t0:now+Math.min(j*25,400),dur:280,s})}});
  if(gh){let m;
-  if(gh.w=='c'){const E=g.E[gh.at],A=g.V[E.v[0]],B=g.V[E.v[1]];m=pzN0('c',pc(me));m.scale.setScalar(HS);m.position.set(wx(E),YT,wz(E));m.rotation.y=-Math.atan2(B.y-A.y,B.x-A.x)}
+  if(gh.w=='b'||gh.w=='m'){const E=g.E[gh.at],A=g.V[E.v[0]],B=g.V[E.v[1]];m=K.piezaB(pc(me));m.scale.setScalar(HS);m.position.set(wx(E),YW,wz(E));m.rotation.y=-Math.atan2(B.y-A.y,B.x-A.x)}
+  else if(gh.w=='c'){const E=g.E[gh.at],A=g.V[E.v[0]],B=g.V[E.v[1]];m=pzN0('c',pc(me));m.scale.setScalar(HS);m.position.set(wx(E),YT,wz(E));m.rotation.y=-Math.atan2(B.y-A.y,B.x-A.x)}
   else if(gh.w=='p'||gh.w=='u'){const V=g.V[gh.at];m=pzN0(gh.w,pc(me));m.scale.setScalar(HS*1.1);m.position.set(wx(V),YT,wz(V))}
+  else if(gh.w=='h'&&G.hx[gh.at].t===D.MAR){const h=g.H[gh.at];m=K.pirata();m.scale.setScalar(HS);m.position.set(wx(h),YW,wz(h))}
   else if(gh.w=='h'){const h=g.H[gh.at];m=K.ladron();m.scale.setScalar(HS);m.position.set(wx(h)+(G.hx[gh.at].n?-.5*HS:0),YT,wz(h))}
   if(m){fantasma(m);if(gh.w!='h')m.userData.bob=m.position.y;spG.add(m)}}
  dirty=3}
@@ -270,7 +282,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(100,now-(lastNo
 // el kit de Blender (CO3G) llega después: cambia la geometría de cada loseta en su lugar
 function kit(){if(!IS||IS.alto||!G0||!window.CO3G)return;IS.tierra.forEach((T,i)=>{const h=G0.hx[i],g=T&&h&&CO3G.geo(h.t,h.n);if(!g)return;const m=T.g.children[0];m.geometry.dispose();m.geometry=g});dirty=4}
 const CO3=window.CO3={
- usa:()=>{const c=typeof V!='undefined'&&V&&V.code;if(c&&c!==sala0){sala0=c;quiere=!(lsG('casa_3d')==='0'||window.CALIDAD==='ligero')}return quiere&&ok&&!(typeof V!='undefined'&&V&&V.G&&(V.G.ex||[]).includes('nav'))},   // Navegantes: solo 2D hasta su mesa 3D (COLONOS_NAVEGANTES.md paso 3)   // cada sala nueva sigue a la casa (plano 2D → 2D)
+ usa:()=>{const c=typeof V!='undefined'&&V&&V.code;if(c&&c!==sala0){sala0=c;quiere=!(lsG('casa_3d')==='0'||window.CALIDAD==='ligero')}return quiere&&ok},   // cada sala nueva sigue a la casa (plano 2D → 2D)
  show(on){if(on&&!init()){CO2.show(true);return}if(!root||on===shown)return;shown=on;
   if(on){root.classList.remove('sale','xf');root.classList.add('on');root.style.display='';szOk=false;dirty=6;vuelo()}
   else{root.classList.add('sale');root.classList.remove('on');if(window.MPJ)MPJ.suelta();setTimeout(()=>{if(!shown)root.style.display='none'},380);arr=false;VT.e=EL}},

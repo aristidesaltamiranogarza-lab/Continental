@@ -5,10 +5,11 @@
 (function(){
 if(typeof THREE==='undefined')return;
 const V='2',OFF=/[?&]co=codigo\b/.test(location.search),P={};
-const forma=G=>G.hx.length>19?'grande':'base';
+// Navegantes: una por escenario (islas, islas6, niebla, niebla6) cuando esté horneada (NAV); si no, se queda el mar de código de CO3K
+const NAV={islas:1,islas6:1,niebla:1,niebla6:1},forma=G=>(G.ex||[]).includes('nav')?(NAV[G.esc]?G.esc:null):G.hx.length>19?'grande':'base';
 function baja(f){return P[f]||(P[f]=CGLB.cargador().then(Ld=>Ld.loadAsync('modelos/colonos/tablero_'+f+'.glb?v='+V)).then(gl=>gl.scene).catch(e=>{console.warn('Colonos tablero '+f+':',e);delete P[f];return null}))}
 // IS: CO3K.isla (escalada por HS); M: CO3K.mesa; cb: cuando ya cambió (para redibujar)
-function pon(IS,M,G,cb){if(OFF||!window.CGLB||!IS||!G||IS.tablero)return;IS.tablero=1;
+function pon(IS,M,G,cb){if(OFF||!window.CGLB||!IS||!G||IS.tablero||!forma(G))return;IS.tablero=1;
  baja(forma(G)).then(sc=>{if(!IS.g.parent)return;if(!sc){IS.tbR=(IS.tbR||0)+1;if(IS.tbR<6)setTimeout(()=>{IS.tablero=0;pon(IS,M,G,cb)},2500*IS.tbR);return}   // no bajó: otra vez en un rato
  const g=sc.clone(true);
   g.traverse(o=>{if(!o.isMesh)return;o.receiveShadow=true;o.castShadow=/puertos|marco|canto/.test(o.name)});

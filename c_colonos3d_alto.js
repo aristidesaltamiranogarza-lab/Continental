@@ -43,18 +43,19 @@ function disco(top){   // tapa gruesa de r .3 cuya cara queda .02+FLOTA sobre to
 // celular: solo lo alto proyecta sombra en vivo (árboles, edificios, ovejas); matas, trigo y rocas ya traen su AO horneado en la loseta. Era ~1.1M triángulos en la pasada de sombra: tirones al animar
 const MOVC=matchMedia('(pointer:coarse)').matches,SOMB=/pino|arbol|oveja|horno|mina|molino|aserradero|cactus|^(cerro|monte|pasto|bosque|campo|desierto) /;
 const M=new THREE.Matrix4(),M2=new THREE.Matrix4(),C=new THREE.Color();
-function pon(IS,G,cb){if(!on()||!IS||!G||IS.alto)return false;const claves=()=>{const {v,r}=reparte(G,NV.j),key=i=>COLD.TER[G.hx[i].t]+':'+v[i];return {v,r,key,falta:[...new Set(G.hx.map((h,i)=>COLD.TER[h.t]&&key(i)).filter(Boolean))].filter(t=>!T0[t])}};
+const TA=t=>t!==6&&t!==8&&COLD.TER[t];   // mar y niebla (Navegantes) no tienen loseta Alta
+function pon(IS,G,cb){if(!on()||!IS||!G||IS.alto)return false;const claves=()=>{const {v,r}=reparte(G,NV.j),key=i=>COLD.TER[G.hx[i].t]+':'+v[i];return {v,r,key,falta:[...new Set(G.hx.map((h,i)=>TA(h.t)&&key(i)).filter(Boolean))].filter(t=>!T0[t])}};
  if(!(NV&&NV.ok)){nv().then(j=>{NV={ok:1,j};return Promise.all(claves().falta.map(baja))}).then(r=>otra(r,cb));return false}
  const {r,key,falta}=claves();
  if(falta.length){Promise.all(falta.map(baja)).then(r=>otra(r,cb));return false}
  const lista={},giro=new Map();   // por tipo y variante: losetas; giro de cada loseta
- IS.tierra.forEach((T,i)=>{const h=G.hx[i],k=T&&h&&COLD.TER[h.t]&&key(i);if(k){(lista[k]||(lista[k]=[])).push(T);giro.set(T,new THREE.Matrix4().makeRotationY(r[i]*Math.PI/3))}});
+ IS.tierra.forEach((T,i)=>{const h=G.hx[i],k=T&&h&&TA(h.t)&&key(i);if(k){(lista[k]||(lista[k]=[])).push(T);giro.set(T,new THREE.Matrix4().makeRotationY(r[i]*Math.PI/3))}});
  const im=[],grp=new Map();   // ovejas, horno, mina y desierto quedan solos: c_colonos3d_vida.js los anima por loseta
  Object.keys(lista).forEach(k=>{const Ts=lista[k];T0[k].forEach(e=>{const gk=/oveja|horno|mina|^desierto/.test(e.nm||'')?{}:e.geo.uuid+'|'+e.mat.uuid;let g=grp.get(gk);if(!g)grp.set(gk,g={e,seg:[],n:0});
   g.seg.push({Ts,R:Ts.map(T=>giro.get(T)),L:e.L,a:g.n});g.n+=Ts.length*e.L.length})});
  grp.forEach(({e,seg,n})=>{const m=new THREE.InstancedMesh(e.geo,e.mat,n);m.castShadow=!MOVC||SOMB.test(e.nm||'');m.receiveShadow=true;m.frustumCulled=false;
   m.userData.e=e;m.userData.seg=seg;m.userData.Ts=seg[0].Ts;m.userData.R=seg[0].R;for(let j=0;j<n;j++)m.setColorAt(j,C.setScalar(1));IS.g.add(m);im.push(m)});
- IS.tierra.forEach(T=>{if(!T)return;const m=T.g.children[0],h=G.hx[IS.tierra.indexOf(T)];m.geometry.dispose();const e0=T0[key(IS.tierra.indexOf(T))];m.geometry=h&&h.n?disco(e0.top):new THREE.BufferGeometry();T.top=e0.top+.02+FLOTA;m.castShadow=true;
+ IS.tierra.forEach(T=>{if(!T||!TA(G.hx[IS.tierra.indexOf(T)].t))return;const m=T.g.children[0],h=G.hx[IS.tierra.indexOf(T)];   // la niebla se queda de códigom.geometry.dispose();const e0=T0[key(IS.tierra.indexOf(T))];m.geometry=h&&h.n?disco(e0.top):new THREE.BufferGeometry();T.top=e0.top+.02+FLOTA;m.castShadow=true;
   if(T.g.children[1]){T.g.children[1].scale.setScalar(.82);T.g.children[1].position.y=T.top+.001}
   const km=T.mat,ref=[];im.forEach(x=>x.userData.seg.forEach(q=>{const j=q.Ts.indexOf(T);if(j>=0)ref.push([x,q.a+j*q.L.length,q.L.length])}));
   T.mat={k:km,color:{setScalar(v){km.color.setScalar(v);C.setScalar(v);ref.forEach(([x,a,n])=>{for(let j=a;j<a+n;j++)x.setColorAt(j,C);x.instanceColor.needsUpdate=true})}}}});

@@ -114,6 +114,12 @@ function spots(G,k,w){const g=gG(G),L=[];
  if(w=='p')g.V.forEach((_,v)=>{if(okV(G,k,v))L.push(v)});
  if(w=='u')G.vt.forEach((t,v)=>{if(t=='p'&&G.vo[v]===k)L.push(v)});
  return L}
+// costas de tierra (Navegantes: varias islas): orillas entre tierra o niebla y mar (o el borde), encadenadas en lazos de esquinas
+function costas(hx){const g=geo(hx),T=h=>hx[h].t!==MAR,ed=[],byV={};g.E.forEach(E=>{if(E.h.filter(T).length==1)ed.push(E.v.slice())});
+ ed.forEach((v,i)=>v.forEach(x=>(byV[x]=byV[x]||[]).push(i)));const us=ed.map(()=>false),L=[];
+ for(let s=0;s<ed.length;s++){if(us[s])continue;us[s]=true;const lp=[ed[s][0],ed[s][1]];
+  for(;;){const l=lp[lp.length-1],i=(byV[l]||[]).find(j=>!us[j]);if(i==null)break;us[i]=true;const n=ed[i][0]==l?ed[i][1]:ed[i][0];if(n===lp[0])break;lp.push(n)}L.push(lp)}
+ return L}
 // barco que se puede mover (Navegantes): tuyo, no hecho en este turno (G.nv), lejos del pirata y en una punta abierta; a dónde puede ir
 const nvT=G=>G.nv&&G.nv.tc===G.tc?G.nv:{bt:[],mv:false},esB=(G,k,e)=>G.eo[e]===k&&G.et[e]=='b';
 function abiB(G,k,e){const g=gG(G),E=g.E[e];if(!E||!esB(G,k,e)||nvT(G).bt.includes(e)||E.h.includes(G.pir))return false;
@@ -133,4 +139,4 @@ function vp(G,k,hid){let p=0;G.vt.forEach((t,v)=>{if(t&&G.vo[v]===k)p+=PZ[t].pts
  if(G.lr===k)p+=2;if(G.ga===k)p+=2;if(hid)p+=G.dev[k].filter(c=>c.c=='v').length;return p+(G.xp?G.xp[k]||0:0)}
 // colores de jugador (sin verde ni amarillo, que son de los terrenos)
 const PCOL=['#2F6DB5','#C8382E','#EFE6D2','#E07B22','#7D52B8','#E8C12E'];
-return {RES,TER,DES,MAR,ORO,NIE,DIR,COST,PZ,DEV,PIP,ESC,PCOL,mazo,shuf,geo,board,land,prod,numd,left,okV,okE,okB,abiB,movB,dstB,spots,rate,roadLen,vp}});
+return {RES,TER,DES,MAR,ORO,NIE,DIR,COST,PZ,DEV,PIP,ESC,PCOL,mazo,shuf,geo,board,land,prod,numd,left,okV,okE,okB,abiB,movB,dstB,costas,spots,rate,roadLen,vp}});

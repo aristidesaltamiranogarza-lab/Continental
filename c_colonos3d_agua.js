@@ -20,11 +20,14 @@ varying vec2 vWP;varying vec3 vWX,vWZ;
 function ola(x,z,t,e){let h=0,sx=0,sz=0;for(let i=0;i<3;i++){const k=2*Math.PI/OL[i],f=k*(OD[i][0]*x+OD[i][1]*z)-OS[i]*t;h+=OA[i]*Math.sin(f);const c=OA[i]*k*Math.cos(f);sx+=c*OD[i][0];sz+=c*OD[i][1]}return[h*e,sx*e,sz*e]}
 const en=d=>{const s=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};return s(.03,.22,d)*(1-s(.6,.78,d))};
 // costa como forma.js: orillas de g.coast encadenadas, centradas en la caja de la isla → (x,z) del tablero
-function costa(G){const g=COLD.geo(G.hx),xs=g.V.map(v=>v.x),ys=g.V.map(v=>v.y),c=[(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...ys)+Math.max(...ys))/2];
+function costa(G){if((G.ex||[]).includes('nav')&&COLD.costas){const g=COLD.geo(G.hx),xs=g.V.map(v=>v.x),ys=g.V.map(v=>v.y),c=[(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...ys)+Math.max(...ys))/2];
+  return COLD.costas(G.hx).map(L=>L.map(v=>[g.V[v].x-c[0],g.V[v].y-c[1]]))}   // Navegantes: un lazo por isla
+ const g=COLD.geo(G.hx),xs=g.V.map(v=>v.x),ys=g.V.map(v=>v.y),c=[(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...ys)+Math.max(...ys))/2];
  const ce=g.coast.map(x=>g.E[x.e].v.slice()),L=[ce[0][0],ce[0][1]],us=new Set([0]);
  while(us.size<ce.length){const l=L[L.length-1],i=ce.findIndex((v,j)=>!us.has(j)&&v.includes(l));if(i<0)break;us.add(i);const n=ce[i][0]==l?ce[i][1]:ce[i][0];if(n===L[0])break;L.push(n)}
  return L.map(v=>[g.V[v].x-c[0],g.V[v].y-c[1]])}
-function dist(C,x,z){let m=1e9,dn=false;for(let i=0,n=C.length;i<n;i++){const a=C[i],b=C[(i+1)%n],ex=b[0]-a[0],ez=b[1]-a[1],px=x-a[0],pz=z-a[1];
+const dist=(C,x,z)=>Array.isArray(C[0][0])?C.reduce((m,L)=>Math.min(m,dist1(L,x,z)),1e9):dist1(C,x,z);   // varias islas: la más cercana
+function dist1(C,x,z){let m=1e9,dn=false;for(let i=0,n=C.length;i<n;i++){const a=C[i],b=C[(i+1)%n],ex=b[0]-a[0],ez=b[1]-a[1],px=x-a[0],pz=z-a[1];
   const t=Math.min(1,Math.max(0,(px*ex+pz*ez)/(ex*ex+ez*ez))),dx=px-t*ex,dz=pz-t*ez;m=Math.min(m,dx*dx+dz*dz);
   if((a[1]>z)!==(b[1]>z)&&x<ex*(z-a[1])/(ez||1e-12)+a[0])dn=!dn}return dn?-Math.sqrt(m):Math.sqrt(m)}
 function textura(C,mn,W){const N=256,a=new Uint8Array(N*N*4);for(let j=0;j<N;j++)for(let i=0;i<N;i++){const d=dist(C,mn.x+(i+.5)/N*W,mn.z+(j+.5)/N*W),o=(j*N+i)*4;

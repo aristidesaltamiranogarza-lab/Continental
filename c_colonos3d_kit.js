@@ -19,7 +19,7 @@ function pila(){const L=[];const f=(g,c,x,y,z,sx,sy,sz,ry,rx,rz)=>{E.set(rx||0,r
 const GB={};const gb=()=>GB.ok?GB:Object.assign(GB,{ok:1,cono:new THREE.ConeGeometry(1,1,7),cono5:new THREE.ConeGeometry(1,1,5),bola:new THREE.IcosahedronGeometry(1,1),
  cil:new THREE.CylinderGeometry(1,1,1,10),cil6:new THREE.CylinderGeometry(1,1,1,6),caja:new THREE.BoxGeometry(1,1,1)});
 // ---------- terrenos ----------
-const TC={0:['#5E8C4F','#476B3C'],1:['#C8744A','#9C5634'],2:['#A9CB6F','#7F9F4E'],3:['#E3B651','#B88E33'],4:['#9298A2','#6F7580'],5:['#E6D2A2','#BFA674'],7:['#C9B163','#9C8640']};
+const TC={0:['#5E8C4F','#476B3C'],1:['#C8744A','#9C5634'],2:['#A9CB6F','#7F9F4E'],3:['#E3B651','#B88E33'],4:['#9298A2','#6F7580'],5:['#E6D2A2','#BFA674'],7:['#C9B163','#9C8640'],8:['#D3DCDD','#9FAEB2']};   // 8 niebla (Navegantes)
 function sitios(r,n,dmin,r0,r1){const P=[];for(let t=0;t<n*40&&P.length<n;t++){const a=r()*PI*2,d=r0+(r1-r0)*Math.sqrt(r()),x=Math.cos(a)*d,z=Math.sin(a)*d;
  if(P.every(p=>Math.hypot(p[0]-x,p[1]-z)>=dmin))P.push([x,z])}return P}
 function diorama(f,t,r){const B=gb(),y=Y0;
@@ -36,6 +36,7 @@ function diorama(f,t,r){const B=gb(),y=Y0;
  else if(t==5){f(B.bola,'#D5BB83',-.4,y-.02,-.4,.32,.06,.18,.5);f(B.bola,'#D5BB83',.38,y-.02,.42,.3,.06,.16,-.4);
   const cx=.45,cz=-.35;f(B.cil,'#7A9A5C',cx,y+.1,cz,.035,.2,.035);f(B.cil,'#7A9A5C',cx-.06,y+.12,cz,.022,.08,.022);f(B.cil,'#7A9A5C',cx+.06,y+.14,cz,.022,.07,.022);
   f(B.bola,'#C9B184',-.5,y+.01,.35,.05,.03,.04);f(B.bola,'#C9B184',.05,y+.01,-.62,.06,.035,.045)}
+ else if(t==8){sitios(r,7,.16,.5,.7).forEach(([x,z],i)=>f(B.bola,i%3?'#EEF2F1':'#DDE5E6',x,y+.07,z,.2+.06*(i%3),.08,.17+.04*(i%2),r()*3))}
  else if(t==7){sitios(r,6,.2,.46,.72).forEach(([x,z],i)=>f(B.bola,i%2?'#F2C94C':'#8E8A7A',x,y+.03,z,i%2?.06:.09,i%2?.05:.06,i%2?.06:.08,r()*3))}}
 function terreno(h,i){const t=h.t,c=TC[t];if(!c)return null;const f=pila(),B=gb(),r=rng(i*977+t*31+7);
  f(B.cil6,c[1],0,TH/2,0,.95,TH,.95);f(B.cil6,c[0],0,TH+.015,0,.9,.03,.9);diorama(f,t,r);
@@ -86,7 +87,7 @@ function isla(G){const g=D.geo(G.hx),B=gb(),root=new THREE.Group(),P=hull(g.V.ma
   f(B.cono5,'#F4EBDA',bx+Math.cos(ty)*.05,.3,bz-Math.sin(ty)*.05,.09,.2,.012,ty);
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tasa(pt.r),depthWrite:false}));s.scale.set(.8,.33,1);s.position.set(bx,.7,bz);s.renderOrder=3;root.add(s);tasas.push(s)});
  const det=new THREE.Mesh(junta(f.L),std(0xffffff,.7,{vertexColors:true}));det.castShadow=true;root.add(det);
- const tierra=[];G.hx.forEach((h,i)=>{const T=terreno(h,i);if(!T)return;T.g.position.set(g.H[i].x-c[0],0,g.H[i].y-c[1]);root.add(T.g);tierra[i]=T});
+ const tierra=[];G.hx.forEach((h,i)=>{const T=terreno(h,i);if(!T)return;T.t=h.t;T.n=h.n;T.g.position.set(g.H[i].x-c[0],0,g.H[i].y-c[1]);root.add(T.g);tierra[i]=T});
  return {g:root,tierra,c,box:rodea(Pc,1.27,2),tasas,agua,marco,det}}
 // ---------- piezas (redondeadas, del color del jugador) ----------
 const MJ={},mat=col=>MJ[col]||(MJ[col]=std(col,.5));
@@ -99,6 +100,12 @@ function geoP(w){if(GT[w])return GT[w];let g;
  else if(w=='c'){g=ext(rrect(.56,.13,.06),.08,.022);g.rotateX(-PI/2);g.translate(0,.062,0)}
  return GT[w]=g}
 function pieza(w,col){const m=new THREE.Mesh(geoP(w),mat(col));m.castShadow=true;m.receiveShadow=true;return m}
+// barco (Navegantes): casco del color del jugador, cubierta, mástil y vela clara; a lo largo de su orilla, en el agua. pirata: el mismo, oscuro y más grande
+function barco(col,vela){const k=col+'|'+(vela||'');if(GT['b'+k])return new THREE.Mesh(GT['b'+k],MJ.bco||(MJ.bco=std(0xffffff,.6,{vertexColors:true})));const f=pila(),B=gb();
+ f(B.bola,col,0,.04,0,.26,.075,.1);f(B.caja,'#C09A6A',0,.085,0,.36,.02,.1);f(B.cil,'#5A3519',0,.2,0,.012,.24,.012);
+ f(B.caja,vela||'#F4EBDA',.02,.21,0,.16,.17,.012);f(B.caja,vela||'#F4EBDA',-.09,.16,0,.07,.1,.01);
+ const ge=GT['b'+k]=junta(f.L),m=new THREE.Mesh(ge,MJ.bco||(MJ.bco=std(0xffffff,.6,{vertexColors:true})));return m}
+const piezaB=col=>{const m=barco(col);m.castShadow=true;return m},pirata=()=>{const m=barco('#2A221E','#3A302A');m.scale.setScalar(1.45);m.castShadow=true;const g=new THREE.Group();g.add(m);return g};
 function ladron(){const p=[[0,0],[.14,0],[.15,.03],[.11,.07],[.085,.19],[.11,.22],[.1,.245],[.06,.26],[.09,.3],[.1,.35],[.08,.4],[.04,.43],[0,.44]].map(q=>new THREE.Vector2(q[0],q[1]));
  const m=new THREE.Mesh(GT.lad||(GT.lad=new THREE.LatheGeometry(p,14)),MJ.lad||(MJ.lad=std("#2A221E",.55)));m.castShadow=true;return m}
 function dado(){const g=GT.dado||(GT.dado=new THREE.BoxGeometry(1,1,1)),M=MJ.dado||(MJ.dado=[3,4,1,6,2,5].map(v=>new THREE.MeshStandardMaterial({map:cara(v),roughness:.45})));
@@ -127,5 +134,5 @@ function mesa(hx,hz,m){const g=new THREE.Group(),ORL=.55,wood=std('#6E3B1B',.42)
   escala(k){M.k=k;sillas.forEach((s,i)=>{if(!s)return;const A=M.asiento(i);s.position.copy(A.pos);s.rotation.y=A.ry;s.scale.setScalar(k)});
    const fl=1.55*k,h=fl-.5;pies.forEach(p=>{p.scale.set(.2,h,.2);p.position.y=-.5-h/2})}};
  M.escala(1);return M}
-window.CO3K={isla,pieza,ladron,dado,arriba,mesa,dorso,lugar,tasa,TOP:Y0,mat};
+window.CO3K={isla,pieza,piezaB,pirata,terreno,ladron,dado,arriba,mesa,dorso,lugar,tasa,TOP:Y0,mat};
 })();

@@ -2,7 +2,7 @@
 # Marco de madera tallada que sigue la forma de la isla (contorno de la costa corrido D), agua con profundidad (clara en la orilla, espuma,
 # oscura al centro), puertos (muelle, barco y tablilla LISA: la tasa y el ícono los pone el juego en el empty tasa_<orilla>, cambian por partida),
 # paño y canto de la mesa con el mismo tallado. Las fichas de número no van aquí: son piezas del juego.
-# Formas (blender/colonos_tablero/forma.json, de `node blender/colonos_tablero/forma.js`): base (19 losetas) y grande (30).
+# Formas (blender/colonos_tablero/forma.json, de `node blender/colonos_tablero/forma.js`): base (19 losetas), grande (30) e islas, islas6, niebla, niebla6 (Navegantes).
 # Unidades de la isla (terreno = radio 1); Blender x = x, y = -(y de COLD - c); el juego lo escala con HS como CO3K.isla. z 0 = paño.
 #   blender -b --factory-startup --python blender/colonos_tablero.py -- hornear [forma=base,grande] [res=2048] [m=64]  -> modelos/colonos/tablero_<forma>.glb
 #   blender -b --factory-startup --python blender/colonos_tablero.py -- prueba [forma=base]   (res 256, 4 muestras)  + vista: colonos_vista/tablero_<forma>.png
@@ -52,6 +52,9 @@ def dist(P, C):   # P (n,2): distancia con signo al polígono C (fuera > 0)
     cruza = ((ya > y) != (yb > y)) & (x < (B[None, :, 0] - A[None, :, 0]) * (y - ya) / (yb - ya + 1e-12) + A[None, :, 0])
     dentro = cruza.sum(1) % 2 == 1
     return np.where(dentro, -d, d)
+
+def distm(P, C):   # varias islas (Navegantes): lista de polígonos, la más cercana
+    return np.min([dist(P, c) for c in C], axis=0) if isinstance(C, list) else dist(P, C)
 
 def contorno(C, D, n=720, suave=7):   # radio por ángulo donde la distancia a la costa = D, suavizado
     th = np.linspace(0, 2 * math.pi, n, endpoint=False); u = np.stack([np.cos(th), np.sin(th)], 1)
@@ -149,7 +152,7 @@ def agua(nom, R, C, col, nr, ns, colores):
     for p in me.polygons:
         for li in p.loop_indices: q = P[me.loops[li].vertex_index]; L.data[li].uv = ((q[0] - mn[0]) / W, (q[1] - mn[1]) / W)
     if colores:
-        d = dist(P, C); ca = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT')
+        d = distm(P, C); ca = me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT')
         for i, (x, y) in enumerate(P): ca.data[i].color = agua_col(d[i], x, y)
         m = bpy.data.materials.new(nom + '_m'); m.use_nodes = True; b = next(x for x in m.node_tree.nodes if x.type == 'BSDF_PRINCIPLED')
         vc = m.node_tree.nodes.new('ShaderNodeVertexColor'); vc.layer_name = 'Col'; m.node_tree.links.new(vc.outputs[0], b.inputs['Base Color']); me.materials.append(m)
@@ -183,6 +186,7 @@ def armar(k, colores=True):
     for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
     KIT.MATS.clear(); sc = bpy.context.scene; col = bpy.data.collections.new('tb_' + k); sc.collection.children.link(col)
     F = FORMA[k]; C = costa(F); R = contorno(C, D_AGUA)
+    CI = [np.array([bl(p, F['c']) for p in L], np.float64) for L in F['islas']] if 'islas' in F else None   # Navegantes: el agua mira a cada isla; C es el borde del tablero
     marco, Vv = barrido('tb_marco', R[::2], PERFIL, None, col); mw = madera(Vv); marco.data.materials.clear(); marco.data.materials.append(mw)
     hx, hy = F['hx'], F['hz']; w = PERFIL[-1][0]
     canto, _ = barrido('tb_canto', rrect(hx + ORL - w, hy + ORL - w, .5), PERFIL + [(w, -.42)], mw, col)
@@ -193,10 +197,11 @@ def armar(k, colores=True):
         for li in p.loop_indices: q = pano.vertices[pano.loops[li].vertex_index].co; L.data[li].uv = (q.x / W + .5, q.y / W + .5)
     pt = puertos(F, col)
     isla = Malla('tb_isla_oculta'); roca = mat('tb_roca', '#777777')   # el acantilado: pared por la costa que oscurece el agua al pie (no se exporta)
-    n_ = len(C); W_ = [[isla.v((C[i, 0], C[i, 1], z)) for z in (0, .25)] for i in range(n_)]
-    for i in range(n_): j = (i + 1) % n_; isla.cara((W_[i][0], W_[j][0], W_[j][1], W_[i][1]), roca)
+    for Cc in (CI or [C]):
+        n_ = len(Cc); W_ = [[isla.v((Cc[i, 0], Cc[i, 1], z)) for z in (0, .25)] for i in range(n_)]
+        for i in range(n_): j = (i + 1) % n_; isla.cara((W_[i][0], W_[j][0], W_[j][1], W_[i][1]), roca)
     io = isla.obj(col)
-    ag = agua('tb_agua', R, C, col, 26, 240, False); fuente = agua('tb_agua_alta', R, C, col, 150, 900, colores) if colores else None
+    ag = agua('tb_agua', R, CI or C, col, 26, 240, False); fuente = agua('tb_agua_alta', R, CI or C, col, 150, 900, colores) if colores else None
     return sc, col, dict(marco=marco, canto=canto, pano=po, puertos=pt, isla=io, agua=ag, fuente=fuente, mw=mw, R=R)
 
 # ---------- horneado ----------
