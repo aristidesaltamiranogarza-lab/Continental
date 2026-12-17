@@ -38,7 +38,8 @@ function diorama(f,t,r){const B=gb(),y=Y0;
   f(B.bola,'#C9B184',-.5,y+.01,.35,.05,.03,.04);f(B.bola,'#C9B184',.05,y+.01,-.62,.06,.035,.045)}
  else if(t==8){sitios(r,7,.16,.5,.7).forEach(([x,z],i)=>f(B.bola,i%3?'#EEF2F1':'#DDE5E6',x,y+.07,z,.2+.06*(i%3),.08,.17+.04*(i%2),r()*3))}
  else if(t==7){sitios(r,6,.2,.46,.72).forEach(([x,z],i)=>f(B.bola,i%2?'#F2C94C':'#8E8A7A',x,y+.03,z,i%2?.06:.09,i%2?.05:.06,i%2?.06:.08,r()*3))}}
-function terreno(h,i){const t=h.t,c=TC[t];if(!c)return null;const f=pila(),B=gb(),r=rng(i*977+t*31+7);
+function terreno(h,i){const t=h.t,c=TC[t];if(!c)return null;if(t===8&&window.CO3N&&CO3N.on())return CO3N.hex(h,i);   // niebla volumétrica
+const f=pila(),B=gb(),r=rng(i*977+t*31+7);
  f(B.cil6,c[1],0,TH/2,0,.95,TH,.95);f(B.cil6,c[0],0,TH+.015,0,.9,.03,.9);diorama(f,t,r);
  if(h.n)f(B.cil,'#E8D9BB',0,Y0+.02,0,.36,.04,.36);
  const kg=window.CO3G&&CO3G.geo(t,h.n),mat=std(0xffffff,.85,{vertexColors:true}),m=new THREE.Mesh(kg||junta(f.L),mat);if(kg)f.L.length=0;m.castShadow=m.receiveShadow=true;

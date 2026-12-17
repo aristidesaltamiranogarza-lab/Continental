@@ -168,7 +168,7 @@ const fantasma=m=>{m.traverse(o=>{if(o.isMesh){o.material=ghost(o.material);o.ca
 const nP=()=>window.CO3P&&CO3P.ok&&CO3P.on()?1:0,pzN0=(w,c)=>(nP()&&CO3P.pieza(w,c))||K.pieza(w,c);   // piezas nuevas (CO3P) o las del kit
 // Navegantes: la loseta cuyo terreno cambió (niebla que se voltea, o partida nueva con la misma forma) se cambia sola, cayendo
 function retile(G){if(!IS)return;let n=0;G.hx.forEach((h,i)=>{const T=IS.tierra[i];if(T?T.t===h.t&&T.n===h.n:h.t===D.MAR)return;
- if(T){IS.g.remove(T.g);T.g.children[0].geometry.dispose()}const N=h.t===D.MAR?null:K.terreno(h,i);IS.tierra[i]=N;n++;if(!N)return;N.t=h.t;N.n=h.n;
+ if(T){if(T.niebla&&window.CO3N)CO3N.vete(T.g);else{IS.g.remove(T.g);T.g.children[0].geometry.dispose()}}const N=h.t===D.MAR?null:K.terreno(h,i);IS.tierra[i]=N;n++;if(!N)return;N.t=h.t;N.n=h.n;
  const p=D.geo(G.hx).H[i];N.g.position.set(p.x-IS.c[0],0,p.y-IS.c[1]);N.x0=N.g.position.x;N.base=1;IS.g.add(N.g);
  cae(N.g,60)});
  if(n&&window.CO3A){const re=()=>{if(IS&&G0&&CO3A.pon(IS,G0,re))dirty=4};CO3A.pon(IS,G,re)}if(n)dirty=4}
@@ -272,7 +272,7 @@ let gT=0,gN=0;function guarda(now){if(now-gT<1000)return;gT=now;if(!window.FPS||
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(100,now-(lastNow||now));lastNow=now;if(!shown||!IS)return;toques(now);guarda(now);
  const hc=document.documentElement.classList;if(shR&&cv.parentNode!==root){if(hc.contains('h3on')||hc.contains('sala3d'))return;root.prepend(cv);szOk=false}
  if(innerWidth!==W||Math.max(innerHeight,root&&root.clientHeight||0)!==H||!szOk){W=innerWidth;H=Math.max(innerHeight,root&&root.clientHeight||0);R.setSize(W,H,false);szOk=true;FC.k=FD.k=''}
- camStep(dt,now);if(IS.alto&&window.CO3A&&CO3A.lod&&CO3A.lod(IS,!(window.CO3Z&&CO3Z.on)&&H*VW.k<(IS.lodOn?1300:1150)))dirty=Math.max(dirty,2);if(window.CO3Z&&CO3Z.on){CO3Z.paso(dt,now);dirty=Math.max(dirty,1)}step(now);if(window.CO3T&&CO3T.paso)CO3T.paso(now);ola(now);if(window.CO3PU)CO3PU.paso(CA,H,VW.k);if(window.MPJ&&MPJ.on&&G0){MPJ.paso(now,G0.phase=='play'&&G0.actor>=0?seatDe(G0.actor):-1);MPJ.fin(G0.phase=='final'&&G0.win>=0?seatDe(G0.win):-1)}
+ camStep(dt,now);if(IS.alto&&window.CO3A&&CO3A.lod&&CO3A.lod(IS,!(window.CO3Z&&CO3Z.on)&&H*VW.k<(IS.lodOn?1300:1150)))dirty=Math.max(dirty,2);if(window.CO3Z&&CO3Z.on){CO3Z.paso(dt,now);dirty=Math.max(dirty,1)}step(now);if(window.CO3T&&CO3T.paso)CO3T.paso(now);if(window.CO3N)CO3N.paso(now);ola(now);if(window.CO3PU)CO3PU.paso(CA,H,VW.k);if(window.MPJ&&MPJ.on&&G0){MPJ.paso(now,G0.phase=='play'&&G0.actor>=0?seatDe(G0.actor):-1);MPJ.fin(G0.phase=='final'&&G0.win>=0?seatDe(G0.win):-1)}
  const RT=Math.max(hx,hz)+.6,fs=shR&&window.FONDO?FONDO.pinta(R,CA,'colonos',{r:RT,rt:RT/CS(),pr:1.25}):0;if(fs!==fz){fz=fs;casaModo()}
  if(!fs){R.setRenderTarget(null);R.autoClear=false;R.clear()}else if(window.CO3X&&CO3X.on()){const c=scr(v3(0,YT,0)),e=scr(v3(hx,YT,0));CO3X.fondo(R,c.x/W,1-c.y/H,Math.hypot(e.x-c.x,e.y-c.y)/H)}
  const au=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;const mv=rollS||anim.some(a=>a.ty!=='polvo'&&a.ty!=='dest');if(dirty>0||mv&&now-shT>=SHI){R.shadowMap.needsUpdate=true;shT=now;if(dirty>0)dirty--}if(mv)shF=1;else if(shF){shF=0;dirty=Math.max(dirty,1)}

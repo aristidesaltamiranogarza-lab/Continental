@@ -70,6 +70,11 @@ def rrect(hx, hy, rc, n=24):   # rectángulo redondo (sentido antihorario)
         for j in range(n + 1): a = math.radians(a0 + 90 * j / n); P.append((cx + rc * math.cos(a), cy + rc * math.sin(a)))
     return np.array(P)
 
+def bandeja(R, rc=1.6, n=720):   # rectángulo redondo del mismo largo y ancho que R, con puntos parejos (el agua interpola por ángulo)
+    P = rrect(np.abs(R[:, 0]).max(), np.abs(R[:, 1]).max(), rc); P = np.vstack([P, P[:1]])
+    s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]); t = np.linspace(0, s[-1], n, endpoint=False)
+    return np.stack([np.interp(t, s, P[:, 0]), np.interp(t, s, P[:, 1])], 1)
+
 # ---------- barrido del perfil (marco y canto) con UV: u = largo / TILE (entero de tramos), v = largo del perfil ----------
 def barrido(nom, P, perfil, m, col, zbase=0):
     P = np.asarray(P); n = len(P); T = np.roll(P, -1, 0) - np.roll(P, 1, 0); T /= np.linalg.norm(T, axis=1)[:, None]
@@ -186,6 +191,7 @@ def armar(k, colores=True):
     for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
     KIT.MATS.clear(); sc = bpy.context.scene; col = bpy.data.collections.new('tb_' + k); sc.collection.children.link(col)
     F = FORMA[k]; C = costa(F); R = contorno(C, D_AGUA)
+    if 'islas' in F: R = bandeja(R)   # Navegantes: el borde del tablero es casi un rectángulo; el contorno dentado se veía ondulado
     CI = [np.array([bl(p, F['c']) for p in L], np.float64) for L in F['islas']] if 'islas' in F else None   # Navegantes: el agua mira a cada isla; C es el borde del tablero
     marco, Vv = barrido('tb_marco', R[::2], PERFIL, None, col); mw = madera(Vv); marco.data.materials.clear(); marco.data.materials.append(mw)
     hx, hy = F['hx'], F['hz']; w = PERFIL[-1][0]
