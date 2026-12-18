@@ -36,6 +36,18 @@ Generarlas con un generador de efectos de sonido (por ejemplo ElevenLabs Sound E
 | error | Algo no se puede | 0.3 s | 1 | Soft muted double wooden knock, gentle negative cue |
 | gana | Alguien gana | 3 s | 1 | Short joyful folk fanfare on marimba, acoustic guitar strum and soft hand percussion, ends on a warm major chord |
 
+## Faltan (18 dic 2026)
+camino hoy usa los de poblado. Lo de Navegantes (paso 5 de COLONOS_NAVEGANTES.md) todavía no existe; COSND tendrá que llamar estas claves.
+| Clave | Cuándo suena | Duración | Variantes | Texto para el generador |
+|---|---|---|---|---|
+| camino | Pones un camino | 0.35 s | 2 | Thin wooden stick laid down on a wooden game board, light click and short slide |
+| barco | Pones un barco | 0.5 s | 2 | Small wooden toy boat set down on a wooden board game, hollow wooden knock with a faint water lap, close-up |
+| zarpa | Mueves un barco | 0.8 s | 2 | Small sailing boat gliding a short distance, one canvas sail flap and a gentle water swish against a wooden hull |
+| niebla | Se revela un hex de niebla | 1.5 s | 1 | Soft airy whoosh of mist parting and lifting, gentle breathy wind swell rising then fading, subtle, no chimes |
+| isla | Descubres una isla nueva (punto) | 1.2 s | 1 | Distant ship bell, two soft strikes over calm sea, warm discovery cue, short tail |
+| pirata | Se mueve el pirata | 0.8 s | 1 | Heavy wooden ship piece thudding onto a wooden board, creak of old timber and a short low rope groan |
+| oro | Cobras del río de oro | 0.5 s | 2 | A few small gold nuggets dropped into a wooden bowl, bright short clinks, close-up |
+
 ## Ambiente (opcional, después)
 | Clave | Duración | Texto |
 |---|---|---|
